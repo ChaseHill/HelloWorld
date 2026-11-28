@@ -1,61 +1,61 @@
 <title>Whole Table</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Figtree:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
 <style>
-/* Layout: one phone-width column of plain cards, sticky header, five-tab bar fixed at the bottom. */
+/* Layout: a paper cookbook page. One phone-width column, serif titles, mono labels, hairline rules, five-tab bar fixed at the bottom. */
 :root {
-  --bg: #F1F5EF; --surface: #FFFFFF; --sunk: #E7EDE4; --line: #D5DED2;
-  --ink: #18251E; --muted: #5B6B61;
-  --accent: #1C6E52; --on-accent: #FFFFFF; --accent-soft: #DCEEE5;
+  --bg: #F8F6EA; --surface: #FFFDF4; --sunk: #EEEBDA; --line: #CBCDB6;
+  --ink: #173B2C; --muted: #567062;
+  --accent: #173B2C; --on-accent: #F8F6EA; --accent-soft: #E3E8D4;
   --chase: #2B62A8; --chase-soft: #E1EAF6; --partner: #8C3F80; --partner-soft: #F3E3F0;
   --pass: #20703F; --pass-soft: #DDF0E3; --check: #8A5A00; --check-soft: #FBEBC8; --fail: #AE2B22; --fail-soft: #FADFDB;
-  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
-  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --r: 14px;
+  --display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --body: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --r: 8px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #101612; --surface: #19211C; --sunk: #222C26; --line: #2F3B34;
-  --ink: #E7EEE8; --muted: #9DAEA3;
-  --accent: #5FC79E; --on-accent: #0C1A14; --accent-soft: #1D3A2E;
+  --bg: #101511; --surface: #161D18; --sunk: #1F2821; --line: #364539;
+  --ink: #DDE9DE; --muted: #93A89A;
+  --accent: #DDE9DE; --on-accent: #101511; --accent-soft: #243028;
   --chase: #8DB8F0; --chase-soft: #1C2B40; --partner: #E0A0D6; --partner-soft: #3A2236;
   --pass: #7AD69A; --pass-soft: #183424; --check: #F0C060; --check-soft: #3B2F10; --fail: #F59A90; --fail-soft: #421C18;
   color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #101612; --surface: #19211C; --sunk: #222C26; --line: #2F3B34;
-  --ink: #E7EEE8; --muted: #9DAEA3;
-  --accent: #5FC79E; --on-accent: #0C1A14; --accent-soft: #1D3A2E;
+  --bg: #101511; --surface: #161D18; --sunk: #1F2821; --line: #364539;
+  --ink: #DDE9DE; --muted: #93A89A;
+  --accent: #DDE9DE; --on-accent: #101511; --accent-soft: #243028;
   --chase: #8DB8F0; --chase-soft: #1C2B40; --partner: #E0A0D6; --partner-soft: #3A2236;
   --pass: #7AD69A; --pass-soft: #183424; --check: #F0C060; --check-soft: #3B2F10; --fail: #F59A90; --fail-soft: #421C18;
   color-scheme: dark }
 * { box-sizing: border-box }
-body { background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body); }
+body { background: var(--bg); color: var(--ink); font: 400 14px/1.55 var(--body); }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
 .wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
 header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9; background: var(--bg); border-bottom: 1px solid var(--line) }
 header.top .wrap { display: flex; align-items: center; gap: 10px; padding-block: 10px }
-.brand { font: 700 1.25rem/1 var(--display); letter-spacing: -.01em; margin: 0; flex: 1; min-width: 0 }
+.brand { font: 700 1.4rem/1 var(--display); letter-spacing: 0; margin: 0; flex: 1; min-width: 0 }
 .phase { font-size: .8rem; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); white-space: nowrap }
 main { padding-block: 16px 110px; display: flex; flex-direction: column; gap: 14px }
-h2 { font: 700 1.45rem/1.15 var(--display); margin: 0; text-wrap: balance; letter-spacing: -.01em }
-h3 { font: 700 1.02rem/1.25 var(--display); margin: 0; text-wrap: balance }
-h4 { font: 700 .74rem/1.2 var(--body); letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin: 0 }
+h2 { font: 700 1.85rem/1.12 var(--display); margin: 0; text-wrap: balance }
+h3 { font: 700 1.3rem/1.2 var(--display); margin: 0; text-wrap: balance }
+h4 { font: 600 .72rem/1.3 var(--body); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); margin: 0 }
 p { margin: 0 } ul, ol { margin: 0; padding-left: 1.25em } li + li { margin-top: 4px }
-a { color: var(--accent) }
+a { color: var(--ink); text-underline-offset: 3px }
 .muted { color: var(--muted) } .small { font-size: .86rem } .num { font-variant-numeric: tabular-nums }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0 }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap } .row > .grow { flex: 1; min-width: 0 }
 .stack { display: flex; flex-direction: column; gap: 8px; min-width: 0 }
 .between { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap }
 button, select, input, textarea { font: inherit; color: inherit }
-.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 8px 13px; font-weight: 600; font-size: .92rem; cursor: pointer; min-height: 40px }
-.btn:hover { border-color: var(--accent) }
+.btn { border: 1px solid var(--ink); background: var(--surface); border-radius: 6px; padding: 8px 13px; font-weight: 600; font-size: .9rem; cursor: pointer; min-height: 40px }
+.btn:hover { background: var(--accent-soft) } .btn.pri:hover { background: var(--accent) }
 .btn.pri { background: var(--accent); border-color: var(--accent); color: var(--on-accent) }
-.btn.quiet { border-color: transparent; background: transparent; color: var(--accent); padding-inline: 6px }
+.btn.quiet { border-color: transparent; background: transparent; color: var(--ink); padding-inline: 6px; text-decoration: underline; text-underline-offset: 3px }
 .btn.danger { color: var(--fail) }
 .btn.sm { min-height: 32px; padding: 4px 10px; font-size: .84rem }
 .btn:disabled { opacity: .5; cursor: default }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-input[type=text], input[type=number], input[type=date], input[type=url], select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; min-height: 42px }
+input[type=text], input[type=number], input[type=date], input[type=url], select, textarea { width: 100%; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 11px; min-height: 42px }
 textarea { min-height: 84px; resize: vertical; line-height: 1.4 }
 label.f { display: flex; flex-direction: column; gap: 4px; font-size: .84rem; font-weight: 600; color: var(--muted); min-width: 0 }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px }
@@ -66,14 +66,14 @@ details.rule { border: 1px solid var(--line); border-radius: 10px; padding: 8px 
 details.rule summary { cursor: pointer; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .9rem }
 details.rule ul { list-style: none; padding: 8px 0 2px; display: flex; flex-direction: column; gap: 8px }
 details.rule li { margin: 0; font-size: .9rem } details.rule li b { display: block }
-.swap { color: var(--accent); font-weight: 600 }
+.swap { font-weight: 600 }
 .good { color: var(--pass) }
 .who { font-weight: 700 } .who.chase { color: var(--chase) } .who.partner { color: var(--partner) }
 .plate { border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 8px; min-width: 0 }
 .plate.chase { background: var(--chase-soft) } .plate.partner { background: var(--partner-soft) }
 .plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px }
 .nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; text-align: center }
-.nums b { display: block; font: 700 1.02rem/1.1 var(--display); font-variant-numeric: tabular-nums }
+.nums b { display: block; font: 700 1.2rem/1.1 var(--display); font-variant-numeric: tabular-nums }
 .nums span { font-size: .68rem; color: var(--muted); display: block }
 .chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 11px; font-size: .82rem; font-weight: 600; cursor: pointer; text-align: left }
 .chip[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
@@ -87,7 +87,7 @@ details.rule li { margin: 0; font-size: .9rem } details.rule li b { display: blo
 .rcard { cursor: pointer; text-align: left; width: 100% } .rcard:hover { border-color: var(--accent) }
 .day { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line) }
 .day:first-of-type { border-top: 0 }
-.day .dl b { font: 700 1rem/1.1 var(--display); display: block } .day.today .dl b { color: var(--accent) }
+.day .dl b { font: 700 1.1rem/1.1 var(--display); display: block } .day.today .dl b { text-decoration: underline; text-underline-offset: 4px }
 .slot { display: grid; grid-template-columns: 18px 1fr; gap: 6px; width: 100%; text-align: left; background: none; border: 0; padding: 5px 6px; border-radius: 8px; cursor: pointer; font-size: .92rem }
 .slot:hover { background: var(--sunk) } .slot .k { color: var(--muted); font-weight: 700; font-size: .74rem; padding-top: 2px } .slot .empty { color: var(--muted) }
 .dots { display: flex; gap: 3px; margin-top: 5px } .dots i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--line) }
@@ -97,7 +97,7 @@ details.rule li { margin: 0; font-size: .9rem } details.rule li b { display: blo
 .item.done .nm { text-decoration: line-through; color: var(--muted) }
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px) }
 nav.tabs .wrap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding-block: 6px }
-nav.tabs button { background: none; border: 0; padding: 8px 2px; border-radius: 10px; font-weight: 600; font-size: .82rem; color: var(--muted); cursor: pointer; min-height: 44px }
+nav.tabs button { background: none; border: 0; padding: 8px 2px; border-radius: 6px; font-weight: 600; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); cursor: pointer; min-height: 44px }
 nav.tabs button[aria-current=page] { background: var(--accent-soft); color: var(--accent) }
 dialog { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); padding: 16px; width: min(440px, calc(100vw - 32px)) }
 dialog::backdrop { background: rgba(0,0,0,.45) }
@@ -107,6 +107,23 @@ dialog::backdrop { background: rgba(0,0,0,.45) }
 @keyframes spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .thinking::before { animation: none } }
 .pre { white-space: pre-wrap; overflow-wrap: anywhere }
+.lbl { font: 600 .72rem/1.4 var(--body); letter-spacing: .09em; text-transform: uppercase; color: var(--muted); overflow-wrap: anywhere }
+.lbl a { color: inherit }
+.read { font: 400 1.1rem/1.5 var(--display) }
+.rtitle { font-size: 2.2rem }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; border-block: 1px solid var(--line); padding-block: 12px }
+.stats b { font: 700 1.45rem/1.2 var(--display); display: block; font-variant-numeric: tabular-nums }
+.sechead { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 8px }
+.stepper { display: inline-flex; align-items: center; gap: 8px }
+.stepper b { font: 700 1.2rem/1 var(--display); min-width: 1.4em; text-align: center; font-variant-numeric: tabular-nums }
+.tick { display: grid; grid-template-columns: 20px 1fr; gap: 12px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 12px 0; cursor: pointer; font: 400 1.1rem/1.45 var(--display); color: var(--ink) }
+.tick::before { content: ""; width: 16px; height: 16px; border: 1.5px solid var(--ink); border-radius: 50%; margin-top: 5px }
+.tick[aria-pressed=true] { color: var(--muted) } .tick[aria-pressed=true] .tx { text-decoration: line-through }
+.tick[aria-pressed=true]::before { background: var(--ink) }
+.tick .lbl { display: block; margin-bottom: 2px }
+.finish { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--surface); border: 1px solid var(--ink); border-radius: var(--r); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px }
+.rrow { display: flex; flex-direction: column; gap: 5px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 14px 0; cursor: pointer; color: var(--ink) }
+.rrow:hover h3 { text-decoration: underline; text-underline-offset: 4px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -141,7 +158,7 @@ let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidd
 
 /* ---------- state ---------- */
 const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, loaded: false };
-const UI = { tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, onlyFits: false, drafts: {}, res: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
+const UI = { tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, onlyFits: false, drafts: {}, res: {}, serv: {}, ticks: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
 let db = null, sample = null, imgLimits = null, dirty = false, abortCtl = null;
 
 const PEOPLE = ["chase", "partner"];
@@ -177,7 +194,7 @@ const ADDONS = {
   brownrice: { n: "½ cup cooked brown rice", calories: 109, protein: 2.3, fiber: 1.8, sodium: 1, satFat: 0.2, w30: 0 }
 };
 const ADDON_FOR = { chase: ["salmon", "lentils", "broccoli", "oliveoil", "almonds", "brownrice"], partner: ["chicken", "eggs", "salmon", "broccoli", "salad"] };
-const LOCAL_SEED = { goulash: { title: "Vegan Goulash with Mushrooms and Potatoes", source: "https://vegancocotte.com/wprm_print/vegan-goulash-with-mushrooms-and-potatoes", sourceName: "Vegan Cocotte", servings: 4, timeMinutes: 50, cuisine: "Hungarian", origin: "imported",
+const LOCAL_SEED = { goulash: { title: "Vegan Goulash with Mushrooms and Potatoes", source: "https://vegancocotte.com/wprm_print/vegan-goulash-with-mushrooms-and-potatoes", sourceName: "Vegan Cocotte", servings: 4, prepMinutes: 10, cookMinutes: 40, timeMinutes: 50, cuisine: "Hungarian", tags: ["hungarian", "one pot", "mushrooms", "dinner"], cooked: 0, origin: "imported",
   ingredients: ["2 tablespoon olive oil", "2 medium onion, diced", "4 garlic cloves, minced", "1 large carrot, diced", "1 sweet red pepper, diced", "16 oz (450 g) closed cup (crimini) mushrooms", "2 tablespoon Hungarian paprika", "1 teaspoon dried thyme", "¼ teaspoon ground black pepper", "7 fl oz (200 ml) passata", "2 medium potatoes, cubed", "2 bay leaves", "2 cup (500 ml) vegetable stock"],
   steps: ["Warm the oil in a large pot. Cook the onion 2 to 3 minutes until soft and lightly golden, then the garlic for 1 minute.", "Add the carrot and red pepper for 2 to 3 minutes. Add the mushrooms and cook 7 to 8 minutes, until they shrink and most of the liquid is gone.", "Stir in the paprika, thyme and black pepper. Add the passata, potatoes, bay leaves and stock. Bring to a boil, then cover and simmer 20 minutes until the potatoes are tender. Mash a few potatoes into the sauce if it looks thin.", "Serve hot. The source suggests crusty bread, polenta or brown rice."],
   nutrition: { calories: 197, protein: 4, fiber: 5, sodium: 443, satFat: 1 }, nutritionFrom: "source", notes: "" } };
@@ -338,7 +355,7 @@ function ctx() {
     st.timeLimit && `Cooking time limit: ${st.timeLimit} minutes.`
   ].filter(Boolean).join("\n");
 }
-const RSHAPE = '{"title":string,"servings":number,"timeMinutes":number|null,"cuisine":string,"ingredients":[string, one per ingredient with its quantity],"steps":[string],"nutrition":{"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number}|null,"nutritionFrom":"source"|"estimate"|null,"notes":string}';
+const RSHAPE = '{"title":string,"servings":number,"prepMinutes":number|null,"cookMinutes":number|null,"timeMinutes":number|null (total),"cuisine":string,"tags":[2 to 4 short lowercase tags: cuisine, main ingredient, dish type, meal],"ingredients":[string, one per ingredient with its quantity],"steps":[string],"nutrition":{"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number}|null,"nutritionFrom":"source"|"estimate"|null,"notes":string}';
 const PSHAPE = '{"name":string,"brand":string|null,"ingredients":[string],"from":"label"|"pasted"|"memory"|"unknown","summary":string,"alternatives":[{"name":string,"why":string}],"search":string}';
 const BUILD_RULES = `Build an ORIGINAL recipe from proven patterns: a base of vegetables, a protein, a healthy fat, and flavor builders. Never use bouillon, stock cubes or seasoning packets. For savory depth choose from this whole-food library: ${FLAVOR}. The recipe must fully comply with the current diet phase and suit both people. "nutrition" is your best per-serving estimate (grams, sodium in mg) and "nutritionFrom" must be "estimate".`;
 const IMPORT_RULES = `Extract the recipe exactly as written. Do not change, add or drop ingredients, even ones that break the diet rules (the app checks them separately). Rewrite each step briefly in your own words. "nutrition" is per serving and ONLY if the text states it ("nutritionFrom":"source"); otherwise both are null. Never invent nutrition numbers.`;
@@ -346,7 +363,7 @@ const PRODUCT_RULES = `For a product: "ingredients" must be exactly what is on t
 function normRecipe(o) {
   o = o || {}; const n = o.nutrition && typeof o.nutrition === "object" ? o.nutrition : null, nn = {};
   if (n) NUT.forEach(([f]) => nn[f] = num(n[f]) ?? 0);
-  return { title: String(o.title || "Untitled recipe").slice(0, 140), servings: num(o.servings) || 4, timeMinutes: num(o.timeMinutes), cuisine: String(o.cuisine || ""), ingredients: (Array.isArray(o.ingredients) ? o.ingredients : []).map(String).filter(Boolean), steps: (Array.isArray(o.steps) ? o.steps : []).map(String).filter(Boolean), nutrition: n ? nn : null, nutritionFrom: n ? (o.nutritionFrom === "source" ? "source" : "estimate") : null, notes: String(o.notes || "") };
+  return { title: String(o.title || "Untitled recipe").slice(0, 140), servings: num(o.servings) || 4, prepMinutes: num(o.prepMinutes), cookMinutes: num(o.cookMinutes), timeMinutes: num(o.timeMinutes) ?? ((num(o.prepMinutes) || 0) + (num(o.cookMinutes) || 0) || null), cuisine: String(o.cuisine || ""), tags: (Array.isArray(o.tags) ? o.tags : []).map(t => String(t).toLowerCase().slice(0, 24)).filter(Boolean).slice(0, 5), cooked: 0, ingredients: (Array.isArray(o.ingredients) ? o.ingredients : []).map(String).filter(Boolean), steps: (Array.isArray(o.steps) ? o.steps : []).map(String).filter(Boolean), nutrition: n ? nn : null, nutritionFrom: n ? (o.nutritionFrom === "source" ? "source" : "estimate") : null, notes: String(o.notes || "") };
 }
 function normProduct(o) {
   o = o || {};
@@ -361,7 +378,7 @@ async function callClaude(where, label, prompt, opts) {
   finally { UI.busy = null; render(true); }
 }
 async function askClaude(where, mode) {
-  const text = (UI.drafts["ask-" + where] || "").trim(), file = (where === "today" || where === "find") ? UI.file : null;
+  const text = (UI.drafts["ask-" + where] || "").trim(), file = (where === "today" || where === "find" || where === "import") ? UI.file : null;
   if (!text && !file) return toast("Type or paste something first.");
   if (!file && /^https?:\/\/\S+$/i.test(text)) {
     UI.source = httpsOnly(text); UI.drafts["ask-" + where] = "";
@@ -376,7 +393,7 @@ async function askClaude(where, mode) {
 (b) They ask for a dish or meal idea: {"type":"recipe","made":"build","recipe":${RSHAPE}}. ${BUILD_RULES}
 (c) They ask about a grocery product, paste an ingredient list, or attach a label photo: {"type":"product","product":${PSHAPE}}. ${PRODUCT_RULES}
 (d) Anything else about food, this diet or light exercise: {"type":"answer","text":string} in under 120 words, plain sentences. This is general wellness guidance, not medical advice.`;
-  const prompt = `You are the helper inside a private meal-planning app. You cannot browse the web or open links; say so rather than guess.\n\n${ctx()}\n\n${task}\n\n${file ? "A photo is attached; it is most likely a product label. Read the ingredient list from it.\n\n" : ""}User input:\n"""\n${text || "(see photo)"}\n"""`;
+  const prompt = `You are the helper inside a private meal-planning app. You cannot browse the web or open links; say so rather than guess.\n\n${ctx()}\n\n${task}\n\n${file ? (mode === "import" ? "A photo is attached: a cookbook page, recipe card or screenshot. Read the recipe from it.\n\n" : "A photo is attached: a product label, or a photo or screenshot of a recipe. Read it.\n\n") : ""}User input:\n"""\n${text || "(see photo)"}\n"""`;
   const out = await callClaude(where, mode === "build" ? "Building a recipe" : "Thinking", prompt, file ? { images: file } : undefined);
   if (!out) return;
   const srcDraft = httpsOnly((UI.drafts["src-" + where] || "").trim()), inText = httpsOnly((text.match(/https:\/\/\S+/) || [""])[0]);
@@ -397,7 +414,7 @@ function resultHTML(where) {
   if (r.type === "answer") return `<div class="note pre">${esc(r.text)}</div>`;
   if (r.type === "recipe") { const x = r.recipe; return `<div class="card" style="background:var(--bg)">
     <div class="between"><h3>${esc(x.title)}</h3><span class="pill plain">${x.origin === "built" ? "Built by Claude" : "Imported"}</span></div>
-    <p class="small muted">${[x.servings + " servings", x.timeMinutes && x.timeMinutes + " min", x.cuisine].filter(Boolean).map(esc).join(" · ")}</p>
+    <p class="lbl">${[x.servings + " servings", x.timeMinutes && x.timeMinutes + " m", ...(x.tags || [])].filter(Boolean).map(esc).join(" · ")}</p>
     ${rulesHTML(x)}
     <details><summary class="small"><b>${x.ingredients.length} ingredients and ${x.steps.length} steps</b></summary><ul class="small" style="margin-top:6px">${x.ingredients.map(i => `<li>${esc(i)}</li>`).join("")}</ul><ol class="small" style="margin-top:8px">${x.steps.map(i => `<li>${esc(i)}</li>`).join("")}</ol></details>
     ${x.notes ? `<p class="small">${esc(x.notes)}</p>` : ""}
@@ -417,11 +434,11 @@ function productHTML(p) {
     ${httpsOnly(p.source) ? `<p class="small"><a target="_blank" rel="noopener" href="${esc(p.source)}">Product link</a></p>` : ""}`;
 }
 function askBox(where, placeholder, mode, btn) {
-  const canImg = imgLimits && (where === "today" || where === "find");
+  const canImg = imgLimits && (where === "today" || where === "find" || where === "import");
   return `<textarea id="ask-${where}" data-draft="ask-${where}" placeholder="${esc(placeholder)}" aria-label="Ask">${esc(UI.drafts["ask-" + where] || "")}</textarea>
     ${where === "import" ? `<label class="f">Source link (optional)<input type="url" id="src-${where}" data-draft="src-${where}" placeholder="https://" value="${esc(UI.drafts["src-" + where] || "")}"></label>` : ""}
     <div class="row"><button class="btn pri" data-act="ask" data-where="${where}" data-mode="${mode}" ${sample ? "" : "disabled"}>${esc(btn)}</button>
-    ${canImg ? `<label class="btn" for="photo-${where}">${UI.file ? "Photo added" : "Add label photo"}</label><input type="file" id="photo-${where}" data-photo accept="${esc(imgLimits.mediaTypes.join(","))}" hidden>${UI.file ? `<button class="btn quiet sm" data-act="nophoto">Remove</button>` : ""}` : ""}</div>
+    ${canImg ? `<label class="btn" for="photo-${where}">${UI.file ? "Photo added" : where === "find" ? "Add label photo" : "Add a photo"}</label><input type="file" id="photo-${where}" data-photo accept="${esc(imgLimits.mediaTypes.join(","))}" hidden>${UI.file ? `<button class="btn quiet sm" data-act="nophoto">Remove</button>` : ""}` : ""}</div>
     ${sample ? "" : `<p class="small muted">Asking Claude isn't available in this view. You can still add recipes by hand and check them against the rules.</p>`}
     ${resultHTML(where)}`;
 }
@@ -515,42 +532,89 @@ function viewToday() {
   <section class="card"><h3>Walking and movement today</h3>${activityHTML()}</section>
   <p class="small muted">General wellness guidance, not medical advice. Check with your doctor for specific heart-health targets.</p>`;
 }
+/* ---------- scaling ---------- */
+const UF = { "¼": .25, "½": .5, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": .125 };
+function fmtQty(n) {
+  if (n >= 20) return String(Math.round(n));
+  const w = Math.floor(n + 1e-9), f = n - w, opts = [[0, ""], [.125, "⅛"], [.25, "¼"], [1 / 3, "⅓"], [.5, "½"], [2 / 3, "⅔"], [.75, "¾"], [1, ""]];
+  let best = opts[0]; opts.forEach(o => { if (Math.abs(o[0] - f) < Math.abs(best[0] - f)) best = o; });
+  const whole = best[0] === 1 ? w + 1 : w, out = (whole || !best[1] ? whole : "") + best[1];
+  return out === "0" ? String(Math.round(n * 100) / 100) : out;
+}
+function qval(s) {
+  s = s.trim(); let m;
+  if ((m = /^(\d+)\s*([¼½¾⅓⅔⅛])$/.exec(s))) return +m[1] + UF[m[2]];
+  if (UF[s]) return UF[s];
+  if ((m = /^(\d+)\s+(\d+)\/(\d+)$/.exec(s))) return +m[1] + m[2] / m[3];
+  if ((m = /^(\d+)\/(\d+)$/.exec(s))) return m[1] / m[2];
+  return parseFloat(s);
+}
+const QRE = /^(\s*)(\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/;
+function scaleLine(line, f) {
+  if (f === 1) return line;
+  return line.replace(QRE, (all, sp, q) => { const v = qval(q); return Number.isFinite(v) ? sp + fmtQty(v * f) : all; })
+    .replace(/\((\d+(?:\.\d+)?)(\s?(?:g|kg|ml|l|oz|lb)\b)/gi, (all, n, u) => "(" + fmtQty(n * f) + u);
+}
+const servOf = (id, r) => UI.serv[id] || r.servings || 4;
+const mins = v => v || v === 0 ? `${v}<span class="small"> m</span>` : "–";
+const cookedLine = r => r.cooked ? `Cooked ${r.cooked} time${r.cooked === 1 ? "" : "s"}` : "Not cooked yet";
+
 function recipeForm(r, id) {
   const n = r?.nutrition || {};
   return `<section class="card"><h3>${id ? "Edit recipe" : "Add a recipe by hand"}</h3>
     <label class="f">Title<input type="text" id="rf-title" value="${esc(r?.title || "")}"></label>
     <label class="f">Source link<input type="url" id="rf-source" placeholder="https://" value="${esc(r?.source || "")}"></label>
-    <div class="grid2"><label class="f">Servings<input type="number" id="rf-servings" min="1" value="${esc(r?.servings || 4)}"></label><label class="f">Minutes<input type="number" id="rf-time" min="0" value="${esc(r?.timeMinutes ?? "")}"></label><label class="f">Cuisine<input type="text" id="rf-cuisine" value="${esc(r?.cuisine || "")}"></label></div>
+    <label class="f">Tags, separated by commas<input type="text" id="rf-tags" placeholder="hungarian, one pot, dinner" value="${esc((r?.tags || []).join(", "))}"></label>
+    <div class="grid2"><label class="f">Servings<input type="number" id="rf-servings" min="1" value="${esc(r?.servings || 4)}"></label><label class="f">Prep (min)<input type="number" id="rf-prep" min="0" value="${esc(r?.prepMinutes ?? "")}"></label><label class="f">Cook (min)<input type="number" id="rf-cook" min="0" value="${esc(r?.cookMinutes ?? "")}"></label></div>
     <label class="f">Ingredients, one per line<textarea id="rf-ing" style="min-height:140px">${esc((r?.ingredients || []).join("\n"))}</textarea></label>
-    <label class="f">Steps, one per line<textarea id="rf-steps" style="min-height:120px">${esc((r?.steps || []).join("\n"))}</textarea></label>
+    <label class="f">Instructions, one step per line<textarea id="rf-steps" style="min-height:120px">${esc((r?.steps || []).join("\n"))}</textarea></label>
+    <label class="f">Notes<textarea id="rf-notes">${esc(r?.notes || "")}</textarea></label>
     <h4>Nutrition per serving (leave blank if you don't know it)</h4>
     <div class="grid2">${NUT.map(([f, l, u]) => `<label class="f">${l}${u ? " (" + u + ")" : ""}<input type="number" id="rf-${f}" min="0" step="any" value="${esc(n[f] ?? "")}"></label>`).join("")}</div>
     <div class="row"><button class="btn pri" data-act="saveform" data-id="${esc(id || "")}">Save</button><button class="btn quiet" data-act="recmode" data-mode="">Cancel</button></div></section>`;
 }
+function recipeListHTML() {
+  const q = (UI.drafts.q || "").trim().toLowerCase();
+  const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => a.title.localeCompare(b.title));
+  let list = UI.onlyFits ? all.filter(fitsPhase) : all;
+  if (q) list = list.filter(r => [r.title, r.cuisine, ...(r.tags || []), ...(r.ingredients || [])].join(" \n ").toLowerCase().includes(q));
+  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${cookedLine(r)}</span><span>${pills(r)}</span></button>`).join("")
+    || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : all.length ? "No saved recipes fit this phase without changes." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
+}
 function viewRecipes() {
   if (UI.editId || UI.recMode === "hand") return recipeForm(UI.editId ? S.recipes[UI.editId] : null, UI.editId);
   if (UI.recipeId && S.recipes[UI.recipeId]) return viewRecipe(UI.recipeId);
-  const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => a.title.localeCompare(b.title)), list = UI.onlyFits ? all.filter(fitsPhase) : all;
-  return `${banner()}<div class="between"><h2>Recipes</h2><span class="small muted num">${all.length} saved</span></div>
-  <div class="row"><button class="btn ${UI.recMode === "build" ? "pri" : ""}" data-act="recmode" data-mode="build">Build one</button><button class="btn ${UI.recMode === "import" ? "pri" : ""}" data-act="recmode" data-mode="import">Paste one</button><button class="btn" data-act="recmode" data-mode="hand">Add by hand</button></div>
+  const count = Object.keys(S.recipes).length;
+  return `${banner()}<div class="between"><h2>Cookbook</h2><span class="lbl num">${count} recipe${count === 1 ? "" : "s"}</span></div>
+  <div class="row"><button class="btn ${UI.recMode === "import" ? "pri" : ""}" data-act="recmode" data-mode="import">Add a recipe</button><button class="btn ${UI.recMode === "build" ? "pri" : ""}" data-act="recmode" data-mode="build">Build one</button><button class="btn" data-act="recmode" data-mode="hand">By hand</button></div>
+  ${UI.recMode === "import" ? `<section class="card"><h3>Add a recipe</h3><p class="small muted">Paste the recipe text from a site, a message or your notes${imgLimits ? ", or add a photo of a cookbook page, a recipe card or a screenshot" : ""}. It comes out clean, in the same layout as every other recipe. Links can't be opened from here, so add the link as the source.</p>${askBox("import", "Paste the full recipe text here", "import", "Import recipe")}</section>` : ""}
   ${UI.recMode === "build" ? `<section class="card"><h3>Build a recipe</h3><p class="small muted">Describe what you want. Claude builds it from a vegetable base, a protein, a healthy fat and whole-food flavor builders, with no bouillon.</p>${askBox("build", "A hearty vegetable goulash, savory, no bouillon", "build", "Build recipe")}</section>` : ""}
-  ${UI.recMode === "import" ? `<section class="card"><h3>Paste a recipe</h3><p class="small muted">Copy the recipe text from a site or your notes. Links can't be opened from here, so paste the text and add the link as the source.</p>${askBox("import", "Paste the full recipe text here", "import", "Import recipe")}</section>` : ""}
-  ${all.length ? `<div class="row"><button class="chip" aria-pressed="${!UI.onlyFits}" data-act="fits" data-v="0">All</button><button class="chip" aria-pressed="${UI.onlyFits}" data-act="fits" data-v="1">Fits ${esc(SETNAME[phase()])}</button></div>` : ""}
-  ${list.map(r => `<button class="card rcard" data-act="openrecipe" data-id="${esc(r.id)}"><h3>${esc(r.title)}</h3><span class="small muted">${[r.timeMinutes && r.timeMinutes + " min", r.servings + " servings", r.cuisine, r.nutrition && Math.round(r.nutrition.calories) + " kcal"].filter(Boolean).map(esc).join(" · ")}</span><span>${pills(r)}</span></button>`).join("") || (S.loaded ? `<p class="note">${all.length ? "No saved recipes fit this phase without changes." : "No recipes yet. Build one, paste one, or add one by hand."}</p>` : "")}`;
+  ${count ? `<input type="text" id="q" data-draft="q" value="${esc(UI.drafts.q || "")}" placeholder="Search by name, tag or an ingredient you have" aria-label="Search recipes">
+  <div class="row"><button class="chip" aria-pressed="${!UI.onlyFits}" data-act="fits" data-v="0">All</button><button class="chip" aria-pressed="${UI.onlyFits}" data-act="fits" data-v="1">Fits ${esc(SETNAME[phase()])}</button></div>` : ""}
+  <div id="rlist">${recipeListHTML()}</div>`;
 }
 function viewRecipe(id) {
-  const r = { ...S.recipes[id], id }, src = httpsOnly(r.source), dates = weekDates(UI.week);
+  const r = { ...S.recipes[id], id }, src = httpsOnly(r.source), dates = weekDates(UI.week), serv = servOf(id, r), f = serv / (r.servings || serv);
+  const tk = UI.ticks[id] || { ing: [], step: [] }, left = r.steps.length - tk.step.length;
   let host = ""; try { host = src ? new URL(src).hostname.replace(/^www\./, "") : ""; } catch (e) { }
-  return `<div><button class="btn quiet" data-act="back">← All recipes</button></div>
-  <h2>${esc(r.title)}</h2>
-  <p class="small muted">${[r.timeMinutes && r.timeMinutes + " min", r.servings + " servings", r.cuisine].filter(Boolean).map(esc).join(" · ")}</p>
-  <p class="small">${src ? `Source: <a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude from your description. No outside source." : "No source link saved."}</p>
-  <section class="card"><h3>Does it fit?</h3>${rulesHTML(r)}</section>
+  const tags = r.tags?.length ? r.tags : [r.cuisine].filter(Boolean);
+  return `<div><button class="btn quiet" data-act="back">← Cookbook</button></div>
+  ${tags.length ? `<p class="lbl">${tags.map(esc).join(" · ")}</p>` : ""}
+  <p class="small muted">${cookedLine(r)}${r.lastCooked ? ", last on " + esc(dayNice(r.lastCooked)) : ""}</p>
+  <h2 class="rtitle">${esc(r.title)}</h2>
+  <p class="lbl">Source · ${src ? `<a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude from your description" : "None saved"}</p>
+  <div class="stats"><div><span class="lbl">Prep time</span><b>${mins(r.prepMinutes)}</b></div><div><span class="lbl">Cook time</span><b>${mins(r.cookMinutes)}</b></div><div><span class="lbl">Total time</span><b>${mins(r.timeMinutes)}</b></div></div>
+  ${r.notes ? `<div class="stack"><span class="lbl">Notes</span><p class="read">${esc(r.notes)}</p></div>` : ""}
+  <div class="stack"><span class="lbl">Does it fit?</span>${rulesHTML(r)}</div>
+  <div class="sechead"><h3>Ingredients</h3><span class="stepper"><span class="lbl">Servings</span><button class="btn sm" data-act="serv" data-id="${esc(id)}" data-n="-1" aria-label="Fewer servings" ${serv <= 1 ? "disabled" : ""}>−</button><b>${serv}</b><button class="btn sm" data-act="serv" data-id="${esc(id)}" data-n="1" aria-label="More servings">+</button></span></div>
+  <div>${r.ingredients.map((x, i) => `<button class="tick" aria-pressed="${tk.ing.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="ing" data-i="${i}"><span class="tx">${esc(scaleLine(x, f))}</span></button>`).join("")}</div>
+  ${f !== 1 ? `<p class="small muted">Amounts are scaled from ${r.servings} servings. Amounts written inside the steps are not.</p>` : ""}
+  <div class="sechead"><h3>Instructions</h3></div>
+  <div>${r.steps.map((x, i) => `<button class="tick" aria-pressed="${tk.step.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="step" data-i="${i}"><span><span class="lbl">Step ${i + 1}</span><span class="tx">${esc(x)}</span></span></button>`).join("")}</div>
+  <div class="finish"><span class="lbl">${left > 0 ? `${left} step${left === 1 ? "" : "s"} to finish` : "All steps done"}</span><button class="btn ${left > 0 ? "" : "pri"}" data-act="cooked" data-id="${esc(id)}">Done cooking</button></div>
   <section class="card"><h3>Two plates</h3>${platesHTML(r)}</section>
-  <section class="card"><h3>Ingredients</h3><ul>${r.ingredients.map(i => `<li>${esc(i)}</li>`).join("")}</ul></section>
-  <section class="card"><h3>Steps</h3><ol>${r.steps.map(i => `<li>${esc(i)}</li>`).join("")}</ol>${r.notes ? `<p class="small muted">${esc(r.notes)}</p>` : ""}</section>
   <section class="card"><h3>Add to the plan</h3><div class="grid2"><label class="f">Day<select id="add-day">${dates.map(d => `<option value="${d}" ${d === TODAY() ? "selected" : ""}>${esc(dayName(d))} ${esc(dayNice(d))}</option>`).join("")}</select></label><label class="f">Meal<select id="add-slot">${SLOTS.map(([k, n]) => `<option value="${k}" ${k === "d" ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div><button class="btn pri" data-act="addplan" data-id="${esc(id)}">Add to plan</button></div></section>
-  <div class="row"><button class="btn" data-act="edit" data-id="${esc(id)}">Edit</button><button class="btn danger" data-act="delrecipe" data-id="${esc(id)}">${UI.confirm === id ? "Tap again to delete" : "Delete"}</button></div>`;
+  <div class="row"><button class="btn" data-act="copy" data-id="${esc(id)}">Copy recipe to share</button><button class="btn" data-act="edit" data-id="${esc(id)}">Edit</button><button class="btn danger" data-act="delrecipe" data-id="${esc(id)}">${UI.confirm === id ? "Tap again to delete" : "Delete"}</button></div>`;
 }
 function viewPlan() {
   const w = UI.week, d = S.plans[w] || { slots: {}, tips: [] }, t = TODAY();
@@ -597,7 +661,7 @@ function viewUs() {
   <p class="small muted">Whole Table gives general wellness guidance, not medical advice. Ask your doctor about specific sodium, saturated fat and calorie targets.</p>`;
 }
 const VIEWS = { today: viewToday, recipes: viewRecipes, plan: viewPlan, shop: viewShop, find: viewFind, us: viewUs };
-const TABS = [["today", "Today"], ["recipes", "Recipes"], ["plan", "Plan"], ["shop", "Shop"], ["find", "Find"]];
+const TABS = [["today", "Today"], ["recipes", "Cookbook"], ["plan", "Plan"], ["shop", "Shop"], ["find", "Find"]];
 function render(force) {
   const v = $("#view"), a = document.activeElement;
   if (!force && a && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") { dirty = true; return; }
@@ -643,11 +707,20 @@ const ACT = {
     const lines = id => $("#" + id).value.split("\n").map(s => s.trim()).filter(Boolean), old = el.dataset.id ? S.recipes[el.dataset.id] : null;
     const title = $("#rf-title").value.trim(); if (!title) return toast("Give the recipe a title.");
     const nv = NUT.map(([f]) => num($("#rf-" + f).value)), has = nv.some(v => v != null), nut = {}; NUT.forEach(([f], i) => nut[f] = nv[i] ?? 0);
+    const prep = num($("#rf-prep").value), cook = num($("#rf-cook").value), tags = $("#rf-tags").value.split(",").map(t => t.trim().toLowerCase()).filter(Boolean).slice(0, 5);
     const same = old?.nutrition && has && NUT.every(([f]) => old.nutrition[f] === nut[f]);
-    const r = { ...(old || { origin: "manual", notes: "" }), title, source: httpsOnly($("#rf-source").value.trim()), servings: num($("#rf-servings").value) || 4, timeMinutes: num($("#rf-time").value), cuisine: $("#rf-cuisine").value.trim(), ingredients: lines("rf-ing"), steps: lines("rf-steps"), nutrition: has ? nut : null, nutritionFrom: has ? (same ? old.nutritionFrom : "manual") : null };
+    const r = { ...(old || { origin: "manual", notes: "" }), title, source: httpsOnly($("#rf-source").value.trim()), servings: num($("#rf-servings").value) || 4, prepMinutes: prep, cookMinutes: cook, timeMinutes: prep != null || cook != null ? (prep || 0) + (cook || 0) : old?.timeMinutes ?? null, tags, cuisine: old?.cuisine || tags[0] || "", notes: $("#rf-notes").value.trim(), ingredients: lines("rf-ing"), steps: lines("rf-steps"), nutrition: has ? nut : null, nutritionFrom: has ? (same ? old.nutritionFrom : "manual") : null };
     const id = el.dataset.id || uid(); put("recipes", id, r); UI.editId = null; UI.recMode = null; UI.recipeId = id; toast("Saved.");
   },
   delrecipe: el => { if (UI.confirm !== el.dataset.id) { UI.confirm = el.dataset.id; return; } del("recipes", el.dataset.id); UI.confirm = null; UI.recipeId = null; toast("Recipe deleted."); },
+  serv: el => { const id = el.dataset.id, r = S.recipes[id]; if (r) UI.serv[id] = Math.max(1, servOf(id, r) + +el.dataset.n); },
+  tick: el => { const id = el.dataset.id, t = UI.ticks[id] || (UI.ticks[id] = { ing: [], step: [] }), a = t[el.dataset.kind], i = +el.dataset.i; t[el.dataset.kind] = a.includes(i) ? a.filter(x => x !== i) : a.concat(i); },
+  cooked: el => { const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const n = (r.cooked || 0) + 1; put("recipes", id, { ...r, cooked: n, lastCooked: TODAY() }); delete UI.ticks[id]; toast(`Enjoy. Cooked ${n} time${n === 1 ? "" : "s"}.`); },
+  copy: el => {
+    const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const serv = servOf(id, r), f = serv / (r.servings || serv);
+    const text = [r.title, httpsOnly(r.source) ? "Source: " + r.source : "", `Serves ${serv}` + (r.timeMinutes ? `, ${r.timeMinutes} minutes` : ""), "", "Ingredients", ...r.ingredients.map(x => "- " + scaleLine(x, f)), "", "Instructions", ...r.steps.map((x, i) => `${i + 1}. ${x}`), r.notes ? "\nNotes: " + r.notes : ""].filter((x, i) => x !== "" || i > 2).join("\n");
+    try { navigator.clipboard.writeText(text).then(() => toast("Recipe copied. Paste it into a message."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); }
+  },
   addon: el => { const k = el.dataset.key, cur = UI.addons[k] || []; UI.addons[k] = cur.includes(el.dataset.id) ? cur.filter(x => x !== el.dataset.id) : cur.concat(el.dataset.id); },
   estimate: async el => {
     const id = el.dataset.id, r = S.recipes[id]; if (!r) return;
@@ -672,7 +745,7 @@ const ACT = {
   golong: () => put("household", "settings", { ...settings(), phase: "longterm" })
 };
 document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el) return; const p = ACT[el.dataset.act]?.(el); render(true); if (p && p.then) p.then(() => render(true)); });
-document.addEventListener("input", e => { const k = e.target.dataset?.draft; if (k) UI.drafts[k] = e.target.value; });
+document.addEventListener("input", e => { const k = e.target.dataset?.draft; if (k) UI.drafts[k] = e.target.value; if (k === "q" && $("#rlist")) $("#rlist").innerHTML = recipeListHTML(); });
 document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.bind) { const [coll, id, field] = el.dataset.bind.split("/"), base = coll === "profiles" ? (S.profiles[id] || {}) : coll === "household" ? (S.household[id] || {}) : {}; let v = el.value; if ("num" in el.dataset) v = num(v); else v = String(v).trim(); put(coll, id, { ...base, [field]: v === "" ? null : v }); if (el.tagName === "SELECT") render(true); else dirty = true; }
