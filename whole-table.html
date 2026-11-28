@@ -203,15 +203,16 @@ function ls(k, v) { try { if (v === undefined) return localStorage.getItem("wt-"
 let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
 
 /* ---------- state ---------- */
-const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, loaded: false };
-const UI = { tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, onlyFits: false, drafts: {}, res: {}, serv: {}, ticks: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
-let db = null, sample = null, imgLimits = null, dirty = false, abortCtl = null;
+const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, loaded: false };
+const UI = { me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, onlyFits: false, drafts: {}, res: {}, serv: {}, ticks: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
+let db = null, sample = null, dict = null, imgLimits = null, dirty = false, abortCtl = null;
 
 const PEOPLE = ["chase", "partner"];
 const DEF_PROFILE = { chase: { name: "Chase", walkGoal: 30 }, partner: { name: "Partner", walkGoal: 30 } };
 const GOAL = { chase: "Heart-conscious: lower sodium, less saturated fat, more fiber, healthy fats, plenty of vegetables.", partner: "Calorie-conscious: filling, high-volume, high-protein meals with sensible calories." };
 const prof = k => ({ ...DEF_PROFILE[k], ...(S.profiles[k] || {}) });
 const pname = k => prof(k).name || DEF_PROFILE[k].name;
+const whoName = w => w === "both" ? "Both" : pname(w);
 const settings = () => ({ phase: "whole30", store: "Trader Joe's", ...(S.household.settings || {}) });
 const phase = () => settings().phase === "longterm" ? "longterm" : "whole30";
 const SETNAME = { whole30: "Whole30", longterm: "Long-term", heart: "Heart health" };
@@ -374,12 +375,20 @@ function subscribe() {
   }, e => { if (coll === "recipes") { clearTimeout(slowT); S.loaded = true; UI.slow = true; } render(); });
   ["recipes", "profiles", "household", "plans", "shopping", "products"].forEach(c => sub(c));
   sub("activity", db.collection("activity").where("date", ">=", addDays(TODAY(), -120)));
+  sub("eaten", db.collection("eaten").where("date", ">=", addDays(TODAY(), -14)));
 }
 async function boot() {
   render();
   const c = window.claude;
   if (!c || !c.use) { UI.mode = "local"; S.recipes = clone(LOCAL_SEED); S.loaded = true; render(); return; }
   c.use("sample").then(async s => { sample = s; if (s) { try { imgLimits = (await s.limits()).images || null; } catch (e) { } } render(); });
+  c.use("dictation").then(d => {
+    dict = d; if (!d) return;
+    d.onFinal(({ text }) => { if (!UI.listen) return; const k = "ask-" + UI.listen, cur = UI.drafts[k] || ""; UI.drafts[k] = cur ? cur + text : String(text).trimStart(); const el = $("#" + k); if (el) el.value = UI.drafts[k]; const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = ""; });
+    d.onPartial(({ text }) => { const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = text; });
+    d.onState(({ state, reason }) => { UI.dstate = state; if (state === "idle" && (reason === "not_granted" || reason === "unavailable")) dict = null; render(true); });
+    render();
+  });
   db = await c.use("db");
   if (!db) { UI.mode = "local"; S.recipes = clone(LOCAL_SEED); S.loaded = true; render(); return; }
   UI.mode = "db"; subscribe();
@@ -434,16 +443,26 @@ async function askClaude(where, mode) {
   if (mode === "build") task = `Task: the user describes a dish they want. ${BUILD_RULES}\nReply with only JSON: {"type":"recipe","recipe":${RSHAPE}}`;
   else if (mode === "import") task = `Task: the user pasted a recipe. ${IMPORT_RULES}\nReply with only JSON: {"type":"recipe","recipe":${RSHAPE}}`;
   else if (mode === "product") task = `Task: the user is asking about a grocery product (a pasted ingredient list, a label photo, or a request such as "a Whole30 chicken broth"). ${PRODUCT_RULES}\nReply with only JSON: {"type":"product","product":${PSHAPE}}`;
-  else task = `Task: decide what the user wants and reply with only JSON in ONE of these forms.
+  else if (mode === "tweak") { const cur = S.recipes[UI.recipeId]; if (!cur) return; task = `Task: the household wants changes to a recipe they already saved. Apply exactly what they ask and keep everything else as it is, including the title unless the dish itself changes. Stay within the current diet phase unless they clearly ask otherwise. Never add bouillon. Re-estimate "nutrition" per serving for the changed recipe and set "nutritionFrom":"estimate". In "notes", say in one sentence what you changed.\nSaved recipe: ${JSON.stringify({ title: cur.title, servings: cur.servings, prepMinutes: cur.prepMinutes, cookMinutes: cur.cookMinutes, timeMinutes: cur.timeMinutes, cuisine: cur.cuisine, tags: cur.tags, ingredients: cur.ingredients, steps: cur.steps, nutrition: cur.nutrition })}\nReply with only JSON: {"type":"recipe","recipe":${RSHAPE}}`; }
+  else task = `Task: decide what the user wants and reply with only JSON in ONE of these forms. The input may be dictated speech, so allow for small mishearings.
+(e) They tell you what someone ate or drank: {"type":"ate","entries":[{"who":"chase"|"partner"|"both","meal":"breakfast"|"lunch"|"dinner"|"snack","what":string}]}. The speaker is ${pname(UI.me)} (who = "${UI.me}"); "I" means the speaker, "we" means both; the other person is ${pname(UI.me === "chase" ? "partner" : "chase")}. "chase" is ${pname("chase")} and "partner" is ${pname("partner")}. Keep "what" short and as they said it. If no meal is named, pick the likeliest for the food. Do not add nutrition numbers.
 (a) They pasted a full recipe: {"type":"recipe","made":"import","recipe":${RSHAPE}}. ${IMPORT_RULES}
 (b) They ask for a dish or meal idea: {"type":"recipe","made":"build","recipe":${RSHAPE}}. ${BUILD_RULES}
 (c) They ask about a grocery product, paste an ingredient list, or attach a label photo: {"type":"product","product":${PSHAPE}}. ${PRODUCT_RULES}
 (d) Anything else about food, this diet or light exercise: {"type":"answer","text":string} in under 120 words, plain sentences. This is general wellness guidance, not medical advice.`;
   const prompt = `You are the helper inside a private meal-planning app. You cannot browse the web or open links; say so rather than guess.\n\n${ctx()}\n\n${task}\n\n${file ? (mode === "import" ? "A photo is attached: a cookbook page, recipe card or screenshot. Read the recipe from it.\n\n" : "A photo is attached: a product label, or a photo or screenshot of a recipe. Read it.\n\n") : ""}User input:\n"""\n${text || "(see photo)"}\n"""`;
-  const out = await callClaude(where, mode === "build" ? "Building a recipe" : "Thinking", prompt, file ? { images: file } : undefined);
+  const out = await callClaude(where, mode === "build" ? "Building a recipe" : mode === "tweak" ? "Rewriting the recipe" : "Thinking", prompt, file ? { images: file } : undefined);
   if (!out) return;
   const srcDraft = httpsOnly((UI.drafts["src-" + where] || "").trim()), inText = httpsOnly((text.match(/https:\/\/\S+/) || [""])[0]);
-  if (out.type === "recipe" && out.recipe) {
+  if (out.type === "ate" && Array.isArray(out.entries)) {
+    const list = out.entries.filter(e => e && e.what).map(e => ({ id: uid(), who: ["chase", "partner", "both"].includes(e.who) ? e.who : UI.me, meal: ["breakfast", "lunch", "dinner", "snack"].includes(e.meal) ? e.meal : "snack", what: String(e.what).slice(0, 200) }));
+    if (list.length) { const doc = clone(S.eaten[TODAY()]) || { date: TODAY(), entries: [] }; doc.entries = doc.entries.concat(list); put("eaten", TODAY(), doc); }
+    UI.res[where] = { type: "answer", text: list.length ? "Logged for today: " + list.map(e => `${whoName(e.who)}, ${e.meal}: ${e.what}`).join("; ") + "." : "I couldn't tell what was eaten. Try saying it again." };
+  } else if (out.type === "recipe" && out.recipe && mode === "tweak") {
+    const old = S.recipes[UI.recipeId] || {}, r = normRecipe(out.recipe);
+    Object.assign(r, { origin: old.origin || "built", source: old.source || "", sourceName: old.sourceName || "", cooked: old.cooked || 0, lastCooked: old.lastCooked || null, nutritionFrom: r.nutrition ? "estimate" : null, id: "preview-tweak" });
+    UI.res[where] = { type: "recipe", recipe: r };
+  } else if (out.type === "recipe" && out.recipe) {
     const made = mode === "build" || out.made === "build" ? "built" : "imported", r = normRecipe(out.recipe);
     r.origin = made; r.source = made === "imported" ? (srcDraft || inText || UI.source || "") : ""; r.id = "preview-" + where;
     if (made === "built") r.nutritionFrom = r.nutrition ? "estimate" : null;
@@ -464,7 +483,7 @@ function resultHTML(where) {
     ${rulesHTML(x)}
     <details><summary class="small"><b>${x.ingredients.length} ingredients and ${x.steps.length} steps</b></summary><ul class="small" style="margin-top:6px">${x.ingredients.map(i => `<li>${esc(i)}</li>`).join("")}</ul><ol class="small" style="margin-top:8px">${x.steps.map(i => `<li>${esc(i)}</li>`).join("")}</ol></details>
     ${x.notes ? `<p class="small">${esc(x.notes)}</p>` : ""}
-    <div class="row"><button class="btn pri" data-act="saveres" data-where="${where}">Save recipe</button><button class="btn quiet" data-act="clearres" data-where="${where}">Discard</button></div></div>`; }
+    <div class="row">${where === "tweak" ? `<button class="btn pri" data-act="saveres" data-where="tweak" data-replace="1">Replace this recipe</button><button class="btn" data-act="saveres" data-where="tweak">Save as new</button>` : `<button class="btn pri" data-act="saveres" data-where="${where}">Save recipe</button>`}<button class="btn quiet" data-act="clearres" data-where="${where}">Discard</button></div></div>`; }
   return `<div class="card" style="background:var(--bg)">${productHTML(r.product)}<div class="row"><button class="btn pri" data-act="saveres" data-where="${where}">Save product</button><button class="btn quiet" data-act="clearres" data-where="${where}">Discard</button></div></div>`;
 }
 function productHTML(p) {
@@ -480,12 +499,15 @@ function productHTML(p) {
     ${httpsOnly(p.source) ? `<p class="small"><a target="_blank" rel="noopener" href="${esc(p.source)}">Product link</a></p>` : ""}`;
 }
 function askBox(where, placeholder, mode, btn) {
-  const canImg = imgLimits && (where === "today" || where === "find" || where === "import");
+  const canImg = imgLimits && (where === "today" || where === "find" || where === "import"), listening = UI.listen === where && UI.dstate !== "idle";
   return `<textarea id="ask-${where}" data-draft="ask-${where}" placeholder="${esc(placeholder)}" aria-label="Ask">${esc(UI.drafts["ask-" + where] || "")}</textarea>
     ${where === "import" ? `<label class="f">Source link (optional)<input type="url" id="src-${where}" data-draft="src-${where}" placeholder="https://" value="${esc(UI.drafts["src-" + where] || "")}"></label>` : ""}
+    ${dict && listening ? `<p class="small muted" id="partial-${where}" aria-live="polite"></p>` : ""}
     <div class="row"><button class="btn pri" data-act="ask" data-where="${where}" data-mode="${mode}" ${sample ? "" : "disabled"}>${esc(btn)}</button>
+    ${dict ? `<button class="btn" data-act="mic" data-where="${where}" aria-pressed="${listening}">${listening ? "Stop listening" : "Speak"}</button>` : ""}
     ${canImg ? `<label class="btn" for="photo-${where}">${UI.file ? "Photo added" : where === "find" ? "Add label photo" : "Add a photo"}</label><input type="file" id="photo-${where}" data-photo accept="${esc(imgLimits.mediaTypes.join(","))}" hidden>${UI.file ? `<button class="btn quiet sm" data-act="nophoto">Remove</button>` : ""}` : ""}</div>
     ${sample ? "" : `<p class="small muted">Asking Claude isn't available in this view. You can still add recipes by hand and check them against the rules.</p>`}
+    ${sample && !dict && UI.mode === "db" && (where === "today" || where === "tweak") ? `<p class="small muted">Speaking isn't offered in this browser or app. Tap the microphone key on your keyboard to dictate into the box instead.</p>` : ""}
     ${resultHTML(where)}`;
 }
 
@@ -559,6 +581,8 @@ function phaseChip() {
   return day < 1 ? `Whole30 starts ${dayNice(st.whole30Start)}` : day <= 30 ? `Whole30 · Day ${day} of 30` : "Whole30 · 30 days done";
 }
 function viewToday() {
+  const eatenToday = S.eaten[TODAY()]?.entries || [], MEAL = { b: "breakfast", l: "lunch", d: "dinner", s: "snack" };
+  const ate = k => eatenToday.filter(e => e.meal === MEAL[k]).map(e => `<span class="row" style="gap:6px"><span class="grow">${esc(whoName(e.who))} had ${esc(e.what)}</span><button class="btn quiet sm" data-act="delate" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></span>`).join("");
   const t = TODAY(), st = settings(), w = monday(t), items = S.shopping[w]?.items || [], open = items.filter(i => !i.done);
   const day = st.whole30Start ? Math.round((pd(t) - pd(st.whole30Start)) / 864e5) + 1 : 0;
   return `${banner()}
@@ -568,8 +592,8 @@ function viewToday() {
   <section class="card"><div class="between"><h3>Today's meals</h3><button class="btn quiet sm" data-act="tab" data-tab="plan">Week plan</button></div>
     <div>${SLOTS.map(([k, n]) => { const s = slotOf(t, k), r = s?.rid && S.recipes[s.rid];
       return `<div class="meal"><h4>${n}</h4><div class="stack" style="gap:2px">${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(s.rid)}">${esc(r.title)}</button>` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}`) : `<button class="link muted" style="font-weight:500" data-act="slot" data-key="${t}_${k}">Nothing planned. Add a meal</button>`}
-      ${r ? `<span class="small muted">${[r.nutrition && Math.round(r.nutrition.calories) + " kcal a serving", !fitsPhase(r) && "not " + SETNAME[phase()] + " as written"].filter(Boolean).map(esc).join(" · ")}</span>` : ""}</div></div>`; }).join("")}</div></section>
-  <section class="card"><h3>Quick ask</h3>${askBox("today", "Paste a recipe or an ingredient list, or ask for a food: a hearty vegetable goulash, savory, no bouillon", "auto", "Ask")}</section>
+      ${ate(k)}${r ? `<span class="small muted">${[r.nutrition && Math.round(r.nutrition.calories) + " kcal a serving", !fitsPhase(r) && "not " + SETNAME[phase()] + " as written"].filter(Boolean).map(esc).join(" · ")}</span>` : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal"><h4>Snacks</h4><div class="stack" style="gap:2px">${ate("s")}</div></div>` : ""}</div></section>
+  <section class="card"><h3>Quick ask</h3>${askBox("today", "Say or type what you ate, ask for a food, or paste a recipe or ingredient list", "auto", "Ask")}</section>
   <section class="card"><div class="between"><h3>This week's shopping</h3><button class="btn quiet sm" data-act="tab" data-tab="shop">Open list</button></div>
     ${items.length ? `<p class="small muted num">${open.length} of ${items.length} left to buy</p><ul class="small">${open.slice(0, 6).map(i => `<li>${esc(i.name)}${i.qty ? ` <span class="muted">${esc(i.qty)}</span>` : ""}</li>`).join("")}</ul>${open.length > 6 ? `<p class="small muted">and ${open.length - 6} more</p>` : ""}` : `<p class="muted small">No list yet. Plan a few meals, then build the list from the plan.</p>`}</section>
   <section class="card"><h3>Movement today</h3>${activityHTML()}</section>`;
@@ -655,6 +679,7 @@ function viewRecipe(id) {
   <div>${r.steps.map((x, i) => `<button class="tick step" aria-pressed="${tk.step.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="step" data-i="${i}"><span><span class="lbl">Step ${i + 1}${tk.step.includes(i) ? " · done" : ""}</span><span class="tx">${esc(x)}</span></span></button>`).join("")}</div>
   <div class="finish"><span class="lbl">${left > 0 ? `${left} step${left === 1 ? "" : "s"} to finish` : "All steps done"}</span><button class="btn ${left > 0 ? "" : "pri"}" data-act="cooked" data-id="${esc(id)}">Done cooking</button></div>
   <div>
+  <details class="fold" ${UI.fold === "tweak" ? "open" : ""} data-fold="tweak"><summary>Change this recipe</summary><div class="stack"><p class="small muted">Say or type what you both want from it. You'll see the rewritten recipe before anything is saved.</p>${askBox("tweak", "Less potato, add chicken, make it a bit spicier", "tweak", "Rewrite recipe")}</div></details>
   <details class="fold" ${UI.fold === "diet" ? "open" : ""} data-fold="diet"><summary>Diet check <span class="lbl">${diet.map(e => GLYPH[e.status] + " " + SETNAME[e.set].replace(" health", "")).map(esc).join(" · ")}</span></summary><div>${rulesHTML(r)}</div></details>
   <details class="fold" ${UI.fold === "plates" ? "open" : ""} data-fold="plates"><summary>Two plates</summary><div class="stack">${platesHTML(r)}</div></details>
   <details class="fold" ${UI.fold === "plan" ? "open" : ""} data-fold="plan"><summary>Add to the plan</summary><div class="stack"><div class="grid2"><label class="f">Day<select id="add-day">${dates.map(d => `<option value="${d}" ${d === TODAY() ? "selected" : ""}>${esc(dayName(d))} ${esc(dayNice(d))}</option>`).join("")}</select></label><label class="f">Meal<select id="add-slot">${SLOTS.map(([k, n]) => `<option value="${k}" ${k === "d" ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div><button class="btn pri" data-act="addplan" data-id="${esc(id)}">Add to plan</button></div></div></details>
@@ -694,6 +719,7 @@ function viewFind() {
 function viewUs() {
   const st = settings(), b = (path, v, type, extra) => `<input type="${type || "text"}" id="f-${path.replace(/\//g, "-")}" data-bind="${path}" value="${esc(v ?? "")}" ${extra || ""}>`;
   return `${banner()}<h2>Us</h2>
+  <label class="f">This device is mostly used by<select id="f-me" data-local="me">${PEOPLE.map(k => `<option value="${k}" ${UI.me === k ? "selected" : ""}>${esc(pname(k))}</option>`).join("")}</select><span class="small" style="font-weight:400">When you say "I had eggs", it is logged for this person.</span></label>
   <section class="card"><h3>Diet phase</h3><div class="grid2"><label class="f">Phase<select id="f-phase" data-bind="household/settings/phase"><option value="whole30" ${phase() === "whole30" ? "selected" : ""}>Whole30 (30 days)</option><option value="longterm" ${phase() === "longterm" ? "selected" : ""}>Long-term</option></select></label><label class="f">Whole30 start date${b("household/settings/whole30Start", st.whole30Start, "date")}</label></div>
     <p class="small muted">${phase() === "whole30" ? "No added sugar or sweeteners, grains, legumes, dairy (ghee is fine), alcohol, carrageenan, MSG or sulfites, and no recreated baked goods." : "Vegetarian-leaning Mediterranean, DASH and Blue Zones eating. Beans, lentils and whole grains are in; chicken and beef in modest amounts; fish encouraged."} The heart-health check is always on.</p></section>
   ${PEOPLE.map(k => { const p = prof(k); return `<section class="card"><h3 class="who ${k}">${esc(pname(k))}</h3><p class="small muted">${GOAL[k]}</p>
@@ -735,11 +761,20 @@ const ACT = {
   tab: el => go(el.dataset.tab),
   ask: el => askClaude(el.dataset.where, el.dataset.mode),
   stop: () => abortCtl?.abort(),
+  mic: el => {
+    if (!dict) return; const where = el.dataset.where;
+    if (UI.listen === where && UI.dstate !== "idle") { dict.stop().catch(() => { }); return; }
+    UI.listen = where;
+    dict.start().catch(e => { const c = e?.code; if (c === "not_granted") toast("Microphone access is off for this page. You can still type."); else if (c === "unavailable") toast("Speaking isn't available here. Use the microphone key on your keyboard."); else if (c !== "stopped" && c !== "dismissed") toast("Couldn't start listening. Try again."); });
+  },
+  delate: el => { const doc = clone(S.eaten[TODAY()]); if (!doc) return; doc.entries = doc.entries.filter(e => e.id !== el.dataset.id); put("eaten", TODAY(), doc); },
   nophoto: () => { UI.file = null; },
   clearres: el => { delete UI.res[el.dataset.where]; },
   saveres: el => {
     const w = el.dataset.where, r = UI.res[w]; if (!r) return; const id = uid();
-    if (r.type === "recipe") { const x = { ...r.recipe }; delete x.id; put("recipes", id, x); if (UI.attach) { setSlot(UI.attach.date, UI.attach.k, { rid: id }); UI.attach = null; } delete UI.res[w]; go("recipes"); UI.recMode = null; UI.recipeId = id; toast("Recipe saved."); }
+    if (r.type === "recipe" && el.dataset.replace && S.recipes[UI.recipeId]) { const x = { ...r.recipe }; delete x.id; put("recipes", UI.recipeId, x); delete UI.res[w]; delete UI.ticks[UI.recipeId]; UI.fold = null; toast("Recipe updated."); }
+    else if (r.type === "recipe") { const x = { ...r.recipe }; delete x.id; if (w === "tweak") { x.cooked = 0; x.lastCooked = null; }
+      put("recipes", id, x); if (UI.attach) { setSlot(UI.attach.date, UI.attach.k, { rid: id }); UI.attach = null; } delete UI.res[w]; go("recipes"); UI.recMode = null; UI.recipeId = id; toast("Recipe saved."); }
     else if (r.type === "product") { put("products", id, r.product); delete UI.res[w]; go("find"); toast("Product saved."); }
   },
   recmode: el => { UI.recMode = el.dataset.mode || null; UI.editId = null; },
@@ -793,6 +828,7 @@ document.addEventListener("input", e => { const k = e.target.dataset?.draft; if 
 document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.bind) { const [coll, id, field] = el.dataset.bind.split("/"), base = coll === "profiles" ? (S.profiles[id] || {}) : coll === "household" ? (S.household[id] || {}) : {}; let v = el.value; if ("num" in el.dataset) v = num(v); else v = String(v).trim(); put(coll, id, { ...base, [field]: v === "" ? null : v }); if (el.tagName === "SELECT") render(true); else dirty = true; }
+  else if (el.dataset.local === "me") { UI.me = el.value === "partner" ? "partner" : "chase"; ls("me", UI.me); render(true); }
   else if (el.dataset.item) { const w = UI.week, doc = clone(S.shopping[w]); const it = doc?.items.find(i => i.id === el.dataset.item); if (it) { it.done = el.checked; put("shopping", w, doc); render(true); } }
   else if ("photo" in el.dataset) { const f = el.files?.[0]; if (f && imgLimits && f.size > imgLimits.maxInputBytes) toast("That photo is too large. Try a smaller one."); else UI.file = f || null; render(true); }
   else if (el.id && el.id.startsWith("kind-")) UI.drafts[el.id] = el.value;
