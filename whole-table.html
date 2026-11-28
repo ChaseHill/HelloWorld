@@ -206,8 +206,8 @@ function ls(k, v) { try { if (v === undefined) return localStorage.getItem("wt-"
 let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
 
 /* ---------- state ---------- */
-const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, loaded: false };
-const UI = { me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
+const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, pantry: {}, loaded: false };
+const UI = { shopView: "list", rfiles: [], receipt: null, me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
 let db = null, sample = null, dict = null, imgLimits = null, dirty = false, abortCtl = null;
 
 const PEOPLE = ["chase", "partner"];
@@ -392,7 +392,7 @@ function subscribe() {
     if (coll === "recipes") { S.loaded = true; if (!s.metadata.fromCache) { clearTimeout(slowT); UI.slow = false; } }
     render();
   }, e => { if (coll === "recipes") { clearTimeout(slowT); S.loaded = true; UI.slow = true; } render(); });
-  ["recipes", "profiles", "household", "plans", "shopping", "products"].forEach(c => sub(c));
+  ["recipes", "profiles", "household", "plans", "shopping", "products", "pantry"].forEach(c => sub(c));
   sub("activity", db.collection("activity").where("date", ">=", addDays(TODAY(), -120)));
   sub("eaten", db.collection("eaten").where("date", ">=", addDays(TODAY(), -14)));
 }
@@ -424,7 +424,8 @@ function ctx() {
     `${pname("partner")}: ${GOAL.partner}${t("partner") ? " Targets: " + t("partner") + "." : ""}`,
     st.allergies && "Allergies and hard no's (never include): " + st.allergies,
     st.dislikes && "Dislikes: " + st.dislikes, st.likes && "Likes: " + st.likes, st.cuisines && "Favorite cuisines: " + st.cuisines,
-    st.timeLimit && `Cooking time limit: ${st.timeLimit} minutes.`
+    st.timeLimit && `Cooking time limit: ${st.timeLimit} minutes.`,
+    pantryItems().length && "In their pantry right now: " + pantryItems().slice(0, 80).map(i => i.name).join(", ") + "."
   ].filter(Boolean).join("\n");
 }
 const RSHAPE = '{"title":string,"servings":number,"prepMinutes":number|null,"cookMinutes":number|null,"timeMinutes":number|null (total),"cuisine":string,"tags":[2 to 4 short lowercase tags: cuisine, main ingredient, dish type, meal],"ingredients":[string, one per ingredient with its quantity],"steps":[string],"nutrition":{"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number}|null,"nutritionFrom":"source"|"estimate"|null,"notes":string}';
@@ -540,6 +541,72 @@ function askBox(where, placeholder, mode, btn) {
     ${resultHTML(where)}`;
 }
 
+/* ---------- pantry: what's in the house, filled from receipt photos ---------- */
+const pantryItems = () => S.pantry.main?.items || [];
+const savePantry = items => put("pantry", "main", { items });
+/* Cut a long receipt photo (tall, or a sideways panorama) into overlapping sections so the small print survives resizing. */
+async function receiptTiles(files, maxCount) {
+  const out = [];
+  for (const f of files) {
+    let bmp = null; try { bmp = await createImageBitmap(f); } catch (e) { }
+    if (!bmp) { out.push(f); continue; }
+    const W = bmp.width, H = bmp.height, tall = H >= W, long = Math.max(W, H), short = Math.min(W, H), ratio = long / short;
+    let n = ratio <= 1.7 ? 1 : Math.min(8, Math.ceil(ratio / 1.3)); if (n > maxCount && n <= maxCount * 1.5) n = maxCount;
+    const step = long / n, over = n > 1 ? step * 0.12 : 0;
+    for (let i = 0; i < n; i++) {
+      const a = Math.max(0, i * step - over), b = Math.min(long, (i + 1) * step + over), len = b - a, scale = Math.min(1, 1600 / Math.max(len, short));
+      const c = document.createElement("canvas"); c.width = Math.round((tall ? W : len) * scale); c.height = Math.round((tall ? len : H) * scale);
+      c.getContext("2d").drawImage(bmp, tall ? 0 : a, tall ? a : 0, tall ? W : len, tall ? len : H, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.86)); if (blob) out.push(blob);
+    }
+    bmp.close && bmp.close();
+  }
+  const groups = []; for (let i = 0; i < out.length; i += maxCount) groups.push(out.slice(i, i + maxCount));
+  return groups.slice(0, 4);
+}
+async function readReceipt() {
+  if (!UI.rfiles.length) return;
+  if (!sample || !imgLimits) return toast("Reading photos isn't available in this view. Add items by hand below.");
+  let groups; try { groups = await receiptTiles(UI.rfiles, imgLimits.maxCount || 1); } catch (e) { groups = [UI.rfiles.slice(0, imgLimits.maxCount || 1)]; }
+  const prev = UI.receipt, all = prev ? prev.items.slice() : []; let store = prev ? prev.store : null, date = prev ? prev.date : null; const before = all.length;
+  for (let g = 0; g < groups.length; g++) {
+    const prompt = `The attached image${groups[g].length > 1 ? "s are sections of one grocery receipt, top to bottom, with a little overlap between neighbors. Do not list an item twice because it shows in an overlap" : " is a grocery receipt"}${groups.length > 1 ? ` (part ${g + 1} of ${groups.length} of the same receipt)` : ""}. List every food, drink and household grocery item that was bought. Receipts abbreviate: write each name out in plain words when you are confident (ORG BNLS CHKN BRST becomes "Organic boneless chicken breast"). If you cannot tell what a line is, still include it with "unsure": true and your best reading. Skip totals, tax, discounts, coupons, bag fees, deposits and payment lines. Never invent an item that is not printed.\nSections allowed: ${SECTIONS.join(", ")}.\nReply with only JSON: {"store":string|null,"date":"YYYY-MM-DD"|null,"items":[{"name":string,"qty":string (count, weight or size as printed, or ""),"section":string,"unsure":boolean,"raw":string (the line as printed)}]}`;
+    const out = await callClaude("receipt", groups.length > 1 ? `Reading the receipt, part ${g + 1} of ${groups.length}` : "Reading the receipt", prompt, { images: groups[g] });
+    if (!out || !Array.isArray(out.items)) { if (!all.length) return; break; }
+    store = store || (out.store ? String(out.store).slice(0, 60) : null); date = date || (/^\d{4}-\d\d-\d\d$/.test(out.date) ? out.date : null);
+    out.items.forEach(x => { if (!x || !x.name) return; const name = String(x.name).slice(0, 80), raw = String(x.raw || "").slice(0, 80); if (all.some(y => y.raw && y.raw === raw)) return; all.push({ id: uid(), name, qty: String(x.qty || "").slice(0, 30), section: SECTIONS.includes(x.section) ? x.section : guessSection(name), unsure: !!x.unsure, raw, keep: !x.unsure }); });
+  }
+  UI.receipt = { store, date, items: all }; UI.rfiles = [];
+  if (all.length === before) toast(prev ? "Nothing new was found in that photo." : "No items could be read. Try again in good light with the receipt flat and filling the frame.");
+}
+function addReceiptToPantry() {
+  const r = UI.receipt; if (!r) return; const keep = r.items.filter(i => i.keep); if (!keep.length) return toast("Tick at least one item to add.");
+  const cur = clone(pantryItems()) || [], when = r.date || TODAY();
+  keep.forEach(i => { const j = cur.findIndex(x => x.name.toLowerCase() === i.name.toLowerCase()), item = { id: uid(), name: i.name, qty: i.qty, section: i.section, added: when }; if (j >= 0) cur[j] = { ...item, id: cur[j].id }; else cur.push(item); });
+  savePantry(cur);
+  const w = monday(TODAY()), doc = clone(S.shopping[w]); let ticked = 0;
+  if (doc) { const words = keep.map(i => i.name.toLowerCase()); doc.items.forEach(it => { if (it.done) return; const n = it.name.toLowerCase().replace(/\(.*?\)/g, "").trim(), key = n.split(/[ ,]+/).filter(x => x.length > 3).pop() || n; if (words.some(x => x.includes(n) || n.includes(x) || (key.length > 3 && x.includes(key)))) { it.done = true; ticked++; } }); if (ticked) put("shopping", w, doc); }
+  UI.receipt = null; toast(`Added ${keep.length} item${keep.length === 1 ? "" : "s"} to the pantry${ticked ? ` and ticked ${ticked} off this week's list` : ""}.`);
+}
+const receiptButtons = more => { const ok = sample && imgLimits, acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*");
+  return `<div class="row"><label class="btn ${more ? "" : "pri"}" for="rcam" ${ok ? "" : 'aria-disabled="true" style="opacity:.5;pointer-events:none"'}>${more ? "Add another photo" : "Take a photo"}</label><input type="file" id="rcam" data-rphoto accept="${acc}" capture="environment" hidden>
+    <label class="btn" for="rphoto" ${ok ? "" : 'aria-disabled="true" style="opacity:.5;pointer-events:none"'}>${more ? "Add from library" : "Choose from library"}</label><input type="file" id="rphoto" data-rphoto accept="${acc}" multiple hidden></div>`; };
+function viewPantry() {
+  const items = pantryItems(), r = UI.receipt;
+  return `<section class="card"><h3>${r ? "Check the receipt" : "Scan a receipt"}</h3>
+    ${r ? "" : `<p class="small muted">Take a photo and it's read straight away. For a long receipt, take it in two or three overlapping photos, or pick a panorama from your library. Flat, well lit and filling the frame reads best.</p>`}
+    ${receiptButtons(!!r)}
+    ${sample && imgLimits ? "" : `<p class="small muted">Reading photos isn't available in this view. You can still add items by hand below.</p>`}
+    ${resultHTML("receipt")}
+    ${r && r.items.length ? `<div class="stack"><span class="lbl">${esc([r.store, r.date && dayNice(r.date)].filter(Boolean).join(" · ") || "Receipt")} · ${r.items.filter(i => i.keep).length} of ${r.items.length} ticked</span>
+      <div>${r.items.map(i => `<div class="item"><input type="checkbox" id="rc-${esc(i.id)}" data-ritem="${esc(i.id)}" ${i.keep ? "checked" : ""} aria-label="${esc(i.name)}"><label for="rc-${esc(i.id)}">${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}${i.unsure ? `<br><span class="muted small">Not sure. Printed as: ${esc(i.raw || "unreadable")}</span>` : ""}</label><span class="lbl">${esc(i.section)}</span></div>`).join("")}</div>
+      <div class="row"><button class="btn pri" data-act="addreceipt">Add ${r.items.filter(i => i.keep).length} to the pantry</button><button class="btn quiet sm" data-act="dropreceipt">Discard</button></div></div>` : ""}</section>
+  ${SECTIONS.map(sec => { const list = items.filter(i => i.section === sec).sort((a, b) => a.name.localeCompare(b.name)); return list.length ? `<section class="card"><h4>${esc(sec)}</h4><div>${list.map(i => `<div class="item" style="grid-template-columns:1fr auto"><span>${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}<br><span class="muted small">${i.added ? "since " + esc(dayNice(i.added)) : ""}</span></span><button class="btn quiet sm" data-act="usedup" data-id="${esc(i.id)}" aria-label="Used up ${esc(i.name)}">Used up</button></div>`).join("")}</div></section>` : ""; }).join("")}
+  ${items.length ? "" : `<p class="note">The pantry is empty. Read a receipt or add things by hand.</p>`}
+  <section class="card"><h3>Add by hand</h3><div class="row"><input type="text" id="new-pantry" class="grow" data-draft="new-pantry" value="${esc(UI.drafts["new-pantry"] || "")}" placeholder="Olive oil" aria-label="Pantry item" style="flex:1;width:auto"><button class="btn" data-act="addpantry">Add</button></div></section>
+  <p class="small muted">${items.length} item${items.length === 1 ? "" : "s"}. The planner and the shopping list both look at what's here. Tap "Used up" when something runs out.</p>`;
+}
+
 /* ---------- plan and shopping ---------- */
 const planDoc = w => clone(S.plans[w]) || { slots: {}, tips: [] };
 const slotOf = (date, k) => (S.plans[monday(date)]?.slots || {})[date + "_" + k] || null;
@@ -567,7 +634,7 @@ async function buildShopping() {
   const old = (S.shopping[w]?.items || []).filter(i => i.manual);
   let items = null;
   if (sample) {
-    const prompt = `Merge these recipe ingredient lists into one grocery list for a two-person household. Each recipe block appears once per time it is cooked this week. Combine duplicates and add up quantities; convert to amounts you would actually buy. Skip water. Sections allowed: ${SECTIONS.join(", ")}. "estCost" is a rough typical US grocery price in USD for that quantity, or null if unsure; it will be shown as a rough estimate.\nReply with only a JSON array of {"item":string,"qty":string,"section":string,"estCost":number|null}.\n\n` + withR.map(r => `Recipe: ${r.title} (serves ${r.servings})\n${r.ingredients.filter(l => !isHead(l)).join("\n")}`).join("\n\n");
+    const prompt = `Merge these recipe ingredient lists into one grocery list for a two-person household. Each recipe block appears once per time it is cooked this week. Combine duplicates and add up quantities; convert to amounts you would actually buy. Skip water.${pantryItems().length ? " They already have these at home: " + pantryItems().slice(0, 80).map(i => i.name + (i.qty ? " (" + i.qty + ")" : "")).join("; ") + ". Leave an item off the list when what they have clearly covers it; keep it when you are not sure." : ""} Sections allowed: ${SECTIONS.join(", ")}. "estCost" is a rough typical US grocery price in USD for that quantity, or null if unsure; it will be shown as a rough estimate.\nReply with only a JSON array of {"item":string,"qty":string,"section":string,"estCost":number|null}.\n\n` + withR.map(r => `Recipe: ${r.title} (serves ${r.servings})\n${r.ingredients.filter(l => !isHead(l)).join("\n")}`).join("\n\n");
     const out = await callClaude("shop", "Merging the list", prompt);
     if (Array.isArray(out)) items = out.filter(x => x && x.item).map(x => ({ id: uid(), name: String(x.item), qty: String(x.qty || ""), section: SECTIONS.includes(x.section) ? x.section : "Other", est: num(x.estCost), done: false }));
   }
@@ -584,7 +651,7 @@ function tasteNotes() {
 async function fillPlan() {
   const w = UI.week, d = planDoc(w), dates = weekDates(w), taste = tasteNotes();
   const taken = dates.flatMap(dt => SLOTS.filter(([k]) => d.slots[dt + "_" + k]).map(([k, n]) => `${dt} ${n}: ${slotTitle(d.slots[dt + "_" + k])}`));
-  const prompt = `Plan meals for the week of ${dates[0]} to ${dates[6]} for this household.\n\n${ctx()}\n\nFirst, study their cookbook below and work out what they enjoy: flavors, ingredients, cuisines, textures, how much effort they put in, and the kinds of dishes they keep. Recipes marked "liked" or cooked more often count most. Then plan a week they would actually look forward to, built on those tastes. A new idea should echo something specific they like (for example the garlicky tomato sauce from one recipe, or the lemon and white beans from another) while still fitting the house rules.\n\nRules: every meal must comply with the house rules above. Rotate proteins, cuisines and vegetables. Never repeat a dinner within the week. Some lunches should be leftovers of the previous night's dinner, titled "Leftover <dinner>". Keep breakfasts simple. Use a saved recipe (its id in "recipeId") when it suits that meal and either fits the rules or is marked as their exception; do not schedule desserts, baked sweets or bread as a meal, though you may learn their tastes from them. Otherwise give a new idea with "recipeId":null. Include 2 or 3 short batch-cooking tips in "tips", such as a weekend homemade stock.\n\nTheir cookbook: ${JSON.stringify(taste.recs)}\n${taste.eaten.length ? "Things they logged eating recently: " + taste.eaten.join("; ") + "\n" : ""}Already planned (leave these out of your reply): ${taken.length ? taken.join("; ") : "nothing"}\n\nReply with only JSON: {"taste":string,"days":[{"date":"YYYY-MM-DD","breakfast":{"recipeId":string|null,"title":string,"idea":string,"because":string},"lunch":{...},"dinner":{...}}],"tips":[string]}. "taste" is one or two plain sentences on what you learned they like, naming recipes. "idea" is one short line describing the dish. "because" is a few words tying a new idea to their taste, such as "like your tomato soup", or "" for a saved recipe or a leftover.`;
+  const prompt = `Plan meals for the week of ${dates[0]} to ${dates[6]} for this household.\n\n${ctx()}\n\nFirst, study their cookbook below and work out what they enjoy: flavors, ingredients, cuisines, textures, how much effort they put in, and the kinds of dishes they keep. Recipes marked "liked" or cooked more often count most. Then plan a week they would actually look forward to, built on those tastes. A new idea should echo something specific they like (for example the garlicky tomato sauce from one recipe, or the lemon and white beans from another) while still fitting the house rules.\n\nRules: every meal must comply with the house rules above. Where it suits, use up what is already in their pantry. Rotate proteins, cuisines and vegetables. Never repeat a dinner within the week. Some lunches should be leftovers of the previous night's dinner, titled "Leftover <dinner>". Keep breakfasts simple. Use a saved recipe (its id in "recipeId") when it suits that meal and either fits the rules or is marked as their exception; do not schedule desserts, baked sweets or bread as a meal, though you may learn their tastes from them. Otherwise give a new idea with "recipeId":null. Include 2 or 3 short batch-cooking tips in "tips", such as a weekend homemade stock.\n\nTheir cookbook: ${JSON.stringify(taste.recs)}\n${taste.eaten.length ? "Things they logged eating recently: " + taste.eaten.join("; ") + "\n" : ""}Already planned (leave these out of your reply): ${taken.length ? taken.join("; ") : "nothing"}\n\nReply with only JSON: {"taste":string,"days":[{"date":"YYYY-MM-DD","breakfast":{"recipeId":string|null,"title":string,"idea":string,"because":string},"lunch":{...},"dinner":{...}}],"tips":[string]}. "taste" is one or two plain sentences on what you learned they like, naming recipes. "idea" is one short line describing the dish. "because" is a few words tying a new idea to their taste, such as "like your tomato soup", or "" for a saved recipe or a leftover.`;
   const out = await callClaude("plan", "Reading your cookbook and planning the week", prompt);
   if (!out || !Array.isArray(out.days)) return;
   const map = { b: "breakfast", l: "lunch", d: "dinner" };
@@ -676,6 +743,7 @@ function viewToday() {
   <section class="card"><h3>Today so far</h3>${trackHTML()}</section>
   <section class="card"><h3>Quick ask</h3>${askBox("today", "Say or type what you ate, ask for a food, or paste a recipe or ingredient list", "auto", "Ask")}</section>
   <section class="card"><div class="between"><h3>This week's shopping</h3><button class="btn quiet sm" data-act="tab" data-tab="shop">Open list</button></div>
+    ${sample && imgLimits ? `<div class="row"><label class="btn" for="rcam">Scan a receipt</label><input type="file" id="rcam" data-rphoto accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden><span class="small muted">${pantryItems().length} in the pantry</span></div>` : ""}
     ${items.length ? `<p class="small muted num">${open.length} of ${items.length} left to buy</p><ul class="small">${open.slice(0, 6).map(i => `<li>${esc(i.name)}${i.qty ? ` <span class="muted">${esc(i.qty)}</span>` : ""}</li>`).join("")}</ul>${open.length > 6 ? `<p class="small muted">and ${open.length - 6} more</p>` : ""}` : `<p class="muted small">No list yet. Plan a few meals, then build the list from the plan.</p>`}</section>
   <section class="card"><h3>Movement today</h3>${activityHTML()}</section>`;
 }
@@ -789,7 +857,10 @@ function viewPlan() {
 }
 function viewShop() {
   const w = UI.week, doc = S.shopping[w], items = doc?.items || [], st = settings(), total = items.reduce((a, i) => a + (i.est || 0), 0), priced = items.filter(i => i.est != null).length;
-  return `${banner()}<div class="between"><h2>Shopping</h2><span class="small muted">Week of ${esc(dayNice(w))}</span></div>
+  const head = `${banner()}<div class="between"><h2>${UI.shopView === "pantry" ? "Pantry" : "Shopping"}</h2><span class="small muted">${UI.shopView === "pantry" ? "" : "Week of " + esc(dayNice(w))}</span></div>
+  <div class="row">${[["list", "Shopping list"], ["pantry", "Pantry"]].map(([v, n]) => `<button class="chip" aria-pressed="${UI.shopView === v}" data-act="shopview" data-v="${v}">${n}</button>`).join("")}</div>`;
+  if (UI.shopView === "pantry") return head + viewPantry();
+  return `${head}
   <div class="row"><button class="btn pri" data-act="buildshop">${items.length ? "Rebuild from the plan" : "Build from the plan"}</button>${items.length ? `<button class="btn" data-act="copyshop">Copy list</button>` : ""}${items.some(i => i.done) ? `<button class="btn" data-act="cleardone">Remove ticked</button>` : ""}<label class="f" style="flex-direction:row;align-items:center;gap:6px">Store<select id="f-store" data-bind="household/settings/store" style="width:auto">${Object.keys(STORES).map(s => `<option ${st.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div>
   ${resultHTML("shop")}
   ${items.length ? `<p class="small num">${priced ? `Rough total: about $${total.toFixed(0)}${st.budget ? ` of your $${esc(st.budget)} weekly budget` : ""}${priced < items.length ? ` (${items.length - priced} items unpriced)` : ""}.` : "No cost estimates on this list."}</p>` : ""}
@@ -938,6 +1009,11 @@ const ACT = {
   slotclear: () => { const [d, k] = UI.slot.split("_"); setSlot(d, k, null); $("#dlg").close(); },
   slotopen: () => { const [d, k] = UI.slot.split("_"), s = slotOf(d, k); $("#dlg").close(); go("recipes"); UI.recipeId = s.rid; },
   slotbuild: () => { const [d, k] = UI.slot.split("_"), s = slotOf(d, k); $("#dlg").close(); go("recipes"); UI.recMode = "build"; UI.attach = { date: d, k }; UI.drafts["ask-build"] = s.title + (s.idea ? ". " + s.idea : ""); askClaude("build", "build"); },
+  shopview: el => { UI.shopView = el.dataset.v; },
+  addreceipt: () => addReceiptToPantry(),
+  dropreceipt: () => { UI.receipt = null; },
+  usedup: el => savePantry(pantryItems().filter(i => i.id !== el.dataset.id)),
+  addpantry: () => { const name = (UI.drafts["new-pantry"] || "").trim(); if (!name) return; savePantry((clone(pantryItems()) || []).concat({ id: uid(), name: name.slice(0, 80), qty: "", section: guessSection(name), added: TODAY() })); UI.drafts["new-pantry"] = ""; },
   buildshop: () => buildShopping(),
   copyshop: () => { const items = (S.shopping[UI.week]?.items || []).filter(i => !i.done), text = SECTIONS.map(sec => { const l = items.filter(i => i.section === sec); return l.length ? sec + "\n" + l.map(i => "- " + i.name + (i.qty ? " (" + i.qty + ")" : "")).join("\n") : ""; }).filter(Boolean).join("\n\n");
     try { navigator.clipboard.writeText(text).then(() => toast("List copied. Paste it into Notes or a message."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); } },
@@ -973,6 +1049,8 @@ document.addEventListener("change", e => {
   if (el.dataset.bind) { const [coll, id, field] = el.dataset.bind.split("/"), base = coll === "profiles" ? (S.profiles[id] || {}) : coll === "household" ? (S.household[id] || {}) : {}; let v = el.value; if ("num" in el.dataset) v = num(v); else v = String(v).trim(); put(coll, id, { ...base, [field]: v === "" ? null : v }); if (el.tagName === "SELECT") render(true); else dirty = true; }
   else if (el.dataset.allow) { const st = S.household.settings || {}, a = { ...(st.allow || {}) }; ALLOWS.forEach(([k]) => { if (!(k in a)) a[k] = allow(k); }); a[el.dataset.allow] = el.checked; put("household", "settings", { ...st, allow: a }); render(true); }
   else if (el.dataset.local === "me") { UI.me = el.value === "partner" ? "partner" : "chase"; ls("me", UI.me); render(true); }
+  else if ("rphoto" in el.dataset) { const fs = [...(el.files || [])].slice(0, 8); if (!fs.length) return; UI.rfiles = fs; if (UI.tab !== "shop") go("shop"); UI.shopView = "pantry"; render(true); readReceipt().then(() => render(true)); }
+  else if (el.dataset.ritem) { const it = UI.receipt?.items.find(i => i.id === el.dataset.ritem); if (it) { it.keep = el.checked; render(true); } }
   else if (el.dataset.item) { const w = UI.week, doc = clone(S.shopping[w]); const it = doc?.items.find(i => i.id === el.dataset.item); if (it) { it.done = el.checked; put("shopping", w, doc); render(true); } }
   else if ("photo" in el.dataset) { const f = el.files?.[0]; if (f && imgLimits && f.size > imgLimits.maxInputBytes) toast("That photo is too large. Try a smaller one."); else UI.file = f || null; render(true); }
   else if (el.id && (el.id.startsWith("kind-") || el.id.startsWith("af-"))) UI.drafts[el.id] = el.value;
