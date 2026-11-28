@@ -170,6 +170,7 @@ nav.tabs button { font-weight: 500 }
 nav.tabs button[aria-current=page] { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px }
 dialog { background: var(--bg); border-bottom-width: 3px }
 .topbar { display: flex; justify-content: space-between; gap: 8px }
+.subhead { padding: 16px 0 6px; color: var(--ink) }
 .swapnote { font-size: .86rem; color: var(--muted); padding: 0 0 6px 34px; margin: 0 }
 .tick.step + .swapnote, li .swapnote { padding-left: 0 }
 </style>
@@ -266,6 +267,8 @@ const RE_PROCMEAT = /\b(bacon|sausages?|salami|pepperoni|hot dogs?|ham|prosciutt
 /* Each rule: what breaks it, a two-or-three-word reason, and the easiest swap. `on` names the switch that allows it. */
 const HOUSE = [
   { re: /\b(sugar|syrup|agave|molasses|stevia|monk ?fruit|erythritol|xylitol|dextrose|maltodextrin|sucralose|aspartame|cane juice|sweetener|splenda)\b/, pre: c => c.replace(/maple syrup/g, " "), why: "added sugar", swap: "leave it out, or sweeten with dates or fruit" },
+  { re: /\b(cake mix|brownie mix|chocolate chips?|butterscotch chips?|toffee|caramel|candy|candies|marshmallows?|sprinkles|frosting|jam|jelly|preserves|chocolate)\b/, why: "sweets", swap: m => /mix|toffee|caramel|cand|marshmallow|sprinkles|frosting/.test(m) ? "no easy whole-food swap; keep this as a treat" : /jam|jelly|preserves/.test(m) ? "mashed berries or a no-sugar fruit spread" : "unsweetened chocolate or cacao nibs" },
+  { re: /\b(cooking oil|vegetable oil|canola oil|neutral oil|corn oil|soybean oil)\b/, why: "refined oil", swap: "olive or avocado oil" },
   { re: /\b(honey|maple syrup)\b/, on: "honey", why: "added sweetener", swap: "dates or fruit, or leave it out" },
   { re: RE_PROCMEAT, why: "processed meat", swap: "fresh chicken, fish, or mushrooms with smoked paprika" },
   { re: /\b(bouillon|stock cubes?|seasoning (?:packet|mix)|margarine|shortening|cooking spray|processed cheese|ketchup)\b/, why: "ultra-processed", swap: m => /spray|margarine|shortening/.test(m) ? "olive oil" : /ketchup/.test(m) ? "tomato paste with a splash of vinegar" : "homemade stock, tomato paste, herbs and spices" },
@@ -297,13 +300,14 @@ function lineNote(line, breadOk) {
 function house(r, product) {
   const ing = {}, step = {}, list = [], breadOk = allow("sprouted") && /ezekiel|sprouted/i.test((r.ingredients || []).join(" "));
   if (!r.asIs) {
-    (r.ingredients || []).forEach((l, i) => { const n = lineNote(l); if (n) { ing[i] = n; list.push({ text: String(l), ...n }); } });
-    if (!product) (r.steps || []).forEach((l, i) => { if (!/\b(serve|serving|top with|garnish)\b/i.test(l)) return; const n = lineNote(l, breadOk); if (n) { step[i] = n; list.push({ text: String(l).length > 70 ? String(l).slice(0, 68) + "…" : String(l), ...n }); } });
+    (r.ingredients || []).forEach((l, i) => { if (isHead(l)) return; const n = lineNote(l); if (n) { ing[i] = n; list.push({ text: String(l), ...n }); } });
+    if (!product) (r.steps || []).forEach((l, i) => { if (isHead(l) || !/\b(serve|serving|top with|garnish)\b/i.test(l)) return; const n = lineNote(l, breadOk); if (n) { step[i] = n; list.push({ text: String(l).length > 70 ? String(l).slice(0, 68) + "…" : String(l), ...n }); } });
   }
   const nut = [], n = r.nutrition;
   if (n && !r.asIs && !product) { if (n.sodium > 600) nut.push(`${Math.round(n.sodium)} mg sodium a serving is over the 600 mg DASH limit for a meal`); if (n.satFat >= 5) nut.push(`${n.satFat} g saturated fat a serving is over the 5 g limit`); }
   return { ing, step, list, nut, n: list.length };
 }
+const isHead = l => /^##\s/.test(String(l)), headText = l => String(l).replace(/^##\s*/, "");
 const fits = r => house(r).n === 0;
 const fitOf = r => r && r.fit ? { ...r, ingredients: r.fit.ingredients, steps: r.fit.steps, nutrition: r.fit.nutrition || null, nutritionFrom: r.fit.nutrition ? "estimate" : null, asIs: false } : r;
 const fitLine = (r, product) => { const h = house(r, product); return r.asIs ? "Whole30* · our exception" : h.n ? `Whole30* · ${h.n} ${product ? "ingredient" : "swap"}${h.n === 1 ? "" : "s"} ${product ? (h.n === 1 ? "doesn't" : "don't") + " fit" : "to fit"}` : "Whole30* · fits"; };
@@ -470,9 +474,9 @@ function resultHTML(where) {
     <div class="between"><h3>${esc(x.title)}</h3><span class="pill plain">${x.origin === "built" ? "Built by Claude" : "Imported"}</span></div>
     <p class="lbl">${[x.servings + " servings", x.timeMinutes && x.timeMinutes + " m", ...(x.tags || [])].filter(Boolean).map(esc).join(" · ")}</p>
     <p class="lbl">${esc(fitLine(x))}</p>
-    <div>${x.ingredients.map((l, i) => `<p>${esc(l)}</p>${swapNote(h.ing[i])}`).join("")}</div>
+    <div>${x.ingredients.map((l, i) => isHead(l) ? `<h4 class="subhead">${esc(headText(l))}</h4>` : `<p>${esc(l)}</p>${swapNote(h.ing[i])}`).join("")}</div>
     ${h.nut.map(t => `<p class="swapnote">↳ ${esc(t)}.</p>`).join("")}
-    <details><summary class="small"><b>${x.steps.length} steps</b></summary><ol class="small" style="margin-top:8px">${x.steps.map((l, i) => `<li>${esc(l)}${swapNote(h.step[i])}</li>`).join("")}</ol></details>
+    <details><summary class="small"><b>${x.steps.filter(l => !isHead(l)).length} steps</b></summary><ol class="small" style="margin-top:8px">${x.steps.map((l, i) => isHead(l) ? `<h4 class="subhead" style="margin-left:-1.25em">${esc(headText(l))}</h4>` : `<li>${esc(l)}${swapNote(h.step[i])}</li>`).join("")}</ol></details>
     ${x.notes ? `<p class="small">${esc(x.notes)}</p>` : ""}
     <div class="row">${where === "tweak" ? `<button class="btn pri" data-act="saveres" data-where="tweak" data-replace="1">Replace this recipe</button><button class="btn" data-act="saveres" data-where="tweak">Save as new</button>` : blocked ? `<button class="btn pri" data-act="fixbuild" data-where="${where}">Fix and rebuild</button>` : `<button class="btn pri" data-act="saveres" data-where="${where}">Save recipe</button>`}<button class="btn quiet" data-act="clearres" data-where="${where}">Discard</button></div>
     ${blocked ? `<p class="small">This build doesn't fit our rules yet, so it can't be saved. The notes above say why.</p>` : ""}</div>`; }
@@ -530,11 +534,11 @@ async function buildShopping() {
   const old = (S.shopping[w]?.items || []).filter(i => i.manual);
   let items = null;
   if (sample) {
-    const prompt = `Merge these recipe ingredient lists into one grocery list for a two-person household. Each recipe block appears once per time it is cooked this week. Combine duplicates and add up quantities; convert to amounts you would actually buy. Skip water. Sections allowed: ${SECTIONS.join(", ")}. "estCost" is a rough typical US grocery price in USD for that quantity, or null if unsure; it will be shown as a rough estimate.\nReply with only a JSON array of {"item":string,"qty":string,"section":string,"estCost":number|null}.\n\n` + withR.map(r => `Recipe: ${r.title} (serves ${r.servings})\n${r.ingredients.join("\n")}`).join("\n\n");
+    const prompt = `Merge these recipe ingredient lists into one grocery list for a two-person household. Each recipe block appears once per time it is cooked this week. Combine duplicates and add up quantities; convert to amounts you would actually buy. Skip water. Sections allowed: ${SECTIONS.join(", ")}. "estCost" is a rough typical US grocery price in USD for that quantity, or null if unsure; it will be shown as a rough estimate.\nReply with only a JSON array of {"item":string,"qty":string,"section":string,"estCost":number|null}.\n\n` + withR.map(r => `Recipe: ${r.title} (serves ${r.servings})\n${r.ingredients.filter(l => !isHead(l)).join("\n")}`).join("\n\n");
     const out = await callClaude("shop", "Merging the list", prompt);
     if (Array.isArray(out)) items = out.filter(x => x && x.item).map(x => ({ id: uid(), name: String(x.item), qty: String(x.qty || ""), section: SECTIONS.includes(x.section) ? x.section : "Other", est: num(x.estCost), done: false }));
   }
-  if (!items) { const seen = {}; withR.forEach(r => r.ingredients.forEach(l => { const key = l.toLowerCase(); if (seen[key]) seen[key].n++; else seen[key] = { l, n: 1 }; })); items = Object.values(seen).map(x => ({ id: uid(), name: x.l, qty: x.n > 1 ? "×" + x.n : "", section: guessSection(x.l), est: null, done: false })); }
+  if (!items) { const seen = {}; withR.forEach(r => r.ingredients.filter(l => !isHead(l)).forEach(l => { const key = l.toLowerCase(); if (seen[key]) seen[key].n++; else seen[key] = { l, n: 1 }; })); items = Object.values(seen).map(x => ({ id: uid(), name: x.l, qty: x.n > 1 ? "×" + x.n : "", section: guessSection(x.l), est: null, done: false })); }
   put("shopping", w, { items: items.concat(old), builtAt: TODAY(), merged: !!sample, skipped: ideas });
 }
 async function fillPlan() {
@@ -620,7 +624,7 @@ function recipeForm(r, id) {
     <label class="f">Source link<input type="url" id="rf-source" placeholder="https://" value="${esc(r?.source || "")}"></label>
     <label class="f">Tags, separated by commas<input type="text" id="rf-tags" placeholder="hungarian, one pot, dinner" value="${esc((r?.tags || []).join(", "))}"></label>
     <div class="grid2"><label class="f">Servings<input type="number" id="rf-servings" min="1" value="${esc(r?.servings || 4)}"></label><label class="f">Prep (min)<input type="number" id="rf-prep" min="0" value="${esc(r?.prepMinutes ?? "")}"></label><label class="f">Cook (min)<input type="number" id="rf-cook" min="0" value="${esc(r?.cookMinutes ?? "")}"></label></div>
-    <label class="f">Ingredients, one per line<textarea id="rf-ing" style="min-height:140px">${esc((r?.ingredients || []).join("\n"))}</textarea></label>
+    <label class="f">Ingredients, one per line (start a line with ## for a section heading)<textarea id="rf-ing" style="min-height:140px">${esc((r?.ingredients || []).join("\n"))}</textarea></label>
     <label class="f">Instructions, one step per line<textarea id="rf-steps" style="min-height:120px">${esc((r?.steps || []).join("\n"))}</textarea></label>
     <label class="f">Notes<textarea id="rf-notes">${esc(r?.notes || "")}</textarea></label>
     <h4>Nutrition per serving (leave blank if you don't know it)</h4>
@@ -650,7 +654,7 @@ function viewRecipes() {
 function viewRecipe(id) {
   const o = { ...S.recipes[id], id }, h0 = house(o), hasFit = !!o.fit, twoViews = h0.n > 0 || hasFit, showFit = twoViews && UI.ver[id] === "fit";
   const r = showFit && hasFit ? fitOf(o) : o, src = httpsOnly(r.source), dates = weekDates(UI.week), serv = servOf(id, r), f = serv / (r.servings || serv);
-  const tk = UI.ticks[id] || { ing: [], step: [] }, left = r.steps.length - tk.step.length;
+  const tk = UI.ticks[id] || { ing: [], step: [] }, left = r.steps.filter(l => !isHead(l)).length - tk.step.length; let stepNo = 0;
   let host = ""; try { host = src ? new URL(src).hostname.replace(/^www\./, "") : ""; } catch (e) { }
   const tags = r.tags?.length ? r.tags : [r.cuisine].filter(Boolean);
   const h = showFit ? house(r) : { ing: {}, step: {}, nut: [], n: 0 };
@@ -669,10 +673,10 @@ function viewRecipe(id) {
   <div class="stats"><div><span class="lbl">Prep time</span><b>${mins(r.prepMinutes)}</b></div><div><span class="lbl">Cook time</span><b>${mins(r.cookMinutes)}</b></div><div><span class="lbl">Total time</span><b>${mins(r.timeMinutes)}</b></div></div>
   ${r.notes ? `<div class="stack"><span class="lbl">Notes</span><p class="read">${esc(r.notes)}</p></div>` : ""}
   <div class="sechead"><h3>Ingredients</h3><span class="stepper"><span class="lbl">Servings</span><button class="btn sm" data-act="serv" data-id="${esc(id)}" data-n="-1" aria-label="Fewer servings" ${serv <= 1 ? "disabled" : ""}>−</button><b>${serv}</b><button class="btn sm" data-act="serv" data-id="${esc(id)}" data-n="1" aria-label="More servings">+</button></span></div>
-  <div>${r.ingredients.map((x, i) => `<button class="tick" aria-pressed="${tk.ing.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="ing" data-i="${i}"><span class="tx">${ing(x)}</span></button>${swapNote(h.ing[i])}`).join("")}</div>
+  <div>${r.ingredients.map((x, i) => isHead(x) ? `<h4 class="subhead">${esc(headText(x))}</h4>` : `<button class="tick" aria-pressed="${tk.ing.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="ing" data-i="${i}"><span class="tx">${ing(x)}</span></button>${swapNote(h.ing[i])}`).join("")}</div>
   ${f !== 1 ? `<p class="small muted">Scaled from ${r.servings} servings. Amounts written inside the steps are not scaled.</p>` : ""}
   <div class="sechead"><h3>Instructions</h3></div>
-  <div>${r.steps.map((x, i) => `<button class="tick step" aria-pressed="${tk.step.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="step" data-i="${i}"><span><span class="lbl">Step ${i + 1}${tk.step.includes(i) ? " · done" : ""}</span><span class="tx">${esc(x)}</span></span></button>${swapNote(h.step[i])}`).join("")}</div>
+  <div>${r.steps.map((x, i) => isHead(x) ? `<h4 class="subhead">${esc(headText(x))}</h4>` : `<button class="tick step" aria-pressed="${tk.step.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="step" data-i="${i}"><span><span class="lbl">Step ${++stepNo}${tk.step.includes(i) ? " · done" : ""}</span><span class="tx">${esc(x)}</span></span></button>${swapNote(h.step[i])}`).join("")}</div>
   <div class="finish"><span class="lbl">${left > 0 ? `${left} step${left === 1 ? "" : "s"} to finish` : "All steps done"}</span><button class="btn ${left > 0 ? "" : "pri"}" data-act="cooked" data-id="${esc(id)}">Done cooking</button></div>
   <div>
   <details class="fold" ${UI.fold === "tweak" ? "open" : ""} data-fold="tweak"><summary>Change this recipe</summary><div class="stack"><p class="small muted">Say or type what you both want from it. You'll see the rewritten recipe before anything is saved.</p>${askBox("tweak", "Less potato, add chicken, make it a bit spicier", "tweak", "Rewrite recipe")}</div></details>
@@ -799,7 +803,7 @@ const ACT = {
   cooked: el => { const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const n = (r.cooked || 0) + 1; put("recipes", id, { ...r, cooked: n, lastCooked: TODAY() }); delete UI.ticks[id]; toast(`Enjoy. Cooked ${n} time${n === 1 ? "" : "s"}.`); },
   copy: el => {
     const id = el.dataset.id, base = S.recipes[id]; if (!base) return; const useFit = UI.ver[id] === "fit" && base.fit, r = useFit ? fitOf(base) : base, serv = servOf(id, r), f = serv / (r.servings || serv);
-    const text = [r.title + (useFit ? " (Whole30* version)" : ""), httpsOnly(r.source) ? "Source: " + r.source : "", `Serves ${serv}` + (r.timeMinutes ? `, ${r.timeMinutes} minutes` : ""), "", "Ingredients", ...r.ingredients.map(x => "- " + scaleLine(x, f)), "", "Instructions", ...r.steps.map((x, i) => `${i + 1}. ${x}`), r.notes ? "\nNotes: " + r.notes : ""].filter((x, i) => x !== "" || i > 2).join("\n");
+    const text = [r.title + (useFit ? " (Whole30* version)" : ""), httpsOnly(r.source) ? "Source: " + r.source : "", `Serves ${serv}` + (r.timeMinutes ? `, ${r.timeMinutes} minutes` : ""), "", "Ingredients", ...r.ingredients.map(x => isHead(x) ? "\n" + headText(x) : "- " + scaleLine(x, f)), "", "Instructions", ...((n => r.steps.map(x => isHead(x) ? "\n" + headText(x) : `${++n}. ${x}`))(0)), r.notes ? "\nNotes: " + r.notes : ""].filter((x, i) => x !== "" || i > 2).join("\n");
     try { navigator.clipboard.writeText(text).then(() => toast("Recipe copied. Paste it into a message."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); }
   },
   addon: el => { const k = el.dataset.key, cur = UI.addons[k] || []; UI.addons[k] = cur.includes(el.dataset.id) ? cur.filter(x => x !== el.dataset.id) : cur.concat(el.dataset.id); },
@@ -827,7 +831,7 @@ const ACT = {
   dropfit: el => { const r = S.recipes[el.dataset.id]; if (!r) return; const x = { ...r }; delete x.fit; put("recipes", el.dataset.id, x); UI.ver[el.dataset.id] = "orig"; delete UI.ticks[el.dataset.id]; },
   makefit: async el => {
     const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const h = house({ ...r, asIs: false });
-    const prompt = `Rewrite this household recipe so it fully fits the house rules, changing as little as possible. Keep every ingredient and step that already fits exactly as written, word for word. Only change what breaks the rules, and adjust a step only where a swap changes the method.\n\n${ctx()}\n\n${h.list.length ? "Lines that break the rules, with the swap the app suggests:\n" + h.list.map(x => `- ${x.text} (${x.why}; suggested: ${x.swap})`).join("\n") + "\n\n" : ""}${h.nut.length ? "Also: " + h.nut.join("; ") + ". Bring it within the limits.\n\n" : ""}Recipe "${r.title}" (serves ${r.servings}):\nIngredients:\n${r.ingredients.join("\n")}\nSteps:\n${r.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\nReply with only JSON: {"ingredients":[string],"steps":[string],"nutrition":{"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (your honest per-serving estimate for the rewritten version),"changes":[string, one short plain sentence per change, e.g. "Butter became olive oil."]}`;
+    const prompt = `Rewrite this household recipe so it fully fits the house rules, changing as little as possible. Keep every ingredient and step that already fits exactly as written, word for word. Only change what breaks the rules, and adjust a step only where a swap changes the method. Lines that start with "## " are section headings: keep them, in place, exactly.\n\n${ctx()}\n\n${h.list.length ? "Lines that break the rules, with the swap the app suggests:\n" + h.list.map(x => `- ${x.text} (${x.why}; suggested: ${x.swap})`).join("\n") + "\n\n" : ""}${h.nut.length ? "Also: " + h.nut.join("; ") + ". Bring it within the limits.\n\n" : ""}Recipe "${r.title}" (serves ${r.servings}):\nIngredients:\n${r.ingredients.join("\n")}\nSteps:\n${r.steps.join("\n")}\n\nReply with only JSON: {"ingredients":[string],"steps":[string, no numbering],"nutrition":{"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (your honest per-serving estimate for the rewritten version),"changes":[string, one short plain sentence per change, e.g. "Butter became olive oil."]}`;
     const out = await callClaude("fit", "Writing the Whole30* version", prompt);
     if (!out || !Array.isArray(out.ingredients) || !S.recipes[id]) return;
     const n = normRecipe({ ingredients: out.ingredients, steps: out.steps, nutrition: out.nutrition });
