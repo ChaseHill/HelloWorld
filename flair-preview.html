@@ -1,0 +1,209 @@
+<title>Whole Table Flair</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Geist+Mono:wght@400;500;700&family=Lexend:wght@400;600&display=swap">
+<style>
+/* Layout: a specimen sheet. The app's own ivory-and-indigo page, unchanged, with Soft Focus objects placed where they would live. One deliberate look, light only, to match the app. */
+:root {
+  /* the app, as it is today */
+  --bg: #FFFCF1; --ink: #1F269F; --muted: rgba(31,38,159,.7); --line: rgba(31,38,159,.2); --soft: rgba(31,38,159,.07);
+  --display: "Averia Serif Libre", Georgia, serif; --body: "Geist Mono", ui-monospace, Menlo, monospace;
+  /* Soft Focus tokens (Cream theme), with paper set to the app's ivory so veils blend into the page */
+  --paper: #FFFCF1; --paper-raised: #fdfbf3; --frost: #ece8da; --frost-line: #dcd6c4; --sf-ink: #3b3823; --ink-black: #161616; --sparkle: #ffffff;
+  --cobalt: #3f86f4; --cobalt-haze: #b7d1fa; --tangerine: #fb7e1c; --tangerine-haze: #ffd2a8; --lemon: #ffd43b; --lemon-haze: #fff0b3;
+  --chartreuse: #c4e43c; --chartreuse-haze: #e8f5b4; --tomato: #ee4a2e; --tomato-haze: #f9c3b5; --violet: #7e2bd0; --violet-haze: #d9c1f2;
+  --aqua: #72cde3; --aqua-haze: #cfeef6; --bottle-green: #0b7a3b; --espresso: #3b2417;
+  --radius-glass: 14px; --radius-round: 9999px; --veil-frost: 0.45; --glow-sparkle: 0 0 6px #ffffff;
+  color-scheme: light;
+}
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 400 15px/1.6 var(--body) }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; display: flex; flex-direction: column; gap: 30px }
+h1 { font: 700 2.3rem/1.08 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance }
+h2 { font: 700 1.5rem/1.15 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance }
+h3 { font: 700 1.2rem/1.2 var(--display); letter-spacing: -.02em; margin: 0 }
+p { margin: 0; max-width: 62ch } ul { margin: 0; padding-left: 1.2em; max-width: 62ch } li + li { margin-top: 6px }
+.lbl { font: 500 .7rem/1.4 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.muted { color: var(--muted) } .small { font-size: .86rem }
+section { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 26px; min-width: 0 }
+.why { font-size: .9rem; color: var(--muted) }
+/* a specimen: a piece of the real app, framed */
+.spec { border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow: hidden; position: relative }
+.row { display: flex; align-items: center; gap: 12px; min-width: 0 } .grow { flex: 1; min-width: 0 }
+.rrow { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); min-width: 0 } .rrow:first-child { border-top: 0; padding-top: 2px }
+.rrow .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 14px }
+.legend > div { display: flex; align-items: center; gap: 12px; min-width: 0 }
+.legend b { display: block; font-weight: 700 } .legend span { font-size: .82rem; color: var(--muted); display: block; line-height: 1.35 }
+.btn { border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 8px; background: var(--bg); color: var(--ink); font: 500 .86rem/1 var(--body); padding: 9px 12px; white-space: nowrap }
+.meal { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line) } .meal:first-of-type { border-top: 0 }
+.glasses { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px }
+.glassrow { display: flex; align-items: flex-end; gap: 16px; min-width: 0 }
+.week { display: flex; gap: 6px; align-items: center; flex-wrap: wrap } .week > span { display: grid; justify-items: center; gap: 4px; width: 38px }
+.moments { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px }
+.moments .spec { align-items: flex-start; gap: 10px }
+.hero { min-height: 300px; padding: 18px }
+.hero h2 { font-size: 1.9rem; max-width: 58% } .hero .lbl { max-width: 58% } .hero .obj { position: absolute; right: -52px; bottom: -34px }
+.hero .burst { position: absolute; right: 16px; top: 44px }
+.never { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 24px }
+
+/* ---------- Soft Focus techniques, from the system's own stylesheet ---------- */
+.sf-stage { --sf-rim: 0%; --sf-level: var(--sf-rim); --sf-shape: inset(var(--sf-rim) 0 0 0 round var(--radius-glass) var(--radius-glass) 4px 4px); position: relative; display: block; flex: none }
+.sf-stage--tumbler { --sf-shape: polygon(0 var(--sf-rim), 100% var(--sf-rim), 93% 100%, 7% 100%) }
+.sf-stage--pan { --sf-shape: inset(var(--sf-rim) 0 0 0 round 4px 4px 14px 14px) }
+.sf-stage--bowl { --sf-shape: inset(var(--sf-rim) 0 0 0 round 0 0 50% 50% / 0 0 72% 72%) }
+.sf-stage--jar { --sf-shape: polygon(30% var(--sf-rim), 70% var(--sf-rim), 70% calc(var(--sf-rim) + 9%), 100% calc(var(--sf-rim) + 24%), 100% 100%, 0 100%, 0 calc(var(--sf-rim) + 24%), 30% calc(var(--sf-rim) + 9%)) }
+.sf-glass, .sf-liquid { position: absolute; inset: 0; clip-path: var(--sf-shape); display: block }
+.sf-glass { background: var(--frost) }
+.sf-liquid { z-index: 2; overflow: hidden; isolation: isolate; background: var(--sf-base, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--sf-level) - 3%), black calc(var(--sf-level) + 8%)); mask-image: linear-gradient(180deg, transparent calc(var(--sf-level) - 3%), black calc(var(--sf-level) + 8%)) }
+.sf-liquid > :not(.sf-sparkle) { filter: blur(var(--sf-blur, 22px)) }
+.sf-liquid::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--veil-frost);
+  background: linear-gradient(180deg, var(--paper) var(--sf-level), transparent calc(var(--sf-level) + 20%)), linear-gradient(90deg, var(--paper) 0%, transparent 22%) }
+.sf-blob { position: absolute; aspect-ratio: 1; border-radius: var(--radius-round); background: var(--sf-c, var(--cobalt)); display: block }
+.sf-breakout { --sf-c: var(--cobalt); position: absolute; z-index: 1; aspect-ratio: 1; border-radius: var(--radius-round); display: block; background: radial-gradient(circle at 34% 30%, color-mix(in oklab, var(--sf-c) 72%, var(--sparkle)) 0%, var(--sf-c) 58%) }
+.sf-breakout--leaf { aspect-ratio: 2 / 1; border-radius: 100% 0; background: linear-gradient(135deg, color-mix(in oklab, var(--sf-c) 70%, var(--sparkle)), var(--sf-c) 60%); transform: rotate(var(--sf-turn, -24deg)) }
+.sf-breakout--wedge { aspect-ratio: 2 / 1; box-sizing: border-box; border-radius: 999px 999px 0 0; border: var(--sf-rind, 3px) solid var(--sf-c); border-bottom: 0; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--sf-c) 25%, var(--sparkle));
+  background: repeating-conic-gradient(from -90deg at 50% 100%, color-mix(in oklab, var(--sf-c) 75%, var(--sparkle)) 0deg 26deg, color-mix(in oklab, var(--sf-c) 30%, var(--sparkle)) 26deg 30deg); transform: rotate(var(--sf-turn, 0deg)) }
+.sf-sparkle { position: absolute; z-index: 3; width: var(--sf-size, 18px); aspect-ratio: 1; pointer-events: none; display: block; filter: drop-shadow(var(--glow-sparkle)) blur(.4px) }
+.sf-sparkle::before { content: ""; position: absolute; inset: 0; background: var(--sf-tint, var(--sparkle)); clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%) }
+.sf-orb { --sf-c: var(--violet); --sf-h: var(--violet-haze); position: relative; aspect-ratio: 1; border-radius: var(--radius-round); display: block; flex: none;
+  background: radial-gradient(circle at 50% 44%, var(--sf-c) 0%, color-mix(in oklab, var(--sf-c) 55%, var(--sf-h)) 24%, var(--sf-h) 46%, color-mix(in oklab, var(--sf-h) 40%, transparent) 60%, transparent 70%) }
+.sf-orb--mark::before { content: ""; position: absolute; left: 39%; top: 6%; width: 22%; aspect-ratio: 1; transform: rotate(var(--sf-turn, -8deg)); background: color-mix(in oklab, var(--sf-c) 50%, var(--ink-black));
+  clip-path: polygon(50% 0%, 62% 36%, 100% 37%, 69% 59%, 80% 96%, 50% 73%, 20% 96%, 31% 59%, 0% 37%, 38% 36%) }
+.sf-burst { --sf-c: var(--lemon); position: relative; display: grid; place-items: center; width: var(--sf-size, 64px); aspect-ratio: 1; color: var(--sf-ink); text-align: center; flex: none }
+.sf-burst::before { content: ""; position: absolute; inset: 0; background: var(--sf-c);
+  clip-path: polygon(50.0% 0.0%, 56.9% 10.6%, 67.1% 3.0%, 70.0% 15.4%, 82.1% 11.7%, 80.6% 24.3%, 93.3% 25.0%, 87.6% 36.3%, 99.2% 41.3%, 90.0% 50.0%, 99.2% 58.7%, 87.6% 63.7%, 93.3% 75.0%, 80.6% 75.7%, 82.1% 88.3%, 70.0% 84.6%, 67.1% 97.0%, 56.9% 89.4%, 50.0% 100.0%, 43.1% 89.4%, 32.9% 97.0%, 30.0% 84.6%, 17.9% 88.3%, 19.4% 75.7%, 6.7% 75.0%, 12.4% 63.7%, 0.8% 58.7%, 10.0% 50.0%, 0.8% 41.3%, 12.4% 36.3%, 6.7% 25.0%, 19.4% 24.3%, 17.9% 11.7%, 30.0% 15.4%, 32.9% 3.0%, 43.1% 10.6%) }
+.sf-burst b { position: relative; font: 600 var(--sf-font, 13px)/1 "Lexend", system-ui, sans-serif }
+.sf-star { --sf-c: var(--tomato); --sf-h: var(--tomato-haze); width: var(--sf-size, 22px); aspect-ratio: 1; display: block; flex: none;
+  background: radial-gradient(circle at 50% 62%, var(--sf-h) 0 16%, color-mix(in oklab, var(--sf-c) 55%, var(--sf-h)) 44%, var(--sf-c) 78%);
+  clip-path: polygon(50% 0%, 62% 36%, 100% 37%, 69% 59%, 80% 96%, 50% 73%, 20% 96%, 31% 59%, 0% 37%, 38% 36%) }
+.sf-pearl { width: var(--sf-size, 12px); aspect-ratio: 1; border-radius: var(--radius-round); display: block; flex: none; background: radial-gradient(circle at 34% 30%, var(--sparkle) 0 16%, var(--paper-raised) 30%, var(--frost) 62%, var(--frost-line) 100%) }
+.sf-bubble { width: var(--sf-size, 9px); aspect-ratio: 1; border-radius: var(--radius-round); background: var(--frost-line); display: block; flex: none }
+</style>
+
+<div class="wrap">
+  <header style="display:flex;flex-direction:column;gap:14px">
+    <span class="lbl">Design direction · nothing here is in the app yet</span>
+    <h1>Whole Table Flair</h1>
+    <p>The app stays exactly as it is: ivory page, indigo ink, serif titles, typewriter text. Soft Focus comes in only as <b>small illustrated objects</b>, the way a cookbook has plain pages and a few colour plates.</p>
+    <p class="why">Each object follows your system's one idea: a crisp outline with soft, glowing colour inside. Colour appears nowhere else in the app, so every bit of it means something.</p>
+  </header>
+
+  <section>
+    <h2>1. Colour means the food</h2>
+    <p class="why">A recipe takes its hue from what's in it, using the meanings your system already gives each colour. Nothing is coloured at random.</p>
+    <div class="legend" id="hues"></div>
+  </section>
+
+  <section>
+    <h2>2. The shape means the kind of dish</h2>
+    <p class="why">Four vessels, all from your system's own shapes. You can tell a soup from a bake before reading a word.</p>
+    <div class="legend" id="shapes"></div>
+  </section>
+
+  <section>
+    <h2>3. Your cookbook</h2>
+    <p class="why">Each recipe gets its object at the right of the row. These are your real recipes; the object is worked out from the title and ingredients, so new recipes get one automatically.</p>
+    <div class="spec" id="cook"></div>
+  </section>
+
+  <section>
+    <h2>4. A recipe page</h2>
+    <p class="why">The same object, large, cropped off the bottom-right corner with the title at top-left, which is your system's poster layout. A recipe that fits your rules earns the one loud badge.</p>
+    <div class="spec hero" id="hero"></div>
+  </section>
+
+  <section>
+    <h2>5. Today</h2>
+    <p class="why">Meals get a small mark for the time of day. Calories become a glass that fills toward each person's target, so the liquid line is the number.</p>
+    <div class="spec" id="today"></div>
+    <div class="spec"><span class="lbl">Today so far</span><div class="glasses" id="glasses" style="margin-top:10px"></div></div>
+  </section>
+
+  <section>
+    <h2>6. Movement</h2>
+    <p class="why">A week of lights. A day you met your goal glows; a streak of three or more earns the star.</p>
+    <div class="spec" id="move"></div>
+  </section>
+
+  <section>
+    <h2>7. Small moments</h2>
+    <p class="why">The places where a little reward or a friendly empty state helps.</p>
+    <div class="moments" id="moments"></div>
+  </section>
+
+  <section>
+    <h2>Where it never goes</h2>
+    <div class="never">
+      <p class="small"><b>Not on type.</b> Titles, labels and numbers stay indigo. No coloured text.</p>
+      <p class="small"><b>Not on controls.</b> Buttons, tick boxes and tabs stay as they are.</p>
+      <p class="small"><b>Not as backgrounds.</b> No glows or washes behind the page.</p>
+      <p class="small"><b>One object per thing.</b> A row gets one vessel, never a cluster.</p>
+    </div>
+    <p class="why">One departure from your system: it asks for film grain over a whole piece. Here the objects are small and sit on a plain page, so grain would show as a grey square around each one. I've left it off.</p>
+  </section>
+</div>
+
+<script>
+"use strict";
+/* The same small generator the app would use: a dish's vessel and hue come from its words. */
+const HUES = [
+  ["tomato", /tomato|paprika|goulash|pepper|cherry|strawber|raspber|jam|salsa|chili/, "Tomato", "tomato, paprika, jam"],
+  ["cobalt", /blueberr|blackberr/, "Cobalt", "blueberry, cold drinks"],
+  ["chartreuse", /lime|matcha|spinach|kale|pea\b|peas|avocado|herb|pesto|zucchini|broccoli/, "Chartreuse", "lime, greens, herbs"],
+  ["lemon", /lemon|banana|honey|shortbread|madeleine|butter|egg|corn|baguette|bread/, "Lemon", "lemon, honey, butter, bread"],
+  ["tangerine", /orange|carrot|pumpkin|sweet potato|apple|cider|peach|toffee|caramel|granola|onion|squash/, "Tangerine", "citrus, cider, toffee, onion"],
+  ["violet", /grape|beet|eggplant|plum|fig|berry/, "Violet", "grape, berry, beet"],
+  ["aqua", /fish|cod|salmon|mint|coconut|cucumber|water|yogurt/, "Aqua", "fish, mint, water"]
+];
+const SHAPES = [
+  ["bowl", /soup|stew|goulash|chili|curry|salad|bowl|porridge/, "Bowl", "soups, stews, salads"],
+  ["tumbler", /smoothie|juice|drink|latte|tea\b|lemonade|shake/, "Glass", "drinks and smoothies"],
+  ["jar", /cookie|bars?\b|shortbread|muffin|cake|donut|madeleine|granola|bread|baguette|jam|pickle/, "Jar", "bakes, snacks, things you keep"],
+  ["pan", /./, "Pan", "mains: chicken, fish, roasts"]
+];
+const SIZE = { bowl: [1.5, 1], tumbler: [.72, 1], jar: [.8, 1], pan: [1.7, 1] };
+const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const hueOf = text => { const t = text.toLowerCase(); return /chocolate|cocoa|coffee|espresso|cola/.test(t) ? "espresso" : (HUES.find(h => h[1].test(t)) || ["tangerine"])[0]; };
+const shapeOf = text => SHAPES.find(s => s[1].test(text.toLowerCase()))[0];
+function vessel(shape, hue, h, opts) {
+  opts = opts || {}; const [rw] = SIZE[shape], w = Math.round(h * rw), seed = hash((opts.seed || "") + shape + hue), r = n => ((seed >> (n * 3)) % 100) / 100;
+  const rim = shape === "jar" ? 0 : shape === "bowl" ? 14 : shape === "pan" ? 26 : 10, level = opts.level != null ? opts.level : rim + (shape === "jar" ? 30 : 4);
+  const dark = hue === "espresso", base = dark ? "linear-gradient(180deg, var(--espresso) 0 45%, var(--lemon-haze) 70%)" : `var(--${hue}-haze)`, c = dark ? "var(--espresso)" : `var(--${hue})`;
+  const blobs = opts.empty ? "" : [0, 1, 2].map(i => `<i class="sf-blob" style="left:${Math.round(-10 + r(i) * 60 + i * 12)}%;top:${Math.round(level + 8 + r(i + 3) * 34)}%;width:${Math.round(46 + r(i + 5) * 34)}%;--sf-c:${c}"></i>`).join("");
+  const g = opts.garnish, gx = shape === "bowl" ? 56 : 50, gy = level - (g === "leaf" ? 9 : 14), gw = g === "berry" ? 26 : 34;
+  const gs = g === "berry" ? `class="sf-breakout" style="left:${gx}%;top:${gy}%;width:${gw}%;--sf-c:var(--${hue})"` : g === "leaf" ? `class="sf-breakout sf-breakout--leaf" style="left:${gx}%;top:${gy}%;width:${gw}%;--sf-c:var(--bottle-green)"` : g === "wedge" ? `class="sf-breakout sf-breakout--wedge" style="left:${gx}%;top:${gy + 4}%;width:${gw}%;--sf-c:var(--${hue});--sf-rind:${Math.max(2, Math.round(h / 22))}px;--sf-turn:-14deg"` : "";
+  const cap = shape === "jar" && !opts.empty ? `<i style="position:absolute;left:26%;top:-3%;width:48%;height:9%;border-radius:2px;background:var(--ink-black);z-index:3;display:block"></i>` : "";
+  return `<span class="sf-stage sf-stage--${shape}" role="img" aria-label="${opts.alt || shape}" style="width:${w}px;height:${h}px;--sf-rim:${rim}%;--sf-level:${level}%;--sf-blur:${Math.max(2, Math.round(w * .09))}px"><span class="sf-glass"></span>${gs ? `<i ${gs}></i>` : ""}${opts.empty ? "" : `<span class="sf-liquid" style="--sf-base:${base}">${gs ? `<i ${gs}></i>` : ""}${blobs}${h >= 70 && !opts.noSpark ? `<i class="sf-sparkle" style="left:${22 + Math.round(r(7) * 40)}%;top:${Math.min(84, level + 30)}%;--sf-size:${Math.round(h / 7)}px"></i>` : ""}</span>`}${cap}</span>`;
+}
+const garnishOf = t => /blueberr/.test(t) ? "berry" : /lemon|lime/.test(t) ? "wedge" : /soup|goulash|chicken|salad/.test(t) ? "leaf" : null;
+const obj = (title, extra, h, o) => { const t = (title + " " + (extra || "")).toLowerCase(), key = title.toLowerCase(); return vessel(shapeOf(key), hueOf(key + " " + (hueOf(key) === "tangerine" && !HUES[4][1].test(key) ? t : "")), h, { seed: title, garnish: garnishOf(key), alt: title, ...(o || {}) }); };
+const orb = (hue, size, mark) => `<i class="sf-orb ${mark ? "sf-orb--mark" : ""}" style="width:${size}px;--sf-c:var(--${hue});--sf-h:var(--${hue}-haze)"></i>`;
+
+document.getElementById("hues").innerHTML = HUES.map(h => `<div>${orb(h[0], 46)}<span><b>${h[2]}</b><span>${h[3]}</span></span></div>`).join("") + `<div>${vessel("tumbler", "espresso", 44, { seed: "e" })}<span><b>Espresso</b><span>chocolate, coffee</span></span></div>`;
+document.getElementById("shapes").innerHTML = SHAPES.map(s => `<div><span style="width:70px;display:grid;place-items:center">${vessel(s[0], "tangerine", 46, { seed: s[0] })}</span><span><b>${s[2]}</b><span>${s[3]}</span></span></div>`).join("");
+
+const MINE = [["My Tomato Soup", "garlic · basil · 12 m", "♥ favorite · cooked 3 times"], ["Creamy Tuscan White Bean Lemon Soup", "white beans · lemon · 45 m", "4 swaps to fit"], ["Vegan Goulash with Mushrooms and Potatoes", "paprika · mushrooms · 50 m", "Whole30* version ready"], ["One Pan Chicken with Garlicky Cherry Tomato Sauce", "chicken · cherry tomatoes · 40 m", "3 swaps to fit"], ["Perfect Blueberry Muffins", "blueberries · 30 m", "our exception"], ["Key Lime Pie Cookies", "lime · graham · 1 h", "our exception"], ["Salted Butter and Chocolate Chunk Shortbread", "chocolate · 2 h 15 m", "our exception"], ["Back to School Granola Bars", "oats · honey · 47 m", "2 swaps to fit"]];
+document.getElementById("cook").innerHTML = MINE.map(([t, tags, line]) => `<div class="rrow"><span class="t"><span class="lbl">${tags}</span><h3>${t}</h3><span class="small muted">${line}</span></span><span style="width:78px;display:grid;place-items:center;flex:none">${obj(t, tags, 50)}</span></div>`).join("");
+
+document.getElementById("hero").innerHTML = `<span class="lbl">Hungarian · one pot · mushrooms · dinner</span><h2 style="margin-top:8px">Vegan Goulash with Mushrooms and Potatoes</h2><span class="lbl" style="margin-top:10px">Source · Noods Cookbook · cooked 2 times</span>
+  <span class="obj">${obj("Vegan Goulash with Mushrooms and Potatoes", "", 132)}</span><span class="sf-burst burst" style="--sf-size:74px;--sf-font:14px;transform:rotate(-10deg)"><b>Fits!</b></span>`;
+
+const MEALS = [["Breakfast", "tangerine", "Eggs with spinach", "morning"], ["Lunch", "chartreuse", "Leftover goulash", "midday"], ["Dinner", "violet", "My Tomato Soup", "evening"], ["Snack", "lemon", "An apple and almonds", "any time"]];
+document.getElementById("today").innerHTML = `<span class="lbl" style="margin-bottom:4px">Today's meals</span>` + MEALS.map(m => `<div class="meal">${orb(m[1], 40)}<span class="grow"><span class="lbl">${m[0]}</span><br><b>${m[2]}</b></span></div>`).join("");
+const glass = (name, eaten, target) => { const pct = Math.min(1, eaten / target), over = eaten > target; return `<div class="glassrow">${vessel("tumbler", over ? "tomato" : "tangerine", 96, { seed: name, level: Math.round(10 + (1 - pct) * 82), garnish: over ? null : "berry", alt: name + " calories" })}<span class="grow"><b>${name}</b><br><span class="small muted">${eaten.toLocaleString()} of ${target.toLocaleString()} kcal</span><br><span class="small">${over ? (eaten - target) + " over" : (target - eaten).toLocaleString() + " left"}</span></span></div>`; };
+document.getElementById("glasses").innerHTML = glass("Chase", 1420, 2260) + glass("Partner", 1710, 1600);
+
+const days = ["M", "T", "W", "T", "F", "S", "S"], met = [1, 1, 1, 0, 1, 1, 0];
+document.getElementById("move").innerHTML = `<div class="row"><b class="grow">Chase</b><span class="small muted">20 of 30 min · 2-day streak</span></div><div class="week" style="margin-top:8px">${days.map((d, i) => `<span>${met[i] ? orb("chartreuse", 36, i === 2) : `<span style="width:36px;height:36px;display:grid;place-items:center"><i class="sf-bubble" style="--sf-size:11px"></i></span>`}<span class="lbl">${d}</span></span>`).join("")}</div>`;
+
+document.getElementById("moments").innerHTML = [
+  [`<div class="row"><i class="sf-star" style="--sf-size:30px"></i><h3>A favorite</h3></div>`, "A jelly star replaces the heart on recipes you love."],
+  [`<div class="row" style="gap:5px">${[1, 2, 3, 4, 5].map(() => `<i class="sf-pearl" style="--sf-size:15px"></i>`).join("")}<h3 style="margin-left:8px">Cooked 5 times</h3></div>`, "One pearl for each time you've made it."],
+  [`<div class="row">${vessel("jar", "tangerine", 62, { empty: true, alt: "empty jar" })}<span><h3>Your cookbook is empty</h3><span class="small muted">Add a recipe to fill the jar.</span></span></div>`, "Empty states get an empty vessel, with no colour until there's food."],
+  [`<div class="row" style="gap:8px">${["tomato", "lemon", "aqua", "chartreuse", "tomato", "tangerine", "violet"].map(h => orb(h, 26)).join("")}</div><span class="lbl">Mon to Sun</span>`, "On the plan, each day carries a dot in its dinner's hue, so a varied week looks varied."],
+  [`<div class="row">${vessel("bowl", "tomato", 58, { seed: "done", garnish: "leaf", alt: "finished bowl" })}<span><h3>Done cooking</h3><span class="small muted">Enjoy. Cooked 3 times.</span></span></div>`, "The recipe's own bowl appears, full, when you finish the last step."],
+  [`<div class="row"><span class="sf-burst" style="--sf-size:62px;--sf-font:12px;--sf-c:var(--lemon);transform:rotate(8deg)"><b>Day 12</b></span><h3>Whole30*</h3></div>`, "The day count, on the one badge shape. Ink on lemon is the only text allowed on colour."]
+].map(([html, why]) => `<div class="spec">${html}<span class="why">${why}</span></div>`).join("");
+</script>
