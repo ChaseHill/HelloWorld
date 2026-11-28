@@ -563,15 +563,23 @@ async function buildShopping() {
   if (!items) { const seen = {}; withR.forEach(r => r.ingredients.filter(l => !isHead(l)).forEach(l => { const key = l.toLowerCase(); if (seen[key]) seen[key].n++; else seen[key] = { l, n: 1 }; })); items = Object.values(seen).map(x => ({ id: uid(), name: x.l, qty: x.n > 1 ? "×" + x.n : "", section: guessSection(x.l), est: null, done: false })); }
   put("shopping", w, { items: items.concat(old), builtAt: TODAY(), merged: !!sample, skipped: ideas });
 }
+/* What the household seems to like: every cookbook recipe with its ingredients, how often it was cooked, and whether it is marked as a favorite, plus what they logged eating lately. */
+function tasteNotes() {
+  const strip = l => String(l).replace(QRE, "").replace(/\([^)]*\)/g, "").replace(/^\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch|cloves?|cans?|pt|qt|slices?|large|medium|small|sticks?)\b\.?\s*/i, "").slice(0, 48).trim();
+  const recs = Object.entries(S.recipes).map(([id, r]) => ({ id, title: r.title, liked: !!r.liked, timesCooked: r.cooked || 0, fitsOurRules: fits(r) || !!r.fit, ourException: !!r.asIs, mainIngredients: (r.ingredients || []).filter(l => !isHead(l)).map(strip).filter(Boolean).slice(0, 14) }));
+  const eaten = Object.values(S.eaten).flatMap(d => (d.entries || []).map(e => e.what)).slice(-40);
+  return { recs, eaten };
+}
 async function fillPlan() {
-  const w = UI.week, d = planDoc(w), dates = weekDates(w), saved = Object.entries(S.recipes).map(([id, r]) => ({ id, title: r.title, cuisine: r.cuisine, fitsOurRules: fits(r) }));
+  const w = UI.week, d = planDoc(w), dates = weekDates(w), taste = tasteNotes();
   const taken = dates.flatMap(dt => SLOTS.filter(([k]) => d.slots[dt + "_" + k]).map(([k, n]) => `${dt} ${n}: ${slotTitle(d.slots[dt + "_" + k])}`));
-  const prompt = `Plan meals for the week of ${dates[0]} to ${dates[6]} for this household.\n\n${ctx()}\n\nRules: every meal must comply with the house rules above. Rotate proteins, cuisines and vegetables. Never repeat a dinner within the week. Some lunches should be leftovers of the previous night's dinner, titled "Leftover <dinner>". Keep breakfasts simple. Prefer saved recipes that fit (use their id in "recipeId"); otherwise give a new idea with "recipeId":null. Include 2 or 3 short batch-cooking tips in "tips", such as a weekend homemade stock.\nSaved recipes: ${JSON.stringify(saved)}\nAlready planned (leave these out of your reply): ${taken.length ? taken.join("; ") : "nothing"}\n\nReply with only JSON: {"days":[{"date":"YYYY-MM-DD","breakfast":{"recipeId":string|null,"title":string,"idea":string},"lunch":{...},"dinner":{...}}],"tips":[string]}. "idea" is one short line describing the dish.`;
-  const out = await callClaude("plan", "Planning the week", prompt);
+  const prompt = `Plan meals for the week of ${dates[0]} to ${dates[6]} for this household.\n\n${ctx()}\n\nFirst, study their cookbook below and work out what they enjoy: flavors, ingredients, cuisines, textures, how much effort they put in, and the kinds of dishes they keep. Recipes marked "liked" or cooked more often count most. Then plan a week they would actually look forward to, built on those tastes. A new idea should echo something specific they like (for example the garlicky tomato sauce from one recipe, or the lemon and white beans from another) while still fitting the house rules.\n\nRules: every meal must comply with the house rules above. Rotate proteins, cuisines and vegetables. Never repeat a dinner within the week. Some lunches should be leftovers of the previous night's dinner, titled "Leftover <dinner>". Keep breakfasts simple. Use a saved recipe (its id in "recipeId") when it suits that meal and either fits the rules or is marked as their exception; do not schedule desserts, baked sweets or bread as a meal, though you may learn their tastes from them. Otherwise give a new idea with "recipeId":null. Include 2 or 3 short batch-cooking tips in "tips", such as a weekend homemade stock.\n\nTheir cookbook: ${JSON.stringify(taste.recs)}\n${taste.eaten.length ? "Things they logged eating recently: " + taste.eaten.join("; ") + "\n" : ""}Already planned (leave these out of your reply): ${taken.length ? taken.join("; ") : "nothing"}\n\nReply with only JSON: {"taste":string,"days":[{"date":"YYYY-MM-DD","breakfast":{"recipeId":string|null,"title":string,"idea":string,"because":string},"lunch":{...},"dinner":{...}}],"tips":[string]}. "taste" is one or two plain sentences on what you learned they like, naming recipes. "idea" is one short line describing the dish. "because" is a few words tying a new idea to their taste, such as "like your tomato soup", or "" for a saved recipe or a leftover.`;
+  const out = await callClaude("plan", "Reading your cookbook and planning the week", prompt);
   if (!out || !Array.isArray(out.days)) return;
   const map = { b: "breakfast", l: "lunch", d: "dinner" };
-  out.days.forEach(day => { if (!dates.includes(day?.date)) return; SLOTS.forEach(([k]) => { const key = day.date + "_" + k, m = day[map[k]]; if (d.slots[key] || !m || !m.title) return; const rid = m.recipeId && S.recipes[m.recipeId] ? m.recipeId : null; d.slots[key] = rid ? { rid } : { title: String(m.title).slice(0, 120), idea: String(m.idea || "").slice(0, 200) }; }); });
+  out.days.forEach(day => { if (!dates.includes(day?.date)) return; SLOTS.forEach(([k]) => { const key = day.date + "_" + k, m = day[map[k]]; if (d.slots[key] || !m || !m.title) return; const rid = m.recipeId && S.recipes[m.recipeId] ? m.recipeId : null; d.slots[key] = rid ? { rid } : { title: String(m.title).slice(0, 120), idea: String(m.idea || "").slice(0, 200), because: String(m.because || "").slice(0, 120) }; }); });
   d.tips = (Array.isArray(out.tips) ? out.tips : []).slice(0, 4).map(String);
+  d.taste = String(out.taste || "").slice(0, 400);
   put("plans", w, d);
 }
 function fillFromSaved() {
@@ -658,7 +666,7 @@ function recipeListHTML() {
   const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => a.title.localeCompare(b.title));
   let list = UI.onlyFits ? all.filter(fits) : all;
   if (q) list = list.filter(r => [r.title, r.cuisine, ...(r.tags || []), ...(r.ingredients || [])].join(" \n ").toLowerCase().includes(q));
-  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${cookedLine(r)}${r.asIs ? " · our exception" : r.fit ? " · Whole30* version ready" : fits(r) ? "" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} to fit`}</span></button>`).join("")
+  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${r.liked ? "♥ favorite · " : ""}${cookedLine(r)}${r.asIs ? " · our exception" : r.fit ? " · Whole30* version ready" : fits(r) ? "" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} to fit`}</span></button>`).join("")
     || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : all.length ? "No saved recipes fit our rules without a swap." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
 }
 function viewRecipes() {
@@ -681,7 +689,7 @@ function viewRecipe(id) {
   const tags = r.tags?.length ? r.tags : [r.cuisine].filter(Boolean);
   const h = showFit ? house(r) : { ing: {}, step: {}, nut: [], n: 0 };
   const ing = x => { const t = scaleLine(x, f), m = /^\s*(?:\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch(?:es)?|cloves?|cans?)\b)?/i.exec(t); return m ? `<b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}` : esc(t); };
-  return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
+  return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="like" data-id="${esc(id)}" aria-pressed="${!!o.liked}" aria-label="${o.liked ? "Remove from favorites" : "Mark as a favorite"}" title="${o.liked ? "A favorite" : "Mark as a favorite"}">${o.liked ? "♥" : "♡"}</button><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
   ${tags.length ? `<p class="lbl">${tags.map(esc).join(" · ")}</p>` : ""}
   <h2 class="rtitle">${esc(r.title)}</h2>
   <p class="lbl">Source · ${src ? `<a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude" : "None saved"} · ${cookedLine(r)}</p>
@@ -710,11 +718,12 @@ function viewRecipe(id) {
 function viewPlan() {
   const w = UI.week, d = S.plans[w] || { slots: {}, tips: [] }, t = TODAY();
   return `${banner()}<div class="between"><h2>Week of ${esc(dayNice(w))}</h2><div class="row"><button class="btn sm" data-act="week" data-n="-7" aria-label="Previous week">←</button><button class="btn sm" data-act="week" data-n="0">This week</button><button class="btn sm" data-act="week" data-n="7" aria-label="Next week">→</button></div></div>
-  <div class="row"><button class="btn pri" data-act="fillplan" ${sample ? "" : "disabled"}>Fill open meals with Claude</button><button class="btn" data-act="fillsaved">Fill dinners from saved</button></div>
+  <div class="row"><button class="btn pri" data-act="fillplan" ${sample ? "" : "disabled"}>Plan the week from our taste</button><button class="btn" data-act="fillsaved">Fill dinners from saved</button></div>
   ${resultHTML("plan")}
   <section class="card"><div>${weekDates(w).map(dt => `<div class="day ${dt === t ? "today" : ""}"><div class="dl"><b>${esc(dayName(dt))}</b><span class="small muted">${esc(dayNice(dt))}</span><div class="dots" title="Movement goal met">${PEOPLE.map(k => `<i class="${k} ${actMin(dt, k) >= (prof(k).walkGoal || 30) ? "on" : ""}"></i>`).join("")}</div></div>
     <div>${SLOTS.map(([k, n]) => { const s = d.slots?.[dt + "_" + k], r = s?.rid && S.recipes[s.rid]; return `<button class="slot" data-act="slot" data-key="${dt}_${k}" aria-label="${n}, ${esc(dayName(dt, true))}"><span class="k">${n[0]}</span><span>${s ? `${esc(slotTitle(s) || "Removed recipe")}${!r && s.title ? ` <span class="pill plain">idea</span>` : ""}` : `<span class="empty">Add ${n.toLowerCase()}</span>`}</span></button>`; }).join("")}</div></div>`).join("")}</div>
     <p class="small muted">Dots show who met their movement goal: <span class="who chase">${esc(pname("chase"))}</span>, <span class="who partner">${esc(pname("partner"))}</span>.</p></section>
+  ${d.taste ? `<section class="card"><h3>Planned around your taste</h3><p>${esc(d.taste)}</p></section>` : ""}
   ${d.tips?.length ? `<section class="card"><h3>Batch cooking</h3><ul>${d.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
   <div class="row"><button class="btn" data-act="tab" data-tab="shop">Go to shopping list</button><button class="btn quiet danger" data-act="clearweek">${UI.confirm === "week" ? "Tap again to clear the week" : "Clear week"}</button></div>`;
 }
@@ -772,7 +781,7 @@ function openSlot(key) {
   UI.slot = key; const [date, k] = key.split("_"), s = slotOf(date, k), r = s?.rid && S.recipes[s.rid], name = SLOTS.find(x => x[0] === k)[1];
   const recs = Object.entries(S.recipes).sort((a, b) => a[1].title.localeCompare(b[1].title));
   $("#dlg").innerHTML = `<div class="stack"><h3>${esc(name)}, ${esc(dayName(date, true))} ${esc(dayNice(date))}</h3>
-    ${s ? `<p class="small">Now: <b>${esc(slotTitle(s) || "Removed recipe")}</b>${s.idea ? `<br><span class="muted">${esc(s.idea)}</span>` : ""}</p>` : ""}
+    ${s ? `<p class="small">Now: <b>${esc(slotTitle(s) || "Removed recipe")}</b>${s.idea ? `<br><span class="muted">${esc(s.idea)}</span>` : ""}${s.because ? `<br><span class="muted">Picked because: ${esc(s.because)}</span>` : ""}</p>` : ""}
     <label class="f">Saved recipe<select id="slot-rid"><option value="">Choose one</option>${recs.map(([id, x]) => `<option value="${esc(id)}" ${s?.rid === id ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label>
     <label class="f">Or type a meal<input type="text" id="slot-text" value="${esc(!r && s?.title || "")}" placeholder="Leftover goulash"></label>
     <div class="row"><button class="btn pri" data-act="slotsave">Save</button>${r ? `<button class="btn" data-act="slotopen">Open recipe</button>` : ""}${s && !r && s.title && sample ? `<button class="btn" data-act="slotbuild">Build this recipe</button>` : ""}${s ? `<button class="btn quiet danger" data-act="slotclear">Clear</button>` : ""}<button class="btn quiet" data-act="slotclose">Close</button></div></div>`;
@@ -851,6 +860,7 @@ const ACT = {
   log: el => { const k = el.dataset.who; logAct(k, +el.dataset.min, $("#kind-" + k)?.value || "Walk"); },
   usecal: el => put("profiles", el.dataset.who, { ...(S.profiles[el.dataset.who] || {}), calories: +el.dataset.v }),
   usepro: el => put("profiles", el.dataset.who, { ...(S.profiles[el.dataset.who] || {}), protein: +el.dataset.v }),
+  like: el => { const r = S.recipes[el.dataset.id]; if (r) put("recipes", el.dataset.id, { ...r, liked: !r.liked }); },
   ver: el => { UI.ver[el.dataset.id] = el.dataset.v; delete UI.ticks[el.dataset.id]; },
   dropfit: el => { const r = S.recipes[el.dataset.id]; if (!r) return; const x = { ...r }; delete x.fit; put("recipes", el.dataset.id, x); UI.ver[el.dataset.id] = "orig"; delete UI.ticks[el.dataset.id]; },
   makefit: async el => {
