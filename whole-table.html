@@ -352,7 +352,7 @@ function weightHTML(k) {
 
 /* A recipe is a meal, a side or snack, or a treat. Only meals are sized toward a third of the day. */
 const KINDS = [["meal", "Meal"], ["side", "Side or snack"], ["treat", "Treat"]];
-const kindOf = r => r.kind || (/cookie|brownie|\bbars?\b|shortbread|muffin|cake|donut|doughnut|madeleine|toffee|\bpie\b|candy|fudge|ice cream|pudding/i.test(r.title || "") ? "treat" : /bread|baguette|granola|hummus|smoothie|snack|(?:sauce|dressing|dip|salsa)$/i.test(r.title || "") ? "side" : "meal");
+const kindOf = r => r.kind || (/chicken|beef|steak|fish|salmon|\bcod\b|shrimp|turkey|soup|stew|curry|chili|goulash|salad|\bbowl\b|tacos?|stir[- ]fry/i.test(r.title || "") ? "meal" : /cookie|brownie|\bbars?\b|shortbread|muffin|cake|donut|doughnut|madeleine|toffee|\bpie\b|candy|fudge|ice cream|pudding/i.test(r.title || "") ? "treat" : /bread|baguette|granola|hummus|smoothie|snack|(?:sauce|dressing|dip|salsa)$/i.test(r.title || "") ? "side" : "meal");
 
 /* ---------- plates ---------- */
 function plate(r, k, plain) {
