@@ -363,17 +363,17 @@ function plate(r, k) {
   if (k === "chase" && tot.fiber < 8) tips.push("Light on fiber; add vegetables" + (allow("beans") ? " or lentils." : "."));
   if (tot.sodium > (p.sodium ? p.sodium / 3 : 600)) tips.push("Sodium is high for one meal. Use unsalted stock and skip added salt.");
   if (k === "chase" && tot.satFat > 5) tips.push("Saturated fat is high for one meal.");
-  return { k, serv, tot, opts, sel, key, tips, hasTarget: !!tgt };
+  return { k, serv, tot, opts, sel, key, tips, hasTarget: !!tgt, mealTarget: tgt ? Math.round(tgt / 10) * 10 : null, dayTarget: p.calories || null };
 }
 function platesHTML(r) {
   if (!r.nutrition) return `<p class="note">Nutrition isn't confirmed for this recipe, so the plates can't be sized. Add the numbers with Edit${sample && r.id && S.recipes[r.id] ? ", or ask Claude for an estimate" : ""}.</p>${sample && r.id && S.recipes[r.id] ? `<div><button class="btn sm" data-act="estimate" data-id="${esc(r.id)}">Estimate with Claude</button></div>` : ""}`;
   const src = { source: "Nutrition is from the source.", estimate: "Nutrition is Claude's estimate and isn't confirmed.", manual: "Nutrition was entered by hand." }[r.nutritionFrom] || "";
-  return `<div class="plates">${PEOPLE.map(k => { const pl = plate(r, k); return `<div class="plate ${k}">
+  return `<p class="small muted">One recipe, split into a plate for each of you. Each plate is sized so the meal comes to about a third of that person's daily calories. Tap an add-on to see the plate with it.</p><div class="plates">${PEOPLE.map(k => { const pl = plate(r, k); return `<div class="plate ${k}">
     <div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"}${pl.sel.length ? " + " + pl.sel.length + " add-on" + (pl.sel.length > 1 ? "s" : "") : ""}</span></div>
     <div class="nums">${NUT.map(([f, l, u]) => `<div><b>${Math.round(pl.tot[f])}</b><span>${u ? u + " " : ""}${l}</span></div>`).join("")}</div>
     ${pl.tips.length ? `<p class="small">${esc(pl.tips.join(" "))}</p>` : ""}
     <div class="row">${pl.opts.map(id => `<button class="chip" aria-pressed="${pl.sel.includes(id)}" data-act="addon" data-key="${esc(pl.key)}" data-id="${id}">${esc(ADDONS[id].n)}</button>`).join("")}</div>
-    ${pl.hasTarget ? "" : `<p class="small muted">Set a calorie target in Us to size this plate.</p>`}
+    <p class="small muted">${pl.hasTarget ? `Sized toward a third of ${esc(pname(k))}'s ${pl.dayTarget.toLocaleString()} kcal day, about ${pl.mealTarget} kcal a meal${pl.serv >= 1.5 ? ". It stops at 1½ servings; the add-ons cover the rest" : ""}.` : `1 serving by default, because ${esc(pname(k))} has no calorie target yet. Set one in Us to size this plate.`}</p>
   </div>`; }).join("")}</div><p class="small muted">${src} Add-on numbers are typical USDA values, rounded.</p>`;
 }
 
