@@ -1,0 +1,44 @@
+{
+  "cookMinutes": null,
+  "cooked": 0,
+  "cuisine": "Mediterranean",
+  "ingredients": [
+    "1 lemon",
+    "1 tablespoon extra virgin olive oil",
+    "1 pound farmed salmon",
+    "3/4 teaspoon red pepper flakes",
+    "¼ teaspoon fennel seeds",
+    "½ teaspoon salt",
+    "¼ cup pitted olives",
+    "Optional for garnish: fresh herbs, such as basil or parsley"
+  ],
+  "notes": "",
+  "nutrition": {
+    "calories": 280,
+    "fiber": 0,
+    "protein": 23,
+    "satFat": 4,
+    "sodium": 420
+  },
+  "nutritionFrom": "source",
+  "origin": "imported",
+  "prepMinutes": 5,
+  "servings": 4,
+  "source": "https://oldwayspt.org/recipe/mediterranean-salmon-olives/",
+  "sourceName": "Oldways",
+  "steps": [
+    "Heat the oven to 425°F.",
+    "Zest and juice the lemon. Keep the zest and half the juice for another use.",
+    "Rub a baking sheet lightly with the olive oil. Lay the salmon on it skin side up to oil the top, then turn it skin side down. Season with the red pepper flakes, fennel seeds and salt, drizzle with the remaining half of the lemon juice (about 2 tablespoons) and scatter the olives around the fish.",
+    "Bake about 15–20 minutes, until the fish flakes easily with a fork.",
+    "Top with fresh herbs if you like."
+  ],
+  "tags": [
+    "mediterranean",
+    "salmon",
+    "baked fish",
+    "dinner"
+  ],
+  "timeMinutes": 25,
+  "title": "Mediterranean Salmon with Olives"
+}

@@ -1,0 +1,48 @@
+{
+  "cookMinutes": 40,
+  "cooked": 0,
+  "cuisine": "Hungarian",
+  "ingredients": [
+    "2 tablespoon olive oil",
+    "2 medium onion, diced",
+    "4 garlic cloves, minced",
+    "1 large carrot, diced",
+    "1 sweet red pepper, diced",
+    "16 oz (450 g) closed cup (crimini) mushrooms",
+    "2 tablespoon Hungarian paprika",
+    "1 teaspoon dried thyme",
+    "¼ teaspoon ground black pepper",
+    "7 fl oz (200 ml) passata",
+    "2 medium potatoes, cubed",
+    "2 bay leaves",
+    "2 cup (500 ml) vegetable stock"
+  ],
+  "notes": "",
+  "nutrition": {
+    "calories": 197,
+    "fiber": 5,
+    "protein": 4,
+    "satFat": 1,
+    "sodium": 443
+  },
+  "nutritionFrom": "source",
+  "origin": "imported",
+  "prepMinutes": 10,
+  "servings": 4,
+  "source": "https://vegancocotte.com/wprm_print/vegan-goulash-with-mushrooms-and-potatoes",
+  "sourceName": "Vegan Cocotte",
+  "steps": [
+    "Warm the oil in a large pot. Cook the onion 2 to 3 minutes until soft and lightly golden, then the garlic for 1 minute.",
+    "Add the carrot and red pepper for 2 to 3 minutes. Add the mushrooms and cook 7 to 8 minutes, until they shrink and most of the liquid is gone.",
+    "Stir in the paprika, thyme and black pepper. Add the passata, potatoes, bay leaves and stock. Bring to a boil, then cover and simmer 20 minutes until the potatoes are tender. Mash a few potatoes into the sauce if it looks thin.",
+    "Serve hot. The source suggests crusty bread, polenta or brown rice."
+  ],
+  "tags": [
+    "hungarian",
+    "one pot",
+    "mushrooms",
+    "dinner"
+  ],
+  "timeMinutes": 50,
+  "title": "Vegan Goulash with Mushrooms and Potatoes"
+}

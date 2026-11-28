@@ -1,0 +1,46 @@
+{
+  "cookMinutes": 20,
+  "cooked": 0,
+  "cuisine": "American",
+  "ingredients": [
+    "1 C fat-free sour cream",
+    "2 tsp dried dill",
+    "3 Tbsp scallions (green onions), rinsed and finely chopped",
+    "2 Tbsp Dijon mustard",
+    "2 Tbsp lemon juice",
+    "1½ lb salmon fillet, cut into 6 portions (4 oz each)",
+    "½ tsp garlic powder",
+    "½ tsp ground black pepper",
+    "Cooking spray"
+  ],
+  "notes": "",
+  "nutrition": {
+    "calories": 196,
+    "fiber": 0,
+    "protein": 27,
+    "satFat": 2,
+    "sodium": 229
+  },
+  "nutritionFrom": "source",
+  "origin": "imported",
+  "prepMinutes": 10,
+  "servings": 6,
+  "source": "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-foods/healthy-eating-recipes/baked-salmon-dijon",
+  "sourceName": "NHLBI",
+  "steps": [
+    "Heat the oven to 400 °F.",
+    "In a small bowl, whisk the sour cream with the dill, scallions, mustard and lemon juice to make the sauce.",
+    "Mist a baking sheet with cooking spray.",
+    "Lay the salmon on the sheet skin side down, season with the garlic powder and pepper, and spread the sauce over the top.",
+    "Bake for about 20 minutes, until the centre is opaque and the thickest part flakes with a fork (at least 145 °F inside).",
+    "Serve right away."
+  ],
+  "tags": [
+    "fish",
+    "salmon",
+    "baked",
+    "dinner"
+  ],
+  "timeMinutes": 30,
+  "title": "Baked Salmon Dijon"
+}

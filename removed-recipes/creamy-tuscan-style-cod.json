@@ -1,0 +1,42 @@
+{
+  "cookMinutes": 30,
+  "cooked": 0,
+  "cuisine": "Italian",
+  "ingredients": [
+    "2 (5) oz cod filets",
+    "3 tbsp olive oil (divided)",
+    "1 medium yellow onion (diced)",
+    "2 garlic cloves (minced)",
+    "1/2 cup chopped sun-dried tomatoes",
+    "5 oz baby spinach (roughly chopped)",
+    "1 tsp kosher salt (divided)",
+    "1/4 tsp black pepper",
+    "1/4 tsp red pepper flakes",
+    "13.66 oz can of coconut milk"
+  ],
+  "notes": "",
+  "nutrition": null,
+  "nutritionFrom": null,
+  "origin": "imported",
+  "prepMinutes": 15,
+  "servings": 2,
+  "source": "https://whole30.com/recipes/creamy-tuscan-style-cod/",
+  "sourceName": "Whole30",
+  "steps": [
+    "Sprinkle the cod with 1/2 tsp kosher salt and 1/4 tsp black pepper. Warm 2 tbsp olive oil in a large skillet over medium-high heat.",
+    "Cook the cod 4 minutes, turn, and cook 3 minutes more. Move it to a plate; it finishes cooking later.",
+    "Add the last 1 tbsp olive oil to the pan. When hot, cook the onion 5 to 7 minutes until translucent, then add the garlic, lower the heat to medium and cook 1 to 2 minutes.",
+    "Stir in the sun-dried tomatoes with the remaining 1/2 tsp kosher salt and 1/4 tsp red pepper flakes.",
+    "Add the spinach in batches, cooking about 5 minutes in total until wilted. Stir in the coconut milk, raise the heat to reach a simmer, then turn down to low.",
+    "Return the cod to the pan, cover, and simmer about 4 to 6 minutes until the fish reaches 145°F inside.",
+    "Plate each filet with plenty of the vegetable sauce."
+  ],
+  "tags": [
+    "italian",
+    "fish",
+    "skillet",
+    "dinner"
+  ],
+  "timeMinutes": 45,
+  "title": "Creamy Tuscan-Style Cod"
+}

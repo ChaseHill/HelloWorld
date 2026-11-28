@@ -1,0 +1,35 @@
+{
+  "cookMinutes": 40,
+  "cooked": 0,
+  "cuisine": "American",
+  "ingredients": [
+    "1/2 cup olive or avocado oil (plus additional if grilling)",
+    "4 sprigs fresh rosemary (leaves only)",
+    "2 tbsp lemon pepper seasoning",
+    "1/4 cup fresh lemon juice",
+    "2 lbs boneless, skinless chicken thighs"
+  ],
+  "notes": "",
+  "nutrition": null,
+  "nutritionFrom": null,
+  "origin": "imported",
+  "prepMinutes": 40,
+  "servings": 6,
+  "source": "https://whole30.com/recipes/whole30-lemon-rosemary-chicken-thighs/",
+  "sourceName": "Whole30",
+  "steps": [
+    "Whisk the oil, rosemary leaves, lemon pepper seasoning and lemon juice together in a small bowl.",
+    "Put the chicken in a large bowl or dish, pour the marinade over it, cover and leave for at least 30 minutes or as long as overnight.",
+    "Air fryer option: arrange the thighs in one layer and cook at 400°F for 15-20 minutes, turning halfway, until no longer pink inside and 165°F internally.",
+    "Oven option: heat the oven to 400°F, lightly oil a 9x13 baking dish, lay the chicken in one layer and bake uncovered 35-40 minutes, until no longer pink and 165°F internally.",
+    "Grill option: heat the grill to medium and oil the grates. Grill 4-5 minutes per side until no longer pink and 165°F internally, then tent with foil and rest a few minutes.",
+    "Leftover cooked chicken can be frozen in a sealed container for up to 3 months."
+  ],
+  "tags": [
+    "chicken",
+    "marinated",
+    "dinner"
+  ],
+  "timeMinutes": 80,
+  "title": "Whole30 Lemon Rosemary Chicken Thighs"
+}

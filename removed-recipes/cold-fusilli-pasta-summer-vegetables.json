@@ -1,0 +1,49 @@
+{
+  "cookMinutes": 10,
+  "cooked": 0,
+  "cuisine": "Mediterranean",
+  "ingredients": [
+    "8 oz whole-wheat fusilli (spiral) pasta",
+    "2 C cherry tomatoes, rinsed and halved",
+    "1 large green bell pepper, rinsed and sliced in pieces ¼ inch wide by 2 inches long",
+    "½ C red onion, thinly sliced",
+    "1 medium zucchini, rinsed and shredded finely or sliced into small chunks (about 1 C)",
+    "1 can (15½ oz) low-sodium chickpeas (or garbanzo beans), drained and rinsed",
+    "1 Tbsp fresh basil, rinsed, dried, and cut into thin strips (or 1 tsp dried)",
+    "¼ tsp salt",
+    "⅛ tsp ground black pepper",
+    "1 Tbsp extra virgin olive oil",
+    "2 Tbsp balsamic vinegar",
+    "½ C shredded parmesan cheese"
+  ],
+  "notes": "",
+  "nutrition": {
+    "calories": 418,
+    "fiber": 13,
+    "protein": 21,
+    "satFat": 3,
+    "sodium": 455
+  },
+  "nutritionFrom": "source",
+  "origin": "imported",
+  "prepMinutes": 20,
+  "servings": 4,
+  "source": "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-foods/healthy-eating-recipes/cold-fusilli-pasta-summer",
+  "sourceName": "NHLBI",
+  "steps": [
+    "Boil 3 quarts of water in a 4-quart saucepan over high heat.",
+    "Cook the pasta for the shortest time on the package, about 8–9 minutes. Drain, then cool it under cold running water for about 3 minutes.",
+    "Put the tomatoes, bell pepper, onion, zucchini and chickpeas in a large serving bowl and season with the basil, salt and pepper.",
+    "Add the cooled pasta.",
+    "Stir the olive oil and vinegar together in a small bowl until blended, pour over the pasta and vegetables, and toss gently to coat.",
+    "Split into 4 equal portions and top each with 2 tablespoons of the parmesan."
+  ],
+  "tags": [
+    "mediterranean",
+    "whole-wheat pasta",
+    "pasta salad",
+    "vegetarian"
+  ],
+  "timeMinutes": 30,
+  "title": "Cold Fusilli Pasta with Summer Vegetables"
+}

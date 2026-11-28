@@ -1,0 +1,47 @@
+{
+  "cookMinutes": null,
+  "cooked": 0,
+  "cuisine": "Mediterranean",
+  "ingredients": [
+    "2 tablespoons extra-virgin olive oil",
+    "1 large onion, chopped",
+    "1 stalk celery, chopped",
+    "1 garlic clove, minced",
+    "2 teaspoons ground cumin",
+    "2 tablespoons tomato paste",
+    "1 quart vegetable or chicken stock",
+    "1 cup red lentils",
+    "Juice of 1 lemon (about 3 tablespoons)",
+    "Salt and pepper",
+    "Crumbled feta cheese or hard-boiled egg for garnish (optional)"
+  ],
+  "notes": "",
+  "nutrition": {
+    "calories": 270,
+    "fiber": 7,
+    "protein": 13,
+    "satFat": 1,
+    "sodium": 85
+  },
+  "nutritionFrom": "source",
+  "origin": "imported",
+  "prepMinutes": 15,
+  "servings": 4,
+  "source": "https://oldwayspt.org/recipe/lentil-soup/",
+  "sourceName": "Oldways",
+  "steps": [
+    "Warm the olive oil in a large pot and cook the onion, celery and garlic for 2 minutes.",
+    "Stir in the cumin and cook 1 minute more.",
+    "Mix in the tomato paste until smooth, then pour in the stock and lentils. Bring just to a boil, lower the heat and simmer partly covered for 20 minutes, until the lentils are very soft. Thin with 1 cup of water if it is too thick.",
+    "Blend in batches in a blender or food processor, pour back into the pot, stir in the lemon juice and season with salt and pepper.",
+    "Serve topped with feta or diced hard-boiled egg if you like."
+  ],
+  "tags": [
+    "mediterranean",
+    "lentils",
+    "soup",
+    "dinner"
+  ],
+  "timeMinutes": 30,
+  "title": "Lentil Soup"
+}

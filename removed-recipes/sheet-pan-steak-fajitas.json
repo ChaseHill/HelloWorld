@@ -1,0 +1,39 @@
+{
+  "cookMinutes": 20,
+  "cooked": 0,
+  "cuisine": "Tex-Mex",
+  "ingredients": [
+    "3 bell peppers (stemmed, seeded and chopped into thin slices)",
+    "1 red or yellow onion (halved and cut into thin slices)",
+    "4 tbsp olive or avocado oil (divided)",
+    "2.5 tbsp taco or fajita seasoning (divided)",
+    "1.5 lbs sirloin or flank steak (cut into thin ½ inch strips)",
+    "1 lime (cut into wedges)",
+    "butter lettuce, guacamole, salsa or pico de gallo, chopped cilantro"
+  ],
+  "notes": "",
+  "nutrition": null,
+  "nutritionFrom": null,
+  "origin": "imported",
+  "prepMinutes": 10,
+  "servings": 6,
+  "source": "https://whole30.com/recipes/whole30-sheet-pan-steak-fajitas/",
+  "sourceName": "Whole30",
+  "steps": [
+    "Heat the oven to 400°F and line a large rimmed baking sheet with foil.",
+    "Put the peppers and onion on the sheet, toss with 2 tablespoons oil, then with 1/2 tablespoon of the seasoning.",
+    "Push the vegetables to the edges of the pan and put the steak in the cleared centre, which helps keep it from overcooking.",
+    "Toss the steak with the other 2 tablespoons oil and the remaining 2 tablespoons seasoning. Spread everything into as close to a single layer as you can and squeeze the juice of half a lime over the steak.",
+    "Bake at 400°F for 10 minutes, then stir the steak, separating any overlapping pieces.",
+    "Broil on high for 5-10 minutes, checking often, until the steak is done to your liking and the vegetables are tender with a little char.",
+    "Take the pan out, pour off the juices and serve with the toppings you like."
+  ],
+  "tags": [
+    "tex-mex",
+    "beef",
+    "sheet pan",
+    "dinner"
+  ],
+  "timeMinutes": 30,
+  "title": "Whole30 Sheet Pan Steak Fajitas"
+}

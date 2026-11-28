@@ -1,0 +1,42 @@
+{
+  "cookMinutes": 30,
+  "cooked": 0,
+  "cuisine": "Greek",
+  "ingredients": [
+    "1 cup cooked green or brown lentils",
+    "1 cup cooked barley or farro",
+    "2 cups lightly sautéed spinach or wild greens",
+    "½ cup cooked or jarred chickpeas",
+    "¼ cup toasted walnuts or almonds",
+    "2 scallions, thinly sliced",
+    "1 small carrot, grated (optional, for sweetness and color)",
+    "¼ cup extra-virgin olive oil",
+    "Juice of 1 lemon",
+    "1 teaspoon dried Greek oregano",
+    "1 small garlic clove, grated",
+    "Sea salt to taste"
+  ],
+  "notes": "",
+  "nutrition": null,
+  "nutritionFrom": null,
+  "origin": "imported",
+  "prepMinutes": 15,
+  "servings": 2,
+  "source": "https://www.bluezones.com/recipe/ikarian-longevity-bowl-with-lentils-greens-grains/",
+  "sourceName": "Blue Zones",
+  "steps": [
+    "Lentils: put them in a pot with cold water 3 inches above them and simmer uncovered 25–30 minutes, until tender but still holding their shape. Drain and cool a little.",
+    "Grain: cook the barley or farro as the package says.",
+    "Greens: heat a little olive oil in a skillet, add the spinach or wild greens, cook until wilted and salt lightly.",
+    "Dressing: whisk the olive oil, lemon juice, oregano, garlic and salt until blended.",
+    "In a large bowl combine lentils, grain, chickpeas and greens, and dress while still slightly warm. Top with the toasted nuts, scallions and a little more olive oil."
+  ],
+  "tags": [
+    "greek",
+    "whole grains",
+    "grain bowl",
+    "lunch"
+  ],
+  "timeMinutes": 45,
+  "title": "Ikarian-Inspired Longevity Bowl with Lentils, Grains & Greens"
+}

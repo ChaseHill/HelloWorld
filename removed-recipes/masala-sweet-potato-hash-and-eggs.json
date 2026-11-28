@@ -1,0 +1,48 @@
+{
+  "cookMinutes": 25,
+  "cooked": 0,
+  "cuisine": "Indian",
+  "ingredients": [
+    "1 tbsp ghee",
+    "1 medium onion (diced)",
+    "2 large garlic cloves (minced)",
+    "1 tsp garam masala spice",
+    "2 tsp coriander powder",
+    "¼ tsp turmeric powder",
+    "1 tsp paprika",
+    "Salt and pepper to taste",
+    "1 cup cherry tomatoes",
+    "1 large sweet potato (peeled and diced into ½-inch cubes)",
+    "2-3 tbsp water",
+    "2 cups of greens of choice such as baby spinach or kale",
+    "½ small lemon juiced (about 1½ tbsp)",
+    "4 eggs",
+    "Compatible chili oil and fresh cilantro for garnish"
+  ],
+  "notes": "",
+  "nutrition": null,
+  "nutritionFrom": null,
+  "origin": "imported",
+  "prepMinutes": 10,
+  "servings": 2,
+  "source": "https://whole30.com/recipes/masala-sweet-potato-hash-and-egg/",
+  "sourceName": "Whole30",
+  "steps": [
+    "Melt the ghee in a large skillet over medium heat.",
+    "Cook the onion and garlic 4-5 minutes, until the onion begins to brown.",
+    "Stir in the spices and cook about 1 minute.",
+    "Add the cherry tomatoes and cook roughly 5 to 7 minutes until soft, pressing them gently with the back of a spoon to help them break down.",
+    "Add the sweet potato and the water, stir, cover, and cook 10 to 12 minutes until the sweet potato is tender.",
+    "Mix in the greens and the juice of half a lemon; cook 1 minute more.",
+    "Make four hollows in the hash, crack an egg into each, cover, and cook until the eggs are done the way you like.",
+    "Off the heat, finish with compatible chili oil, salt and pepper to taste, and fresh cilantro."
+  ],
+  "tags": [
+    "indian",
+    "sweet potato",
+    "eggs",
+    "skillet"
+  ],
+  "timeMinutes": 35,
+  "title": "Masala Sweet Potato Hash and Eggs"
+}

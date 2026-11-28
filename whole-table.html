@@ -206,7 +206,7 @@ let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidd
 
 /* ---------- state ---------- */
 const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, loaded: false };
-const UI = { me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, onlyFits: false, drafts: {}, res: {}, serv: {}, ticks: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
+const UI = { me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, onlyFits: false, drafts: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
 let db = null, sample = null, dict = null, imgLimits = null, dirty = false, abortCtl = null;
 
 const PEOPLE = ["chase", "partner"];
@@ -245,10 +245,7 @@ const ADDONS = {
   brownrice: { n: "½ cup cooked brown rice", calories: 109, protein: 2.3, fiber: 1.8, sodium: 1, satFat: 0.2, w30: 0 }
 };
 const ADDON_FOR = { chase: ["salmon", "lentils", "broccoli", "oliveoil", "almonds", "brownrice"], partner: ["chicken", "eggs", "salmon", "broccoli", "salad"] };
-const LOCAL_SEED = { goulash: { title: "Vegan Goulash with Mushrooms and Potatoes", source: "https://vegancocotte.com/wprm_print/vegan-goulash-with-mushrooms-and-potatoes", sourceName: "Vegan Cocotte", servings: 4, prepMinutes: 10, cookMinutes: 40, timeMinutes: 50, cuisine: "Hungarian", tags: ["hungarian", "one pot", "mushrooms", "dinner"], cooked: 0, origin: "imported",
-  ingredients: ["2 tablespoon olive oil", "2 medium onion, diced", "4 garlic cloves, minced", "1 large carrot, diced", "1 sweet red pepper, diced", "16 oz (450 g) closed cup (crimini) mushrooms", "2 tablespoon Hungarian paprika", "1 teaspoon dried thyme", "¼ teaspoon ground black pepper", "7 fl oz (200 ml) passata", "2 medium potatoes, cubed", "2 bay leaves", "2 cup (500 ml) vegetable stock"],
-  steps: ["Warm the oil in a large pot. Cook the onion 2 to 3 minutes until soft and lightly golden, then the garlic for 1 minute.", "Add the carrot and red pepper for 2 to 3 minutes. Add the mushrooms and cook 7 to 8 minutes, until they shrink and most of the liquid is gone.", "Stir in the paprika, thyme and black pepper. Add the passata, potatoes, bay leaves and stock. Bring to a boil, then cover and simmer 20 minutes until the potatoes are tender. Mash a few potatoes into the sauce if it looks thin.", "Serve hot. The source suggests crusty bread, polenta or brown rice."],
-  nutrition: { calories: 197, protein: 4, fiber: 5, sodium: 443, satFat: 1 }, nutritionFrom: "source", notes: "" } };
+const LOCAL_SEED = {};
 
 /* ---------- our rules: "Whole30*", a whole-food base plus the things we choose to allow ---------- */
 const ALLOWS = [
@@ -283,30 +280,32 @@ const HOUSE = [
   { re: /\b(wine|beer|vodka|rum|whiske?y|bourbon|brandy|sherry|mirin|sake|liqueur|vermouth|marsala)\b/, on: "wine", why: "alcohol", swap: "stock with a splash of vinegar" },
   { re: /\b(carrageenan|msg|monosodium glutamate|sul(?:f|ph)ites?|metabisul(?:f|ph)ite)\b/, why: "additive", swap: "a brand without it" }
 ];
-function lineNote(line) {
+function lineNote(line, breadOk) {
   const t = String(line).toLowerCase();
   if (alsoAllowed().some(w => t.includes(w))) return null;
-  const c = t.replace(ALLOW, " ");
+  const c = t.replace(ALLOW, " "), hits = [];
   for (const rule of HOUSE) {
     if (rule.on && allow(rule.on)) continue;
     if (rule.skip && rule.skip(t)) continue;
+    if (breadOk && rule.why === "bread") continue;
     const m = rule.re.exec(rule.pre ? rule.pre(c) : c);
-    if (m) return { why: rule.why, swap: typeof rule.swap === "function" ? rule.swap(m[0]) : rule.swap };
+    if (m && !hits.some(x => x.why === rule.why)) hits.push({ why: rule.why, swap: typeof rule.swap === "function" ? rule.swap(m[0]) : rule.swap });
   }
-  return null;
+  return hits.length ? { why: hits.slice(0, 3).map(x => x.why).join(", "), swap: hits.slice(0, 3).map(x => x.swap).join("; ") } : null;
 }
 /* house(r): which ingredient lines and serving suggestions need a swap, and whether the numbers fit DASH. */
 function house(r, product) {
-  const ing = {}, step = {}, list = [];
+  const ing = {}, step = {}, list = [], breadOk = allow("sprouted") && /ezekiel|sprouted/i.test((r.ingredients || []).join(" "));
   if (!r.asIs) {
     (r.ingredients || []).forEach((l, i) => { const n = lineNote(l); if (n) { ing[i] = n; list.push({ text: String(l), ...n }); } });
-    if (!product) (r.steps || []).forEach((l, i) => { if (!/\b(serve|serving|top with|garnish)\b/i.test(l)) return; const n = lineNote(l); if (n) { step[i] = n; list.push({ text: String(l).length > 70 ? String(l).slice(0, 68) + "…" : String(l), ...n }); } });
+    if (!product) (r.steps || []).forEach((l, i) => { if (!/\b(serve|serving|top with|garnish)\b/i.test(l)) return; const n = lineNote(l, breadOk); if (n) { step[i] = n; list.push({ text: String(l).length > 70 ? String(l).slice(0, 68) + "…" : String(l), ...n }); } });
   }
   const nut = [], n = r.nutrition;
   if (n && !r.asIs && !product) { if (n.sodium > 600) nut.push(`${Math.round(n.sodium)} mg sodium a serving is over the 600 mg DASH limit for a meal`); if (n.satFat >= 5) nut.push(`${n.satFat} g saturated fat a serving is over the 5 g limit`); }
   return { ing, step, list, nut, n: list.length };
 }
 const fits = r => house(r).n === 0;
+const fitOf = r => r && r.fit ? { ...r, ingredients: r.fit.ingredients, steps: r.fit.steps, nutrition: r.fit.nutrition || null, nutritionFrom: r.fit.nutrition ? "estimate" : null, asIs: false } : r;
 const fitLine = (r, product) => { const h = house(r, product); return r.asIs ? "Whole30* · our exception" : h.n ? `Whole30* · ${h.n} ${product ? "ingredient" : "swap"}${h.n === 1 ? "" : "s"} ${product ? (h.n === 1 ? "doesn't" : "don't") + " fit" : "to fit"}` : "Whole30* · fits"; };
 const swapNote = n => n ? `<p class="swapnote">↳ ${esc(n.why)}. Swap: ${esc(n.swap)}</p>` : "";
 function rulesText() {
@@ -524,7 +523,7 @@ function activityHTML() {
     <div class="row"><select id="kind-${k}" aria-label="Activity type" class="small" style="width:auto;min-height:34px;padding:3px 8px">${["Walk", "Stretch", "Yoga", "Bike", "Strength"].map(x => `<option ${UI.drafts["kind-" + k] === x ? "selected" : ""}>${x}</option>`).join("")}</select>${[10, 20, 30].map(n => `<button class="btn sm" data-act="log" data-who="${k}" data-min="${n}">+${n}</button>`).join("")}${log.length ? `<button class="btn quiet sm" data-act="log" data-who="${k}" data-min="-1">Undo</button>` : ""}</div></div>`; }).join("");
 }
 function guessSection(l) { l = l.toLowerCase(); if (/ground |dried |black pepper|bay lea|paprika|cumin|oregano|cinnamon|\bsalt\b|chili powder|turmeric|coriander|thyme/.test(l)) return "Spices"; if (/onion|garlic|carrot|pepper|mushroom|potato|lemon|lime|parsley|cilantro|basil|spinach|kale|broccoli|zucchini|celery|ginger|avocado|apple|banana|berr|lettuce|cabbage|cauliflower|squash|cucumber|fresh/.test(l)) return "Produce"; if (/chicken|beef|salmon|fish|shrimp|cod|turkey|steak/.test(l)) return "Meat & Fish"; if (/egg|ghee|milk|yogurt|cheese|butter/.test(l)) return "Refrigerated"; if (/frozen/.test(l)) return "Frozen"; return "Pantry"; }
-function plannedMeals(w) { const sl = S.plans[w]?.slots || {}, withR = [], ideas = []; Object.keys(sl).sort().forEach(key => { const s = sl[key], r = s.rid && S.recipes[s.rid]; if (r) withR.push(r); else if (s.title && !/leftover/i.test(s.title)) ideas.push(s.title); }); return { withR, ideas }; }
+function plannedMeals(w) { const sl = S.plans[w]?.slots || {}, withR = [], ideas = []; Object.keys(sl).sort().forEach(key => { const s = sl[key], r = s.rid && S.recipes[s.rid]; if (r) withR.push(r.asIs ? r : fitOf(r)); else if (s.title && !/leftover/i.test(s.title)) ideas.push(s.title); }); return { withR, ideas }; }
 async function buildShopping() {
   const w = UI.week, { withR, ideas } = plannedMeals(w);
   if (!withR.length) return toast("Plan at least one saved recipe this week first.");
@@ -560,7 +559,7 @@ function fillFromSaved() {
 /* ---------- views ---------- */
 function banner() {
   const out = [];
-  if (UI.mode === "local") out.push(`<p class="note warn">Saved data isn't available in this view, so changes won't be kept. Open the page signed in to claude.ai to save. The recipe shown is an example.</p>`);
+  if (UI.mode === "local") out.push(`<p class="note warn">Saved data isn't available in this view, so changes won't be kept. Open the page signed in to claude.ai to save. </p>`);
   if (UI.mode === "loading" || (UI.mode === "db" && !S.loaded)) out.push(`<p class="note">${UI.slow ? "Saved data can't be reached yet. Still trying." : "Loading your saved data…"}</p>`);
   else if (UI.slow) out.push(`<p class="note warn">Saved data may be out of date; the connection is slow.</p>`);
   if (UI.readOnly) out.push(`<p class="note warn">You have view-only access, so your changes aren't being saved.</p>`);
@@ -633,7 +632,7 @@ function recipeListHTML() {
   const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => a.title.localeCompare(b.title));
   let list = UI.onlyFits ? all.filter(fits) : all;
   if (q) list = list.filter(r => [r.title, r.cuisine, ...(r.tags || []), ...(r.ingredients || [])].join(" \n ").toLowerCase().includes(q));
-  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${cookedLine(r)}${r.asIs ? " · our exception" : fits(r) ? "" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} to fit`}</span></button>`).join("")
+  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${cookedLine(r)}${r.asIs ? " · our exception" : r.fit ? " · Whole30* version ready" : fits(r) ? "" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} to fit`}</span></button>`).join("")
     || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : all.length ? "No saved recipes fit our rules without a swap." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
 }
 function viewRecipes() {
@@ -649,17 +648,23 @@ function viewRecipes() {
   <div id="rlist">${recipeListHTML()}</div>`;
 }
 function viewRecipe(id) {
-  const r = { ...S.recipes[id], id }, src = httpsOnly(r.source), dates = weekDates(UI.week), serv = servOf(id, r), f = serv / (r.servings || serv);
+  const o = { ...S.recipes[id], id }, h0 = house(o), hasFit = !!o.fit, twoViews = h0.n > 0 || hasFit, showFit = twoViews && UI.ver[id] === "fit";
+  const r = showFit && hasFit ? fitOf(o) : o, src = httpsOnly(r.source), dates = weekDates(UI.week), serv = servOf(id, r), f = serv / (r.servings || serv);
   const tk = UI.ticks[id] || { ing: [], step: [] }, left = r.steps.length - tk.step.length;
   let host = ""; try { host = src ? new URL(src).hostname.replace(/^www\./, "") : ""; } catch (e) { }
   const tags = r.tags?.length ? r.tags : [r.cuisine].filter(Boolean);
-  const h = house(r);
+  const h = showFit ? house(r) : { ing: {}, step: {}, nut: [], n: 0 };
   const ing = x => { const t = scaleLine(x, f), m = /^\s*(?:\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch(?:es)?|cloves?|cans?)\b)?/i.exec(t); return m ? `<b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}` : esc(t); };
   return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
   ${tags.length ? `<p class="lbl">${tags.map(esc).join(" · ")}</p>` : ""}
   <h2 class="rtitle">${esc(r.title)}</h2>
   <p class="lbl">Source · ${src ? `<a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude" : "None saved"} · ${cookedLine(r)}</p>
-  <div class="row"><span class="lbl grow">${esc(fitLine(r))}</span>${h.n && sample ? `<button class="btn sm" data-act="makefit" data-id="${esc(id)}">Make it fit</button>` : ""}${h.n || r.asIs ? `<button class="btn quiet sm" data-act="asis" data-id="${esc(id)}">${r.asIs ? "Check against our rules" : "Keep as is"}</button>` : ""}</div>
+  ${twoViews ? `<div class="row"><button class="chip" aria-pressed="${!showFit}" data-act="ver" data-id="${esc(id)}" data-v="orig">As written</button><button class="chip" aria-pressed="${showFit}" data-act="ver" data-id="${esc(id)}" data-v="fit">Whole30*</button><span class="lbl grow">${showFit ? (hasFit ? (h.n ? `${h.n} left to swap` : "fits our rules") : `${h0.n} swap${h0.n === 1 ? "" : "s"} shown below`) : `${h0.n} swap${h0.n === 1 ? "" : "s"} to fit`}</span></div>` : `<div class="row"><span class="lbl grow">${esc(o.asIs ? "Whole30* · our exception" : "Whole30* · fits as written")}</span>${o.asIs ? `<button class="btn quiet sm" data-act="asis" data-id="${esc(id)}">Undo</button>` : ""}</div>`}
+  ${showFit && !hasFit ? `<p class="small muted">This is your recipe with the swap written under each line that breaks our rules.${sample ? " Have the whole recipe rewritten with the swaps applied:" : ""}</p>${sample ? `<div class="row"><button class="btn pri" data-act="makefit" data-id="${esc(id)}">Write out the Whole30* version</button></div>` : ""}` : ""}
+  ${showFit && hasFit && o.fit.changes?.length ? `<div class="stack" style="gap:2px"><span class="lbl">What changed from yours</span>${o.fit.changes.map(c => `<p class="small">${esc(c)}</p>`).join("")}</div>` : ""}
+  ${showFit && hasFit ? `<div class="row"><button class="btn quiet sm" data-act="makefit" data-id="${esc(id)}">Rewrite</button><button class="btn quiet sm" data-act="dropfit" data-id="${esc(id)}">Remove this version</button></div>` : ""}
+  ${!showFit && h0.n ? `<div><button class="btn quiet sm" data-act="asis" data-id="${esc(id)}">We're keeping this one as is</button></div>` : ""}
+  ${showFit ? resultHTML("fit") : ""}
   ${h.nut.map(t => `<p class="swapnote" style="padding-left:0">${esc(t)}.</p>`).join("")}
   <div class="stats"><div><span class="lbl">Prep time</span><b>${mins(r.prepMinutes)}</b></div><div><span class="lbl">Cook time</span><b>${mins(r.cookMinutes)}</b></div><div><span class="lbl">Total time</span><b>${mins(r.timeMinutes)}</b></div></div>
   ${r.notes ? `<div class="stack"><span class="lbl">Notes</span><p class="read">${esc(r.notes)}</p></div>` : ""}
@@ -785,6 +790,7 @@ const ACT = {
     const prep = num($("#rf-prep").value), cook = num($("#rf-cook").value), tags = $("#rf-tags").value.split(",").map(t => t.trim().toLowerCase()).filter(Boolean).slice(0, 5);
     const same = old?.nutrition && has && NUT.every(([f]) => old.nutrition[f] === nut[f]);
     const r = { ...(old || { origin: "manual", notes: "" }), title, source: httpsOnly($("#rf-source").value.trim()), servings: num($("#rf-servings").value) || 4, prepMinutes: prep, cookMinutes: cook, timeMinutes: prep != null || cook != null ? (prep || 0) + (cook || 0) : old?.timeMinutes ?? null, tags, cuisine: old?.cuisine || tags[0] || "", notes: $("#rf-notes").value.trim(), ingredients: lines("rf-ing"), steps: lines("rf-steps"), nutrition: has ? nut : null, nutritionFrom: has ? (same ? old.nutritionFrom : "manual") : null };
+    if (old && r.fit && JSON.stringify([old.ingredients, old.steps]) !== JSON.stringify([r.ingredients, r.steps])) delete r.fit;
     const id = el.dataset.id || uid(); put("recipes", id, r); UI.editId = null; UI.recMode = null; UI.recipeId = id; toast("Saved.");
   },
   delrecipe: el => { if (UI.confirm !== el.dataset.id) { UI.confirm = el.dataset.id; return; } del("recipes", el.dataset.id); UI.confirm = null; UI.recipeId = null; toast("Recipe deleted."); },
@@ -792,8 +798,8 @@ const ACT = {
   tick: el => { const id = el.dataset.id, t = UI.ticks[id] || (UI.ticks[id] = { ing: [], step: [] }), a = t[el.dataset.kind], i = +el.dataset.i; t[el.dataset.kind] = a.includes(i) ? a.filter(x => x !== i) : a.concat(i); },
   cooked: el => { const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const n = (r.cooked || 0) + 1; put("recipes", id, { ...r, cooked: n, lastCooked: TODAY() }); delete UI.ticks[id]; toast(`Enjoy. Cooked ${n} time${n === 1 ? "" : "s"}.`); },
   copy: el => {
-    const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const serv = servOf(id, r), f = serv / (r.servings || serv);
-    const text = [r.title, httpsOnly(r.source) ? "Source: " + r.source : "", `Serves ${serv}` + (r.timeMinutes ? `, ${r.timeMinutes} minutes` : ""), "", "Ingredients", ...r.ingredients.map(x => "- " + scaleLine(x, f)), "", "Instructions", ...r.steps.map((x, i) => `${i + 1}. ${x}`), r.notes ? "\nNotes: " + r.notes : ""].filter((x, i) => x !== "" || i > 2).join("\n");
+    const id = el.dataset.id, base = S.recipes[id]; if (!base) return; const useFit = UI.ver[id] === "fit" && base.fit, r = useFit ? fitOf(base) : base, serv = servOf(id, r), f = serv / (r.servings || serv);
+    const text = [r.title + (useFit ? " (Whole30* version)" : ""), httpsOnly(r.source) ? "Source: " + r.source : "", `Serves ${serv}` + (r.timeMinutes ? `, ${r.timeMinutes} minutes` : ""), "", "Ingredients", ...r.ingredients.map(x => "- " + scaleLine(x, f)), "", "Instructions", ...r.steps.map((x, i) => `${i + 1}. ${x}`), r.notes ? "\nNotes: " + r.notes : ""].filter((x, i) => x !== "" || i > 2).join("\n");
     try { navigator.clipboard.writeText(text).then(() => toast("Recipe copied. Paste it into a message."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); }
   },
   addon: el => { const k = el.dataset.key, cur = UI.addons[k] || []; UI.addons[k] = cur.includes(el.dataset.id) ? cur.filter(x => x !== el.dataset.id) : cur.concat(el.dataset.id); },
@@ -817,7 +823,17 @@ const ACT = {
   delitem: el => { const w = UI.week, doc = clone(S.shopping[w]); if (!doc) return; doc.items = doc.items.filter(i => i.id !== el.dataset.id); put("shopping", w, doc); },
   delproduct: el => del("products", el.dataset.id),
   log: el => { const k = el.dataset.who; logAct(k, +el.dataset.min, $("#kind-" + k)?.value || "Walk"); },
-  makefit: el => { const r = S.recipes[el.dataset.id]; if (!r) return; const h = house(r); UI.fold = "tweak"; UI.drafts["ask-tweak"] = "Make these swaps so it fits our rules: " + h.list.map(x => `${x.text} → ${x.swap}`).join("; "); return askClaude("tweak", "tweak"); },
+  ver: el => { UI.ver[el.dataset.id] = el.dataset.v; delete UI.ticks[el.dataset.id]; },
+  dropfit: el => { const r = S.recipes[el.dataset.id]; if (!r) return; const x = { ...r }; delete x.fit; put("recipes", el.dataset.id, x); UI.ver[el.dataset.id] = "orig"; delete UI.ticks[el.dataset.id]; },
+  makefit: async el => {
+    const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const h = house({ ...r, asIs: false });
+    const prompt = `Rewrite this household recipe so it fully fits the house rules, changing as little as possible. Keep every ingredient and step that already fits exactly as written, word for word. Only change what breaks the rules, and adjust a step only where a swap changes the method.\n\n${ctx()}\n\n${h.list.length ? "Lines that break the rules, with the swap the app suggests:\n" + h.list.map(x => `- ${x.text} (${x.why}; suggested: ${x.swap})`).join("\n") + "\n\n" : ""}${h.nut.length ? "Also: " + h.nut.join("; ") + ". Bring it within the limits.\n\n" : ""}Recipe "${r.title}" (serves ${r.servings}):\nIngredients:\n${r.ingredients.join("\n")}\nSteps:\n${r.steps.map((x, i) => `${i + 1}. ${x}`).join("\n")}\n\nReply with only JSON: {"ingredients":[string],"steps":[string],"nutrition":{"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (your honest per-serving estimate for the rewritten version),"changes":[string, one short plain sentence per change, e.g. "Butter became olive oil."]}`;
+    const out = await callClaude("fit", "Writing the Whole30* version", prompt);
+    if (!out || !Array.isArray(out.ingredients) || !S.recipes[id]) return;
+    const n = normRecipe({ ingredients: out.ingredients, steps: out.steps, nutrition: out.nutrition });
+    put("recipes", id, { ...S.recipes[id], asIs: false, fit: { ingredients: n.ingredients, steps: n.steps.length ? n.steps : r.steps, nutrition: n.nutrition, changes: (Array.isArray(out.changes) ? out.changes : []).map(String).slice(0, 12), madeOn: TODAY() } });
+    UI.ver[id] = "fit"; delete UI.ticks[id];
+  },
   asis: el => { const r = S.recipes[el.dataset.id]; if (r) put("recipes", el.dataset.id, { ...r, asIs: !r.asIs }); }
 };
 document.addEventListener("click", e => { const el = e.target.closest("[data-act]"); if (!el) return; const p = ACT[el.dataset.act]?.(el); render(true); if (p && p.then) p.then(() => render(true)); });

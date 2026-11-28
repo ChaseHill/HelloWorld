@@ -1,0 +1,47 @@
+{
+  "cuisine": "American",
+  "ingredients": [
+    "12 oz (340 g) boneless, skinless chicken thighs, trimmed of visible fat",
+    "2 tsp smoked paprika",
+    "1 tsp garlic powder",
+    "1/2 tsp dried thyme",
+    "1/4 tsp black pepper",
+    "1/4 tsp fine sea salt, divided use",
+    "1 tbsp olive oil",
+    "1 large head broccoli, cut into florets (about 3 cups)",
+    "2 medium zucchini, sliced into half-moons",
+    "1 red bell pepper, cut into strips",
+    "1 small red onion, cut into wedges",
+    "4 cloves garlic, smashed",
+    "1 tbsp tomato paste",
+    "1 tbsp coconut aminos",
+    "1 tbsp red wine vinegar (check label: no sulfites or added sugar)",
+    "1/4 cup water",
+    "1 ripe avocado, sliced",
+    "1 lemon, cut into wedges",
+    "2 tbsp chopped fresh parsley"
+  ],
+  "notes": "Serves two as a filling, high-volume plate: lots of vegetables and lean protein, with avocado and olive oil for healthy fats. Sodium is kept low by using only a quarter teaspoon of salt and getting flavor from smoked paprika, garlic, tomato paste and lemon. Check that the vinegar and tomato paste have no added sugar or sulfites. Nutrition values are estimates per serving.",
+  "nutrition": {
+    "calories": 520,
+    "fiber": 13,
+    "protein": 47,
+    "satFat": 4.5,
+    "sodium": 520
+  },
+  "nutritionFrom": "estimate",
+  "origin": "built",
+  "servings": 2,
+  "source": "",
+  "steps": [
+    "Heat the oven to 425°F (220°C) and line a large sheet pan with parchment.",
+    "Mix the smoked paprika, garlic powder, thyme, pepper and half of the salt, then rub it over the chicken thighs.",
+    "Toss the broccoli, zucchini, bell pepper, onion and smashed garlic with the olive oil and the remaining salt, then spread them on the pan and push them to the sides, leaving room in the middle.",
+    "Whisk the tomato paste, coconut aminos, vinegar and water into a loose glaze. Brush about half of it over the chicken and set the rest aside.",
+    "Roast for 20 minutes, then turn the chicken, brush with the remaining glaze, and stir the vegetables.",
+    "Roast 10 to 15 minutes more, until the chicken reaches 165°F (74°C) and the vegetable edges are browned.",
+    "Rest the chicken for 5 minutes, then serve it over the vegetables with sliced avocado, parsley and a squeeze of lemon."
+  ],
+  "timeMinutes": 50,
+  "title": "Smoky Garlic Chicken Thighs with Roasted Vegetables and Avocado"
+}

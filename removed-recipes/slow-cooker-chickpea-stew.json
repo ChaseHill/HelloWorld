@@ -1,0 +1,36 @@
+{
+  "cookMinutes": 360,
+  "cooked": 0,
+  "cuisine": "Italian",
+  "ingredients": [
+    "3 (16-ounce) cans chickpeas, rinsed and drained",
+    "5 medium carrots, sliced",
+    "2 medium potatoes, peeled and chopped",
+    "1 cup peeled, seeded, and chopped tomatoes (fresh or canned) with their juice",
+    "1 medium onion, chopped",
+    "2 teaspoons chopped fresh rosemary",
+    "½ cup broth (chicken or vegetable broth) or water",
+    "2 tablespoons extra-virgin olive oil",
+    "Salt and freshly ground pepper to taste"
+  ],
+  "notes": "",
+  "nutrition": null,
+  "nutritionFrom": null,
+  "origin": "imported",
+  "prepMinutes": 5,
+  "servings": 6,
+  "source": "https://oldwayspt.org/recipe/slow-cooker-chickpea-stew/",
+  "sourceName": "Oldways",
+  "steps": [
+    "Add everything to a large slow cooker, cover, and cook on low 6 to 8 hours, until the vegetables are tender.",
+    "Serve hot or at room temperature."
+  ],
+  "tags": [
+    "italian",
+    "chickpeas",
+    "stew",
+    "dinner"
+  ],
+  "timeMinutes": 365,
+  "title": "Slow Cooker Chickpea Stew"
+}

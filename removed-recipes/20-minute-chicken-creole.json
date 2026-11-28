@@ -1,0 +1,48 @@
+{
+  "cookMinutes": 20,
+  "cooked": 0,
+  "cuisine": "Creole",
+  "ingredients": [
+    "12 oz boneless, skinless chicken breast, cut into thin strips",
+    "1 C canned whole peeled tomatoes, chopped",
+    "1 C chili sauce (look for lowest sodium version)",
+    "1½ C green bell pepper, rinsed and chopped",
+    "1½ C celery, rinsed and chopped",
+    "¼ C onion, chopped",
+    "1 Tbsp garlic, minced (about 2–3 cloves)",
+    "1 Tbsp fresh basil, rinsed, dried, and chopped (or 1 tsp dried)",
+    "1 Tbsp fresh parsley, rinsed, dried, and chopped (or 1 tsp dried)",
+    "¼ tsp crushed red pepper",
+    "¼ tsp salt",
+    "Cooking spray"
+  ],
+  "notes": "",
+  "nutrition": {
+    "calories": 274,
+    "fiber": 4,
+    "protein": 30,
+    "satFat": 1,
+    "sodium": 383
+  },
+  "nutritionFrom": "source",
+  "origin": "imported",
+  "prepMinutes": 15,
+  "servings": 4,
+  "source": "https://www.nhlbi.nih.gov/health/heart-healthy-living/healthy-foods/healthy-eating-recipes/20-minute-chicken-creole",
+  "sourceName": "NHLBI",
+  "steps": [
+    "Coat a sauté pan with cooking spray and heat it over high heat.",
+    "Add the chicken strips and stir for 3–5 minutes, then turn the heat down.",
+    "Add the tomatoes with their juice, chili sauce, bell pepper, celery, onion, garlic, basil, parsley, crushed red pepper and salt. Bring to a boil over high heat, then lower to a simmer.",
+    "Cover and simmer for 10 minutes.",
+    "Serve, over rice if you like."
+  ],
+  "tags": [
+    "creole",
+    "chicken",
+    "skillet",
+    "dinner"
+  ],
+  "timeMinutes": 35,
+  "title": "20-Minute Chicken Creole"
+}
