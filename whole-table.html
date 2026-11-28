@@ -227,6 +227,7 @@ const STORES = {
 };
 const storeURL = (s, q) => (STORES[s] || STORES["Trader Joe's"])(encodeURIComponent(q));
 const SECTIONS = ["Produce", "Meat & Fish", "Refrigerated", "Pantry", "Spices", "Frozen", "Other"];
+const FLAVORS = ["browned mushrooms", "dried shiitake", "tomato paste", "roasted vegetables", "caramelized onion", "smoked paprika", "garlic", "fresh herbs", "citrus", "vinegar", "coconut aminos", "homemade stock"];
 const FLAVOR = "browned mushrooms and dried shiitake, tomato paste, roasted vegetables, caramelized onion, smoked paprika, garlic, fresh and dried herbs, citrus or vinegar, coconut aminos, homemade stock";
 /* Add-on numbers: typical USDA FoodData Central values, rounded. */
 const ADDONS = {
@@ -526,9 +527,9 @@ function logAct(k, min, kind) {
 }
 function activityHTML() {
   return PEOPLE.map(k => { const g = prof(k).walkGoal || 30, m = actMin(TODAY(), k), s = streak(k), log = S.activity[TODAY() + "_" + k]?.log || [];
-    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${m} of ${g} min${s ? ` · ${s}-day streak` : ""}</span></div>
+    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${m} of ${g} min${s ? ` · ${s}-day streak` : ""}${log.length ? " · " + esc([...new Set(log.map(l => l.kind.toLowerCase()))].join(", ")) : ""}</span></div>
     <div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(m, g)}" aria-label="${esc(pname(k))} activity today"><i style="width:${Math.min(100, m / g * 100)}%"></i></div>
-    <div class="row">${[10, 20, 30].map(n => `<button class="btn sm" data-act="log" data-who="${k}" data-min="${n}">+${n}</button>`).join("")}${log.length ? `<button class="btn quiet sm" data-act="log" data-who="${k}" data-min="-1">Undo</button>` : ""}</div></div>`; }).join("");
+    <div class="row"><select id="kind-${k}" aria-label="Activity type" class="small" style="width:auto;min-height:34px;padding:3px 8px">${["Walk", "Stretch", "Yoga", "Bike", "Strength"].map(x => `<option ${UI.drafts["kind-" + k] === x ? "selected" : ""}>${x}</option>`).join("")}</select>${[10, 20, 30].map(n => `<button class="btn sm" data-act="log" data-who="${k}" data-min="${n}">+${n}</button>`).join("")}${log.length ? `<button class="btn quiet sm" data-act="log" data-who="${k}" data-min="-1">Undo</button>` : ""}</div></div>`; }).join("");
 }
 function guessSection(l) { l = l.toLowerCase(); if (/ground |dried |black pepper|bay lea|paprika|cumin|oregano|cinnamon|\bsalt\b|chili powder|turmeric|coriander|thyme/.test(l)) return "Spices"; if (/onion|garlic|carrot|pepper|mushroom|potato|lemon|lime|parsley|cilantro|basil|spinach|kale|broccoli|zucchini|celery|ginger|avocado|apple|banana|berr|lettuce|cabbage|cauliflower|squash|cucumber|fresh/.test(l)) return "Produce"; if (/chicken|beef|salmon|fish|shrimp|cod|turkey|steak/.test(l)) return "Meat & Fish"; if (/egg|ghee|milk|yogurt|cheese|butter/.test(l)) return "Refrigerated"; if (/frozen/.test(l)) return "Frozen"; return "Pantry"; }
 function plannedMeals(w) { const sl = S.plans[w]?.slots || {}, withR = [], ideas = []; Object.keys(sl).sort().forEach(key => { const s = sl[key], r = s.rid && S.recipes[s.rid]; if (r) withR.push(r); else if (s.title && !/leftover/i.test(s.title)) ideas.push(s.title); }); return { withR, ideas }; }
@@ -654,7 +655,7 @@ function viewRecipes() {
   return `${banner()}<div class="between"><h2>Cookbook</h2><span class="lbl num">${count} recipe${count === 1 ? "" : "s"}</span></div>
   <div class="row"><button class="btn ${UI.recMode === "import" ? "pri" : ""}" data-act="recmode" data-mode="import">Add a recipe</button><button class="btn ${UI.recMode === "build" ? "pri" : ""}" data-act="recmode" data-mode="build">Build one</button><button class="btn" data-act="recmode" data-mode="hand">By hand</button></div>
   ${UI.recMode === "import" ? `<section class="card"><h3>Add a recipe</h3><p class="small muted">Paste the recipe text from a site, a message or your notes${imgLimits ? ", or add a photo of a cookbook page, a recipe card or a screenshot" : ""}. It comes out clean, in the same layout as every other recipe. Links can't be opened from here, so add the link as the source.</p>${askBox("import", "Paste the full recipe text here", "import", "Import recipe")}</section>` : ""}
-  ${UI.recMode === "build" ? `<section class="card"><h3>Build a recipe</h3><p class="small muted">Describe what you want. Claude builds it from a vegetable base, a protein, a healthy fat and whole-food flavor builders, with no bouillon.</p>${askBox("build", "A hearty vegetable goulash, savory, no bouillon", "build", "Build recipe")}</section>` : ""}
+  ${UI.recMode === "build" ? `<section class="card"><h3>Build a recipe</h3><p class="small muted">Describe what you want. Claude builds it from a vegetable base, a protein, a healthy fat and whole-food flavor builders, with no bouillon.</p><div class="stack"><span class="lbl">Flavor builders, tap to add</span><div class="row">${FLAVORS.map(x => `<button class="chip" data-act="flavor" data-v="${esc(x)}" aria-pressed="${(UI.drafts["ask-build"] || "").toLowerCase().includes(x)}">${esc(x)}</button>`).join("")}</div></div>${askBox("build", "A hearty vegetable goulash, savory, no bouillon", "build", "Build recipe")}</section>` : ""}
   ${count ? `<input type="text" id="q" data-draft="q" value="${esc(UI.drafts.q || "")}" placeholder="Search by name, tag or an ingredient you have" aria-label="Search recipes">
   <div class="row"><button class="chip" aria-pressed="${!UI.onlyFits}" data-act="fits" data-v="0">All</button><button class="chip" aria-pressed="${UI.onlyFits}" data-act="fits" data-v="1">Fits ${esc(SETNAME[phase()])}</button></div>` : ""}
   <div id="rlist">${recipeListHTML()}</div>`;
@@ -769,6 +770,7 @@ const ACT = {
   },
   delate: el => { const doc = clone(S.eaten[TODAY()]); if (!doc) return; doc.entries = doc.entries.filter(e => e.id !== el.dataset.id); put("eaten", TODAY(), doc); },
   nophoto: () => { UI.file = null; },
+  flavor: el => { const v = el.dataset.v, cur = (UI.drafts["ask-build"] || "").trim(); if (cur.toLowerCase().includes(v)) UI.drafts["ask-build"] = cur.replace(new RegExp(",? ?(?:with )?" + v, "i"), "").trim().replace(/^,\s*/, "").replace(/^with /, "With "); else UI.drafts["ask-build"] = cur ? cur + ", with " + v : "With " + v; },
   clearres: el => { delete UI.res[el.dataset.where]; },
   saveres: el => {
     const w = el.dataset.where, r = UI.res[w]; if (!r) return; const id = uid();
