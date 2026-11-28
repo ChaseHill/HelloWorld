@@ -1,31 +1,25 @@
 <title>Whole Table</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Geist+Mono:wght@400;500;700&display=swap">
 <style>
-/* Layout: a paper cookbook page. One phone-width column, serif titles, mono labels, hairline rules, five-tab bar fixed at the bottom. */
+/* Layout: one quiet column on ivory in a single ink. Serif titles, mono text, hairline rules instead of cards, five-tab bar fixed at the bottom. */
 :root {
-  --bg: #F8F6EA; --surface: #FFFDF4; --sunk: #EEEBDA; --line: #CBCDB6;
-  --ink: #173B2C; --muted: #567062;
-  --accent: #173B2C; --on-accent: #F8F6EA; --accent-soft: #E3E8D4;
-  --chase: #2B62A8; --chase-soft: #E1EAF6; --partner: #8C3F80; --partner-soft: #F3E3F0;
-  --pass: #20703F; --pass-soft: #DDF0E3; --check: #8A5A00; --check-soft: #FBEBC8; --fail: #AE2B22; --fail-soft: #FADFDB;
-  --display: "Source Serif 4", "Iowan Old Style", Georgia, serif;
-  --body: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --bg: #FFFCF1; --surface: #FFFCF1; --sunk: rgba(31,38,159,.07); --line: rgba(31,38,159,.2);
+  --ink: #1F269F; --muted: rgba(31,38,159,.7);
+  --accent: #1F269F; --on-accent: #FFFCF1; --accent-soft: rgba(31,38,159,.09);
+  --display: "Averia Serif Libre", Georgia, serif;
+  --body: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --r: 8px;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #101511; --surface: #161D18; --sunk: #1F2821; --line: #364539;
-  --ink: #DDE9DE; --muted: #93A89A;
-  --accent: #DDE9DE; --on-accent: #101511; --accent-soft: #243028;
-  --chase: #8DB8F0; --chase-soft: #1C2B40; --partner: #E0A0D6; --partner-soft: #3A2236;
-  --pass: #7AD69A; --pass-soft: #183424; --check: #F0C060; --check-soft: #3B2F10; --fail: #F59A90; --fail-soft: #421C18;
+  --bg: #0D0F2E; --surface: #0D0F2E; --sunk: rgba(205,208,255,.08); --line: rgba(205,208,255,.26);
+  --ink: #CDD0FF; --muted: rgba(205,208,255,.72);
+  --accent: #CDD0FF; --on-accent: #0D0F2E; --accent-soft: rgba(205,208,255,.12);
   color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #101511; --surface: #161D18; --sunk: #1F2821; --line: #364539;
-  --ink: #DDE9DE; --muted: #93A89A;
-  --accent: #DDE9DE; --on-accent: #101511; --accent-soft: #243028;
-  --chase: #8DB8F0; --chase-soft: #1C2B40; --partner: #E0A0D6; --partner-soft: #3A2236;
-  --pass: #7AD69A; --pass-soft: #183424; --check: #F0C060; --check-soft: #3B2F10; --fail: #F59A90; --fail-soft: #421C18;
+  --bg: #0D0F2E; --surface: #0D0F2E; --sunk: rgba(205,208,255,.08); --line: rgba(205,208,255,.26);
+  --ink: #CDD0FF; --muted: rgba(205,208,255,.72);
+  --accent: #CDD0FF; --on-accent: #0D0F2E; --accent-soft: rgba(205,208,255,.12);
   color-scheme: dark }
 * { box-sizing: border-box }
 body { background: var(--bg); color: var(--ink); font: 400 14px/1.55 var(--body); }
@@ -124,6 +118,58 @@ dialog::backdrop { background: rgba(0,0,0,.45) }
 .finish { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom, 0px)); z-index: 5; background: var(--surface); border: 1px solid var(--ink); border-radius: var(--r); padding: 10px 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px }
 .rrow { display: flex; flex-direction: column; gap: 5px; width: 100%; text-align: left; background: none; border: 0; border-top: 1px solid var(--line); padding: 14px 0; cursor: pointer; color: var(--ink) }
 .rrow:hover h3 { text-decoration: underline; text-underline-offset: 4px }
+
+/* --- quiet single-ink pass: later rules override the base ones above --- */
+body { font: 400 15px/1.6 var(--body) }
+main { gap: 20px }
+header.top { border-bottom: 0 }
+h2, h3, .brand { letter-spacing: -.02em }
+.phase { background: none; padding: 0; border-radius: 0; font: 500 .7rem/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.card { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 22px 0 4px; gap: 12px }
+.btn { border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 8px; background: var(--bg); font-weight: 500; color: var(--ink) }
+.btn.pri { background: var(--bg); color: var(--ink); border-color: var(--line); font-weight: 700 }
+.btn:hover, .btn.pri:hover { background: var(--accent-soft) }
+.btn.quiet { border-color: transparent; background: none; text-decoration: underline dotted; text-underline-offset: 4px }
+.btn.danger { color: var(--ink) }
+.btn.icon { width: 42px; padding: 0; display: inline-grid; place-items: center; font-size: 1.15rem; line-height: 1 }
+.btn.pri#btn-us { text-decoration: underline; text-underline-offset: 4px }
+input[type=text], input[type=number], input[type=date], input[type=url], select, textarea { background: transparent; border: 1px solid var(--line); border-radius: 8px }
+a, .lbl a { text-decoration: underline dotted; text-underline-offset: 4px }
+.pill, .pill.pass, .pill.check, .pill.fail, .pill.plain { background: none; padding: 0; border-radius: 0; font: 500 .7rem/1.4 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
+.pill.fail { color: var(--ink); font-weight: 700 }
+details.rule { border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; padding: 12px 0 }
+details.fold { border-top: 1px solid var(--line); padding: 14px 0 }
+details.fold > summary { cursor: pointer; font: 700 1.3rem/1.2 var(--display); letter-spacing: -.02em }
+details.fold[open] > summary { margin-bottom: 14px }
+details.fold > .stack { gap: 12px }
+.swap, .good { color: var(--ink) }
+.who, .who.chase, .who.partner { color: var(--ink) }
+.plate, .plate.chase, .plate.partner { background: none; padding: 0 }
+.plates { gap: 24px }
+.nums { text-align: left } .nums b { font: 700 1.05rem/1.2 var(--body) }
+.chip { border-radius: 8px; border: 1px solid var(--line); background: none; color: var(--ink); font-weight: 500 }
+.chip[aria-pressed=true] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.note, .note.warn { background: none; padding: 0; border-radius: 0; color: var(--muted) }
+.read { font: 400 1rem/1.6 var(--body) }
+.rtitle { font-size: 2.3rem; line-height: 1.08 }
+.stats { border: 0; padding-block: 4px } .stats b { font: 400 1.05rem/1.5 var(--body) }
+.tick { border-top: 0; padding: 7px 0; font: 400 1rem/1.5 var(--body); grid-template-columns: 22px 1fr }
+.tick::before { width: 20px; height: 20px; border-radius: 6px; border: 1px solid var(--line); border-bottom-width: 3px; margin-top: 1px }
+.tick[aria-pressed=true]::before { background: var(--ink); border-color: var(--ink) }
+.tick.step { grid-template-columns: 1fr; padding: 10px 0 } .tick.step::before { display: none }
+.sechead { padding-top: 14px } .sechead h3, h3.big { font-size: 1.75rem }
+.finish { border: 1px solid var(--line); border-bottom-width: 3px; background: var(--bg) }
+.rrow { padding: 16px 0 }
+.rrow h3 { font-size: 1.45rem }
+.bar { height: 5px } .bar.chase i, .bar.partner i { background: var(--ink) }
+.dots i.chase.on, .dots i.partner.on { background: var(--ink); border-color: var(--ink) }
+.day.today .dl b { text-decoration: underline dotted }
+.meal { grid-template-columns: 1fr; gap: 2px }
+nav.tabs { background: var(--bg) }
+nav.tabs button { font-weight: 500 }
+nav.tabs button[aria-current=page] { background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 7px; text-decoration-thickness: 2px }
+dialog { background: var(--bg); border-bottom-width: 3px }
+.topbar { display: flex; justify-content: space-between; gap: 8px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -279,7 +325,7 @@ function rulesHTML(r, product) {
     const tag = set === cur ? " (current phase)" : set === "heart" ? ` (always on for ${esc(pname("chase"))})` : "";
     const body = e.issues.map(i => `<li><b>${esc(i.ing)}</b>${esc(i.why)} <span class="swap">Swap: ${esc(i.swap)}</span></li>`).join("") +
       (e.goods.length ? `<li class="good"><b>Good for the heart</b>${esc(e.goods.join(", "))}</li>` : "");
-    return `<details class="rule" ${e.status !== "pass" && (set === cur || set === "heart") ? "open" : ""}><summary>${pill(e)}<span class="muted small">${n ? n + (n === 1 ? " thing" : " things") + " to look at" : "nothing flagged"}${tag}</span></summary>${body ? `<ul>${body}</ul>` : ""}</details>`;
+    return `<details class="rule"><summary>${pill(e)}<span class="muted small">${n ? n + (n === 1 ? " thing" : " things") + " to look at" : "nothing flagged"}${tag}</span></summary>${body ? `<ul>${body}</ul>` : ""}</details>`;
   }).join("");
 }
 const fitsPhase = r => evaluate(r, phase()).status !== "fail";
@@ -303,7 +349,7 @@ function platesHTML(r) {
   if (!r.nutrition) return `<p class="note">Nutrition isn't confirmed for this recipe, so the plates can't be sized. Add the numbers with Edit${sample && r.id && S.recipes[r.id] ? ", or ask Claude for an estimate" : ""}.</p>${sample && r.id && S.recipes[r.id] ? `<div><button class="btn sm" data-act="estimate" data-id="${esc(r.id)}">Estimate with Claude</button></div>` : ""}`;
   const src = { source: "Nutrition is from the source.", estimate: "Nutrition is Claude's estimate and isn't confirmed.", manual: "Nutrition was entered by hand." }[r.nutritionFrom] || "";
   return `<div class="plates">${PEOPLE.map(k => { const pl = plate(r, k); return `<div class="plate ${k}">
-    <div class="between"><span class="who ${k}">${esc(pname(k))}</span><span class="small num">${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"}${pl.sel.length ? " + " + pl.sel.length + " add-on" + (pl.sel.length > 1 ? "s" : "") : ""}</span></div>
+    <div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"}${pl.sel.length ? " + " + pl.sel.length + " add-on" + (pl.sel.length > 1 ? "s" : "") : ""}</span></div>
     <div class="nums">${NUT.map(([f, l, u]) => `<div><b>${Math.round(pl.tot[f])}</b><span>${u ? u + " " : ""}${l}</span></div>`).join("")}</div>
     ${pl.tips.length ? `<p class="small">${esc(pl.tips.join(" "))}</p>` : ""}
     <div class="row">${pl.opts.map(id => `<button class="chip" aria-pressed="${pl.sel.includes(id)}" data-act="addon" data-key="${esc(pl.key)}" data-id="${id}">${esc(ADDONS[id].n)}</button>`).join("")}</div>
@@ -458,11 +504,9 @@ function logAct(k, min, kind) {
 }
 function activityHTML() {
   return PEOPLE.map(k => { const g = prof(k).walkGoal || 30, m = actMin(TODAY(), k), s = streak(k), log = S.activity[TODAY() + "_" + k]?.log || [];
-    return `<div class="stack"><div class="between"><span class="who ${k}">${esc(pname(k))}</span><span class="small num">${m} of ${g} min${s ? ` · ${s}-day streak` : ""}</span></div>
+    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${m} of ${g} min${s ? ` · ${s}-day streak` : ""}</span></div>
     <div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(m, g)}" aria-label="${esc(pname(k))} activity today"><i style="width:${Math.min(100, m / g * 100)}%"></i></div>
-    <div class="row"><select id="kind-${k}" aria-label="Activity type" style="width:auto;min-height:32px;padding:3px 8px" class="small">${["Walk", "Stretch", "Yoga", "Bike", "Strength"].map(x => `<option ${UI.drafts["kind-" + k] === x ? "selected" : ""}>${x}</option>`).join("")}</select>
-    ${[10, 20, 30].map(n => `<button class="btn sm" data-act="log" data-who="${k}" data-min="${n}">+${n} min</button>`).join("")}${log.length ? `<button class="btn quiet sm" data-act="log" data-who="${k}" data-min="-1">Undo</button>` : ""}</div>
-    ${log.length ? `<p class="small muted">${esc(log.map(l => l.kind + " " + l.min).join(", "))}</p>` : ""}</div>`; }).join("");
+    <div class="row">${[10, 20, 30].map(n => `<button class="btn sm" data-act="log" data-who="${k}" data-min="${n}">+${n}</button>`).join("")}${log.length ? `<button class="btn quiet sm" data-act="log" data-who="${k}" data-min="-1">Undo</button>` : ""}</div></div>`; }).join("");
 }
 function guessSection(l) { l = l.toLowerCase(); if (/ground |dried |black pepper|bay lea|paprika|cumin|oregano|cinnamon|\bsalt\b|chili powder|turmeric|coriander|thyme/.test(l)) return "Spices"; if (/onion|garlic|carrot|pepper|mushroom|potato|lemon|lime|parsley|cilantro|basil|spinach|kale|broccoli|zucchini|celery|ginger|avocado|apple|banana|berr|lettuce|cabbage|cauliflower|squash|cucumber|fresh/.test(l)) return "Produce"; if (/chicken|beef|salmon|fish|shrimp|cod|turkey|steak/.test(l)) return "Meat & Fish"; if (/egg|ghee|milk|yogurt|cheese|butter/.test(l)) return "Refrigerated"; if (/frozen/.test(l)) return "Frozen"; return "Pantry"; }
 function plannedMeals(w) { const sl = S.plans[w]?.slots || {}, withR = [], ideas = []; Object.keys(sl).sort().forEach(key => { const s = sl[key], r = s.rid && S.recipes[s.rid]; if (r) withR.push(r); else if (s.title && !/leftover/i.test(s.title)) ideas.push(s.title); }); return { withR, ideas }; }
@@ -523,14 +567,12 @@ function viewToday() {
   ${phase() === "whole30" && !st.whole30Start ? `<p class="note">Set your Whole30 start date in <button class="link" data-act="tab" data-tab="us">Us</button> to see the day count.</p>` : ""}
   <section class="card"><div class="between"><h3>Today's meals</h3><button class="btn quiet sm" data-act="tab" data-tab="plan">Week plan</button></div>
     <div>${SLOTS.map(([k, n]) => { const s = slotOf(t, k), r = s?.rid && S.recipes[s.rid];
-      return `<div class="meal"><h4 style="padding-top:3px">${n}</h4><div class="stack" style="gap:4px">${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(s.rid)}">${esc(r.title)}</button>` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}`) : `<button class="link muted" style="font-weight:500" data-act="slot" data-key="${t}_${k}">Nothing planned. Add a meal</button>`}
-      ${r && r.nutrition ? `<span class="small num">${PEOPLE.map(p => { const pl = plate({ ...r, id: s.rid }, p); return `<span class="who ${p}">${esc(pname(p))}</span> ${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"}, ${Math.round(pl.tot.calories)} kcal, ${Math.round(pl.tot.protein)} g protein`; }).join("<br>")}</span>` : r ? `<span class="small muted">Nutrition not confirmed.</span>` : ""}
-      ${r ? `<span>${pills(r)}</span>` : ""}</div></div>`; }).join("")}</div></section>
+      return `<div class="meal"><h4>${n}</h4><div class="stack" style="gap:2px">${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(s.rid)}">${esc(r.title)}</button>` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}`) : `<button class="link muted" style="font-weight:500" data-act="slot" data-key="${t}_${k}">Nothing planned. Add a meal</button>`}
+      ${r ? `<span class="small muted">${[r.nutrition && Math.round(r.nutrition.calories) + " kcal a serving", !fitsPhase(r) && "not " + SETNAME[phase()] + " as written"].filter(Boolean).map(esc).join(" · ")}</span>` : ""}</div></div>`; }).join("")}</div></section>
   <section class="card"><h3>Quick ask</h3>${askBox("today", "Paste a recipe or an ingredient list, or ask for a food: a hearty vegetable goulash, savory, no bouillon", "auto", "Ask")}</section>
   <section class="card"><div class="between"><h3>This week's shopping</h3><button class="btn quiet sm" data-act="tab" data-tab="shop">Open list</button></div>
     ${items.length ? `<p class="small muted num">${open.length} of ${items.length} left to buy</p><ul class="small">${open.slice(0, 6).map(i => `<li>${esc(i.name)}${i.qty ? ` <span class="muted">${esc(i.qty)}</span>` : ""}</li>`).join("")}</ul>${open.length > 6 ? `<p class="small muted">and ${open.length - 6} more</p>` : ""}` : `<p class="muted small">No list yet. Plan a few meals, then build the list from the plan.</p>`}</section>
-  <section class="card"><h3>Walking and movement today</h3>${activityHTML()}</section>
-  <p class="small muted">General wellness guidance, not medical advice. Check with your doctor for specific heart-health targets.</p>`;
+  <section class="card"><h3>Movement today</h3>${activityHTML()}</section>`;
 }
 /* ---------- scaling ---------- */
 const UF = { "¼": .25, "½": .5, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": .125 };
@@ -578,7 +620,7 @@ function recipeListHTML() {
   const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => a.title.localeCompare(b.title));
   let list = UI.onlyFits ? all.filter(fitsPhase) : all;
   if (q) list = list.filter(r => [r.title, r.cuisine, ...(r.tags || []), ...(r.ingredients || [])].join(" \n ").toLowerCase().includes(q));
-  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${cookedLine(r)}</span><span>${pills(r)}</span></button>`).join("")
+  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${cookedLine(r)}${fitsPhase(r) ? "" : " · not " + esc(SETNAME[phase()]) + " as written"}</span></button>`).join("")
     || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : all.length ? "No saved recipes fit this phase without changes." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
 }
 function viewRecipes() {
@@ -598,23 +640,26 @@ function viewRecipe(id) {
   const tk = UI.ticks[id] || { ing: [], step: [] }, left = r.steps.length - tk.step.length;
   let host = ""; try { host = src ? new URL(src).hostname.replace(/^www\./, "") : ""; } catch (e) { }
   const tags = r.tags?.length ? r.tags : [r.cuisine].filter(Boolean);
-  return `<div><button class="btn quiet" data-act="back">← Cookbook</button></div>
+  const diet = ["whole30", "longterm", "heart"].map(set => evaluate(r, set));
+  const ing = x => { const t = scaleLine(x, f), m = /^\s*(?:\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch(?:es)?|cloves?|cans?)\b)?/i.exec(t); return m ? `<b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}` : esc(t); };
+  return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
   ${tags.length ? `<p class="lbl">${tags.map(esc).join(" · ")}</p>` : ""}
-  <p class="small muted">${cookedLine(r)}${r.lastCooked ? ", last on " + esc(dayNice(r.lastCooked)) : ""}</p>
   <h2 class="rtitle">${esc(r.title)}</h2>
-  <p class="lbl">Source · ${src ? `<a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude from your description" : "None saved"}</p>
+  <p class="lbl">Source · ${src ? `<a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude" : "None saved"} · ${cookedLine(r)}</p>
   <div class="stats"><div><span class="lbl">Prep time</span><b>${mins(r.prepMinutes)}</b></div><div><span class="lbl">Cook time</span><b>${mins(r.cookMinutes)}</b></div><div><span class="lbl">Total time</span><b>${mins(r.timeMinutes)}</b></div></div>
   ${r.notes ? `<div class="stack"><span class="lbl">Notes</span><p class="read">${esc(r.notes)}</p></div>` : ""}
-  <div class="stack"><span class="lbl">Does it fit?</span>${rulesHTML(r)}</div>
   <div class="sechead"><h3>Ingredients</h3><span class="stepper"><span class="lbl">Servings</span><button class="btn sm" data-act="serv" data-id="${esc(id)}" data-n="-1" aria-label="Fewer servings" ${serv <= 1 ? "disabled" : ""}>−</button><b>${serv}</b><button class="btn sm" data-act="serv" data-id="${esc(id)}" data-n="1" aria-label="More servings">+</button></span></div>
-  <div>${r.ingredients.map((x, i) => `<button class="tick" aria-pressed="${tk.ing.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="ing" data-i="${i}"><span class="tx">${esc(scaleLine(x, f))}</span></button>`).join("")}</div>
-  ${f !== 1 ? `<p class="small muted">Amounts are scaled from ${r.servings} servings. Amounts written inside the steps are not.</p>` : ""}
+  <div>${r.ingredients.map((x, i) => `<button class="tick" aria-pressed="${tk.ing.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="ing" data-i="${i}"><span class="tx">${ing(x)}</span></button>`).join("")}</div>
+  ${f !== 1 ? `<p class="small muted">Scaled from ${r.servings} servings. Amounts written inside the steps are not scaled.</p>` : ""}
   <div class="sechead"><h3>Instructions</h3></div>
-  <div>${r.steps.map((x, i) => `<button class="tick" aria-pressed="${tk.step.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="step" data-i="${i}"><span><span class="lbl">Step ${i + 1}</span><span class="tx">${esc(x)}</span></span></button>`).join("")}</div>
+  <div>${r.steps.map((x, i) => `<button class="tick step" aria-pressed="${tk.step.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="step" data-i="${i}"><span><span class="lbl">Step ${i + 1}${tk.step.includes(i) ? " · done" : ""}</span><span class="tx">${esc(x)}</span></span></button>`).join("")}</div>
   <div class="finish"><span class="lbl">${left > 0 ? `${left} step${left === 1 ? "" : "s"} to finish` : "All steps done"}</span><button class="btn ${left > 0 ? "" : "pri"}" data-act="cooked" data-id="${esc(id)}">Done cooking</button></div>
-  <section class="card"><h3>Two plates</h3>${platesHTML(r)}</section>
-  <section class="card"><h3>Add to the plan</h3><div class="grid2"><label class="f">Day<select id="add-day">${dates.map(d => `<option value="${d}" ${d === TODAY() ? "selected" : ""}>${esc(dayName(d))} ${esc(dayNice(d))}</option>`).join("")}</select></label><label class="f">Meal<select id="add-slot">${SLOTS.map(([k, n]) => `<option value="${k}" ${k === "d" ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div><button class="btn pri" data-act="addplan" data-id="${esc(id)}">Add to plan</button></div></section>
-  <div class="row"><button class="btn" data-act="copy" data-id="${esc(id)}">Copy recipe to share</button><button class="btn" data-act="edit" data-id="${esc(id)}">Edit</button><button class="btn danger" data-act="delrecipe" data-id="${esc(id)}">${UI.confirm === id ? "Tap again to delete" : "Delete"}</button></div>`;
+  <div>
+  <details class="fold" ${UI.fold === "diet" ? "open" : ""} data-fold="diet"><summary>Diet check <span class="lbl">${diet.map(e => GLYPH[e.status] + " " + SETNAME[e.set].replace(" health", "")).map(esc).join(" · ")}</span></summary><div>${rulesHTML(r)}</div></details>
+  <details class="fold" ${UI.fold === "plates" ? "open" : ""} data-fold="plates"><summary>Two plates</summary><div class="stack">${platesHTML(r)}</div></details>
+  <details class="fold" ${UI.fold === "plan" ? "open" : ""} data-fold="plan"><summary>Add to the plan</summary><div class="stack"><div class="grid2"><label class="f">Day<select id="add-day">${dates.map(d => `<option value="${d}" ${d === TODAY() ? "selected" : ""}>${esc(dayName(d))} ${esc(dayNice(d))}</option>`).join("")}</select></label><label class="f">Meal<select id="add-slot">${SLOTS.map(([k, n]) => `<option value="${k}" ${k === "d" ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div><button class="btn pri" data-act="addplan" data-id="${esc(id)}">Add to plan</button></div></div></details>
+  </div>
+  <div><button class="btn quiet danger" data-act="delrecipe" data-id="${esc(id)}">${UI.confirm === id ? "Tap again to delete" : "Delete recipe"}</button></div>`;
 }
 function viewPlan() {
   const w = UI.week, d = S.plans[w] || { slots: {}, tips: [] }, t = TODAY();
@@ -625,7 +670,6 @@ function viewPlan() {
     <div>${SLOTS.map(([k, n]) => { const s = d.slots?.[dt + "_" + k], r = s?.rid && S.recipes[s.rid]; return `<button class="slot" data-act="slot" data-key="${dt}_${k}" aria-label="${n}, ${esc(dayName(dt, true))}"><span class="k">${n[0]}</span><span>${s ? `${esc(slotTitle(s) || "Removed recipe")}${!r && s.title ? ` <span class="pill plain">idea</span>` : ""}${r && !fitsPhase(r) ? ` <span class="pill fail">✕ ${esc(SETNAME[phase()])}</span>` : ""}` : `<span class="empty">Add ${n.toLowerCase()}</span>`}</span></button>`; }).join("")}</div></div>`).join("")}</div>
     <p class="small muted">Dots show who met their movement goal: <span class="who chase">${esc(pname("chase"))}</span>, <span class="who partner">${esc(pname("partner"))}</span>.</p></section>
   ${d.tips?.length ? `<section class="card"><h3>Batch cooking</h3><ul>${d.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
-  <section class="card"><h3>Movement today</h3>${activityHTML()}</section>
   <div class="row"><button class="btn" data-act="tab" data-tab="shop">Go to shopping list</button><button class="btn quiet danger" data-act="clearweek">${UI.confirm === "week" ? "Tap again to clear the week" : "Clear week"}</button></div>`;
 }
 function viewShop() {
@@ -701,7 +745,7 @@ const ACT = {
   recmode: el => { UI.recMode = el.dataset.mode || null; UI.editId = null; },
   fits: el => { UI.onlyFits = el.dataset.v === "1"; },
   openrecipe: el => { go("recipes"); UI.recipeId = el.dataset.id; },
-  back: () => { UI.recipeId = null; UI.confirm = null; },
+  back: () => { UI.recipeId = null; UI.confirm = null; UI.fold = null; },
   edit: el => { UI.editId = el.dataset.id; },
   saveform: el => {
     const lines = id => $("#" + id).value.split("\n").map(s => s.trim()).filter(Boolean), old = el.dataset.id ? S.recipes[el.dataset.id] : null;
@@ -753,6 +797,7 @@ document.addEventListener("change", e => {
   else if ("photo" in el.dataset) { const f = el.files?.[0]; if (f && imgLimits && f.size > imgLimits.maxInputBytes) toast("That photo is too large. Try a smaller one."); else UI.file = f || null; render(true); }
   else if (el.id && el.id.startsWith("kind-")) UI.drafts[el.id] = el.value;
 });
+document.addEventListener("toggle", e => { const k = e.target.dataset?.fold; if (!k) return; if (e.target.open) { UI.fold = k; document.querySelectorAll("details.fold[open]").forEach(d => { if (d !== e.target) d.open = false; }); } else if (UI.fold === k) UI.fold = null; }, true);
 document.addEventListener("focusout", () => setTimeout(() => { if (dirty) render(); }, 0));
 boot();
 </script>
