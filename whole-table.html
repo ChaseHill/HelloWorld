@@ -452,7 +452,7 @@ async function askClaude(where, mode) {
   else if (mode === "product") task = `Task: the user is asking about a grocery product (a pasted ingredient list, a label photo, or a request such as "a Whole30 chicken broth"). ${PRODUCT_RULES}\nReply with only JSON: {"type":"product","product":${PSHAPE}}`;
   else if (mode === "tweak") { const cur = S.recipes[UI.recipeId]; if (!cur) return; task = `Task: the household wants changes to a recipe they already saved. Apply exactly what they ask and keep everything else as it is, including the title unless the dish itself changes. Stay within the house rules unless they clearly ask otherwise. Re-estimate "nutrition" per serving for the changed recipe and set "nutritionFrom":"estimate". In "notes", say in one sentence what you changed.\nSaved recipe: ${JSON.stringify({ title: cur.title, servings: cur.servings, prepMinutes: cur.prepMinutes, cookMinutes: cur.cookMinutes, timeMinutes: cur.timeMinutes, cuisine: cur.cuisine, tags: cur.tags, ingredients: cur.ingredients, steps: cur.steps, nutrition: cur.nutrition })}\nReply with only JSON: {"type":"recipe","recipe":${RSHAPE}}`; }
   else task = `Task: decide what the user wants and reply with only JSON in ONE of these forms. The input may be dictated speech, so allow for small mishearings.
-(e) They tell you what someone ate or drank: {"type":"ate","entries":[{"who":"chase"|"partner"|"both","meal":"breakfast"|"lunch"|"dinner"|"snack","what":string}]}. The speaker is ${pname(UI.me)} (who = "${UI.me}"); "I" means the speaker, "we" means both; the other person is ${pname(UI.me === "chase" ? "partner" : "chase")}. "chase" is ${pname("chase")} and "partner" is ${pname("partner")}. Keep "what" short and as they said it. If no meal is named, pick the likeliest for the food. Do not add nutrition numbers.
+(e) They tell you what someone ate or drank: {"type":"ate","entries":[{"who":"chase"|"partner"|"both","meal":"breakfast"|"lunch"|"dinner"|"snack","what":string,"nutrition":{"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number}}]}. The speaker is ${pname(UI.me)} (who = "${UI.me}"); "I" means the speaker, "we" means both; the other person is ${pname(UI.me === "chase" ? "partner" : "chase")}. "chase" is ${pname("chase")} and "partner" is ${pname("partner")}. Keep "what" short and as they said it. If no meal is named, pick the likeliest for the food. "nutrition" is your best estimate for the amount ONE person ate (grams; sodium in mg), using the amount they said or one normal portion; it will be shown as an estimate.
 (a) They pasted a full recipe: {"type":"recipe","made":"import","recipe":${RSHAPE}}. ${IMPORT_RULES}
 (b) They ask for a dish or meal idea: {"type":"recipe","made":"build","recipe":${RSHAPE}}. ${buildRules()}
 (c) They ask about a grocery product, paste an ingredient list, or attach a label photo: {"type":"product","product":${PSHAPE}}. ${PRODUCT_RULES}
@@ -462,9 +462,9 @@ async function askClaude(where, mode) {
   if (!out) return;
   const srcDraft = httpsOnly((UI.drafts["src-" + where] || "").trim()), inText = httpsOnly((text.match(/https:\/\/\S+/) || [""])[0]);
   if (out.type === "ate" && Array.isArray(out.entries)) {
-    const list = out.entries.filter(e => e && e.what).map(e => ({ id: uid(), who: ["chase", "partner", "both"].includes(e.who) ? e.who : UI.me, meal: ["breakfast", "lunch", "dinner", "snack"].includes(e.meal) ? e.meal : "snack", what: String(e.what).slice(0, 200) }));
+    const list = out.entries.filter(e => e && e.what).map(e => ({ id: uid(), who: ["chase", "partner", "both"].includes(e.who) ? e.who : UI.me, meal: ["breakfast", "lunch", "dinner", "snack"].includes(e.meal) ? e.meal : "snack", what: String(e.what).slice(0, 200), n: normN(e.nutrition), est: true }));
     if (list.length) { const doc = clone(S.eaten[TODAY()]) || { date: TODAY(), entries: [] }; doc.entries = doc.entries.concat(list); put("eaten", TODAY(), doc); }
-    UI.res[where] = { type: "answer", text: list.length ? "Logged for today: " + list.map(e => `${whoName(e.who)}, ${e.meal}: ${e.what}`).join("; ") + "." : "I couldn't tell what was eaten. Try saying it again." };
+    UI.res[where] = { type: "answer", text: list.length ? "Logged for today: " + list.map(e => `${whoName(e.who)}, ${e.meal}: ${e.what}${e.n ? " (~" + Math.round(e.n.calories) + " kcal" + (e.who === "both" ? " each" : "") + ")" : ""}`).join("; ") + "." : "I couldn't tell what was eaten. Try saying it again." };
   } else if (out.type === "recipe" && out.recipe && mode === "tweak") {
     const old = S.recipes[UI.recipeId] || {}, r = normRecipe(out.recipe);
     Object.assign(r, { origin: old.origin || "built", source: old.source || "", sourceName: old.sourceName || "", cooked: old.cooked || 0, lastCooked: old.lastCooked || null, nutritionFrom: r.nutrition ? "estimate" : null, id: "preview-tweak" });
@@ -605,16 +605,59 @@ function phaseChip() {
   const day = Math.round((pd(TODAY()) - pd(st.whole30Start)) / 864e5) + 1;
   return day >= 1 && day <= 30 ? `Whole30* · Day ${day}` : "Whole30*";
 }
+/* ---------- daily tracking: what was eaten against each person's target, and where the day and week are heading ---------- */
+const MEALKEY = { b: "breakfast", l: "lunch", d: "dinner", s: "snack" };
+const normN = o => { if (!o || typeof o !== "object") return null; const n = {}; NUT.forEach(([f]) => { const v = num(o[f]); n[f] = v == null ? 0 : Math.round(v * 10) / 10; }); return n.calories > 0 ? n : null; };
+const entriesFor = (date, k) => (S.eaten[date]?.entries || []).filter(e => e.who === k || e.who === "both");
+const sumN = list => { const t = {}; NUT.forEach(([f]) => t[f] = 0); list.forEach(e => { if (e.n) NUT.forEach(([f]) => t[f] += e.n[f] || 0); }); return t; };
+function slotNutrition(date, sk, k) {
+  const s = slotOf(date, sk), r0 = s?.rid && S.recipes[s.rid]; if (!r0) return null;
+  const r = r0.asIs ? r0 : fitOf(r0); if (!r.nutrition) return null;
+  const t = plate({ ...r, id: s.rid }, k).tot, n = {}; NUT.forEach(([f]) => n[f] = Math.round(t[f])); return { n, est: r.nutritionFrom !== "source" };
+}
+function dayStatus(k) {
+  const t = TODAY(), p = prof(k), list = entriesFor(t, k), got = sumN(list), unknown = list.filter(e => !e.n).length;
+  let coming = 0, comingUnknown = 0;
+  SLOTS.forEach(([sk]) => { if (!slotOf(t, sk) || list.some(e => e.meal === MEALKEY[sk])) return; const x = slotNutrition(t, sk, k); if (x) coming += x.n.calories; else comingUnknown++; });
+  const past = []; for (let i = 1; i <= 7; i++) { const l = entriesFor(addDays(t, -i), k).filter(e => e.n); if (l.length >= 2) past.push(sumN(l).calories); }
+  const avg = past.length ? Math.round(past.reduce((a, b) => a + b, 0) / past.length / 10) * 10 : null, burn = tdee(p)?.total || null;
+  return { p, list, got, unknown, coming, comingUnknown, avg, days: past.length, pace: avg && burn ? (burn - avg) * 7 / 3500 : null };
+}
+function trackHTML() {
+  const N = v => Math.round(v).toLocaleString(), missing = (S.eaten[TODAY()]?.entries || []).some(e => !e.n);
+  return PEOPLE.map(k => { const d = dayStatus(k), tgt = d.p.calories, c = Math.round(d.got.calories), end = c + d.coming;
+    const bits = [d.p.protein ? `protein ${N(d.got.protein)} of ${d.p.protein} g` : `protein ${N(d.got.protein)} g`, `fiber ${N(d.got.fiber)} g`, d.p.sodium ? `sodium ${N(d.got.sodium)} of ${N(d.p.sodium)} mg` : `sodium ${N(d.got.sodium)} mg`, `sat fat ${N(d.got.satFat)} g`];
+    const pace = d.pace == null ? "" : Math.abs(d.pace) < 0.1 ? ", about holding steady" : `, about ${Math.abs(d.pace).toFixed(1)} lb a week ${d.pace > 0 ? "down" : "up"} at this pace`;
+    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${N(c)}${tgt ? " of " + N(tgt) : ""} kcal</span></div>
+    ${tgt ? `<div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(c, tgt)}" aria-label="${esc(pname(k))} calories today"><i style="width:${Math.min(100, c / tgt * 100)}%"></i></div>` : `<p class="small muted">No calorie target yet. The calculator in Us works one out.</p>`}
+    <p class="small muted num">${tgt ? (tgt - c >= 0 ? `${N(tgt - c)} left` : `${N(c - tgt)} over`) + " · " : ""}${bits.join(" · ")}</p>
+    ${d.coming ? `<p class="small num">With what's still planned today you'd finish near ${N(end)} kcal${tgt ? `, ${N(Math.abs(tgt - end))} ${end <= tgt ? "under" : "over"} your target` : ""}.</p>` : ""}
+    ${d.comingUnknown ? `<p class="small muted">${d.comingUnknown} planned meal${d.comingUnknown === 1 ? " has" : "s have"} no nutrition numbers, so ${d.comingUnknown === 1 ? "it isn't" : "they aren't"} in the forecast.</p>` : ""}
+    ${d.avg ? `<p class="small muted num">Your last ${d.days} logged day${d.days === 1 ? "" : "s"} averaged ${N(d.avg)} kcal${pace}.</p>` : ""}
+    ${d.unknown ? `<p class="small muted">${d.unknown} thing${d.unknown === 1 ? "" : "s"} you logged ${d.unknown === 1 ? "has" : "have"} no numbers and ${d.unknown === 1 ? "isn't" : "aren't"} counted.</p>` : ""}</div>`; }).join("")
+    + (missing && sample ? `<div><button class="btn sm" data-act="estate">Estimate what's missing numbers</button></div>` : "") + resultHTML("track")
+    + `<p class="small muted">A ~ marks Claude's estimate. Totals are only as complete as the log.</p>`;
+}
+async function estimateMissing() {
+  const t = TODAY(), doc = S.eaten[t]; if (!doc) return; const miss = doc.entries.filter(e => !e.n); if (!miss.length) return;
+  const prompt = `Estimate nutrition for each item below, as eaten by one adult. Use the amount stated; if none is stated, assume one normal portion. Reply with only a JSON array, one object per item in the same order: {"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (grams; sodium in mg).\n\n` + miss.map((e, i) => `${i + 1}. ${e.meal}: ${e.what}${e.hint ? " (" + e.hint + ")" : ""}`).join("\n");
+  const out = await callClaude("track", "Estimating", prompt); if (!Array.isArray(out)) return;
+  const cur = clone(S.eaten[t]); if (!cur) return;
+  miss.forEach((m, i) => { const e = cur.entries.find(x => x.id === m.id), n = normN(out[i]); if (e && n) { e.n = n; e.est = true; } });
+  put("eaten", t, cur);
+}
 function viewToday() {
-  const eatenToday = S.eaten[TODAY()]?.entries || [], MEAL = { b: "breakfast", l: "lunch", d: "dinner", s: "snack" };
-  const ate = k => eatenToday.filter(e => e.meal === MEAL[k]).map(e => `<span class="row" style="gap:6px"><span class="grow">${esc(whoName(e.who))} had ${esc(e.what)}</span><button class="btn quiet sm" data-act="delate" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></span>`).join("");
+  const eatenToday = S.eaten[TODAY()]?.entries || [], MEAL = MEALKEY;
+  const ate = k => eatenToday.filter(e => e.meal === MEAL[k]).map(e => `<span class="row" style="gap:6px"><span class="grow">${esc(whoName(e.who))} had ${esc(e.what)}<span class="muted num"> · ${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories) + " kcal" : "no numbers"}</span></span><button class="btn quiet sm" data-act="delate" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></span>`).join("");
   const t = TODAY(), st = settings(), w = monday(t), items = S.shopping[w]?.items || [], open = items.filter(i => !i.done);
   return `${banner()}
   <div class="between"><h2>${esc(dayName(t, true))}, ${esc(dayNice(t))}</h2></div>
   <section class="card"><div class="between"><h3>Today's meals</h3><button class="btn quiet sm" data-act="tab" data-tab="plan">Week plan</button></div>
     <div>${SLOTS.map(([k, n]) => { const s = slotOf(t, k), r = s?.rid && S.recipes[s.rid];
       return `<div class="meal"><h4>${n}</h4><div class="stack" style="gap:2px">${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(s.rid)}">${esc(r.title)}</button>` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}`) : `<button class="link muted" style="font-weight:500" data-act="slot" data-key="${t}_${k}">Nothing planned. Add a meal</button>`}
+      ${s && PEOPLE.some(p => !entriesFor(t, p).some(e => e.meal === MEALKEY[k])) ? `<span class="row">${entriesFor(t, UI.me).some(e => e.meal === MEALKEY[k]) ? "" : `<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="me">${esc(pname(UI.me))} ate this</button>`}<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="both">We both did</button></span>` : ""}
       ${ate(k)}${r ? `<span class="small muted">${[r.nutrition && Math.round(r.nutrition.calories) + " kcal a serving", !fits(r) && house(r).n + (house(r).n === 1 ? " swap" : " swaps") + " to fit"].filter(Boolean).map(esc).join(" · ")}</span>` : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal"><h4>Snacks</h4><div class="stack" style="gap:2px">${ate("s")}</div></div>` : ""}</div></section>
+  <section class="card"><h3>Today so far</h3>${trackHTML()}</section>
   <section class="card"><h3>Quick ask</h3>${askBox("today", "Say or type what you ate, ask for a food, or paste a recipe or ingredient list", "auto", "Ask")}</section>
   <section class="card"><div class="between"><h3>This week's shopping</h3><button class="btn quiet sm" data-act="tab" data-tab="shop">Open list</button></div>
     ${items.length ? `<p class="small muted num">${open.length} of ${items.length} left to buy</p><ul class="small">${open.slice(0, 6).map(i => `<li>${esc(i.name)}${i.qty ? ` <span class="muted">${esc(i.qty)}</span>` : ""}</li>`).join("")}</ul>${open.length > 6 ? `<p class="small muted">and ${open.length - 6} more</p>` : ""}` : `<p class="muted small">No list yet. Plan a few meals, then build the list from the plan.</p>`}</section>
@@ -799,6 +842,15 @@ const ACT = {
     if (UI.listen === where && UI.dstate !== "idle") { dict.stop().catch(() => { }); return; }
     UI.listen = where;
     dict.start().catch(e => { const c = e?.code; if (c === "not_granted") toast("Microphone access is off for this page. You can still type."); else if (c === "unavailable") toast("Speaking isn't available here. Use the microphone key on your keyboard."); else if (c !== "stopped" && c !== "dismissed") toast("Couldn't start listening. Try again."); });
+  },
+  estate: () => estimateMissing(),
+  ateplan: el => {
+    const t = TODAY(), sk = el.dataset.sk, s = slotOf(t, sk); if (!s) return;
+    const who = el.dataset.who === "both" ? PEOPLE.filter(k => !entriesFor(t, k).some(e => e.meal === MEALKEY[sk])) : [UI.me];
+    const doc = clone(S.eaten[t]) || { date: t, entries: [] }, title = slotTitle(s) || "Planned meal";
+    who.forEach(k => { const x = slotNutrition(t, sk, k); doc.entries.push({ id: uid(), who: k, meal: MEALKEY[sk], what: title, n: x ? x.n : null, est: x ? x.est : false, rid: s.rid || null, hint: s.idea || "" }); });
+    put("eaten", t, doc);
+    if (doc.entries.some(e => !e.n) && sample) return estimateMissing();
   },
   delate: el => { const doc = clone(S.eaten[TODAY()]); if (!doc) return; doc.entries = doc.entries.filter(e => e.id !== el.dataset.id); put("eaten", TODAY(), doc); },
   nophoto: () => { UI.file = null; },
