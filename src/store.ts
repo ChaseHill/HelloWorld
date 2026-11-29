@@ -35,6 +35,7 @@ export type AppState = {
   placement?: Record<string, ChapterLevel>; // key: bookSlug/chapterN
   cursor: string | null; // next new skill id
   cards: Record<string, CardState>; // skill id or "c:<sec>:<i>" for concept cards
+  retakes: Record<string, number>; // failed attempts at a lesson
   lessons: Record<string, number>; // skill id -> day learned (includes skills with nothing auto-gradable)
   attempts: Attempt[];
   mistakes: Mistake[];
@@ -49,7 +50,7 @@ export const dayNum = (t = Date.now()) => { const d = new Date(t); return Math.f
 export const dayKey = (n = dayNum()) => new Date(n * 86400000).toISOString().slice(0, 10);
 
 const fresh = (): AppState => ({
-  v: 1, placed: false, cursor: null, cards: {}, lessons: {}, attempts: [], mistakes: [], days: {}, lastQuizDay: 0,
+  v: 1, placed: false, cursor: null, cards: {}, lessons: {}, retakes: {}, attempts: [], mistakes: [], days: {}, lastQuizDay: 0,
   settings: { minutes: CFG.sessionMinutes, apiKey: '', ai: false, theme: 'system' },
 });
 

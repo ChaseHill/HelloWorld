@@ -147,3 +147,9 @@ details.more { margin: 12px 0; } details.more summary { color: var(--accent); fo
 .kk-c.sel { background: var(--soft); } .kk-c.clash { color: var(--bad); }
 .kk-t { position: absolute; top: 3px; left: 5px; font-size: 12px; font-weight: 700; color: var(--muted); }
 .kk-keys { display: flex; gap: 8px; justify-content: center; margin: 10px 0; } .kk-keys .key { width: 52px; }
+
+.core, .traps { border-radius: 12px; padding: 12px 14px; margin: 10px 0; }
+.core { background: var(--soft); border-left: 4px solid var(--accent); } .core p { margin: 4px 0; font-weight: 600; } .core p.muted { font-weight: 400; }
+.traps { background: var(--bad-bg); border-left: 4px solid var(--bad); } .traps ul { margin: 4px 0; padding-left: 20px; } .traps li { margin: 4px 0; }
+.core-h { font-size: 12.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.options .option { font-size: 17px; line-height: 1.4; }

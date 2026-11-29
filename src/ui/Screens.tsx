@@ -39,10 +39,11 @@ export function Today({ go }: { go: (v: 'session' | 'kenken') => void }) {
       <Card>
         <ol className="parts">
           <li><b>Warm-up</b><span>{plan.warm.length ? plural(plan.warm.length, 'review') + ' due' : 'no reviews due yet'}</span></li>
-          <li><b>New idea</b><span>{plan.consolidate ? 'none today: a consolidation day' : lesson ? lesson.title : 'the path is complete'}</span></li>
+          <li><b>New idea</b><span>{plan.consolidate ? 'none today: a consolidation day' : lesson ? `${lesson.title}${s.retakes[lesson.id] ? ' (retake: not passed last time)' : ''}` : 'the path is complete'}</span></li>
           <li><b>Mixed set</b><span>{plural(plan.mixed.length, 'problem')}</span></li>
           <li><b>Explain it</b><span>one prompt</span></li>
         </ol>
+        {lesson?.sec.core && !plan.consolidate && <div className="core"><div className="core-h">The one idea in {lesson.sec.n} {lesson.sec.title}</div><p>{lesson.sec.core}</p></div>}
         {plan.waiting > 0 && <p className="muted small">{plural(plan.waiting, 'more review')} waiting. No rush: they’re spread over the next few days.</p>}
         <button className="btn primary" onClick={() => { if (!resuming) startSession(plan); go('session'); }}>
           {resuming ? 'Resume session' : done ? 'Do another session' : 'Start session'}
@@ -124,9 +125,11 @@ export function Progress() {
                     <span className="dotc" style={{ background: `conic-gradient(var(--accent) ${fill * 360}deg, var(--line) 0)` }}><i>{ch.n}</i></span>
                     <span>{ch.title}</span><em>{Math.round(fill * 100)}%</em>
                   </button>
+                  {open === key && ch.core && <div className="sec"><div className="core"><div className="core-h">What this chapter rests on</div><p>{ch.core.core}</p><p className="muted small">Built on: {ch.core.builds_on} Unlocks: {ch.core.unlocks}</p></div></div>}
                   {open === key && ch.sections.map((sec) => (
                     <div key={sec.id} className="sec"><div className="sec-t">{sec.n} {sec.title}</div>
-                      {sec.skills.map((k) => <span key={k.id} className={`m ${mastery(s.cards[k.id], s.lessons[k.id] !== undefined)}`}>{k.title}</span>)}
+                      {sec.core && <p className="muted small">{sec.core}</p>}
+                      {sec.skills.map((k) => <span key={k.id} className={`m ${mastery(s.cards[k.id], s.lessons[k.id] !== undefined)}`}>{sec.key === k.id ? '★ ' : ''}{k.title}</span>)}
                     </div>
                   ))}
                 </div>

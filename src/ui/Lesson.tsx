@@ -5,7 +5,7 @@ import { aiError, aiOn, applyProblem, whyLines, type Applied, type Ctx } from '.
 import { CFG } from '../config';
 import { cat, examples, pool, skillIn, type Ex } from '../content';
 import type { Item, SectionContent } from '../content-types';
-import { accuracy, lessonDone, record, ratingFor, schedule } from '../engine';
+import { accuracy, lessonDone, lessonFailed, record, ratingFor, schedule } from '../engine';
 import { equivalent } from '../lib/mathexpr';
 import { getState, type Rating } from '../store';
 import { Html, inDays } from './common';
@@ -104,7 +104,7 @@ export function Lesson({ sec, skillId, onDone }: { sec: SectionContent; skillId:
     if (exs[2] && exs[2].steps.length > 1) out.push({ k: 'worked', ex: exs[2], hide: 'rest' });
     // practice until smooth: more problems when accuracy is low, fewer when it is high
     const acc = accuracy(getState());
-    const n = Math.min(p.length, CFG.lessonPractice + (acc !== null && acc < CFG.accLow ? 1 : 0) - (acc !== null && acc > CFG.accHigh + 0.05 ? 1 : 0));
+    const n = Math.min(p.length, (sec.key?.keySkill === skillId ? CFG.keyPractice : CFG.lessonPractice) + (acc !== null && acc < CFG.accLow ? 1 : 0) - (acc !== null && acc > CFG.accHigh + 0.05 ? 1 : 0));
     const order = [...p.filter((x) => exs.indexOf(x.ex!) > 0), ...p.filter((x) => exs.indexOf(x.ex!) <= 0)].slice(1); // keep the first for the puzzle
     const chosen = (order.length >= n ? order : p).slice(0, n);
     chosen.forEach((c, i) => out.push({ k: 'practice', item: c.item, ex: c.ex, i, n: chosen.length }));
@@ -116,15 +116,20 @@ export function Lesson({ sec, skillId, onDone }: { sec: SectionContent; skillId:
   const [at, setAt] = useState(0);
   const [ratings, setRatings] = useState<Rating[]>([]);
   const [back, setBack] = useState<number | null>(null);
+  const [failed, setFailed] = useState(false);
+  const isKey = sec.key?.keySkill === skillId;
+  const allowed = isKey ? CFG.keyPassMisses : CFG.lessonPassMisses;
   const phase = phases[at];
   const next = () => { setAt((a) => a + 1); window.scrollTo(0, 0); };
 
   useEffect(() => {
     if (phase.k !== 'done') return;
+    const misses = ratings.filter((r) => r === 1).length;
+    // the standard: a lesson that misses it is not learned and is taken again next session
+    if (ratings.length >= 2 && misses > allowed && (getState().retakes[skillId] ?? 0) < CFG.lessonMaxRetakes - 1) { lessonFailed(skillId); setFailed(true); return; }
     lessonDone(flat);
     if (ratings.length) {
       // one scheduler update for the whole lesson
-      const misses = ratings.filter((r) => r === 1).length;
       const agg: Rating = misses >= 2 ? 1 : misses === 1 || ratings.some((r) => r === 2) ? 2 : 3;
       setBack(schedule(skillId, agg));
     }
@@ -158,10 +163,20 @@ export function Lesson({ sec, skillId, onDone }: { sec: SectionContent; skillId:
 
       {phase.k === 'why' && (
         <div>
+          {sec.key && (
+            <div className="core">
+              <div className="core-h">The one idea{isKey ? ' · this is the keystone skill' : ''}</div>
+              <p>{sec.key.core}</p>
+              <p className="muted small">Get this and the rest follows: {sec.key.unlocks}</p>
+            </div>
+          )}
           <h3>The why</h3>
           {visualFor(sec.title, skill.title)}
           {intro.length ? intro.map((b, i) => b.t === 'h' && <Html key={i} h={b.h} className="prose" />) : <p className="muted">This idea is taught through its examples. Watch for why each step is allowed.</p>}
           {rest.length > 0 && <details className="more"><summary>More from this part of the section</summary>{rest.map((b, i) => b.t === 'h' && <Html key={i} h={b.h} className="prose" />)}</details>}
+          {sec.key && sec.key.traps.length > 0 && (
+            <div className="traps"><div className="core-h">Where this goes wrong</div><ul>{sec.key.traps.map((t, i) => <li key={i}>{t}</li>)}</ul></div>
+          )}
           <div className="actions"><button className="btn primary" onClick={next}>Continue</button></div>
         </div>
       )}
@@ -182,7 +197,16 @@ export function Lesson({ sec, skillId, onDone }: { sec: SectionContent; skillId:
 
       {phase.k === 'apply' && <Apply sec={sec} ctx={{ ...ctx, question: firstEx?.q ?? skill.title }} id={skillId} onNext={next} />}
 
-      {phase.k === 'done' && (
+      {phase.k === 'done' && failed && (
+        <div className="card">
+          <h3>Not passed: {skill.title}</h3>
+          <p>{ratings.filter((r) => r === 1).length} of {ratings.length} missed on the first try. The standard here is {allowed === 0 ? 'none missed: this is the skill the rest of the section is built on' : `at most ${allowed}`}.</p>
+          <p className="muted">It is not marked as learned. You take this lesson again next session, before anything new. Reread the one idea first.</p>
+          {sec.key && <div className="core"><div className="core-h">The one idea</div><p>{sec.key.core}</p></div>}
+          <div className="actions"><button className="btn primary" onClick={onDone}>Continue</button></div>
+        </div>
+      )}
+      {phase.k === 'done' && !failed && (
         <div className="card center">
           <h3>Learned: {skill.title}</h3>
           <p className="muted">{ratings.length ? `It comes back ${inDays(back)}, then at longer and longer gaps.` : 'Nothing here can be checked automatically, so it is marked as read. Turn on the AI tutor in Settings to practise it with a photo of your work.'}</p>

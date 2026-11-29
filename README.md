@@ -10,6 +10,8 @@ A personal phone app for a daily, roughly 25-minute math workout: due reviews, o
 - **App** (`src/ui/`): placement quiz, Today, session (warm-up, lesson loop, mixed set, explain it, wrap), weekly quiz, progress, mistakes, settings, KenKen cooldown.
 - **Optional AI tutor** (`src/ai.ts`): with your own Claude API key, adds "Why:" lines, hints, photo checking, grading of problems the book has no answer for, and Apply-it problems. Without a key the app runs on book answers alone.
 
+- **Strict-teacher layer** (`pipeline/keystones/`): for every chapter and section, the one idea the rest is built on, what it unlocks, the common traps, and three "prove it" questions. The app shows the idea before each lesson, holds lessons to a pass standard (no first-try misses on a section's keystone skill, otherwise the lesson is retaken next session), and schedules the prove-it questions like any other review. These notes are original, written on top of the OpenStax sections; see `pipeline/keystones/AUTHORING.md`.
+
 Every tunable number is in `src/config.ts`.
 
 ## Run it

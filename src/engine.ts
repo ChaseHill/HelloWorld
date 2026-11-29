@@ -162,7 +162,7 @@ export function planSession(s: AppState, now = Date.now()): Plan {
   const cap = Math.max(3, Math.round(CFG.warmupMax * scale));
   const warm = normal.slice(0, cap);
   for (const id of low) { if (warm.length >= cap || warm.filter((w) => low.includes(w)).length >= CFG.warmupLowPriority) break; warm.push(id); }
-  const concepts = due.filter(([id]) => id.startsWith('c:')).slice(0, 1).map(([id]) => id);
+  const concepts = due.filter(([id]) => id.startsWith('c:')).slice(0, 2).map(([id]) => id);
 
   // pacing: keep rolling accuracy near 80–85%
   const acc = accuracy(s);
@@ -247,6 +247,17 @@ export function lessonDone(skill: FlatSkill) {
     d.learned++;
     s.days = { ...s.days, [dayKey()]: d };
     if (s.session) s.session = { ...s.session, learned: [...s.session.learned, skill.id] };
+  });
+}
+
+/** A lesson that missed the standard is not learned: it comes back next session, and today's mixed set drops it. */
+export function lessonFailed(skillId: string) {
+  update((s) => {
+    s.retakes = { ...s.retakes, [skillId]: (s.retakes[skillId] ?? 0) + 1 };
+    if (s.session) {
+      const at = s.session.at;
+      s.session = { ...s.session, steps: s.session.steps.filter((st, i) => i <= at || !(st.k === 'mixed' && st.skill === skillId)) };
+    }
   });
 }
 

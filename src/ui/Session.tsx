@@ -60,6 +60,53 @@ function Refresher({ sec, step, onNext }: { sec: SectionContent; step: Extract<S
   );
 }
 
+/**
+ * Keystone checks: "prove it" questions on the one idea a section rests on.
+ * A miss shows why, and the question returns before the session can end.
+ */
+function CoreCheck({ sec, cardId, onNext }: { sec: SectionContent; cardId?: string; onNext: () => void }) {
+  const checks = sec.key!.checks;
+  const queue0 = useMemo(() => {
+    if (cardId) return [+cardId.split(':')[2].slice(1)].filter((i) => checks[i]);
+    const cards = getState().cards;
+    const all = checks.map((_, i) => i);
+    const unseen = all.filter((i) => !cards[`c:${sec.id}:k${i}`]);
+    return (unseen.length ? unseen : all.sort(() => Math.random() - 0.5)).slice(0, CFG.checksPerSession);
+  }, [sec.id, cardId]);
+  const [queue, setQueue] = useState(queue0);
+  const [seen, setSeen] = useState<number[]>([]);
+  const [pickd, setPick] = useState<number | null>(null);
+  const [days, setDays] = useState<number | null>(null);
+  const [t0, setT0] = useState(Date.now());
+  const i = queue[0];
+  const c = checks[i];
+  const order = useMemo(() => (c ? c.options.map((_, k) => k).sort(() => Math.random() - 0.5) : []), [i, queue.length]);
+  useEffect(() => { if (!c) onNext(); }, [c]);
+  if (!c) return null;
+  const done = pickd !== null, right = pickd === c.answer;
+  return (
+    <div>
+      <p className="chip">{cardId ? 'Keystone review' : 'Explain it · prove the one idea'}</p>
+      <p className="muted small">{sec.n} {sec.title}</p>
+      <h2>{c.q}</h2>
+      <div className="options">
+        {order.map((k) => (
+          <button key={k} className={`option ${done ? (k === c.answer ? 'right' : k === pickd ? 'wrong' : '') : ''}`} disabled={done}
+            onClick={() => {
+              setPick(k);
+              const ms = Date.now() - t0;
+              if (!seen.includes(i)) setDays(record(`c:${sec.id}:k${i}`, 'check', ratingFor(k === c.answer, false, Math.max(ms, CFG.quickSeconds * 1000 + 1)), ms, 'explain'));
+              setSeen((x) => [...x, i]);
+            }}>{c.options[k]}</button>
+        ))}
+      </div>
+      {done && <div className={`msg ${right ? 'good' : 'bad'}`}><b>{right ? 'Right.' : 'Wrong.'}</b> {c.why}{!right && <p>You will get this one again before the session ends.</p>}{right && days !== null && seen.filter((x) => x === i).length === 1 && <p>Comes back {inDays(days)}.</p>}</div>}
+      {done && <div className="actions"><button className="btn primary" onClick={() => { setQueue((q) => (right ? q.slice(1) : [...q.slice(1), i])); setPick(null); setT0(Date.now()); }}>Continue</button></div>}
+      {!cardId && <div className="core"><div className="core-h">The one idea</div><p>{sec.key!.core}</p></div>}
+    </div>
+  );
+}
+
 /** Explain it: usually pick the right statement from a few options; otherwise write one sentence. */
 function Explain({ sec, cardId, onNext }: { sec: SectionContent; cardId?: string; onNext: () => void }) {
   const titled = sec.concepts.map((c, i) => ({ ...c, i })).filter((c) => c.f);
@@ -127,6 +174,8 @@ function Explain({ sec, cardId, onNext }: { sec: SectionContent; cardId?: string
   );
 }
 
+function Skip({ onNext }: { onNext: () => void }) { useEffect(() => { onNext(); }, []); return null; }
+
 function Wrap({ onDone }: { onDone: () => void }) {
   const s = useStore();
   const ses = s.session!;
@@ -180,8 +229,8 @@ export function Session({ onExit }: { onExit: () => void }) {
           : !sec ? <Loading error={error} retry={retry} />
           : step.k === 'lesson' ? <Lesson key={step.skill} sec={sec} skillId={step.skill} onDone={() => next()} />
           : step.k === 'refresh' ? <Refresher key={ses.at} sec={sec} step={step} onNext={() => next()} />
-          : step.k === 'explain' ? <Explain key={ses.at} sec={sec} onNext={() => next()} />
-          : step.k === 'concept' ? <Explain key={ses.at} sec={sec} cardId={step.id} onNext={() => next()} />
+          : step.k === 'explain' ? (sec.key?.checks.length ? <CoreCheck key={ses.at} sec={sec} onNext={() => next()} /> : <Explain key={ses.at} sec={sec} onNext={() => next()} />)
+          : step.k === 'concept' ? (step.id.split(':')[2].startsWith('k') ? (sec.key ? <CoreCheck key={ses.at} sec={sec} cardId={step.id} onNext={() => next()} /> : <Skip onNext={() => next()} />) : <Explain key={ses.at} sec={sec} cardId={step.id} onNext={() => next()} />)
           : <Practice key={ses.at} sec={sec} step={step} onNext={next} />}
         {sec && step.k !== 'wrap' && <Credit sec={sec} />}
       </main>

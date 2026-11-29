@@ -13,11 +13,12 @@ describe('engine', () => {
     expect(out).toHaveLength(8);
     out.forEach((x, i) => { if (i) expect(x).not.toBe(out[i - 1]); });
   });
-  it('needs two unaided days, days apart, for Mastered', () => {
+  it('needs several unaided days, well apart, for Mastered', () => {
     const card = {} as never;
     expect(mastery(undefined)).toBe('New');
     expect(mastery({ card, learnedDay: 10, goodDays: [10], missRun: 0 })).toBe('Learning');
     expect(mastery({ card, learnedDay: 10, goodDays: [10, 11], missRun: 0 })).toBe('Familiar');
-    expect(mastery({ card, learnedDay: 10, goodDays: [10, 14], missRun: 0 })).toBe('Mastered');
+    expect(mastery({ card, learnedDay: 10, goodDays: [10, 14], missRun: 0 })).toBe('Familiar');
+    expect(mastery({ card, learnedDay: 10, goodDays: [10, 13, 18], missRun: 0 })).toBe('Mastered');
   });
 });

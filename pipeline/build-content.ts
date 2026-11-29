@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { DOMParser } from '@xmldom/xmldom';
 import { canParse, gradePart, UNIT_WORDS, type CheckPart } from '../src/lib/mathexpr';
-import type { Block, ContentIndex, Item, SectionContent, Skill } from '../src/content-types';
+import type { Block, ChapterCore, ContentIndex, Item, Keystone, SectionContent, Skill } from '../src/content-types';
 
 const BOOKS: { repo: string; subject: string; slugs: string[] }[] = [
   { repo: 'osbooks-prealgebra-bundle', subject: 'math', slugs: ['prealgebra-2e', 'elementary-algebra-2e'] },
@@ -243,7 +243,7 @@ function answerParts(sol: El): CheckPart[] | undefined {
   return out;
 }
 
-let stats = { items: 0, checkable: 0, answered: 0, skills: 0, examples: 0, sections: 0, concepts: 0, unmatched: 0, withImg: 0 };
+let stats = { items: 0, checkable: 0, answered: 0, skills: 0, examples: 0, sections: 0, concepts: 0, unmatched: 0, withImg: 0, keystones: 0, keystoneWarnings: 0 };
 
 function itemOf(ex: El, instr?: string): Item | undefined {
   const prob = child(ex, 'problem');
@@ -432,6 +432,28 @@ function buildSkill(section: El, id: string): Skill {
   return skill;
 }
 
+/** Load and validate the authored keystone file for a chapter, if there is one. */
+function loadKeystones(slug: string, ch: number): { chapter?: ChapterCore; sections: Record<string, Keystone> } {
+  const file = join(process.cwd(), 'pipeline', 'keystones', `${slug}-${ch}.json`);
+  if (!existsSync(file)) return { sections: {} };
+  const raw = JSON.parse(readFileSync(file, 'utf8'));
+  const str = (x: unknown) => typeof x === 'string' && x.trim().length > 0;
+  const sections: Record<string, Keystone> = {};
+  for (const [id, k] of Object.entries<any>(raw.sections ?? {})) {
+    const problems: string[] = [];
+    if (!str(k.core) || !str(k.unlocks) || !str(k.keySkill)) problems.push('missing core/unlocks/keySkill');
+    if (!Array.isArray(k.traps) || !k.traps.every(str)) problems.push('bad traps');
+    const checks = (Array.isArray(k.checks) ? k.checks : []).filter((c: any) =>
+      str(c.q) && str(c.why) && Array.isArray(c.options) && c.options.length >= 3 && c.options.length <= 4 && c.options.every(str)
+      && new Set(c.options).size === c.options.length && Number.isInteger(c.answer) && c.answer >= 0 && c.answer < c.options.length);
+    if (checks.length !== (k.checks ?? []).length) problems.push('invalid check dropped');
+    if (problems.length) { console.warn(`keystone ${slug}-${ch} ${id}: ${problems.join(', ')}`); stats.keystoneWarnings++; }
+    if (str(k.core) && str(k.unlocks)) sections[id] = { core: k.core, unlocks: k.unlocks, keySkill: k.keySkill, traps: (k.traps ?? []).filter(str), checks };
+  }
+  const c = raw.chapter;
+  return { chapter: c && str(c.core) ? { core: c.core, builds_on: c.builds_on ?? '', unlocks: c.unlocks ?? '' } : undefined, sections };
+}
+
 function main() {
   rmSync(OUT, { recursive: true, force: true });
   mkdirSync(join(OUT, 's'), { recursive: true });
@@ -456,6 +478,8 @@ function main() {
         const chTitle = text(child(sub, 'title')!);
         const chapter: ContentIndex['books'][number]['chapters'][number] = { n: chN, title: chTitle, sections: [] };
         let sN = 0;
+        const ks = loadKeystones(slug, chN);
+        if (ks.chapter) chapter.core = ks.chapter;
         for (const m of all(sub, 'module')) {
           const id = m.getAttribute('document');
           const doc = parseModule(dir, id);
@@ -470,6 +494,12 @@ function main() {
           // share out unlabelled practice evenly
           if (sec.mixed?.length) sec.mixed.forEach((it, i) => sec.skills[i % sec.skills.length].practice.push(it));
           delete sec.mixed;
+          const key = ks.sections[id];
+          if (key) {
+            if (!sec.skills.some((s) => s.id === key.keySkill)) { console.warn(`keystone ${id}: unknown keySkill ${key.keySkill}`); stats.keystoneWarnings++; key.keySkill = sec.skills[0].id; }
+            sec.key = key;
+            stats.keystones++;
+          } else if (Object.keys(ks.sections).length) { console.warn(`keystone missing for ${id} (${sec.n})`); stats.keystoneWarnings++; }
           stats.sections++;
           writeFileSync(join(OUT, 's', `${id}.json`), JSON.stringify(sec));
           const count = (s: Skill) => s.practice.filter((p) => p.c).length + s.blocks.reduce((a, b) => a + (b.t === 'ex' ? b.tries.filter((p) => p.c).length : 0), 0);
@@ -477,6 +507,7 @@ function main() {
             id, n: sec.n, title: sTitle,
             skills: sec.skills.map((s) => ({ id: s.id, title: s.title, n: count(s) })),
             rev: sec.review.filter((r) => r.c).length || undefined,
+            key: sec.key?.keySkill, core: sec.key?.core,
           });
         }
         if (chapter.sections.length) book.chapters.push(chapter);
