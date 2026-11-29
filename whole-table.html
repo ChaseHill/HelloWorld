@@ -544,12 +544,14 @@ input[type=checkbox]:checked { background: var(--ink) !important; -webkit-mask: 
 @media (prefers-reduced-motion: no-preference) { input[type=checkbox]:checked, .wdot.just { animation: hd-pop .45s cubic-bezier(.2, 1.5, .4, 1) both } @keyframes hd-pop { from { transform: scale(.55) rotate(-18deg) } } }
 .burst b { display: grid; justify-items: center; gap: 2px; font-size: 9px } .burst b span { display: flex; gap: 1px } .burst .hd { font-size: 20px } .burst { width: 68px }
 .btn .hd { font-size: .95em }
-/* the page they draw on together */
-.padwrap { display: grid; gap: 4px }
-.pad { position: relative; aspect-ratio: 1000 / 560; border: 1.5px solid var(--line); border-radius: 16px 22px 14px 24px / 20px 14px 22px 16px; overflow: hidden }
-.pad canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; position: relative }
-.pad.empty::before { content: ""; position: absolute; inset: 18% 22%; background: var(--line); -webkit-mask: var(--loveurl) center / contain no-repeat; mask: var(--loveurl) center / contain no-repeat }
-.padfoot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-height: 22px }
+/* the space they draw in together: no frame, the whole foot of the page down to the floor */
+.padwrap { position: relative; width: 100vw; margin-left: calc(50% - 50vw); margin-bottom: -128px; min-height: 470px; padding: 6px 16px 128px; box-sizing: border-box; display: flex; flex-direction: column; gap: 4px }
+.padwrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair }
+.padwrap.empty::before { content: ""; position: absolute; left: 24%; right: 24%; top: 70px; height: 120px; background: var(--line); -webkit-mask: var(--loveurl) center / contain no-repeat; mask: var(--loveurl) center / contain no-repeat; pointer-events: none }
+.padtools, .padfield { position: relative; z-index: 1; pointer-events: none } .padtools > *, .padfield > * { pointer-events: auto }
+.padtools { display: flex; justify-content: space-between; align-items: baseline; gap: 10px } .padtools > span { display: flex; gap: 12px; align-items: baseline }
+.padhint { position: relative; pointer-events: none; margin: 0; max-width: none } .padfield { margin-top: auto }
+.padfield input, .padfield .btn { background: var(--bg) }
 /* Today: mostly quiet paper, one hand-written number */
 .today { display: grid; gap: 14px }
 .hero2 { position: relative; display: grid; justify-items: center; gap: 2px; padding: 2px 0 4px }
@@ -1711,25 +1713,38 @@ function diaryHTML(k) {
 }
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
    drawing at once never overwrite each other) and both are shown together, each in their own colour. */
-const DRAW = { cur: null }, DW = 1000, DH = 560, DCOL = { partner: "#E8553D" };
+const DRAW = { cur: null }, DW = 1000, DCOL = { partner: "#E8553D" }, BRUSHES = [["pen", "pen"], ["marker", "marker"], ["crayon", "crayon"], ["glow", "highlighter"]];
 const strokesOf = k => { const d = S.household["doodle_" + k]; return d && Array.isArray(d.s) ? d.s.filter(Array.isArray) : []; };
-function doodleHTML() {
-  const me = UI.me, you = other(me), mine = strokesOf(me), theirs = strokesOf(you), td = S.household["doodle_" + you];
-  return `<div class="padwrap"><div class="pad ${mine.length || theirs.length ? "" : "empty"}"><canvas id="doodle" role="img" aria-label="A page you and ${esc(pname(you))} draw on together. ${theirs.length ? esc(pname(you)) + " has drawn on it." : ""}"></canvas></div>
-    <div class="padfoot"><span class="small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : `draw something for ${esc(pname(you))}`}</span>${mine.length ? `<span><button class="act" data-act="doodleundo">undo</button> <button class="act" data-act="doodleclear">clear mine</button></span>` : ""}</div></div>`;
+const brushNow = () => BRUSHES.some(b => b[0] === UI.brush) ? UI.brush : (UI.brush = BRUSHES.some(b => b[0] === ls("brush")) ? ls("brush") : "pen");
+/* the drawing space is the whole foot of the page, edge to edge and down to the floor; the note field floats on top of it */
+function doodleHTML(field) {
+  const me = UI.me, you = other(me), mine = strokesOf(me), theirs = strokesOf(you), td = S.household["doodle_" + you], br = brushNow();
+  return `<div class="padwrap ${mine.length || theirs.length ? "" : "empty"}"><canvas id="doodle" role="img" aria-label="A space you and ${esc(pname(you))} draw in together. ${theirs.length ? esc(pname(you)) + " has drawn here." : ""}"></canvas>
+    <div class="padtools"><span role="group" aria-label="Brush">${BRUSHES.map(([b, n]) => `<button class="wholink" aria-pressed="${br === b}" data-act="brush" data-v="${b}">${n}</button>`).join("")}</span>${mine.length ? `<span><button class="act" data-act="doodleundo">undo</button> <button class="act" data-act="doodleclear">clear mine</button></span>` : ""}</div>
+    <p class="padhint small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : mine.length ? "" : `draw anywhere down here for ${esc(pname(you))}`}</p>
+    <div class="padfield">${field || ""}</div></div>`;
 }
+/* a stroke is a flat list of points; one drawn with a brush other than the pen starts with a negative number naming the brush */
+const BCODE = { marker: -1, crayon: -2, glow: -3 };
 function paintDoodle(c) {
-  const x = c.getContext("2d"), w = c.width, h = c.height, ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1F269F";
-  x.clearRect(0, 0, w, h); x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = Math.max(2, w / 150);
-  const line = (p, col) => { if (p.length < 2) return; x.strokeStyle = x.fillStyle = col; x.beginPath(); if (p.length === 2) { x.arc(p[0] * w / DW, p[1] * h / DH, x.lineWidth * .7, 0, 7); x.fill(); return; } x.moveTo(p[0] * w / DW, p[1] * h / DH); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i] * w / DW, p[i + 1] * h / DH); x.stroke(); };
-  PEOPLE.forEach(k => strokesOf(k).forEach(p => line(p, DCOL[k] || ink))); if (DRAW.cur) line(DRAW.cur, DCOL[UI.me] || ink);
+  const x = c.getContext("2d"), w = c.width, h = c.height, u = w / DW, ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1F269F";
+  x.clearRect(0, 0, w, h); x.lineCap = "round"; x.lineJoin = "round";
+  const path = (p, dx, dy) => { x.beginPath(); x.moveTo(p[0] * u + dx, p[1] * u + dy); if (p.length === 2) x.lineTo(p[0] * u + dx + .01, p[1] * u + dy); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i] * u + dx, p[i + 1] * u + dy); x.stroke(); };
+  const line = (raw, col) => { const code = raw[0] < 0 ? raw[0] : 0, p = code ? raw.slice(1) : raw; if (p.length < 2) return; x.strokeStyle = code === -3 ? "#FFD43B" : col; x.globalAlpha = 1;
+    if (code === -1) { x.lineWidth = w / 48; x.globalAlpha = .6; path(p, 0, 0); }
+    else if (code === -3) { x.lineWidth = w / 20; x.globalAlpha = .5; x.lineCap = "butt"; path(p, 0, 0); x.lineCap = "round"; }
+    else if (code === -2) { x.lineWidth = w / 330; x.globalAlpha = .38; x.setLineDash([w / 60, w / 240]); const r = w / 190; for (let i = 0; i < 11; i++) { x.lineDashOffset = i * w / 97; path(p, Math.sin(i * 2.4 + p[0]) * r, Math.cos(i * 1.7 + p[1]) * r); } x.setLineDash([]); }
+    else { x.lineWidth = Math.max(2, w / 150); path(p, 0, 0); } x.globalAlpha = 1; };
+  /* highlighter goes underneath everything, the way it does on paper */
+  [true, false].forEach(under => PEOPLE.forEach(k => strokesOf(k).forEach(p => { if ((p[0] === -3) === under) line(p, DCOL[k] || ink); })));
+  if (DRAW.cur) line(DRAW.cur, DCOL[UI.me] || ink);
 }
 function saveDoodle(list) { let n = 0; const keep = []; for (let i = list.length - 1; i >= 0; i--) { n += list[i].length; if (n > 7000) break; keep.unshift(list[i]); } put("household", "doodle_" + UI.me, { s: keep, d: TODAY(), at: new Date().toISOString() }); }
 function setupDoodle() {
   const c = document.getElementById("doodle"); if (!c) return; const r = c.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
   c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); paintDoodle(c);
-  const at = e => { const b = c.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * DW), Math.round(Math.max(0, Math.min(1, (e.clientY - b.top) / b.height)) * DH)]; };
-  c.onpointerdown = e => { if (!ready("household")) { toast(WAIT); return; } e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} DRAW.cur = at(e); c.parentNode.classList.remove("empty"); paintDoodle(c); };
+  const at = e => { const b = c.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(b.width, e.clientX - b.left)) / b.width * DW), Math.round(Math.max(0, Math.min(b.height, e.clientY - b.top)) / b.width * DW)]; };
+  c.onpointerdown = e => { if (!ready("household")) { toast(WAIT); return; } e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} const code = BCODE[brushNow()]; DRAW.cur = code ? [code, ...at(e)] : at(e); c.parentNode.classList.remove("empty"); paintDoodle(c); };
   c.onpointermove = e => { const p = DRAW.cur; if (!p) return; const [px, py] = at(e), dx = px - p[p.length - 2], dy = py - p[p.length - 1]; if (dx * dx + dy * dy < 30) return; p.push(px, py); paintDoodle(c); };
   c.onpointerup = c.onpointercancel = () => { const p = DRAW.cur; if (!p) return; DRAW.cur = null; saveDoodle([...strokesOf(UI.me), p]); render(true); };
 }
@@ -1800,8 +1815,7 @@ function viewToday() {
   ${logHTML()}
   ${morningHTML()}
   ${setupHTML()}
-  ${doodleHTML()}
-  ${loveHTML("write")}`;
+  ${doodleHTML(loveHTML("write"))}`;
 }
 /* everything about both of you over the week: the read on the day, the last seven days, logging with your own numbers */
 const weekCardHTML = () => `<section class="card"><h3>Both of you, and the week</h3>${trackHTML()}</section><section class="card"><h3>Movement</h3>${activityHTML()}</section>`;
@@ -2276,6 +2290,7 @@ const ACT = {
   roundadd: el => { const r = UI.round; if (!r) return; const pp = r.people.find(x => x.who === el.dataset.who), a = pp && pp.adds[+el.dataset.i]; if (!a) return; const doc = clone(S.eaten[r.date]) || { date: r.date, entries: [] };
     doc.entries.push({ id: uid(), who: pp.who, meal: MEALKEY[r.sk], what: a.what, n: clone(a.n), est: true }); put("eaten", r.date, doc); pp.adds.splice(+el.dataset.i, 1); toast(`Added for ${pname(pp.who)}.`); },
   roundclose: () => { UI.round = null; },
+  brush: el => { UI.brush = el.dataset.v; ls("brush", UI.brush); },
   doodleundo: () => saveDoodle(strokesOf(UI.me).slice(0, -1)),
   doodleclear: () => saveDoodle([]),
   morningagain: () => mealIdeas(mealDue(), false),
