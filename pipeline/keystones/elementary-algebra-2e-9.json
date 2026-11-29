@@ -259,13 +259,13 @@
       ]
     },
     "m82552": {
-      "core": "The nth root of a is the number whose nth power is a. Odd powers keep the sign, so odd roots of negatives are real; even powers are never negative, so even roots of negatives are not. All square-root rules carry over with n in place of 2.",
+      "core": "The nth root of a is the number whose nth power is a. Odd powers keep the sign, so odd roots of negatives are real; even powers are never negative, so even roots of negatives are not. All square-root rules carry over.",
       "unlocks": "Simplifying, multiplying, dividing and combining cube roots and 4th roots with the same Product and Quotient Properties, using perfect nth-power factors.",
       "keySkill": "m82552.0",
       "traps": [
         "Dividing the radicand by the index, as in cube root of 27 = 9: the cube root is 3, because 3^3 = 27.",
         "Calling the cube root of -64 not real by habit from square roots: (-4)^3 = -64, so it is -4.",
-        "Pulling out a perfect square from a cube root, as in cube root of 16 = 4 cube root of 1: only perfect cubes come out, 16 = 8 * 2 gives 2 cube root of 2."
+        "Pulling a perfect square out of a cube root, as in cube root of 16 = 4: only perfect cubes come out, and 16 = 8 * 2 gives 2 cube root of 2."
       ],
       "checks": [
         {

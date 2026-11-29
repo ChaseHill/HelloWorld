@@ -6,7 +6,7 @@
   },
   "sections": {
     "m81334": {
-      "core": "Only like terms, with the same variable and the same exponent, can be added or subtracted. Combining changes the coefficient and never the exponent. Subtracting a polynomial changes the sign of every one of its terms.",
+      "core": "Only like terms, with the same variable and the same exponent, can be added or subtracted, and combining changes the coefficient, never the exponent. Subtracting a polynomial changes the sign of every one of its terms.",
       "unlocks": "Adding and subtracting any polynomials is just sorting like terms, and the same sorting finishes every polynomial multiplication.",
       "keySkill": "m81334.3",
       "traps": [

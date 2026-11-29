@@ -50,7 +50,7 @@
       ]
     },
     "m81325": {
-      "core": "For each type of coin, ticket or stamp, number times value = total value. The equation adds total values, never the counts alone. A table with columns type, number, value, total value keeps counts and dollars apart.",
+      "core": "For each type of coin, ticket or stamp, number times value = total value, and the equation adds total values, never the counts alone. A table with columns type, number, value, total value keeps counts and dollars apart.",
       "unlocks": "Coin, ticket and stamp problems are one problem, and the same table later handles mixture and interest problems.",
       "keySkill": "m81325.0",
       "traps": [
@@ -138,7 +138,7 @@
       ]
     },
     "m81332": {
-      "core": "Perimeter is a length: add the sides, answer in linear units. Area counts unit squares: multiply two perpendicular lengths, answer in square units. A triangle is half a rectangle; a trapezoid is height times the average of its bases.",
+      "core": "Perimeter is a length, found by adding sides, in linear units; area counts unit squares, found by multiplying two perpendicular lengths, in square units. A triangle is half a rectangle; a trapezoid is height times the average of its bases.",
       "unlocks": "The rectangle, triangle and trapezoid formulas become one idea, and circle area, surface area and volume extend it.",
       "keySkill": "m81332.1",
       "traps": [

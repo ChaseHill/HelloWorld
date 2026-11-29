@@ -174,7 +174,7 @@
       ]
     },
     "m82559": {
-      "core": "The graph of y = ax^2 + bx + c is a parabola, symmetric about the line x = -b/(2a). The vertex lies on that line and is the lowest point if a > 0, the highest if a < 0; every other point is mirrored across it.",
+      "core": "The graph of y = ax^2 + bx + c is a parabola, symmetric about x = -b/(2a). The vertex lies on that line: the lowest point if a > 0, the highest if a < 0. Every other point is mirrored across it.",
       "unlocks": "Graphing from five points (vertex, intercepts and their mirror images) and solving maximum and minimum applications by finding the vertex.",
       "keySkill": "m82559.1",
       "traps": [

@@ -1,0 +1,261 @@
+{
+  "chapter": {
+    "core": "A word problem becomes an equation the moment you name the unknown and find the one relationship that ties it to the given numbers: percent times base, number times value, rate times time, or a geometry formula.",
+    "builds_on": "Translating English phrases into algebraic expressions and solving linear equations and inequalities in one variable.",
+    "unlocks": "Every later application, including the two-variable systems of Chapter 5, is the same naming-and-translating done with more unknowns."
+  },
+  "sections": {
+    "m82472": {
+      "core": "A word problem is solved by naming one unknown with a variable and translating one sentence of the problem into one equation. The solution is then checked against the words of the problem, not against your own equation.",
+      "unlocks": "Number problems, consecutive integers and every application in this chapter are this same read, name, translate, solve, check sequence.",
+      "keySkill": "m82472.1",
+      "traps": [
+        "Writing 'six less than a number' as 6 - n; the phrase takes 6 away from the number, so it is n - 6.",
+        "Checking the answer only in your own equation; a mistranslated equation is satisfied by its own wrong solution.",
+        "Reporting the value of the variable when the question asks for something else, such as the largest of three consecutive integers."
+      ],
+      "checks": [
+        {
+          "q": "You solve your equation and the solution satisfies it. Why must the answer still be checked against the words of the problem?",
+          "options": [
+            "The equation may have other solutions that were missed",
+            "A mistranslated equation is still satisfied by its own solution",
+            "Substituting back only works when the answer is a whole number"
+          ],
+          "answer": 1,
+          "why": "Checking in the equation only tests the algebra. If the translation was wrong, the algebra can be perfect and the answer still fails the original sentence."
+        },
+        {
+          "q": "'The sum of twice a number and seven is 15.' A student writes 2(n + 7) = 15. What is the error?",
+          "options": [
+            "Twice applies only to the number: 2n + 7 = 15, so n = 4",
+            "The sum should be a difference: 2n - 7 = 15, so n = 11",
+            "There is none: a sum always groups n and 7 first"
+          ],
+          "answer": 0,
+          "why": "The two things being added are 'twice a number' and 'seven', so the sum is 2n + 7. Check in the words: twice 4 is 8, and 8 + 7 = 15."
+        },
+        {
+          "q": "Three consecutive integers add to 42, and n is the first. Which equation and answer are right?",
+          "options": [
+            "n + 2n + 3n = 42, giving 7, 14, 21",
+            "n + (n + 2) + (n + 4) = 42, giving 12, 14, 16",
+            "n + (n + 1) + (n + 2) = 42, giving 13, 14, 15"
+          ],
+          "answer": 2,
+          "why": "Consecutive integers follow each other immediately, so they are n, n + 1, n + 2, and 3n + 3 = 42 gives n = 13. The list 12, 14, 16 also adds to 42 but those are consecutive even integers."
+        }
+      ]
+    },
+    "m82473": {
+      "core": "Every percent problem is one equation: amount = percent times base. Tips, percent change, simple interest, discount and mark-up only change which of the three is unknown, and the base is always the original quantity.",
+      "unlocks": "Percent increase and decrease, I = Prt, sale price and list price are all this equation with the original amount as the base.",
+      "keySkill": "m82473.0",
+      "traps": [
+        "Dividing the change by the new amount when finding percent increase or decrease; the base is the original amount.",
+        "Putting the percent into the equation as 35 instead of 0.35; a percent must be written as a decimal before multiplying.",
+        "Finding a discount rate by dividing the discount by the sale price; the rate is a percent of the original price."
+      ],
+      "checks": [
+        {
+          "q": "'6.5% of what number is 1.17?' Why is the answer found by dividing 1.17 by 0.065?",
+          "options": [
+            "Because the word 'of' means divide whenever the base is the unknown",
+            "Because the amount divided by the percent always gives a smaller number",
+            "Because 0.065 times the base is 1.17, and dividing undoes multiplying"
+          ],
+          "answer": 2,
+          "why": "'Of' still means multiply: 0.065b = 1.17. Dividing both sides by 0.065 isolates b = 18, which is larger than 1.17, not smaller."
+        },
+        {
+          "q": "A fee rises from $26 to $36. A student computes the percent increase as 10/36, about 27.8%. What is the error?",
+          "options": [
+            "The base must be the original amount: 10/26, about 38.5%",
+            "The subtraction is backwards: the increase is 26 - 36",
+            "There is none: the percent is taken of the larger amount"
+          ],
+          "answer": 0,
+          "why": "Percent increase asks: the increase is what percent of the original? The original is 26, so the rate is 10/26, about 38.5%."
+        },
+        {
+          "q": "A swimsuit originally priced at $31 sells for $13.95. What is the discount rate?",
+          "options": [
+            "45%, since 13.95/31 = 0.45",
+            "55%, since 17.05/31 = 0.55",
+            "122%, since 17.05/13.95 is about 1.22"
+          ],
+          "answer": 1,
+          "why": "The discount is 31 - 13.95 = 17.05, and the rate is the discount as a percent of the original price: 17.05/31 = 0.55. The 45% figure is the part still paid, not the part taken off."
+        }
+      ]
+    },
+    "m82475": {
+      "core": "For each kind of item, number times value = total value, and only the total values add. A count and a dollar amount are different quantities, so they can never be added to each other or set equal.",
+      "unlocks": "Coins, tickets, stamps, trail mix and two-account investments are all one table with columns number, value and total value.",
+      "keySkill": "m82475.0",
+      "traps": [
+        "Adding the numbers of coins and setting the sum equal to the money total; counts are not dollars.",
+        "Mixing units, such as 0.10d + 5n = 2.25; every value must be in dollars or every value in cents.",
+        "Calling both amounts x when a total is fixed; if 10 pounds are mixed and one part is x, the other is 10 - x."
+      ],
+      "checks": [
+        {
+          "q": "Adalberto has $2.25 in dimes and nickels, with nine more nickels than dimes. A student writes d + (d + 9) = 2.25. What is the error?",
+          "options": [
+            "It should be d + (d - 9) = 2.25, because there are fewer dimes",
+            "It adds coin counts but equates them to dollars; each count needs its value",
+            "It should be d(d + 9) = 2.25, because number times value is total value"
+          ],
+          "answer": 1,
+          "why": "d and d + 9 are numbers of coins. Multiply each by its value: 0.10d + 0.05(d + 9) = 2.25, so d = 12 dimes and 21 nickels, worth 1.20 + 1.05."
+        },
+        {
+          "q": "In a coin or ticket problem, why is each number multiplied by its value before anything is added?",
+          "options": [
+            "Multiplying is the step that converts the cents into dollars",
+            "Order of operations requires multiplication to come before addition",
+            "Different items are worth different amounts, so only values can be totaled"
+          ],
+          "answer": 2,
+          "why": "Ten dimes and ten nickels are the same count but not the same money. The given total is a value, so each count must be turned into a value before the parts are added."
+        },
+        {
+          "q": "Stacey splits $20,000: x dollars at 3% and the rest at 5%. One year's interest totals $760. What is x?",
+          "options": [
+            "$12,000",
+            "$8,000",
+            "$9,500"
+          ],
+          "answer": 0,
+          "why": "0.03x + 0.05(20,000 - x) = 760 gives x = 12,000, and 360 + 400 = 760. $8,000 swaps the two accounts; $9,500 comes from wrongly adding the rates to 8%."
+        }
+      ]
+    },
+    "m82476": {
+      "core": "A geometry formula states something always true of the figure: triangle angles sum to 180, a^2 + b^2 = c^2 in a right triangle, P = 2L + 2W. Substituting the known measures leaves an ordinary equation in the one unknown.",
+      "unlocks": "Missing angles, sides, perimeters and areas all reduce to drawing the figure, labeling it and substituting into the right formula.",
+      "keySkill": "m82476.1",
+      "traps": [
+        "Putting a leg in place of c; c is the hypotenuse, the side opposite the right angle and always the longest.",
+        "Treating sqrt(a^2 + b^2) as a + b; the square root of a sum is not the sum of the square roots.",
+        "Using the Pythagorean Theorem on a triangle with no 90 degree angle; it is true only for right triangles."
+      ],
+      "checks": [
+        {
+          "q": "A right triangle has legs 3 and 4. Why is the hypotenuse 5 and not 7?",
+          "options": [
+            "The theorem relates squares: 9 + 16 = 25, and sqrt(25) = 5",
+            "Because sqrt(9 + 16) equals sqrt(9) + sqrt(16), which is 5",
+            "Legs are added only when the triangle has no right angle"
+          ],
+          "answer": 0,
+          "why": "a^2 + b^2 = c^2 is about the squares of the sides, so c = sqrt(25) = 5. sqrt(9) + sqrt(16) is 7, which is exactly the false shortcut."
+        },
+        {
+          "q": "A right triangle has hypotenuse 13 and one leg 5. A student writes 5^2 + 13^2 = b^2. What is the error?",
+          "options": [
+            "Nothing is wrong: b = sqrt(194), about 13.9",
+            "13 is the hypotenuse and stands alone: 5^2 + b^2 = 13^2, b = 12",
+            "The squares are not needed: 5 + b = 13, so b = 8"
+          ],
+          "answer": 1,
+          "why": "The hypotenuse is c, alone on one side. 25 + b^2 = 169 gives b^2 = 144 and b = 12. A leg of 13.9 would be longer than the hypotenuse, which is impossible."
+        },
+        {
+          "q": "A triangle has angles 50, 60 and 70 degrees and two sides of 7 and 9. Can a^2 + b^2 = c^2 give the third side?",
+          "options": [
+            "Yes: c = sqrt(7^2 + 9^2) = sqrt(130)",
+            "Yes, but only if 9 is taken as the hypotenuse",
+            "No: the theorem holds only when one angle is 90 degrees"
+          ],
+          "answer": 2,
+          "why": "The Pythagorean Theorem is a property of right triangles. With no 90 degree angle there is no hypotenuse and the relationship is false."
+        }
+      ]
+    },
+    "m82477": {
+      "core": "D = rt holds separately for each traveler. The equation comes from how the distances relate, either equal to each other or adding to a known total, and the diagram shows which.",
+      "unlocks": "Catch-up, same-trip, meeting and round-trip problems are all one table of rate, time and distance plus one sentence relating the distances.",
+      "keySkill": "m82477.0",
+      "traps": [
+        "Setting the two distances equal when the travelers move toward each other; then the distances add to the gap between them.",
+        "Giving both travelers the same time when one left later; the later one has traveled for less time.",
+        "Multiplying miles per hour by minutes; the time must be in hours to match the rate."
+      ],
+      "checks": [
+        {
+          "q": "An express train makes a trip in 4 hours; a local, 12 mph slower, takes 5. With r the local's rate, why is the equation 4(r + 12) = 5r?",
+          "options": [
+            "The two times must add to the 9 hours of travel",
+            "The faster train always covers the greater distance",
+            "Both cover the same distance, so their rate times time products are equal"
+          ],
+          "answer": 2,
+          "why": "Each side is one train's distance, and both make the same trip. r = 48, and 4(60) = 5(48) = 240 miles."
+        },
+        {
+          "q": "Two drivers start 115 miles apart and drive toward each other until they meet: one for 1.5 hours at r + 10 mph, the other for 1 hour at r mph. A student writes 1.5(r + 10) = 1r. What is the error?",
+          "options": [
+            "Their distances add to 115, not equal each other: 1.5(r + 10) + r = 115",
+            "The times should be combined first: 2.5(r + 10) = 115",
+            "The 10 belongs with the time: (1.5 + 10)r = 1r"
+          ],
+          "answer": 0,
+          "why": "Driving toward each other, together they close the 115 mile gap, so the two distances sum to 115. That gives r = 40, and 75 + 40 = 115."
+        },
+        {
+          "q": "A car travels at 60 mph for 45 minutes. How far does it go?",
+          "options": [
+            "2,700 miles, since 60 times 45 is 2,700",
+            "45 miles, since 45 minutes is 3/4 hour",
+            "80 miles, since 60 divided by 0.75 is 80"
+          ],
+          "answer": 1,
+          "why": "The rate is per hour, so the time must be in hours: D = 60(3/4) = 45. Multiplying by 45 treats minutes as hours."
+        }
+      ]
+    },
+    "m82478": {
+      "core": "Phrases such as 'at least' and 'at most' make the answer a range, so the model is an inequality. Solve it like an equation, then round in the direction the situation allows, not by the usual rounding rule.",
+      "unlocks": "Budget, income, profit and minimum-sales problems all become one inequality and a decision about which whole number is permitted.",
+      "keySkill": "m82478.0",
+      "traps": [
+        "Translating 'at least' as <=; at least means that amount or more, which is >=.",
+        "Rounding 15.74 up to 16 items on a fixed budget; the sixteenth item is not affordable, so the answer is 15.",
+        "Keeping the inequality sign unchanged after dividing both sides by a negative number; the sign must reverse."
+      ],
+      "checks": [
+        {
+          "q": "Dawn has $4,000 for tablets costing $254.12 each. A student solves 254.12t <= 4,000, gets t <= 15.74, and answers 16 tablets. What is the error?",
+          "options": [
+            "The inequality is backwards; it should be 254.12t >= 4,000",
+            "16 tablets cost $4,065.92, over budget; round down to 15",
+            "Nothing: 15.74 rounds to 16 by the usual rounding rule"
+          ],
+          "answer": 1,
+          "why": "t must be a whole number that is at most 15.74, so the largest allowed value is 15. Sixteen tablets would cost more than the grant."
+        },
+        {
+          "q": "Emma earns $5,625 a month. Her income must be at least three times her rent r. Which is correct?",
+          "options": [
+            "3r <= 5,625, so the rent is at most $1,875",
+            "3r >= 5,625, so the rent is at least $1,875",
+            "r <= 3(5,625), so the rent is at most $16,875"
+          ],
+          "answer": 0,
+          "why": "Income at least three times rent means 5,625 >= 3r, which is 3r <= 5,625 and r <= 1,875. The 'at least' describes the income, so it puts a ceiling on the rent."
+        },
+        {
+          "q": "Why is 'at most $4,000 to spend' modeled with an inequality rather than an equation?",
+          "options": [
+            "Because the answer will need rounding, and only inequalities permit rounding",
+            "Because an equation cannot be used when the unknown is a count",
+            "Because many amounts qualify, and an equation would allow only the boundary one"
+          ],
+          "answer": 2,
+          "why": "Spending $3,000 or $3,812 both satisfy 'at most $4,000'. An equation would insist on exactly $4,000 and discard every other acceptable value."
+        }
+      ]
+    }
+  }
+}
