@@ -610,7 +610,7 @@ input[type=text], input[type=number], input[type=search], input[type=date], text
 .tool svg { width: 26px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round } .tool.dot { width: 28px } .tool.dot i { background: var(--ink); border-radius: 50% 46% 52% 48% }
 .swatch { width: 24px; height: 24px; padding: 0; border: 0; cursor: pointer; background: var(--c); border-radius: 52% 46% 55% 45% / 48% 54% 46% 52%; margin: 2px } .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px }
 .padfield input, .padfield .btn { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg) }
-.swatch { width: 21px; height: 21px; margin: 1px } .padtools .tray { flex-wrap: nowrap } .padwrap.empty::before { top: 150px }
+.swatch { width: 21px; height: 21px; margin: 1px } .padtools .tray { flex-wrap: nowrap } .padwrap.empty::before { top: 70px }
 .padfield p { background: var(--bg); width: fit-content; margin-inline: auto; padding: 2px 6px; border-radius: 8px }
 </style>
 
@@ -1757,16 +1757,15 @@ const DRAW = { cur: null, gone: null }, DW = 1000, DCOL = { partner: "#E8553D" }
 const PAL = [null, "#1B1B1F", "#D7261E", "#FFC21A", "#2FA36B", "#F28BB3", "#3B82F6"], PALN = ["my colour", "black", "red", "yellow", "green", "pink", "blue"], SIZES = [.55, 1, 1.9];
 const strokesOf = k => { const d = S.household["doodle_" + k]; return d && Array.isArray(d.s) ? d.s.filter(Array.isArray) : []; };
 const pick3 = (key, ok, dflt) => { if (UI[key] == null) { const v = ls(key); UI[key] = v != null && v !== "" && ok(v) ? v : dflt; } return UI[key]; };
-const brushNow = () => pick3("brush", v => v === "eraser" || BRUSHES.some(b => b[0] === v), "pen"), colNow = () => +pick3("pcol", v => PAL[+v] !== undefined, "0"), sizeNow = () => +pick3("psize", v => SIZES[+v] !== undefined, "1");
+/* colours, sizes and the eraser were tried and taken out again; lines drawn with them still show */
+const brushNow = () => { const b = pick3("brush", v => BRUSHES.some(x => x[0] === v), "pen"); return BRUSHES.some(x => x[0] === b) ? b : "pen"; }, colNow = () => 0, sizeNow = () => 1;
 const SQ = "M3 15c3-9 5-9 7-3s4 5 6-6 4-5 5 1";
 /* the drawing space is the whole foot of the page, edge to edge and down to the floor; the note field floats on top of it */
 function doodleHTML(field) {
   const me = UI.me, you = other(me), mine = strokesOf(me), theirs = strokesOf(you), td = S.household["doodle_" + you], br = brushNow(), col = colNow(), sz = sizeNow(), myc = DCOL[me] || "var(--ink)";
   const samp = b => `<svg viewBox="0 0 24 20" aria-hidden="true"><path d="${SQ}" style="${b === "pen" ? "stroke-width:1.7" : b === "marker" ? "stroke-width:4.2;opacity:.6" : b === "crayon" ? "stroke-width:3;stroke-dasharray:1.6 1.1;opacity:.75" : "stroke-width:7.5;opacity:.5;stroke:#FFC21A;stroke-linecap:butt"}"/></svg>`;
   return `<div class="padwrap ${mine.length || theirs.length ? "" : "empty"}"><canvas id="doodle" role="img" aria-label="A space you and ${esc(pname(you))} draw in together. ${theirs.length ? esc(pname(you)) + " has drawn here." : ""}"></canvas>
-    <div class="padtools"><span class="tray" role="group" aria-label="Brush">${BRUSHES.map(([b, n]) => `<button class="tool" aria-pressed="${br === b}" data-act="brush" data-v="${b}" aria-label="${n}">${samp(b)}</button>`).join("")}<button class="tool" aria-pressed="${br === "eraser"}" data-act="brush" data-v="eraser" aria-label="Eraser: rub out your own lines"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M5 13l8-9 6 5-8 9H7z M9 9l6 5" style="stroke-width:1.8"/></svg></button></span>
-      <span class="tray">${mine.length ? `<button class="tool" data-act="doodleundo" aria-label="Undo your last line"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M9 4L4 9l5 5M4 9h10c4 0 6 3 5 7" style="stroke-width:2"/></svg></button><button class="act" data-act="doodleclear">clear mine</button>` : ""}</span></div>
-    <div class="padtools"><span class="tray" role="group" aria-label="Colour">${PAL.map((c, i) => `<button class="swatch" aria-pressed="${col === i}" data-act="pcol" data-v="${i}" aria-label="${PALN[i]}" style="--c:${c || myc}"></button>`).join("")}</span><span class="tray" role="group" aria-label="Line size">${SIZES.map((z, i) => `<button class="tool dot" aria-pressed="${sz === i}" data-act="psize" data-v="${i}" aria-label="${["thin", "medium", "thick"][i]}"><i style="width:${4 + i * 5}px;height:${4 + i * 5}px"></i></button>`).join("")}</span></div>
+    <div class="padtools"><span role="group" aria-label="Brush">${BRUSHES.map(([b, n]) => `<button class="wholink" aria-pressed="${br === b}" data-act="brush" data-v="${b}">${n}</button>`).join("")}</span>${mine.length ? `<span><button class="act" data-act="doodleundo">undo</button> <button class="act" data-act="doodleclear">clear mine</button></span>` : ""}</div>
     <p class="padhint small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : mine.length ? "" : `draw anywhere down here for ${esc(pname(you))}`}</p>
     <div class="padfield">${field || ""}</div></div>`;
 }
