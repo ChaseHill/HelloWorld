@@ -613,6 +613,14 @@ input[type=text], input[type=number], input[type=search], input[type=date], text
 .swatch { width: 21px; height: 21px; margin: 1px } .padtools .tray { flex-wrap: nowrap } 
 .padfield p { background: var(--bg); width: fit-content; margin-inline: auto; padding: 2px 6px; border-radius: 8px }
 .padwrap.empty::before { content: none }
+/* sticker album */
+.album { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; align-items: end; padding-top: 6px }
+.stk { margin: 0; display: grid; justify-items: center; gap: 4px } .stkbtn { background: none; border: 0; padding: 0; cursor: pointer; width: 100%; display: grid; place-items: center; transform: rotate(var(--r, 0deg)) }
+.stksvg { width: 100%; max-height: 190px; filter: drop-shadow(0 2px 3px rgba(20, 22, 60, .22)) } .stkbtn:active { transform: rotate(var(--r, 0deg)) scale(.96) }
+.padtools .link { font-size: .8rem; text-transform: lowercase }
+/* measuring is done with straight lines; the hand-drawn touches are kept for marks and drawings */
+.tbar { width: min(62%, 240px); height: 4px; background: var(--line); border-radius: 2px; margin: 10px 0 10px; overflow: hidden } .tbar i { display: block; height: 100%; background: var(--ink); border-radius: 2px } .hnum.neg ~ .tbar i { background: #C2391F }
+.card + .card, .card + section, section + .card { border-top: 1px solid var(--line); padding-top: 20px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1721,7 +1729,7 @@ function heroHTML(k) {
   return `<div class="hero2"><div class="hdate"><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span>${esc(dayNice(t))}</span></div>
     ${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day<span>${w30day()}</span></b></span>` : ""}
     <button class="hnum ${left < 0 ? "neg" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}. ${UI.factsOpen ? "Hide" : "Show"} the numbers."><b>${N(T.calories ? Math.abs(left) : c)}</b><span>${T.calories ? (left < 0 ? "over today" : "left to eat today") : "eaten today"} &gt;</span></button>
-    <svg class="wob" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="${W}"/>${pct ? `<path class="on" pathLength="100" stroke-dasharray="${pct.toFixed(1)} 100" d="${W}"/>` : ""}</svg>
+    ${T.calories ? `<div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${T.calories}" aria-valuenow="${Math.min(c, T.calories)}" aria-label="${esc(pname(k))} calories so far"><i style="width:${pct.toFixed(1)}%"></i></div>` : ""}
     ${!T.calories ? `<p class="small muted">${esc(pname(k))} has no calorie goal yet. <button class="act" data-act="ivopen" data-who="${k}">Get started</button></p>` : ""}
     ${UI.factsOpen ? `<div class="hmore">${T.calories ? sumHTML(k) : ""}${factsHTML(k)}</div>` : ""}</div>`;
 }
@@ -1767,6 +1775,7 @@ function doodleHTML(field) {
   const samp = b => `<svg viewBox="0 0 24 20" aria-hidden="true"><path d="${SQ}" style="${b === "pen" ? "stroke-width:1.7" : b === "marker" ? "stroke-width:4.2;opacity:.6" : b === "crayon" ? "stroke-width:3;stroke-dasharray:1.6 1.1;opacity:.75" : "stroke-width:7.5;opacity:.5;stroke:#FFC21A;stroke-linecap:butt"}"/></svg>`;
   return `<div class="padwrap ${mine.length || theirs.length ? "" : "empty"}"><canvas id="doodle" role="img" aria-label="A space you and ${esc(pname(you))} draw in together. ${theirs.length ? esc(pname(you)) + " has drawn here." : ""}"></canvas>
     <div class="padtools"><span role="group" aria-label="Brush">${BRUSHES.map(([b, n]) => `<button class="wholink" aria-pressed="${br === b}" data-act="brush" data-v="${b}">${n}</button>`).join("")}</span>${mine.length ? `<span><button class="act" data-act="doodleundo">undo</button> <button class="act" data-act="doodleclear">clear mine</button></span>` : ""}</div>
+    ${mine.length || theirs.length || stickers().length ? `<div class="padtools">${mine.length || theirs.length ? `<button class="link" data-act="stickersave">save as sticker</button>` : "<span></span>"}${stickers().length ? `<button class="link" data-act="albumopen">album (${stickers().length}) &gt;</button>` : ""}</div>` : ""}
     <p class="padhint small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : mine.length ? "" : `draw anywhere down here for ${esc(pname(you))}`}</p>
     <div class="padfield">${field || ""}</div></div>`;
 }
@@ -1802,6 +1811,22 @@ function setupDoodle() {
   c.onpointermove = e => { if (DRAW.gone) return rub(e); const p = DRAW.cur; if (!p) return; const [px, py] = at(e), dx = px - p[p.length - 2], dy = py - p[p.length - 1]; if (dx * dx + dy * dy < 30) return; p.push(px, py); paintDoodle(c); };
   c.onpointerup = c.onpointercancel = () => { if (DRAW.gone) { const g = DRAW.gone; DRAW.gone = null; if (g.size) saveDoodle(strokesOf(UI.me).filter((_, i) => !g.has(i))); render(true); return; }
     const p = DRAW.cur; if (!p) return; DRAW.cur = null; saveDoodle([...strokesOf(UI.me), p]); render(true); };
+}
+/* Stickers: a drawing they like, kept as it was (both people's lines) and shown cut out with a white edge in the album. */
+const stickers = () => Object.entries(S.household).filter(([id, d]) => id.startsWith("sticker_") && d && Array.isArray(d.s) && d.s.length).sort((a, b) => String(b[1].at || "").localeCompare(String(a[1].at || "")));
+function stickerSVG(d) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const L = d.s.filter(o => o && Array.isArray(o.p)).map(o => { const k = readCode(o.p[0]) || { b: 0, c: 0, z: 1 }, p = o.p[0] < 0 ? o.p.slice(1) : o.p, z = SIZES[k.z] || 1, w = k.b === 1 ? DW / 48 * z : k.b === 3 ? DW / 20 * z : k.b === 2 ? DW / 70 * z : DW / 150 * z;
+    for (let i = 0; i < p.length - 1; i += 2) { x0 = Math.min(x0, p[i] - w); x1 = Math.max(x1, p[i] + w); y0 = Math.min(y0, p[i + 1] - w); y1 = Math.max(y1, p[i + 1] + w); }
+    return { pts: p.length === 2 ? `${p[0]},${p[1]} ${p[0] + .1},${p[1]}` : p.reduce((a, v, i) => a + (i % 2 ? "," + v + " " : v), "").trim(), w, b: k.b, col: PAL[k.c] || (k.b === 3 ? "#FFC21A" : DCOL[o.k] || "var(--ink)") }; }).filter(o => o.pts);
+  if (!L.length) return ""; const pad = 26, W = x1 - x0 + pad * 2, H = y1 - y0 + pad * 2;
+  const line = (o, edge) => `<polyline points="${o.pts}" fill="none" stroke-linejoin="round" stroke-linecap="${o.b === 3 && !edge ? "butt" : "round"}" stroke="${edge ? "#fff" : o.col}" stroke-width="${(o.w + (edge ? 34 : 0)).toFixed(1)}"${edge ? "" : o.b === 1 ? ' opacity=".6"' : o.b === 3 ? ' opacity=".5"' : o.b === 2 ? ` opacity=".7" stroke-dasharray="${(o.w * .5).toFixed(1)} ${(o.w * .22).toFixed(1)}"` : ""}/>`;
+  return `<svg class="stksvg" viewBox="${Math.round(x0 - pad)} ${Math.round(y0 - pad)} ${Math.round(W)} ${Math.round(H)}" style="aspect-ratio:${Math.round(W)}/${Math.round(H)}" aria-hidden="true">${L.map(o => line(o, true)).join("")}${L.filter(o => o.b === 3).map(o => line(o)).join("")}${L.filter(o => o.b !== 3).map(o => line(o)).join("")}</svg>`;
+}
+function albumPage() {
+  const list = stickers();
+  return `<div class="sheet">${sheetTop("sticker album", list.length ? `${list.length} sticker${list.length === 1 ? "" : "s"}` : "nothing saved yet", "albumclose")}
+    ${list.length ? `<div class="album">${list.map(([id, d], i) => `<figure class="stk" style="--r:${[-4, 3, -2, 5, -5, 2][i % 6]}deg"><button class="stkbtn" data-act="stickersel" data-id="${esc(id)}" aria-expanded="${UI.stickerSel === id}" aria-label="Sticker from ${esc(dayNice(d.d || TODAY()))}, saved by ${esc(pname(d.by || "chase"))}">${stickerSVG(d)}</button><figcaption class="small muted">${esc(dayNice(d.d || TODAY()))}${UI.stickerSel === id ? ` <button class="act" data-act="stickerdel" data-id="${esc(id)}">remove</button>` : ""}</figcaption></figure>`).join("")}</div>`
+      : `<p class="small muted" style="text-align:center">Draw something at the bottom of Today, then tap "save as sticker".</p>`}</div>`;
 }
 /* a little note for the other person: they find it at the top the next time they open the app */
 const other = k => k === "chase" ? "partner" : "chase";
@@ -2131,7 +2156,7 @@ function render(force) {
   const fk = a && a !== document.body && (v.contains(a) || $("#tabs").contains(a)) ? (a.id ? "#" + CSS.escape(a.id) : a.dataset.act ? "[data-act=\"" + a.dataset.act + "\"]" + ["id", "i", "n", "who", "key", "v", "sk", "tab", "where", "min", "kind", "mode", "name"].filter(k => a.dataset[k] != null).map(k => "[data-" + k + "=\"" + CSS.escape(a.dataset[k]) + "\"]").join("") : null) : null;
   const vk = UI.tab + "|" + (UI.recipeId || "") + "|" + (UI.editId || "") + "|" + UI.shopView + "|" + (UI.shelf || "") + "|" + (UI.pitem || "") + "|" + (UI.pick ? UI.pick.key : "") + "|" + (UI.logging ? "log" : ""), moved = vk !== UI.viewKey; if (!moved) v.classList.remove("enter");
   if (UI.tab === "find") { UI.tab = "shop"; UI.shopView = "find"; } if (UI.shopView === "pantry") UI.shopView = "list";
-  v.innerHTML = UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)();
+  v.innerHTML = UI.album ? albumPage() : UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)();
   $("#tabs").innerHTML = TABS.map(([k, n, g]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}>${gl(g)}<span>${n}</span></button>`).join("");
   $("#phase-chip").innerHTML = (c => term(c.includes(" · ") ? `<span class="w30">${esc(c.split(" · ")[0])} · </span>${esc(c.split(" · ")[1])}` : esc(c), `Whole30*, with an asterisk: your own version. Whole foods first, plus what you allow: ${ALLOWS.filter(([k]) => allow(k)).map(x => x[1].replace(/\s*\(.*\)/, "").toLowerCase()).join(", ") || "nothing extra"}. Change it in Us.`))(phaseChip());
   $("#btn-us").classList.toggle("pri", UI.tab === "us");
@@ -2162,7 +2187,7 @@ async function describeSlot(date, k, text, logWho, who) {
 function hadFor(meal, who) { const seen = {};
   Object.values(S.eaten).forEach(d => (d && d.entries || []).forEach(e => { if (!e.what || e.what === "Photo" || /^\s*left ?over/i.test(e.what) || (meal && e.meal !== meal) || (who && who !== "both" && e.who !== who && e.who !== "both")) return; const title = e.what.replace(/\s*\(.*\)\s*$/, "").trim(), key = title.toLowerCase(), o = seen[key] || (seen[key] = { title, c: 0, last: "", n: null, rid: e.rid || null }); o.c++; if (d.date >= o.last) { o.last = d.date; if (e.n) o.n = e.n0 || e.n; } }));
   return Object.values(seen).sort((a, b) => b.c - a.c || b.last.localeCompare(a.last)); }
-const sheetTop = (title, sub, back) => `<div class="grab" aria-hidden="true"></div><div class="between" style="align-items:center"><button class="btn quiet sm" data-act="${back}">cancel</button><span></span></div><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
+const sheetTop = (title, sub, back) => `<div class="grab" aria-hidden="true"></div><div class="between" style="align-items:center"><button class="btn quiet sm" data-act="${back}">${back === "albumclose" ? "back" : "cancel"}</button><span></span></div><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
 function openSlot(key, who) { UI.slot = key; UI.pick = { key, who: who || (UI.pick && UI.pick.key === key ? UI.pick.who : null) || (slotSplit(...key.split("_")) ? UI.me : "both") }; }
 /* choosing a meal for the plan: what's in the fridge and what you usually have come first, then your recipes, then anything you describe */
 function pickPage() {
@@ -2305,7 +2330,7 @@ function afterRender() {
 
 /* ---------- actions ---------- */
 const leaveRecipe = () => { delete UI.res.tweak; UI.drafts["ask-tweak"] = ""; };
-const go = tab => { if (tab === "find") { tab = "shop"; UI.shopView = "find"; } else if (tab === "shop" && UI.shopView !== "list") UI.shopView = "list"; UI.shelf = null; UI.pitem = null; UI.pick = null; UI.logging = null; UI.tab = tab; ls("tab", tab); UI.recipeId = null; UI.editId = null; UI.confirm = null; UI.attach = null; leaveRecipe(); window.scrollTo(0, 0); };
+const go = tab => { UI.album = false; if (tab === "find") { tab = "shop"; UI.shopView = "find"; } else if (tab === "shop" && UI.shopView !== "list") UI.shopView = "list"; UI.shelf = null; UI.pitem = null; UI.pick = null; UI.logging = null; UI.tab = tab; ls("tab", tab); UI.recipeId = null; UI.editId = null; UI.confirm = null; UI.attach = null; leaveRecipe(); window.scrollTo(0, 0); };
 const ACT = {
   tab: el => go(el.dataset.tab),
   ask: el => askClaude(el.dataset.where, el.dataset.mode),
@@ -2347,6 +2372,12 @@ const ACT = {
   brush: el => { UI.brush = el.dataset.v; ls("brush", UI.brush); },
   pcol: el => { UI.pcol = el.dataset.v; ls("pcol", UI.pcol); if (brushNow() === "eraser") { UI.brush = "pen"; ls("brush", "pen"); } },
   psize: el => { UI.psize = el.dataset.v; ls("psize", UI.psize); },
+  stickersave: () => { if (!ready("household")) return toast(WAIT); const all = PEOPLE.flatMap(k => strokesOf(k).map(p => ({ k, p }))); if (!all.length) return toast("Draw something first.");
+    put("household", "sticker_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { s: all, by: UI.me, d: TODAY(), at: new Date().toISOString() }); toast("Saved to the album."); },
+  albumopen: () => { UI.album = true; UI.stickerSel = null; window.scrollTo(0, 0); },
+  albumclose: () => { UI.album = false; },
+  stickersel: el => { UI.stickerSel = UI.stickerSel === el.dataset.id ? null : el.dataset.id; },
+  stickerdel: el => { if (!ready("household")) return toast(WAIT); del("household", el.dataset.id); UI.stickerSel = null; },
   doodleundo: () => saveDoodle(strokesOf(UI.me).slice(0, -1)),
   doodleclear: () => saveDoodle([]),
   morningagain: () => mealIdeas(mealDue(), false),
