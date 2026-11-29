@@ -111,7 +111,7 @@
             "The difference is by definition the number that added to 61 gives 89"
           ],
           "answer": 2,
-          "why": "Subtraction is defined by addition: 89 - 61 asks 'what plus 61 is 89?'. 28 + 61 = 89, so 28 is right. Speed has nothing to do with it."
+          "why": "Subtraction is defined by addition: 89 - 61 asks what number plus 61 is 89. Since 28 + 61 = 89, 28 is right; speed has nothing to do with it."
         },
         {
           "q": "A student computes 52 - 27 as: ones 7 - 2 = 5, tens 5 - 2 = 3, answer 35. What is the error?",
@@ -165,7 +165,7 @@
             "Nothing is wrong; the product is 1,200"
           ],
           "answer": 1,
-          "why": "4 · 0 tens is 0 tens, plus the 2 carried tens is 2 tens. So 305 · 4 = 1,200 + 20 = 1,220. A zero product does not cancel a carry."
+          "why": "4 · 0 tens is 0 tens, plus the 2 carried tens is 2 tens, so the product is 1,200 + 20 = 1,220. A zero product does not cancel a carry."
         },
         {
           "q": "Thinking of a · b as a groups of b, what are 0 · 42 and 1 · 42?",

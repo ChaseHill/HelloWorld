@@ -1,0 +1,454 @@
+{
+  "chapter": {
+    "core": "Every real number is one point on the number line, and a short list of rules (place value, the sign rules, a fraction as one number, the properties of addition and multiplication) governs all arithmetic. Algebra is that same arithmetic done with letters.",
+    "builds_on": "Whole-number addition, subtraction, multiplication and division, and the idea that a digit's position sets its value.",
+    "unlocks": "Solving equations is these rules applied to both sides, so every later chapter assumes signed numbers, fractions and the distributive property are automatic."
+  },
+  "sections": {
+    "m82452": {
+      "core": "Every whole number greater than 1 is a product of primes in exactly one way. That prime factorization decides everything about what divides the number and which multiples it shares with other numbers.",
+      "unlocks": "Divisibility tests, factor trees, the least common multiple here, and later simplifying fractions and finding common denominators all read off the prime factors.",
+      "keySkill": "m82452.2",
+      "traps": [
+        "Stopping a factor tree at a composite, such as writing 48 = 6 * 8 and calling it the prime factorization; 6 and 8 still break down, so the job is unfinished.",
+        "Taking the product of two numbers as their least common multiple: 12 * 18 = 216 is a common multiple, but shared prime factors were counted twice and the least one is 36.",
+        "Declaring a number divisible by 6 after passing only the test for 3; divisibility by 6 requires passing the tests for both 2 and 3."
+      ],
+      "checks": [
+        {
+          "q": "12 = 2 * 2 * 3 and 18 = 2 * 3 * 3. Why is their least common multiple 2 * 2 * 3 * 3 = 36?",
+          "options": [
+            "It multiplies every prime in both lists, counting the shared primes twice",
+            "A common multiple needs each prime as often as the number that uses it most",
+            "It keeps only the primes that appear in both factorizations"
+          ],
+          "answer": 1,
+          "why": "A multiple of 12 needs two 2s and a multiple of 18 needs two 3s, and nothing more is required. Multiplying all the primes gives 216, a common multiple that is not the least."
+        },
+        {
+          "q": "A student writes 252 = 4 * 63 = 4 * 7 * 9 and says the prime factorization is 4 * 7 * 9. What is wrong?",
+          "options": [
+            "The tree must start with 2 * 126, so the whole tree is invalid",
+            "63 is not 7 * 9, so the second step is wrong",
+            "4 and 9 are not prime; the factorization is 2 * 2 * 3 * 3 * 7",
+            "Nothing is wrong, since 4 * 7 * 9 does multiply to 252"
+          ],
+          "answer": 2,
+          "why": "A prime factorization has only primes, and 4 = 2 * 2 and 9 = 3 * 3 still break down. Any starting pair of factors works; all trees end at the same primes."
+        },
+        {
+          "q": "Of the numbers 2, 3, 5, 6 and 10, which divide 5,625?",
+          "options": [
+            "3, 5 and 6, because the digit sum 18 is divisible by 6",
+            "5 only, because the number ends in 5",
+            "3, 5 and 10, because it ends in 5 and the digit sum is 18",
+            "3 and 5 only, because it is odd and the digit sum is 18"
+          ],
+          "answer": 3,
+          "why": "The digit sum 18 gives divisibility by 3 and the final 5 gives divisibility by 5. The number is odd, so 2 fails, and 6 and 10 both need 2."
+        }
+      ]
+    },
+    "m82453": {
+      "core": "An expression is a number written as a recipe. The order of operations fixes the single way to read the recipe, and two terms can be merged only when they have exactly the same variable part.",
+      "unlocks": "Simplifying, evaluating, combining like terms and translating phrases are all the same act of reading an expression's structure correctly, which every equation later depends on.",
+      "keySkill": "m82453.1",
+      "traps": [
+        "Working strictly left to right: 4 + 3 * 7 is not 7 * 7 = 49, because multiplication is done before addition, giving 4 + 21 = 25.",
+        "Combining unlike terms, such as writing 3x + 4x^2 as 7x^2 or 7x^3; x and x^2 are different quantities and their coefficients cannot be added.",
+        "Translating 'nine less than y' in the order the words appear, as 9 - y; the phrase starts from y and takes 9 away, so it is y - 9."
+      ],
+      "checks": [
+        {
+          "q": "Which expression is 'nine less than 9x^2'?",
+          "options": [
+            "9x^2 - 9",
+            "9 - 9x^2",
+            "9 < 9x^2",
+            "9(x^2 - 9)"
+          ],
+          "answer": 0,
+          "why": "'Less than' as a phrase means subtract from what follows, so start at 9x^2 and take away 9. 9 - 9x^2 follows the word order and reverses the subtraction."
+        },
+        {
+          "q": "A student simplifies 18 / 6 + 4(5 - 2) as: 18 / 6 + 4(3) = 3 + 4(3) = 7(3) = 21. Which step is wrong?",
+          "options": [
+            "Dividing 18 / 6 before adding; the division must wait, giving 1",
+            "Adding 3 + 4 before multiplying 4(3); the value is 15",
+            "Doing 5 - 2 first; operations must be done left to right",
+            "No step is wrong; the value is 21"
+          ],
+          "answer": 1,
+          "why": "Multiplication comes before addition, so 4(3) = 12 is found first and 3 + 12 = 15. Parentheses first and the division before the addition were both correct."
+        },
+        {
+          "q": "Why can 3x + 5x be written as 8x while 3x + 5x^2 cannot be combined?",
+          "options": [
+            "Terms combine only when their coefficients are different numbers",
+            "3x + 5x^2 does combine, to 8x^3, by adding the exponents",
+            "3x + 5x is 3 + 5 copies of one quantity; x and x^2 are different quantities",
+            "A term with an exponent can never be combined with any other term"
+          ],
+          "answer": 2,
+          "why": "Combining like terms is counting copies of the same thing, and x and x^2 are not the same thing. Terms with exponents do combine with each other when the variable parts match, as in 7x^2 + 5x^2."
+        }
+      ]
+    },
+    "m82454": {
+      "core": "A negative number is the opposite of a positive one: the same distance from zero on the other side. Subtracting a number is the same as adding its opposite, so every subtraction can be rewritten as an addition.",
+      "unlocks": "Ordering, absolute value, adding with mixed signs and subtracting a negative all follow, and combining signed terms in every later equation is this one move.",
+      "keySkill": "m82454.3",
+      "traps": [
+        "Reading -x as 'a negative number'; -x means the opposite of x, which is positive whenever x is negative.",
+        "Adding the absolute values when the signs differ, as in -7 + 3 = -10; opposite signs cancel, leaving -4.",
+        "Losing a sign in 3 - (-1) and getting 2; subtracting -1 is adding 1, so the result is 4."
+      ],
+      "checks": [
+        {
+          "q": "If n = -6, what are -n and |n|?",
+          "options": [
+            "-n = -6 and |n| = 6",
+            "-n = 6 and |n| = -6",
+            "-n = -6 and |n| = -6",
+            "-n = 6 and |n| = 6"
+          ],
+          "answer": 3,
+          "why": "-n is the opposite of n, and the opposite of -6 is 6. Absolute value is a distance from zero, so it is 6 and can never be negative."
+        },
+        {
+          "q": "A student writes -7 - (-5) = -7 - 5 = -12. What is wrong?",
+          "options": [
+            "Subtracting -5 means adding 5; the result is -7 + 5 = -2",
+            "Subtracting -5 means adding 5; the result is 7 + 5 = 12",
+            "The signs cancel completely; the result is 7 - 5 = 2",
+            "Nothing is wrong; two negatives make the result more negative"
+          ],
+          "answer": 0,
+          "why": "Subtracting a number is adding its opposite, so -(-5) becomes +5 while the -7 is untouched. Only the sign of the number being subtracted changes."
+        },
+        {
+          "q": "Why is -1 + 5 positive while 1 + (-5) is negative?",
+          "options": [
+            "The first number in a sum always decides the sign of the result",
+            "Each negative cancels one positive; the kind left over gives the sign",
+            "A sum is negative whenever the negative number is in parentheses"
+          ],
+          "answer": 1,
+          "why": "In -1 + 5 four positives are left over, giving 4; in 1 + (-5) four negatives are left over, giving -4. Position and parentheses have no effect on the sign."
+        }
+      ]
+    },
+    "m82455": {
+      "core": "Multiplying by a negative number reverses direction on the number line: one negative factor flips the sign and a second flips it back. Division obeys the same sign rule because it undoes multiplication.",
+      "unlocks": "Sign rules for products, quotients and powers, evaluating expressions at negative values, and every step of dividing an equation by a negative coefficient.",
+      "keySkill": "m82455.0",
+      "traps": [
+        "Reading -2^4 as (-2)^4; the exponent applies only to the 2, so -2^4 = -16 while (-2)^4 = 16.",
+        "Carrying the addition rule into multiplication: -2 + (-5) is negative, but (-2)(-5) is 10, not -10.",
+        "Substituting a negative value without parentheses: for n = -5, -n + 1 is -(-5) + 1 = 6, not -5 + 1 = -4."
+      ],
+      "checks": [
+        {
+          "q": "Why must (-2)(-5) equal positive 10?",
+          "options": [
+            "Two negative signs always cancel, in addition as well as multiplication",
+            "It is only a convention; -10 would work equally well",
+            "(-2)(5) + (-2)(-5) must equal (-2)(0) = 0, and (-2)(5) = -10",
+            "The factor with the larger absolute value sets the sign"
+          ],
+          "answer": 2,
+          "why": "Since 5 + (-5) = 0, the two products must add to 0, which forces (-2)(-5) = 10. Two negatives do not cancel in addition: -2 + (-5) = -7."
+        },
+        {
+          "q": "A student writes -2^4 = (-2)(-2)(-2)(-2) = 16. What is wrong?",
+          "options": [
+            "Four negative factors multiply to a negative, so the product is -16",
+            "The exponent applies only to 2, so -2^4 = -(2 * 2 * 2 * 2) = -16",
+            "2^4 means 2 * 4, so the result should be -8",
+            "Nothing is wrong; -2^4 and (-2)^4 mean the same thing"
+          ],
+          "answer": 1,
+          "why": "Without parentheses the base is 2 and the opposite is taken afterwards. Four negative factors do give a positive, which is exactly why (-2)^4 = 16 is a different expression."
+        },
+        {
+          "q": "Which of these is negative?",
+          "options": [
+            "-100 / (-4)",
+            "(-6)(-2) / 3",
+            "0 / (-9)",
+            "-27 / 3"
+          ],
+          "answer": 3,
+          "why": "Different signs give a negative quotient: -27 / 3 = -9. The others are 25, 4 and 0, and 0 is not negative."
+        }
+      ]
+    },
+    "m82456": {
+      "core": "Multiplying or dividing the numerator and denominator by the same nonzero number multiplies the fraction by 1, so its value does not change. Simplifying removes common factors, never common addends.",
+      "unlocks": "Equivalent fractions, simplifying, the multiply and divide rules, and expressions with a fraction bar here; common denominators and rational expressions later.",
+      "keySkill": "m82456.1",
+      "traps": [
+        "Cancelling across addition: in (6 + 4)/2 the 2 cannot be cancelled into the 4 alone, because 2 is not a factor of the whole numerator as written.",
+        "Flipping the first fraction, or both, when dividing; only the divisor is replaced by its reciprocal.",
+        "Treating a fraction bar as division only; it also groups, so the whole numerator and the whole denominator are each simplified before dividing."
+      ],
+      "checks": [
+        {
+          "q": "Why is 6/15 equal to 2/5?",
+          "options": [
+            "6/15 is 2/5 multiplied by 3/3, and 3/3 equals 1",
+            "Adding the same number to top and bottom keeps a fraction's value",
+            "They are only close; 6/15 is slightly larger than 2/5"
+          ],
+          "answer": 0,
+          "why": "Multiplying by 3/3 is multiplying by 1, which changes the name but not the value. Adding the same number to both parts does change the value: 2/5 is not 3/6."
+        },
+        {
+          "q": "A student simplifies (6 + 4)/2 by cancelling the 2 into the 4, writing (6 + 2)/1 = 8. What is wrong?",
+          "options": [
+            "The 2 should cancel into the 6 instead, giving 3 + 4 = 7",
+            "Nothing is wrong; a common factor of 2 was removed",
+            "The 2 cancels with both terms and disappears, giving 6 + 4 = 10",
+            "2 must divide the whole numerator; the value is 10/2 = 5"
+          ],
+          "answer": 3,
+          "why": "The fraction bar groups the numerator, so 6 + 4 = 10 is divided by 2. Only a factor of the entire numerator can be cancelled, and 2 is a factor of one addend only as written."
+        },
+        {
+          "q": "Which line correctly computes 7/18 divided by 14/27?",
+          "options": [
+            "18/7 * 14/27 = 4/3",
+            "7/18 * 14/27 = 49/243",
+            "7/18 * 27/14 = 3/4",
+            "18/7 * 27/14 = 243/49"
+          ],
+          "answer": 2,
+          "why": "Dividing means multiplying the first fraction by the reciprocal of the second: (7 * 27)/(18 * 14) = 189/252 = 3/4. Flipping the first fraction instead gives the reciprocal of the right answer."
+        }
+      ]
+    },
+    "m82457": {
+      "core": "Fractions can be added only when they count parts of the same size. The denominator names the size of the part and stays put; only the numerators, which are counts, are added or subtracted.",
+      "unlocks": "Common-denominator sums, rewriting with the LCD, complex fractions and evaluating with fractions here; adding rational expressions and clearing fractions from equations later.",
+      "keySkill": "m82457.1",
+      "traps": [
+        "Adding numerators and denominators: 1/2 + 1/3 is not 2/5, which is less than 1/2 alone.",
+        "Changing only the denominator when moving to the LCD, as in 7/12 = 7/36; the numerator must be multiplied by the same factor, giving 21/36.",
+        "Hunting for a common denominator before multiplying or dividing fractions; only addition and subtraction need one."
+      ],
+      "checks": [
+        {
+          "q": "A student writes 7/12 + 5/18 = 7/36 + 5/36 = 12/36 = 1/3. What is wrong?",
+          "options": [
+            "The LCD must be the product 12 * 18 = 216, not 36",
+            "The numerators were not scaled: it is 21/36 + 10/36 = 31/36",
+            "Tops and bottoms should be added, giving 12/30",
+            "Nothing is wrong; 36 is the LCD and 12/36 = 1/3"
+          ],
+          "answer": 1,
+          "why": "7/12 = 21/36 and 5/18 = 10/36, because the numerator must be multiplied by the same factor as the denominator. 36 is the correct LCD, but 7/36 is not equal to 7/12."
+        },
+        {
+          "q": "Why is 1/2 + 1/3 not equal to 2/5?",
+          "options": [
+            "It is 2/5, but the answer still needs to be simplified",
+            "Denominators must be multiplied, so the sum is 2/6",
+            "Fractions with numerator 1 cannot be added to each other",
+            "Halves and thirds are different-size parts, so the counts cannot be added directly"
+          ],
+          "answer": 3,
+          "why": "One half plus one third is not two of anything until both are renamed in sixths: 3/6 + 2/6 = 5/6. 2/6 is also wrong, because it is smaller than 1/2 alone."
+        },
+        {
+          "q": "For which of these must you first rewrite the fractions with a common denominator?",
+          "options": [
+            "3/4 * 1/6",
+            "3/4 divided by 1/6",
+            "3/4 - 1/6",
+            "(3/4)^2"
+          ],
+          "answer": 2,
+          "why": "Subtraction compares counts of parts, so the parts must be the same size: 9/12 - 2/12 = 7/12. Multiplying, dividing and squaring work on numerators and denominators directly."
+        }
+      ]
+    },
+    "m82458": {
+      "core": "A decimal is a fraction whose denominator is a power of 10, written with place value: each place is one tenth of the place to its left. Every decimal rule is a fraction rule with the places tracked.",
+      "unlocks": "Naming, rounding, lining up points to add, counting places to multiply, and converting among decimals, fractions and percents all become one idea instead of separate rules.",
+      "keySkill": "m82458.4",
+      "traps": [
+        "Lining up the right-hand digits instead of the decimal points when adding, which adds tenths to hundredths.",
+        "Judging size by the number of digits: 0.125 is less than 0.5, because 0.5 = 0.500.",
+        "Moving the decimal point the wrong way for percents: 0.05 is 5%, not 0.05%, because percent means per hundred."
+      ],
+      "checks": [
+        {
+          "q": "Why does the product 0.3 * 0.02 have three decimal places?",
+          "options": [
+            "It is 3/10 * 2/100 = 6/1000; the denominators multiply",
+            "The factor with more places sets the count, plus one extra",
+            "It does not; the product is 0.06, with two places",
+            "The decimal points are lined up and the longer factor is kept"
+          ],
+          "answer": 0,
+          "why": "Tenths times hundredths are thousandths, so the product is 0.006. Counting the places in both factors is that multiplication of denominators, not a separate rule."
+        },
+        {
+          "q": "A student adds 23.5 + 41.38 by lining up the last digits and gets 43.73. What is wrong?",
+          "options": [
+            "The sum needs three decimal places, so it is 4.373",
+            "Nothing is wrong; digits line up on the right as with whole numbers",
+            "The 5 should be rounded off first, giving 23 + 41.38 = 64.38",
+            "The decimal points were not aligned; the sum is 64.88"
+          ],
+          "answer": 3,
+          "why": "Only digits of the same place value can be added, so 23.50 goes over 41.38 with points aligned, giving 64.88. Lining up on the right treated 23.5 as 2.35."
+        },
+        {
+          "q": "What is 5/8 as a decimal and as a percent?",
+          "options": [
+            "0.625 and 6.25%",
+            "0.625 and 62.5%",
+            "1.6 and 160%",
+            "0.58 and 58%"
+          ],
+          "answer": 1,
+          "why": "5 divided by 8 is 0.625, and percent means per hundred, so multiply by 100 to get 62.5%. 1.6 comes from dividing 8 by 5, the wrong way round."
+        }
+      ]
+    },
+    "m82459": {
+      "core": "Every real number is one point on the number line. It is rational if it can be written as a ratio of two integers, which means its decimal stops or repeats, and irrational if it cannot.",
+      "unlocks": "Classifying numbers, placing fractions and decimals on the line, ordering any two real numbers, and telling which square roots simplify to integers.",
+      "keySkill": "m82459.1",
+      "traps": [
+        "Calling a long decimal irrational: 0.58333... with the 3 repeating is rational, because a repeating decimal is a ratio of integers.",
+        "Giving two values for sqrt(25); the radical sign means the nonnegative root only, so sqrt(25) = 5 and -sqrt(25) = -5.",
+        "Ordering negatives by their absolute values: -3 1/2 is less than -3, because it lies farther left."
+      ],
+      "checks": [
+        {
+          "q": "Which of these numbers is irrational?",
+          "options": [
+            "7.31",
+            "0.58333... with the 3 repeating",
+            "sqrt(44)",
+            "sqrt(36)"
+          ],
+          "answer": 2,
+          "why": "44 is not a perfect square, so sqrt(44) has a decimal that never stops and never repeats. 7.31 = 731/100, a repeating decimal is a ratio of integers, and sqrt(36) = 6."
+        },
+        {
+          "q": "A student writes -3 1/2 > -3 'because 3 1/2 > 3'. What is wrong?",
+          "options": [
+            "-3 1/2 lies to the left of -3 on the number line, so -3 1/2 < -3",
+            "Nothing is wrong; the number with the larger absolute value is greater",
+            "A mixed number and an integer cannot be compared directly"
+          ],
+          "answer": 0,
+          "why": "Greater means farther right on the number line, and -3 1/2 is half a unit left of -3. Taking opposites reverses order, so 3 1/2 > 3 gives -3 1/2 < -3."
+        },
+        {
+          "q": "Why is -27 a rational number?",
+          "options": [
+            "It is not; rational numbers must be fractions, and -27 is an integer",
+            "Its decimal form never ends, and unending decimals are rational",
+            "Negative numbers are rational whenever they are perfect cubes",
+            "It can be written as -27/1, a ratio of two integers"
+          ],
+          "answer": 3,
+          "why": "Rational means expressible as a ratio of integers with a nonzero denominator, and -27/1 qualifies. Every integer is therefore rational; the form it is written in does not matter."
+        }
+      ]
+    },
+    "m82460": {
+      "core": "The distributive property, a(b + c) = ab + ac, is the one rule connecting multiplication to addition. With the commutative and associative properties, which hold for addition and multiplication only, it justifies every legal rearrangement in algebra.",
+      "unlocks": "Reordering and regrouping terms, combining like terms, removing parentheses, and the inverse and zero properties that make equation solving possible.",
+      "keySkill": "m82460.3",
+      "traps": [
+        "Distributing to the first term only: 3(x + 4) is 3x + 12, not 3x + 4.",
+        "Distributing a negative number without its sign: -2(x - 3) is -2x + 6, not -2x - 6.",
+        "Confusing 0/7 with 7/0: 0/7 = 0, but 7/0 is undefined because no number times 0 gives 7."
+      ],
+      "checks": [
+        {
+          "q": "A student writes 8(3/8 x + 1/4) = 3x + 1/4. What is wrong?",
+          "options": [
+            "8 * 3/8 is 24/64, so the first term should stay 3/8 x",
+            "8 must also multiply 1/4; the result is 3x + 2",
+            "Nothing is wrong; the 8 is used up cancelling the first denominator",
+            "The terms inside should be combined first, into 5/8 x"
+          ],
+          "answer": 1,
+          "why": "The factor outside multiplies every term inside: 8 * 3/8 x = 3x and 8 * 1/4 = 2. A factor is not consumed by the first term it meets."
+        },
+        {
+          "q": "Why is 7/0 undefined while 0/7 = 0?",
+          "options": [
+            "Dividing by 0 gives a number too large to write down",
+            "Both are 0, since any division involving 0 gives 0",
+            "No number times 0 gives 7, but 0 times 7 does give 0",
+            "7/0 is 7, since dividing by nothing changes nothing"
+          ],
+          "answer": 2,
+          "why": "A quotient is the number that multiplies the divisor to give the dividend. 0 * 7 = 0 answers 0/7, but every number times 0 is 0, never 7, so 7/0 has no answer."
+        },
+        {
+          "q": "Which statement is true for all real numbers a, b and c?",
+          "options": [
+            "a + b = b + a",
+            "a - b = b - a",
+            "(a - b) - c = a - (b - c)",
+            "a - (b + c) = a - b + c"
+          ],
+          "answer": 0,
+          "why": "Addition is commutative. Subtraction is neither commutative nor associative: 5 - 3 is not 3 - 5, (9 - 4) - 2 = 3 but 9 - (4 - 2) = 7, and 9 - (4 + 2) = 3 but 9 - 4 + 2 = 7."
+        }
+      ]
+    },
+    "m82461": {
+      "core": "A conversion factor such as (1 foot)/(12 inches) equals 1, so multiplying by it changes the units without changing the quantity. Write the factor so the unit you are leaving cancels.",
+      "unlocks": "Every U.S., metric and cross-system conversion and all mixed-unit arithmetic are this one move; only the temperature formulas need more, because their zero points differ.",
+      "keySkill": "m82461.0",
+      "traps": [
+        "Multiplying when the units call for dividing: 66 inches is 66 * (1 ft / 12 in) = 5.5 feet, not 792 feet.",
+        "Writing mixed units as a decimal: 6 feet 4 inches is not 6.4 feet, because 4 inches is 4/12 of a foot, not 4/10.",
+        "Treating temperature as a pure scale change: 32 must be subtracted before multiplying by 5/9, since 0 C is 32 F."
+      ],
+      "checks": [
+        {
+          "q": "Why does multiplying 66 inches by (1 foot)/(12 inches) leave the height unchanged?",
+          "options": [
+            "It does not; the height becomes 12 times smaller",
+            "Any fraction with 1 on top leaves a quantity unchanged",
+            "1 foot and 12 inches are the same length, so the factor equals 1"
+          ],
+          "answer": 2,
+          "why": "Numerator and denominator name the same length, so the fraction is 1 and only the units change: 66 inches = 5.5 feet. The number gets smaller, the height does not."
+        },
+        {
+          "q": "Four planks are each 6 feet 4 inches long. A student computes 4 * 6.4 = 25.6 feet. What is wrong?",
+          "options": [
+            "Nothing is wrong; inches go after the decimal point",
+            "Each plank is 6.04 feet, so the total is 24.16 feet",
+            "The total is 24 feet 16 inches, which equals 25.6 feet",
+            "6 ft 4 in is not 6.4 ft; the total is 25 feet 4 inches"
+          ],
+          "answer": 3,
+          "why": "4 inches is 4/12 of a foot, not 4/10. Multiply each unit: 24 feet 16 inches, and 16 inches = 1 foot 4 inches, so the total is 25 feet 4 inches."
+        },
+        {
+          "q": "What is 50 degrees Fahrenheit in degrees Celsius?",
+          "options": [
+            "About 27.8 C, from 5/9 * 50",
+            "10 C, from 5/9 (50 - 32)",
+            "122 C, from 9/5 * 50 + 32",
+            "About -4.2 C, from 5/9 * 50 - 32"
+          ],
+          "answer": 1,
+          "why": "C = 5/9 (F - 32), so the 32 is subtracted first: 5/9 * 18 = 10. Subtracting 32 after multiplying, or not at all, ignores that the two scales have different zero points."
+        }
+      ]
+    }
+  }
+}

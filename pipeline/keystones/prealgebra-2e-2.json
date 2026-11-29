@@ -78,7 +78,7 @@
             "Nothing is wrong; all four terms were added"
           ],
           "answer": 1,
-          "why": "Constants are like terms only with other constants. 3x + 4x = 7x and 7 + 5 = 12, and 7x + 12 cannot be combined further. Test x = 1: the expression is 19 only by coincidence; at x = 2 it is 26, not 38."
+          "why": "Constants are like terms only with other constants: 3x + 4x = 7x and 7 + 5 = 12. Test x = 2: the original is 26 and so is 7x + 12, while 19x is 38."
         },
         {
           "q": "What is the value of 9x - 2 when x = 5?",
@@ -133,7 +133,7 @@
             "Yes: both sides equal 2"
           ],
           "answer": 1,
-          "why": "Left: 6 · 2 - 4 = 8. Right: 5 · 2 - 2 = 8. Both sides are 8, so the equation is true for y = 2."
+          "why": "Left side: 6 · 2 - 4 = 8; right side: 5 · 2 - 2 = 8. Both sides are 8, so the equation is true for y = 2."
         }
       ]
     },
@@ -166,7 +166,7 @@
             "Its digits add to 18, which is not a multiple of 5, so it fails 5"
           ],
           "answer": 0,
-          "why": "Multiples of 5 end in 0 or 5; multiples of 10 end in 0 only. 5,625 is divisible by 5 but not by 10. Digit sums test for 3, not 5."
+          "why": "Multiples of 5 end in 0 or 5, but multiples of 10 end in 0 only, so 5,625 is divisible by 5 and not by 10. Digit sums test for 3, not 5."
         },
         {
           "q": "Which of these numbers is prime?",

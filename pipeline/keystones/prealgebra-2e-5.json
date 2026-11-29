@@ -1,0 +1,310 @@
+{
+  "chapter": {
+    "core": "A decimal is a fraction whose denominator is a power of 10, written by position instead of with a bar. Every decimal rule is a fraction rule or a place-value rule already known.",
+    "builds_on": "Whole-number place value and the meaning and arithmetic of fractions from the previous chapter.",
+    "unlocks": "Percents, money and measurement problems, proportions, and working with irrational numbers such as pi and square roots through decimal approximations."
+  },
+  "sections": {
+    "m81293": {
+      "core": "A decimal is a fraction with a power-of-10 denominator, written by position: each place is worth one tenth of the place to its left. The name, fraction form, order and rounding of a decimal are all read from its place values.",
+      "unlocks": "Naming, writing, converting to fractions, ordering and rounding here, and lining up places in every decimal operation later.",
+      "keySkill": "m81293.2",
+      "traps": [
+        "Judging size by the number of digits (0.803 > 0.83 because 803 > 83); the comparison is place by place, and 0.83 is 0.830.",
+        "Thinking a zero never matters; a zero at the end (0.50) changes nothing, but a zero after the point (0.05) pushes the 5 into a smaller place.",
+        "Rounding in a chain from the far right (18.349 to 18.35 to 18.4); only the single digit just right of the target place decides."
+      ],
+      "checks": [
+        {
+          "q": "A student says 0.83 < 0.803 because 83 < 803. What is the error?",
+          "options": [
+            "Nothing is wrong; the decimal with more digits is the larger one",
+            "Both round to 0.8, so the two numbers are actually equal",
+            "Compare equal-length forms: 0.830 against 0.803, so 0.83 > 0.803"
+          ],
+          "answer": 2,
+          "why": "0.83 is 830 thousandths and 0.803 is 803 thousandths. The digits after the point are not a whole number; their place decides their worth."
+        },
+        {
+          "q": "Why is 0.5 equal to 0.50?",
+          "options": [
+            "5 tenths and 50 hundredths are the same amount: 5/10 = 50/100",
+            "A zero never changes a decimal, wherever it is written",
+            "They are not equal; 0.50 is larger because 50 > 5"
+          ],
+          "answer": 0,
+          "why": "5/10 = 50/100 by the Equivalent Fractions Property. 'A zero never changes it' is false: 0.05 is 5 hundredths, a tenth of 0.5."
+        },
+        {
+          "q": "Round 18.379 to the nearest tenth.",
+          "options": [
+            "18.3, because the tenths digit 3 is less than 5",
+            "18.4, because the hundredths digit 7 is 5 or more",
+            "18.38, because the 9 rounds the 7 up to 8",
+            "18.5, because the 9 lifts the 7 to 8 and then the 3 rises twice"
+          ],
+          "answer": 1,
+          "why": "Only the digit just right of the target place decides: 7 >= 5, so the tenths digit 3 becomes 4. 18.38 is rounding to hundredths, a different question."
+        }
+      ]
+    },
+    "m81295": {
+      "core": "Decimal arithmetic is whole-number arithmetic plus place-value bookkeeping. Add and subtract only like places, so line up the decimal points. In a product, tenths times hundredths gives thousandths, so the decimal places add.",
+      "unlocks": "All four decimal operations, multiplying and dividing by powers of 10, and every money calculation.",
+      "keySkill": "m81295.1",
+      "traps": [
+        "Right-aligning the digits when adding (23.5 + 41.38); that adds tenths to hundredths. The points line up, not the last digits.",
+        "Lining up the points in a product and copying the point straight down; places in a product are counted and added, not aligned.",
+        "Moving the point in the divisor only; dividing 1.2 by 3 instead of by 0.03 changes the question. Both numbers are multiplied by the same power of 10."
+      ],
+      "checks": [
+        {
+          "q": "A student computes 23.5 + 41.38 = 43.73. What is the error?",
+          "options": [
+            "The digits were right-aligned; lining up the points gives 64.88",
+            "Nothing is wrong; the sum has two decimal places, as it should",
+            "The decimal places add, so the sum should be 4.373"
+          ],
+          "answer": 0,
+          "why": "Right-aligning added 235 hundredths, not 2350. With points aligned, 23.50 + 41.38 = 64.88. Adding decimal places is the multiplication rule, not the addition rule."
+        },
+        {
+          "q": "What is (0.3)(0.02), and why?",
+          "options": [
+            "0.06, because a product takes the larger number of decimal places",
+            "0.6, because multiplying makes numbers larger",
+            "0.006, because 3/10 * 2/100 = 6/1000: tenths times hundredths are thousandths"
+          ],
+          "answer": 2,
+          "why": "As fractions the denominators multiply, 10 * 100 = 1000, which is why the decimal places add: 1 + 2 = 3 places."
+        },
+        {
+          "q": "What is 1.2 ÷ 0.03?",
+          "options": [
+            "0.4, because only the divisor's point moves, leaving 1.2 ÷ 3",
+            "40, because multiplying both numbers by 100 gives 120 ÷ 3",
+            "4, because the points are dropped, leaving 12 ÷ 3",
+            "0.004, because the decimal places add: 1 + 2 = 3"
+          ],
+          "answer": 1,
+          "why": "1.2/0.03 times 100/100 is 120/3 = 40; multiplying both by the same number keeps the quotient. Check: 40 * 0.03 = 1.2."
+        }
+      ]
+    },
+    "m81298": {
+      "core": "The fraction bar means divide, so a/b as a decimal is a ÷ b. Fractions and decimals are two names for the same numbers; put them in one form before comparing or computing with them together.",
+      "unlocks": "Converting fractions to decimals, ordering mixed lists, mixed fraction-decimal expressions, and circle formulas that use 3.14 or 22/7 for pi.",
+      "keySkill": "m81298.0",
+      "traps": [
+        "Dividing the denominator by the numerator (8 ÷ 3 for 3/8); the fraction a/b is a divided by b, and a proper fraction must come out less than 1.",
+        "Comparing a fraction with a decimal by eye without converting; 3/8 is 0.375, which is less than 0.4.",
+        "Swapping the circle formulas, or doubling r where it should be squared; circumference is 2*pi*r in length units, area is pi*r^2 in square units."
+      ],
+      "checks": [
+        {
+          "q": "To compare 3/8 with 0.4, a student computes 8 ÷ 3 = 2.67 and concludes 3/8 > 0.4. What is the error?",
+          "options": [
+            "The division is right, but 2.67 should be rounded to 2.7",
+            "The division is upside down: 3 ÷ 8 = 0.375, so 3/8 < 0.4",
+            "Nothing is wrong; a fraction is its denominator divided by its numerator"
+          ],
+          "answer": 1,
+          "why": "3/8 means 3 ÷ 8 = 0.375, and 0.375 < 0.400. A proper fraction is less than 1, so 2.67 should have been rejected on sight."
+        },
+        {
+          "q": "Why is 3 ÷ 4 the way to write 3/4 as a decimal?",
+          "options": [
+            "The fraction bar means division, so 3/4 is the number 3 ÷ 4 = 0.75",
+            "Dividing gives a value near 3/4; a decimal is never exactly a fraction",
+            "It is a shortcut that works only when the denominator divides 100"
+          ],
+          "answer": 0,
+          "why": "3/4 and 3 ÷ 4 are the same number, exactly 0.75. The method is not limited to denominators that divide 100: 3/8 = 0.375 by the same division."
+        },
+        {
+          "q": "A circle has radius 10 cm. Using 3.14 for pi, which pair is right?",
+          "options": [
+            "Circumference about 31.4 cm, area about 314 square cm",
+            "Circumference about 62.8 cm, area about 62.8 square cm",
+            "Circumference about 314 cm, area about 62.8 square cm",
+            "Circumference about 62.8 cm, area about 314 square cm"
+          ],
+          "answer": 3,
+          "why": "C = 2*pi*r = 2(3.14)(10) = 62.8 cm; A = pi*r^2 = 3.14(100) = 314 square cm. Using 2r in place of r^2 gives 62.8 for the area, which is wrong."
+        }
+      ]
+    },
+    "m81300": {
+      "core": "Decimals change nothing about solving. A solution is a value that makes the equation true, and the variable is isolated by doing the inverse operation to both sides. Only the arithmetic is decimal.",
+      "unlocks": "One-step decimal equations, checking by substitution, and translating sentences with sum, difference, product and quotient into equations.",
+      "keySkill": "m81300.1",
+      "traps": [
+        "Repeating the operation instead of undoing it: for y + 2.3 = -4.7, adding 2.3 to -4.7 rather than subtracting 2.3 from both sides.",
+        "Losing the sign in decimal subtraction with negatives; -4.7 - 2.3 is -7, not -2.4.",
+        "Skipping the check; substituting the answer back exposes sign slips and misplaced decimal points immediately."
+      ],
+      "checks": [
+        {
+          "q": "A student solves y + 2.3 = -4.7 by writing y = -4.7 + 2.3 = -2.4. What is the error?",
+          "options": [
+            "2.3 must be subtracted, and -4.7 - 2.3 = -2.4, so the answer stands",
+            "The sign flips when a term crosses over: y = 4.7 - 2.3 = 2.4",
+            "2.3 must be subtracted from both sides: y = -4.7 - 2.3 = -7",
+            "Nothing is wrong; 2.3 was added to both sides correctly"
+          ],
+          "answer": 2,
+          "why": "Adding 2.3 is undone by subtracting 2.3 from both sides, and -4.7 - 2.3 = -7. Check: -7 + 2.3 = -4.7, while -2.4 + 2.3 = -0.1."
+        },
+        {
+          "q": "Which value is a solution of x - 0.7 = 1.5?",
+          "options": [
+            "x = 0.8, since 1.5 - 0.7 = 0.8",
+            "x = 2.2, since 2.2 - 0.7 = 1.5",
+            "x = -0.8, since 0.7 - 1.5 = -0.8"
+          ],
+          "answer": 1,
+          "why": "A solution makes the equation true when substituted: 2.2 - 0.7 = 1.5. Substituting 0.8 gives 0.1; that option subtracted 0.7 again instead of undoing it."
+        },
+        {
+          "q": "'The product of -3.1 and x is 5.27' gives -3.1x = 5.27. Why does dividing both sides by -3.1 solve it?",
+          "options": [
+            "It undoes the multiplication and keeps the sides equal: x = -1.7",
+            "It removes the coefficient but not its sign: x = 1.7",
+            "It does not; 'product' means add, so x = 5.27 + 3.1 = 8.37"
+          ],
+          "answer": 0,
+          "why": "x is multiplied by -3.1, so divide by -3.1: 5.27 ÷ (-3.1) = -1.7, positive over negative being negative. Check: (-3.1)(-1.7) = 5.27."
+        }
+      ]
+    },
+    "m81302": {
+      "core": "Mean, median and mode answer 'what is typical' differently: the mean shares the total equally, the median is the middle of the ordered data, the mode is the most frequent value. Probability is favorable outcomes divided by total outcomes.",
+      "unlocks": "Choosing and computing the right average for a data set, and expressing a chance as a fraction or decimal between 0 and 1.",
+      "keySkill": "m81302.0",
+      "traps": [
+        "Taking the middle number of the list as given; the median is the middle only after the data is put in order.",
+        "With an even count, picking one of the two middle values; the median is then the mean of the two middle values.",
+        "Writing a probability as favorable over unfavorable (3 women to 5 men as 3/5); the denominator is all possible outcomes, 8."
+      ],
+      "checks": [
+        {
+          "q": "A student says the median of 12, 13, 19, 9, 11, 15, 18 is 9 because it sits in the middle. What is the error?",
+          "options": [
+            "The median is the total divided by 7, which is about 13.9",
+            "Nothing is wrong; the median is the middle number of the list",
+            "With seven values there are two middle numbers to average",
+            "The list was not ordered first; sorted, the middle value is 13"
+          ],
+          "answer": 3,
+          "why": "In order: 9, 11, 12, 13, 15, 18, 19, and the fourth of seven is 13. Sum divided by count is the mean, a different measure."
+        },
+        {
+          "q": "In the data 8, 12, 15, 9, 6 the value 15 is replaced by 65. What happens to the mean and the median?",
+          "options": [
+            "The mean rises from 10 to 20; the median stays 9",
+            "The mean and the median both rise by 10",
+            "The mean stays 10; the median rises from 9 to 12"
+          ],
+          "answer": 0,
+          "why": "The total goes from 50 to 100, so the mean goes from 10 to 20. In order, the middle value is 9 both times; the median ignores how far out the largest value is."
+        },
+        {
+          "q": "Three women and five men are candidates and one is chosen at random. What is the probability a woman is chosen, and why?",
+          "options": [
+            "3/5, comparing the number of women with the number of men",
+            "1/2, because either a woman is chosen or a woman is not",
+            "3/8, three favorable outcomes out of eight equally likely outcomes"
+          ],
+          "answer": 2,
+          "why": "Probability is favorable outcomes over total outcomes: 3 out of 3 + 5 = 8. 3/5 compares women with men, which is a ratio, not a probability."
+        }
+      ]
+    },
+    "m81303": {
+      "core": "A ratio compares two quantities by division and is written as a fraction in the stated order. A rate compares quantities with different units; dividing until the denominator is 1 gives the unit rate, which makes rates comparable.",
+      "unlocks": "Unit rates, unit prices and best-buy comparisons here; proportions, percents and slope later.",
+      "keySkill": "m81303.2",
+      "traps": [
+        "Reversing the order; '45 to 18' is 45/18, and 18/45 is a different ratio.",
+        "Rewriting an improper ratio as a mixed number; 5/2 stays 5/2, because a ratio must keep both of its terms visible.",
+        "Dividing the wrong way for a unit price (items ÷ dollars) and then choosing the smaller number; price per unit is dollars ÷ units."
+      ],
+      "checks": [
+        {
+          "q": "A student writes the ratio 45 to 18 as 18/45 = 2/5. What is the error?",
+          "options": [
+            "Nothing is wrong; the smaller number belongs in the numerator",
+            "The order is reversed: 45 to 18 is 45/18 = 5/2",
+            "An improper ratio must be written as the mixed number 2 1/2"
+          ],
+          "answer": 1,
+          "why": "'a to b' is a/b in that order: 45/18 = 5/2. Ratios are left as improper fractions so both compared quantities stay visible."
+        },
+        {
+          "q": "One jar is $4.80 for 12 ounces; another is $6.00 for 16 ounces. Which is the better buy?",
+          "options": [
+            "The 12 ounce jar, because its total price is lower",
+            "The 12 ounce jar: 2.5 ounces per dollar is less than about 2.67",
+            "The 16 ounce jar: $0.375 per ounce beats $0.40 per ounce",
+            "Neither; both cost the same amount for each ounce"
+          ],
+          "answer": 2,
+          "why": "Unit price is dollars ÷ ounces: 4.80/12 = 0.40 and 6.00/16 = 0.375. Ounces per dollar should be large, not small, so that option reads its own number backwards."
+        },
+        {
+          "q": "Why can the ratio 4.8 to 11.2 be written as 48/112 and then 3/7?",
+          "options": [
+            "Multiplying both terms by 10 is multiplying the fraction by 10/10 = 1",
+            "Decimal points can simply be dropped from both terms of any ratio",
+            "Both terms may be rounded to whole numbers before simplifying"
+          ],
+          "answer": 0,
+          "why": "4.8/11.2 times 10/10 is 48/112, and removing the common factor 16 gives 3/7. Dropping points fails when the places differ: 2.7 to 0.54 is 270/54, not 27/54."
+        }
+      ]
+    },
+    "m81304": {
+      "core": "sqrt(m) is the one non-negative number whose square is m, so it undoes squaring. If m is not a perfect square, sqrt(m) lies between the two consecutive whole numbers whose squares trap m.",
+      "unlocks": "Simplifying roots of perfect squares and of expressions like 16x^2, estimating and approximating other roots, and formulas that solve for a squared quantity.",
+      "keySkill": "m81304.0",
+      "traps": [
+        "Taking a square root by halving (sqrt(16) = 8); the root is the number that multiplied by itself gives 16, which is 4.",
+        "Confusing -sqrt(9) with sqrt(-9); the first is the opposite of 3, the second is not a real number because no real number squared is negative.",
+        "Giving two answers for sqrt(25); the radical sign means only the non-negative root, 5."
+      ],
+      "checks": [
+        {
+          "q": "Which statement is true?",
+          "options": [
+            "sqrt(25) equals both 5 and -5",
+            "-sqrt(9) = -3, but sqrt(-9) is not a real number",
+            "sqrt(-9) = -3, because (-3)(3) = -9",
+            "-sqrt(9) is not a real number"
+          ],
+          "answer": 1,
+          "why": "-sqrt(9) is the opposite of sqrt(9) = 3. No real number squared gives -9, since (-3)(-3) = +9. The radical sign names only the non-negative root."
+        },
+        {
+          "q": "A student simplifies sqrt(16x^2) to 8x (x is not negative). What is the error?",
+          "options": [
+            "The root applies only to the number, so the result is 4x^2",
+            "Nothing is wrong; sqrt(16) = 8 because 8 + 8 = 16",
+            "The 16 was halved; sqrt(16) = 4, so the result is 4x"
+          ],
+          "answer": 2,
+          "why": "A square root asks what squared gives the expression: (4x)^2 = 16x^2, while (8x)^2 = 64x^2. Halving undoes doubling, not squaring."
+        },
+        {
+          "q": "Why is sqrt(60) between 7 and 8?",
+          "options": [
+            "Because 7^2 = 49 and 8^2 = 64, and 60 lies between them",
+            "Because 60 ÷ 8 = 7.5, which lies between 7 and 8",
+            "It is not; 60 is not a perfect square, so it has no square root"
+          ],
+          "answer": 0,
+          "why": "Squaring keeps order for non-negative numbers, so 49 < 60 < 64 forces 7 < sqrt(60) < 8. Not being a perfect square only means the root is not a whole number."
+        }
+      ]
+    }
+  }
+}

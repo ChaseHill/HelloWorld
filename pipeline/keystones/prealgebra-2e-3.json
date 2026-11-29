@@ -34,7 +34,7 @@
             "The bars remove every sign in the expression, so the answer is 14"
           ],
           "answer": 1,
-          "why": "Absolute value is a distance, so |-14| = 14. The - outside the bars is applied afterward: -14. The bars only act on what is inside them."
+          "why": "Absolute value is a distance, so |-14| = 14, and the - outside the bars is applied afterward: -14. The bars act only on what is inside them."
         },
         {
           "q": "Is -x always a negative number?",

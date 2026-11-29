@@ -1,0 +1,187 @@
+{
+  "chapter": {
+    "core": "The graph of an equation in two variables is the picture of all its solutions: a point is on the graph exactly when its coordinates make the equation true. For a linear equation that picture is a straight line, and slope is the one number describing its steepness.",
+    "builds_on": "The number line, substituting values into an expression, and solving linear equations in one variable.",
+    "unlocks": "Slope-intercept form, systems of equations and functions are all read from this link between an equation and its line."
+  },
+  "sections": {
+    "m81340": {
+      "core": "An ordered pair (x, y) is one location: x counts left or right first, y counts up or down second. The pair is a solution of an equation in two variables exactly when substituting both numbers makes the equation true.",
+      "unlocks": "Plotting, reading points, completing tables and finding solutions all rest on this, and graphing a line is plotting its solutions.",
+      "keySkill": "m81340.2",
+      "traps": [
+        "Reversing the order of the coordinates; (1, 3) and (3, 1) are different points, and x always comes first.",
+        "Placing a point with a zero coordinate on the wrong axis; (a, 0) is on the x-axis because it has no vertical movement.",
+        "Expecting one solution; a linear equation in two variables has infinitely many, one for each value chosen for x."
+      ],
+      "checks": [
+        {
+          "q": "Which ordered pair is a solution of x + 4y = 8?",
+          "options": [
+            "(2, 0)",
+            "(8, 1)",
+            "(0, 2)",
+            "(2, -4)"
+          ],
+          "answer": 2,
+          "why": "Substituting x = 0, y = 2 gives 0 + 8 = 8, which is true. (2, 0) has the same numbers in the wrong order and gives 2 + 0 = 2."
+        },
+        {
+          "q": "A student says the point (3, 0) is on the y-axis 'because its y is zero'. What is wrong?",
+          "options": [
+            "Nothing; a zero y-coordinate puts the point on the y-axis.",
+            "A zero y-coordinate means no vertical movement, so the point is on the x-axis.",
+            "A point with a zero coordinate is always the origin.",
+            "A point with a zero coordinate lies in Quadrant I."
+          ],
+          "answer": 1,
+          "why": "From the origin, (3, 0) moves 3 right and 0 up, so it stays on the x-axis. Points on the y-axis have x-coordinate 0, such as (0, 3)."
+        },
+        {
+          "q": "How many solutions does the equation y = 4x - 2 have?",
+          "options": [
+            "Infinitely many: every choice of x produces a y that makes it true.",
+            "Exactly one, as with any linear equation.",
+            "Exactly three, one for each row of the table.",
+            "Exactly two, one value for x and one value for y."
+          ],
+          "answer": 0,
+          "why": "Choose any x and compute y: (0, -2), (2, 6), (-1, -6) and so on without end. A table shows three because three are enough to work with, not because only three exist."
+        }
+      ]
+    },
+    "m81345": {
+      "core": "The graph of a linear equation is a straight line that is exactly its set of solutions: every point on the line makes the equation true, and every solution is a point on the line. x = a is vertical; y = b is horizontal.",
+      "unlocks": "A line can be graphed from a few solutions, and questions about solutions can be answered by looking at the line.",
+      "keySkill": "m81345.0",
+      "traps": [
+        "Graphing x = a as horizontal because the x-axis is horizontal; every point on x = a has the same x, so the line is vertical.",
+        "Plotting only two points; an arithmetic error then goes unnoticed, while a third point that fails to line up exposes it.",
+        "Drawing a segment between the plotted points; the line extends in both directions because solutions continue beyond the table."
+      ],
+      "checks": [
+        {
+          "q": "Which point lies on the graph of y = 2x - 3?",
+          "options": [
+            "(1, 2)",
+            "(0, 3)",
+            "(3, 0)",
+            "(2, 1)"
+          ],
+          "answer": 3,
+          "why": "A point is on the line exactly when it is a solution: 2(2) - 3 = 1, so (2, 1) is on it. (1, 2) reverses the coordinates and gives 2(1) - 3 = -1, not 2."
+        },
+        {
+          "q": "A student says 'x = 2 is a horizontal line, because the x-axis is horizontal'. What is the correct description?",
+          "options": [
+            "Horizontal, crossing the y-axis at 2.",
+            "Vertical: its points, such as (2, 0), (2, 1) and (2, -3), all have x = 2.",
+            "It is the single point (2, 0), not a line.",
+            "A slanted line through (0, 0) and (2, 2)."
+          ],
+          "answer": 1,
+          "why": "The equation fixes x at 2 and leaves y free, so the points stack vertically above and below 2 on the x-axis. A horizontal line through 2 on the y-axis is y = 2."
+        },
+        {
+          "q": "Two points determine a line. Why plot three points when graphing a linear equation?",
+          "options": [
+            "The third point is a check; if it does not line up, a point is wrong.",
+            "Three points are required to determine a straight line.",
+            "A linear equation has exactly three solutions, so all must be plotted."
+          ],
+          "answer": 0,
+          "why": "Any two points line up, so two points cannot reveal an error. Three correct solutions of a linear equation must be in a straight line; if they are not, recheck the arithmetic."
+        }
+      ]
+    },
+    "m81350": {
+      "core": "An intercept is the point where a line crosses an axis, and on an axis the other coordinate is 0. So the x-intercept comes from letting y = 0, and the y-intercept from letting x = 0.",
+      "unlocks": "Intercepts give two easy points for graphing Ax + By = C, and the y-intercept becomes the b in y = mx + b.",
+      "keySkill": "m81350.1",
+      "traps": [
+        "Letting x = 0 to find the x-intercept; x = 0 puts the point on the y-axis and gives the y-intercept.",
+        "Writing the x-intercept as (0, a); a point on the x-axis has y-coordinate 0, so it is (a, 0).",
+        "Relying on intercepts for a line through the origin; both intercepts are (0, 0), which is only one point."
+      ],
+      "checks": [
+        {
+          "q": "Why does letting y = 0 give the x-intercept?",
+          "options": [
+            "Zero is the easiest number to substitute into any equation.",
+            "On the x-axis the x-coordinate is 0, and y takes its place.",
+            "Every point on the x-axis has y-coordinate 0, and the intercept is on that axis."
+          ],
+          "answer": 2,
+          "why": "The x-intercept is where the line meets the x-axis, and points there have the form (a, 0). Ease of arithmetic is a convenience, not the reason."
+        },
+        {
+          "q": "To find the x-intercept of 2x + y = 6, a student lets x = 0 and reports (0, 6). What is wrong?",
+          "options": [
+            "Nothing; (0, 6) is the x-intercept.",
+            "The coordinates are reversed; the x-intercept is (6, 0).",
+            "The x-intercept is (2, 0), read from the coefficient of x.",
+            "That is the y-intercept; letting y = 0 gives the x-intercept (3, 0)."
+          ],
+          "answer": 3,
+          "why": "With y = 0, 2x = 6 and x = 3, so the x-intercept is (3, 0). (6, 0) is not on the line: 2(6) + 0 = 12."
+        },
+        {
+          "q": "What happens when you look for the intercepts of y = 2x?",
+          "options": [
+            "Both intercepts are (0, 0), so another point is needed to graph the line.",
+            "There are no intercepts because the equation has no constant term.",
+            "The x-intercept is (2, 0) and the y-intercept is (0, 0).",
+            "The x-intercept is (0, 0) and the y-intercept is (0, 2)."
+          ],
+          "answer": 0,
+          "why": "Letting y = 0 gives x = 0, and letting x = 0 gives y = 0: the line passes through the origin. One point does not fix a line, so plot another solution such as (1, 2)."
+        }
+      ]
+    },
+    "m81354": {
+      "core": "Slope is one number for the steepness of a line: rise over run, the change in y divided by the change in x between any two of its points. Positive slopes rise left to right, negative fall, horizontal is 0, vertical is undefined.",
+      "unlocks": "The slope formula, graphing from a point and a slope, and later y = mx + b and parallel and perpendicular lines all read off this ratio.",
+      "keySkill": "m81354.3",
+      "traps": [
+        "Subtracting in different orders, as in (y2 - y1)/(x1 - x2); this reverses the sign of the slope.",
+        "Computing run over rise; slope is the change in y on top and the change in x on the bottom.",
+        "Calling the slope of a vertical line 0; its run is 0 and division by 0 is undefined, while 0 is the slope of a horizontal line."
+      ],
+      "checks": [
+        {
+          "q": "For the points (-2, -3) and (-7, 4), a student computes (4 - (-3)) / (-2 - (-7)) = 7/5. What is wrong?",
+          "options": [
+            "Nothing; the slope is 7/5.",
+            "The subtraction order differs top and bottom; a consistent order gives -7/5.",
+            "Slope is run over rise, so the answer should be 5/7.",
+            "The coordinates should be added, giving 1/(-9)."
+          ],
+          "answer": 1,
+          "why": "Starting from (-7, 4) on top means starting from it on the bottom: (4 - (-3)) / (-7 - (-2)) = 7/(-5) = -7/5. The line falls from left to right, so the slope must be negative."
+        },
+        {
+          "q": "What is the slope of the vertical line x = 8?",
+          "options": [
+            "0, because the line has no slant.",
+            "8, because the line crosses the x-axis at 8.",
+            "Undefined, because the run is 0 and division by 0 is undefined.",
+            "1, because the line goes straight up."
+          ],
+          "answer": 2,
+          "why": "Any two points on x = 8 have the same x, so the change in x is 0 and rise/run has a zero denominator. Slope 0 belongs to horizontal lines, where the rise is 0."
+        },
+        {
+          "q": "Why does the slope of a line come out the same whichever two points on it are used?",
+          "options": [
+            "It does not; points farther apart give a larger slope.",
+            "The slope formula always simplifies to a number between 0 and 1.",
+            "Only points with integer coordinates are allowed, and those are equally spaced.",
+            "A line has constant steepness: a larger rise comes with a proportionally larger run."
+          ],
+          "answer": 3,
+          "why": "On y = 2x, the points (0, 0) and (1, 2) give 2/1, and (0, 0) and (3, 6) give 6/3; both are 2. Points farther apart increase rise and run together, leaving the ratio unchanged."
+        }
+      ]
+    }
+  }
+}

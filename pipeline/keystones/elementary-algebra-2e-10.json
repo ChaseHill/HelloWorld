@@ -1,0 +1,220 @@
+{
+  "chapter": {
+    "core": "Every quadratic equation can be forced into the form (x - h)^2 = k, and then a square root finishes it with two signs. Completing the square does the forcing; the Quadratic Formula is that same work done once for all a, b, c.",
+    "builds_on": "Square roots and their simplification, the Binomial Squares Pattern (a + b)^2 = a^2 + 2ab + b^2, and solving quadratics by factoring.",
+    "unlocks": "Solving any quadratic equation whether or not it factors, and reading a parabola's vertex, intercepts and maximum or minimum straight from its equation."
+  },
+  "sections": {
+    "m82555": {
+      "core": "Two numbers share every positive square, so if x^2 = k with k > 0 then x = sqrt(k) or x = -sqrt(k). Isolate the squared quantity first, then take the root with both signs; the same works for (x - h)^2 = k.",
+      "unlocks": "Solving ax^2 = k and a(x - h)^2 = k directly, and the last step of completing the square and of the Quadratic Formula.",
+      "keySkill": "m82555.0",
+      "traps": [
+        "Giving only the positive root, as in x^2 = 169 so x = 13: (-13)^2 is also 169, so half the solutions are lost.",
+        "Taking roots term by term before isolating, as in x^2 + 9 = 25 so x + 3 = 5: roots do not split over sums; x^2 = 16, so x = 4 or x = -4.",
+        "Writing (x - 3)^2 = x^2 - 9 to avoid the root: a binomial square has a middle term, and the Square Root Property needs no expanding at all."
+      ],
+      "checks": [
+        {
+          "q": "Why does x^2 = 49 have two solutions when sqrt(49) is only 7?",
+          "options": [
+            "sqrt names only the principal root; the equation asks for every number whose square is 49",
+            "sqrt(49) really means 7 and -7; writing just 7 is a shortcut",
+            "Squaring always creates one extra false solution, which is kept here by convention"
+          ],
+          "answer": 0,
+          "why": "7^2 and (-7)^2 are both 49, so both satisfy the equation; they are written sqrt(49) and -sqrt(49). The radical sign itself has one value, and neither solution is false."
+        },
+        {
+          "q": "A student solves (x - 3)^2 = 16 by writing x - 3 = 4, so x = 7. What is wrong?",
+          "options": [
+            "The square should be distributed first: x^2 - 9 = 16, so x = 5 or x = -5",
+            "The case x - 3 = -4 was dropped; x = -1 is also a solution",
+            "Nothing: x = -1 fails because a square root cannot be negative"
+          ],
+          "answer": 1,
+          "why": "x - 3 can be 4 or -4, giving x = 7 or x = -1, and (-1 - 3)^2 = 16 checks. (x - 3)^2 is not x^2 - 9."
+        },
+        {
+          "q": "How many real solutions does (x + 2)^2 = -9 have?",
+          "options": [
+            "Two: x = 1 and x = -5, from x + 2 = 3 or -3",
+            "One: x = -5, from x + 2 = -3",
+            "None: the square of a real number is never negative"
+          ],
+          "answer": 2,
+          "why": "The Square Root Property requires k >= 0; no real x + 2 squares to -9. Using 3 and -3 solves (x + 2)^2 = 9, a different equation."
+        }
+      ]
+    },
+    "m82556": {
+      "core": "x^2 + bx is a square with one piece missing: adding (b/2)^2 makes it exactly (x + b/2)^2. Add that number to both sides and the equation becomes (x + b/2)^2 = k, which the Square Root Property solves.",
+      "unlocks": "Solving any quadratic, including ones that do not factor, and deriving the Quadratic Formula in the next section.",
+      "keySkill": "m82556.1",
+      "traps": [
+        "Adding (b/2)^2 to one side only: that changes the equation; the same number must be added to both sides.",
+        "Using b/2 or b^2 instead of (b/2)^2: x^2 + 14x needs 49, not 7 and not 196, because the middle term of (x + 7)^2 is 2 * 7 * x.",
+        "Completing the square while the x^2 coefficient is not 1: the pattern x^2 + bx + (b/2)^2 only fits a leading coefficient of 1, so divide every term by a first."
+      ],
+      "checks": [
+        {
+          "q": "Why does adding 49 turn x^2 + 14x into a perfect square trinomial?",
+          "options": [
+            "Adding any perfect-square number to x^2 + 14x gives a perfect square trinomial",
+            "Adding 49 cancels the 14x term, leaving x^2 + 49 = (x + 7)^2",
+            "(x + 7)^2 = x^2 + 14x + 49, since the middle term is 2 * 7 * x"
+          ],
+          "answer": 2,
+          "why": "The middle term 14x must equal 2 * (b/2) * x, which forces b/2 = 7 and a last term of 7^2 = 49. Adding 4 or 9 would not work, and (x + 7)^2 is not x^2 + 49."
+        },
+        {
+          "q": "A student solving x^2 + 8x = 48 writes x^2 + 8x + 16 = 48, then (x + 4)^2 = 48. What is the error?",
+          "options": [
+            "16 was added to one side only; it should read (x + 4)^2 = 64",
+            "The number to add is 8^2 = 64, giving (x + 8)^2 = 112",
+            "Nothing is wrong; x = -4 + sqrt(48) solves the original equation"
+          ],
+          "answer": 0,
+          "why": "Adding 16 to both sides gives (x + 4)^2 = 64, so x + 4 = 8 or -8 and x = 4 or x = -12; both check in x^2 + 8x = 48."
+        },
+        {
+          "q": "To solve 3x^2 - 12x = 15 by completing the square, what is the correct next step?",
+          "options": [
+            "Add (-12/2)^2 = 36 to both sides right away",
+            "Divide every term by 3 so the coefficient of x^2 is 1",
+            "Take the square root of 3x^2 to get x sqrt(3)"
+          ],
+          "answer": 1,
+          "why": "Dividing by 3 gives x^2 - 4x = 5; adding 4 gives (x - 2)^2 = 9, so x = 5 or x = -1. 3x^2 - 12x + 36 is not a perfect square trinomial."
+        }
+      ]
+    },
+    "m82557": {
+      "core": "The Quadratic Formula is completing the square done once on ax^2 + bx + c = 0. The discriminant b^2 - 4ac sits under its square root, so its sign alone decides: positive gives two solutions, zero gives one, negative gives no real solution.",
+      "unlocks": "Solving any quadratic in one pass, predicting the number of solutions without solving, and choosing between factoring, the Square Root Property and the formula.",
+      "keySkill": "m82557.0",
+      "traps": [
+        "Reading a, b, c before writing standard form: in 8u^2 + 6u = 11 the value of c is -11, not 11, because one side must be 0.",
+        "Mishandling a negative b: with b = -3, the formula needs -b = 3 and b^2 = 9; writing -9 for b^2 changes the discriminant.",
+        "Dividing only the radical, or only -b, by 2a: the whole numerator -b plus or minus the root is divided by 2a."
+      ],
+      "checks": [
+        {
+          "q": "Why does b^2 - 4ac < 0 mean the equation has no real solutions?",
+          "options": [
+            "A negative discriminant makes both solutions negative, and those are rejected",
+            "The formula takes its square root, and a negative has no real square root",
+            "Then 2a must be negative, and dividing by a negative is undefined"
+          ],
+          "answer": 1,
+          "why": "The discriminant is the radicand in the formula, so a negative value leaves no real number to compute. Negative solutions are perfectly valid, and dividing by a negative is defined."
+        },
+        {
+          "q": "For 8u^2 + 6u = 11, a student uses a = 8, b = 6, c = 11 in the formula. What is wrong?",
+          "options": [
+            "Nothing: a, b and c are read left to right as written",
+            "b should be -6, because b always changes sign in the formula",
+            "c is -11; first write the equation as 8u^2 + 6u - 11 = 0"
+          ],
+          "answer": 2,
+          "why": "The formula is derived for ax^2 + bx + c = 0, so the 11 must move to the left and becomes -11. With c = 11 the discriminant is 36 - 352 instead of 36 + 352."
+        },
+        {
+          "q": "How many real solutions does 9y^2 - 6y + 1 = 0 have?",
+          "options": [
+            "One, because b^2 - 4ac = 36 - 36 = 0",
+            "Two, because every quadratic equation has two solutions",
+            "None, because b^2 - 4ac = -36 - 36 is negative"
+          ],
+          "answer": 0,
+          "why": "(-6)^2 = 36 and 4 * 9 * 1 = 36, so the discriminant is 0 and plus or minus 0 gives one value, y = 1/3. (-6)^2 is +36, not -36."
+        }
+      ]
+    },
+    "m82558": {
+      "core": "The equation knows nothing about the situation. A quadratic model returns up to two numbers, and each must be translated back into the problem: reject a value the context forbids, such as a negative length, but keep both when both make sense.",
+      "unlocks": "Number, area, Pythagorean Theorem and projectile problems, where the algebra is routine and the judgement about the answers is the real work.",
+      "keySkill": "m82558.0",
+      "traps": [
+        "Discarding a negative solution automatically: for consecutive odd integers with product 195, the pair -15 and -13 is as valid as 13 and 15.",
+        "Stopping at the value of the variable: if x is the width and the question asks for the length x + 3, then x is not the answer.",
+        "Writing the Pythagorean Theorem with an unsquared hypotenuse or with (x + 7)^2 as x^2 + 49: every side is squared, and a binomial square has a middle term."
+      ],
+      "checks": [
+        {
+          "q": "Two consecutive odd integers have product 195. Solving n(n + 2) = 195 gives n = 13 or n = -15. What is the complete answer?",
+          "options": [
+            "13 and 15 only, since negative solutions are always discarded",
+            "13 and -15, the two solutions of the equation",
+            "Two pairs: 13 and 15, and also -15 and -13"
+          ],
+          "answer": 2,
+          "why": "Integers may be negative, and (-15)(-13) = 195, so both pairs answer the question. 13 and -15 are two values of n, not a pair of consecutive odd integers."
+        },
+        {
+          "q": "A ball's height is h = -16t^2 + 64t feet. Solving for h = 48 gives t = 1 and t = 3. Why are there two valid times?",
+          "options": [
+            "The ball passes 48 feet on the way up and again coming down",
+            "One is extraneous, as always happens once a square root is used",
+            "t = 3 is when it lands; only t = 1 is a real height"
+          ],
+          "answer": 0,
+          "why": "-16(1) + 64(1) = 48 and -16(9) + 64(3) = 48, so both times satisfy the model and both make physical sense. The ball lands when h = 0, at t = 4."
+        },
+        {
+          "q": "A right triangle has legs x and x + 7 and hypotenuse 13. A student writes x^2 + (x + 7)^2 = 13. What is the error?",
+          "options": [
+            "The legs should be added first: (x + x + 7)^2 = 13",
+            "The hypotenuse must be squared: the right side is 169",
+            "Nothing is wrong; a^2 + b^2 = c is the Pythagorean Theorem"
+          ],
+          "answer": 1,
+          "why": "a^2 + b^2 = c^2, so the equation is x^2 + (x + 7)^2 = 169, which gives x = 5 and legs 5 and 12. The other solution, x = -12, is rejected as a length."
+        }
+      ]
+    },
+    "m82559": {
+      "core": "The graph of y = ax^2 + bx + c is a parabola, symmetric about the line x = -b/(2a). The vertex lies on that line and is the lowest point if a > 0, the highest if a < 0; every other point is mirrored across it.",
+      "unlocks": "Graphing from five points (vertex, intercepts and their mirror images) and solving maximum and minimum applications by finding the vertex.",
+      "keySkill": "m82559.1",
+      "traps": [
+        "Losing the sign in -b/(2a): for y = 3x^2 - 6x + 2, b is -6, so the axis is x = 1, not x = -1.",
+        "Reporting the x-coordinate of the vertex as the maximum or minimum value: the value is the y-coordinate; x only says where it occurs.",
+        "Assuming every parabola has two x-intercepts: setting y = 0 gives a quadratic equation, and its discriminant allows two, one or none."
+      ],
+      "checks": [
+        {
+          "q": "The parabola y = x^2 - 6x + 8 has x-intercepts 2 and 4. Why must its vertex have x = 3?",
+          "options": [
+            "The parabola is symmetric, so the vertex lies midway between the intercepts",
+            "The vertex is itself an x-intercept, and x = 3 makes y equal 0",
+            "The vertex is the point where the parabola crosses the y-axis"
+          ],
+          "answer": 0,
+          "why": "Points with equal y-values are mirror images across the axis of symmetry, so the axis is x = 3, matching -b/(2a) = 6/2. At x = 3, y = -1, not 0."
+        },
+        {
+          "q": "For y = 3x^2 - 6x + 2, a student computes the axis of symmetry as x = -6/(2 * 3) = -1. What is wrong?",
+          "options": [
+            "Nothing is wrong; the vertex is (-1, 11)",
+            "The denominator should be a alone: x = -6/3 = -2",
+            "b is -6, so -b = 6 and x = 1; the vertex is (1, -1)"
+          ],
+          "answer": 2,
+          "why": "x = -(-6)/(2 * 3) = 1, and y = 3 - 6 + 2 = -1. The point (-1, 11) is on the parabola but is not its lowest point, since (1, -1) is lower."
+        },
+        {
+          "q": "What is true of y = -2x^2 + 8x + 3?",
+          "options": [
+            "It has a minimum value of 11, which occurs at x = 2",
+            "It has a maximum value of 11, which occurs at x = 2",
+            "It has a maximum value of 2, which occurs at y = 11",
+            "It has a maximum value of 3, which is the y-intercept"
+          ],
+          "answer": 1,
+          "why": "a = -2 < 0, so the parabola opens downward and the vertex is a maximum. x = -8/(2 * -2) = 2 and y = -8 + 16 + 3 = 11; the value is the y-coordinate."
+        }
+      ]
+    }
+  }
+}
