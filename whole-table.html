@@ -476,6 +476,10 @@ details.fold > summary.more { font: 500 .92rem/1.4 var(--body); letter-spacing: 
 .diary .edbox { padding: 4px 2px 12px } .diary .edbox .lbl { display: block; margin: 8px 0 4px }
 .diary .dtot { display: flex; justify-content: space-between; padding: 12px 2px 0; border-top: 1px solid var(--muted); font-weight: 700 }
 .hero { width: min(120px, 32%); margin-bottom: -10px }
+.chip.no { background: none; color: var(--muted); border-style: dashed; text-decoration: line-through; text-decoration-thickness: 1px }
+/* a photo cut out along the thing itself, with a white edge, like a sticker */
+.pimg.cut, .th.cut, .rth.cut { border: 0; background: none; box-shadow: none; object-fit: contain; filter: drop-shadow(0 2px 4px rgba(13, 15, 46, .28)) }
+.pimg.cut { aspect-ratio: 1 / 1 } .phero .pimg.cut { width: min(260px, 76%) }
 </style>
 
 <header class="top"><div class="wrap">
@@ -871,19 +875,29 @@ async function boot() {
 /* ---------- Claude ---------- */
 const ERR = { not_granted: "Claude isn't allowed on this page, so the ask features are off.", sampling_disabled: "Claude isn't available for this account.", rate_limited: "Too many requests or you've hit a usage limit. Try again later.", session_expired: "Please sign in again.", image_rejected: "That photo couldn't be read. Try a smaller JPEG or PNG.", images_unavailable: "Photos can't be sent from this view. Paste the ingredient list instead.", refused: "Claude declined that request. Try rewording it.", invalid_json: "The answer came back garbled. Try again.", empty_completion: "No answer came back. Try asking for less.", prompt_too_large: "That's too much text at once. Paste a shorter piece." };
 /* Food preferences: a few questions with chips, answered once in Us, read by everything that suggests food. */
+/* [key, question, options, tri]. tri: each option can be tapped once for "like" and again for "won't eat". */
 const TASTEQ = [
+  ["veg", "Vegetables: tap once if you like it, twice if you won't eat it", ["Spinach", "Kale", "Arugula", "Lettuce", "Broccoli", "Cauliflower", "Brussels sprouts", "Cabbage", "Bell peppers", "Tomatoes", "Cucumber", "Mushrooms", "Zucchini", "Eggplant", "Carrots", "Celery", "Onions", "Garlic", "Green beans", "Asparagus", "Peas", "Beets", "Sweet potatoes", "Potatoes", "Squash", "Avocado", "Olives", "Hot peppers"], true],
+  ["fruit", "Fruit: once for like, twice for won't eat", ["Strawberries", "Blueberries", "Raspberries", "Apples", "Bananas", "Kiwi", "Oranges", "Grapefruit", "Lemon and lime", "Grapes", "Melon", "Pineapple", "Mango", "Peaches", "Pears", "Cherries", "Dates", "Raisins"], true],
+  ["protein", "Proteins: once for like, twice for won't eat", ["Chicken breast", "Chicken thighs", "Turkey", "Beef", "Pork", "Lamb", "Salmon", "White fish", "Tuna", "Shrimp", "Eggs", "Egg whites", "Beans", "Lentils", "Chickpeas", "Tofu", "Greek yogurt", "Cottage cheese"], true],
   ["eggs", "Eggs, how you like them", ["Scrambled", "Sunny side up", "Over easy", "Boiled", "Poached", "Omelet", "Egg whites", "I don't eat eggs"]],
+  ["carbs", "Starches you like", ["Potatoes", "Sweet potatoes", "Rice", "Oats", "Sprouted bread", "Beans", "Fruit", "I keep these low"]],
   ["breakfast", "A usual breakfast", ["Eggs", "Oatmeal or muesli", "Toast", "Yogurt", "Fruit", "Smoothie", "Leftovers", "Just coffee", "I skip it"]],
-  ["protein", "Proteins you're happy to eat", ["Chicken", "Turkey", "Beef", "Pork", "Salmon", "White fish", "Shrimp", "Eggs", "Beans and lentils", "Tofu"]],
-  ["veg", "Vegetables you like", ["Spinach", "Broccoli", "Bell peppers", "Tomatoes", "Mushrooms", "Zucchini", "Carrots", "Sweet potatoes", "Kale", "Onions", "Avocado", "Cauliflower"]],
-  ["fruit", "Fruit you like", ["Berries", "Apples", "Bananas", "Kiwi", "Citrus", "Grapes", "Melon", "Dates and raisins"]],
-  ["snack", "When you want a snack", ["Nuts", "Fruit", "Hummus and vegetables", "Boiled eggs", "Yogurt", "Something crunchy", "Something sweet"]],
-  ["drinks", "Drinks", ["Black coffee", "Coffee with milk", "Tea", "Sparkling water", "Smoothies"]],
-  ["style", "How you like to eat", ["Big breakfast", "Light breakfast", "Same thing most days", "Lots of variety", "Spicy", "Mild", "Quick meals", "Happy to cook"]]];
+  ["lunch", "A usual lunch", ["Leftovers", "Salad", "Soup", "Sandwich or wrap", "A bowl", "Eggs", "Something quick", "I skip it"]],
+  ["dinner", "Dinners you look forward to", ["One pan", "Soup or stew", "Roast and vegetables", "Stir-fry", "Tacos", "Curry", "Grill", "Big salad", "Pasta-style"]],
+  ["snack", "When you want a snack", ["Nuts", "Fruit", "Hummus and vegetables", "Boiled eggs", "Yogurt", "Something crunchy", "Something sweet", "I don't snack"]],
+  ["cuisine", "Food you love", ["Mexican", "Italian", "Mediterranean", "Greek", "Thai", "Indian", "Japanese", "Chinese", "Korean", "Middle Eastern", "American comfort", "French"]],
+  ["flavor", "Flavours you reach for", ["Garlic", "Lemon", "Fresh herbs", "Hot sauce", "Mustard", "Vinegar", "Olive oil", "Ginger", "Smoky", "Cumin and chili", "Cinnamon"]],
+  ["heat", "Spice", ["No heat", "A little", "Medium", "Hot"]],
+  ["texture", "Things that put you off", ["Mushy", "Slimy", "Very crunchy", "Creamy sauces", "Raw onion", "Cilantro", "Fishy", "Bitter greens", "Runny yolk"]],
+  ["drinks", "Drinks", ["Black coffee", "Coffee with milk", "Tea", "Sparkling water", "Smoothies", "Juice"]],
+  ["effort", "Cooking on a weekday", ["Under 15 minutes", "About 30 minutes", "Up to an hour", "I batch on weekends", "I'd rather assemble than cook"]],
+  ["portion", "Your appetite", ["Small plates", "Regular", "Big eater", "Bigger at breakfast", "Bigger at dinner"]],
+  ["style", "How you like to eat", ["Same thing most days", "Lots of variety", "Leftovers are great", "No leftovers, please", "Meal prep", "Simple food"]]];
 const GEAR = ["Oven", "Stovetop", "Microwave", "Toaster", "Air fryer", "Pressure cooker", "Slow cooker", "Blender", "Food processor", "Rice cooker", "Grill", "Cast iron pan", "Dutch oven", "Sheet pans", "Immersion blender", "Stand mixer"];
 const tasteOf = k => prof(k).taste || {};
-const tasteCount = k => TASTEQ.reduce((a, [q]) => a + (tasteOf(k)[q] || []).length, 0) + (prof(k).tasteAvoid ? 1 : 0) + (prof(k).tasteNotes ? 1 : 0);
-function tasteText(k) { const t = tasteOf(k), p = prof(k), bits = TASTEQ.map(([q, label]) => (t[q] || []).length ? `${label.toLowerCase()}: ${t[q].join(", ").toLowerCase()}` : "").filter(Boolean);
+const tasteCount = k => TASTEQ.reduce((a, [q]) => a + (tasteOf(k)[q] || []).length + (tasteOf(k)[q + "No"] || []).length, 0) + (prof(k).tasteAvoid ? 1 : 0) + (prof(k).tasteNotes ? 1 : 0);
+function tasteText(k) { const t = tasteOf(k), p = prof(k), NAMES = { veg: "vegetables", fruit: "fruit", protein: "proteins" }, bits = TASTEQ.flatMap(([q, label, , tri]) => tri ? [(t[q] || []).length ? `${NAMES[q]} they like: ${t[q].join(", ").toLowerCase()}` : "", (t[q + "No"] || []).length ? `${NAMES[q]} they will NOT eat (never include): ${t[q + "No"].join(", ").toLowerCase()}` : ""] : [(t[q] || []).length ? `${label.toLowerCase()}: ${t[q].join(", ").toLowerCase()}` : ""]).filter(Boolean);
   if (p.tasteAvoid) bits.push("won't eat: " + p.tasteAvoid); if (p.tasteNotes) bits.push("also: " + p.tasteNotes); return bits.join("; "); }
 /* what each person actually eats, from the last two weeks of the log */
 function habits(k) { const seen = {};
@@ -1182,14 +1196,46 @@ const receiptButtons = (camLabel, libLabel, pri) => { const ok = sample && imgLi
   return `<label class="btn ${pri ? "pri" : ""}" tabindex="0" role="button" for="rcam" ${off}>${camLabel}</label><input type="file" id="rcam" data-rphoto accept="${acc}" capture="environment" hidden><label class="btn" tabindex="0" role="button" for="rphoto" ${off}>${libLabel}</label><input type="file" id="rphoto" data-rphoto accept="${acc}" multiple hidden>`; };
 const SHELFICON = { fridge: `<rect x="6" y="3" width="16" height="22" rx="2"/><path d="M6 11h16M10 6.5v2M10 14v4"/>`, freezer: `<path d="M14 3v22M4.5 8.5l19 11M23.5 8.5l-19 11M11 4.5l3 3 3-3M11 23.5l3-3 3 3"/>`, cupboard: `<rect x="4" y="3" width="20" height="22" rx="1.5"/><path d="M14 3v22M11 13v3M17 13v3"/>` };
 const itemImg = i => UI.localImg[i.id] || (/^[\w-]{1,80}$/.test(i.imgId || "") ? "/_blob/" + i.imgId : "");
-const thumb = (i, cls) => { const src = itemImg(i); return src ? `<img class="${cls}" src="${esc(src)}" alt="" loading="lazy">` : `<span class="${cls} ph" aria-hidden="true">${esc((i.name || "?").trim()[0].toUpperCase())}</span>`; };
+const isCut = i => (UI.localCut || {})[i.id] ?? !!i.cut;
+const thumb = (i, cls) => { const src = itemImg(i); return src ? `<img class="${cls} ${isCut(i) ? "cut" : ""}" src="${esc(src)}" alt="" loading="lazy">` : `<span class="${cls} ph" aria-hidden="true">${esc((i.name || "?").trim()[0].toUpperCase())}</span>`; };
 const shelfItems = wv => pantryItems().map(i => ({ i, f: fresh(i) })).filter(x => x.f.where === wv).sort((a, b) => a.f.left - b.f.left || a.i.name.localeCompare(b.i.name));
+/* Cut a photo out along the thing in it and give it a white edge, like a sticker. Works when the item sits on a plain surface;
+   if the background is too busy to tell apart, it returns null and the photo is kept whole. */
+async function stickerize(blob) {
+  try {
+    const bmp = await createImageBitmap(blob), k = Math.min(1, 440 / Math.max(bmp.width, bmp.height)), W = Math.round(bmp.width * k), H = Math.round(bmp.height * k), c = document.createElement("canvas"); c.width = W; c.height = H;
+    const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(bmp, 0, 0, W, H); if (bmp.close) bmp.close();
+    const im = g.getImageData(0, 0, W, H), d = im.data, N = W * H, edge = [];
+    for (let x = 0; x < W; x++) edge.push(x, (H - 1) * W + x); for (let y = 0; y < H; y++) edge.push(y * W, y * W + W - 1);
+    /* the background is whatever the border of the photo looks like */
+    let r = 0, gg = 0, b2 = 0; edge.forEach(i => { r += d[i * 4]; gg += d[i * 4 + 1]; b2 += d[i * 4 + 2]; }); r /= edge.length; gg /= edge.length; b2 /= edge.length;
+    let v = 0; edge.forEach(i => { v += (d[i * 4] - r) ** 2 + (d[i * 4 + 1] - gg) ** 2 + (d[i * 4 + 2] - b2) ** 2; }); const sd = Math.sqrt(v / edge.length); if (sd > 62) return null;
+    const tol = Math.max(34, Math.min(90, sd * 2.4 + 30)), tol2 = tol * tol, bg = new Uint8Array(N), q = new Int32Array(N); let qh = 0, qt = 0;
+    const near = i => { const a = d[i * 4] - r, b = d[i * 4 + 1] - gg, e = d[i * 4 + 2] - b2; return a * a + b * b + e * e < tol2; };
+    edge.forEach(i => { if (!bg[i] && near(i)) { bg[i] = 1; q[qt++] = i; } });
+    while (qh < qt) { const i = q[qh++], x = i % W; for (const j of [i - W, i + W, x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1]) if (j >= 0 && j < N && !bg[j] && near(j)) { bg[j] = 1; q[qt++] = j; } }
+    const kept = N - qt; if (kept < N * .06 || kept > N * .92) return null;
+    for (let i = 0; i < N; i++) if (bg[i]) d[i * 4 + 3] = 0;
+    /* soften the cut edge by a pixel */
+    for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x; if (!bg[i] && (bg[i - 1] || bg[i + 1] || bg[i - W] || bg[i + W])) d[i * 4 + 3] = 150; }
+    g.putImageData(im, 0, 0);
+    /* crop to the thing, then lay a white silhouette under it, a little larger all round */
+    let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!bg[y * W + x]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const pad = 12, ow = x1 - x0 + 1 + pad * 2, oh = y1 - y0 + 1 + pad * 2, o = document.createElement("canvas"); o.width = ow; o.height = oh; const og = o.getContext("2d");
+    const sil = document.createElement("canvas"); sil.width = W; sil.height = H; const sg = sil.getContext("2d"); sg.drawImage(c, 0, 0); sg.globalCompositeOperation = "source-in"; sg.fillStyle = "#fff"; sg.fillRect(0, 0, W, H);
+    for (let a = 0; a < 24; a++) og.drawImage(sil, pad - x0 + Math.cos(a / 24 * 6.283) * 7, pad - y0 + Math.sin(a / 24 * 6.283) * 7); og.drawImage(sil, pad - x0, pad - y0);
+    og.drawImage(c, pad - x0, pad - y0);
+    return await new Promise(res => o.toBlob(res, "image/png"));
+  } catch (e) { return null; }
+}
 /* photos taken while scanning are kept with the item (and its product card), one at a time, without holding anything up */
 async function uploadPhotos(ups) {
-  ups.forEach(([id, blob]) => { try { if (!UI.localImg[id]) UI.localImg[id] = URL.createObjectURL(blob); } catch (e) { } }); render();
+  const made = [];
+  for (const [id, blob, pid] of ups) { const st = await stickerize(blob), use = st || blob; made.push([id, use, pid, !!st]); try { if (UI.localImg[id]) URL.revokeObjectURL(UI.localImg[id]); UI.localImg[id] = URL.createObjectURL(use); } catch (e) { } UI.localCut = { ...(UI.localCut || {}), [id]: !!st }; }
+  render();
   if (!assets) { if (ups.length) toast("Photos show until you close the page. Keeping them needs edit access to this page."); return; }
-  for (const [id, blob, pid] of ups) { try { const a = await assets.upload(await shrink(blob, 900)); if (!a || !a.id) continue; if (!pantryItems().some(i => i.id === id)) { assets.delete(a.id).catch(() => { }); continue; }
-      savePantry(pantryItems().map(i => i.id === id ? { ...i, imgId: a.id } : i)); if (pid && S.products[pid]) put("products", pid, { ...S.products[pid], imgId: a.id }); } catch (e) { } }
+  for (const [id, blob, pid, cut] of made) { try { const a = await assets.upload(cut ? blob : await shrink(blob, 900)); if (!a || !a.id) continue; if (!pantryItems().some(i => i.id === id)) { assets.delete(a.id).catch(() => { }); continue; }
+      savePantry(pantryItems().map(i => i.id === id ? { ...i, imgId: a.id, cut } : i)); if (pid && S.products[pid]) put("products", pid, { ...S.products[pid], imgId: a.id, cut }); } catch (e) { } }
   render();
 }
 /* everything that puts food into the pantry: say it, scan products, scan a receipt, snap a shelf */
@@ -1252,7 +1298,7 @@ function viewPantry() {
   if (it) return itemPage(it); if (UI.shelf && WHERE.some(w => w[0] === UI.shelf)) return shelfPage(UI.shelf);
   const soon = items.map(i => ({ i, f: fresh(i) })).filter(x => x.f.soon).sort((a, b) => a.f.left - b.f.left), cook = cookNow(), adding = UI.rfiles.length || UI.receipt || (UI.busy && UI.busy.where === "receipt");
   const shelves = `<div class="shelves">${WHERE.map(([wv, wn]) => { const list = shelfItems(wv), sn = list.filter(x => x.f.soon).length, show = list.slice(0, 5); return `<div class="ledger ${wv}"><button class="lheadbtn" data-act="shelf" data-v="${wv}" aria-label="Open the ${wn.toLowerCase()}"><span class="lhead"><svg viewBox="0 0 28 28" aria-hidden="true">${SHELFICON[wv]}</svg><span><b>${wn}</b><span>${list.length ? `${list.length} item${list.length === 1 ? "" : "s"}${sn ? ` · ${sn} to use soon` : ""} · soonest first` : "nothing here yet"}</span></span></span><i class="chev" aria-hidden="true"></i></button>
-    ${show.length ? `<table><thead><tr><th scope="col">Item</th><th scope="col" class="keep">${term("Keeps", "About how much longer it stays good, counted from the day it came home. An estimate: trust your eyes and nose.")}</th></tr></thead><tbody>${show.map(({ i, f }) => `<tr><td style="width:auto;white-space:normal;padding-left:2px"><button class="rowbtn" data-act="pitem" data-id="${esc(i.id)}">${itemImg(i) ? `<img class="rth" src="${esc(itemImg(i))}" alt="">` : ""}<span class="nm">${esc(i.name)}</span>${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}${i.added === TODAY() ? ` <span class="stamp">New</span>` : ""}${stockHTML(i)}</button></td><td class="keep num"><span class="${f.left <= 1 && wv !== "freezer" && f.keeps <= 45 ? "now" : ""}">${leftWords(f)}</span><span class="meter"><i style="width:${Math.max(4, Math.min(100, f.left / f.keeps * 100))}%"></i></span></td></tr>`).join("")}</tbody></table>${list.length > show.length ? `<div style="padding-top:10px"><button class="act" data-act="shelf" data-v="${wv}">see all ${list.length} ›</button></div>` : ""}` : ""}</div>`; }).join("")}</div>`;
+    ${show.length ? `<table><thead><tr><th scope="col">Item</th><th scope="col" class="keep">${term("Keeps", "About how much longer it stays good, counted from the day it came home. An estimate: trust your eyes and nose.")}</th></tr></thead><tbody>${show.map(({ i, f }) => `<tr><td style="width:auto;white-space:normal;padding-left:2px"><button class="rowbtn" data-act="pitem" data-id="${esc(i.id)}">${itemImg(i) ? `<img class="rth ${isCut(i) ? "cut" : ""}" src="${esc(itemImg(i))}" alt="">` : ""}<span class="nm">${esc(i.name)}</span>${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}${i.added === TODAY() ? ` <span class="stamp">New</span>` : ""}${stockHTML(i)}</button></td><td class="keep num"><span class="${f.left <= 1 && wv !== "freezer" && f.keeps <= 45 ? "now" : ""}">${leftWords(f)}</span><span class="meter"><i style="width:${Math.max(4, Math.min(100, f.left / f.keeps * 100))}%"></i></span></td></tr>`).join("")}</tbody></table>${list.length > show.length ? `<div style="padding-top:10px"><button class="act" data-act="shelf" data-v="${wv}">see all ${list.length} ›</button></div>` : ""}` : ""}</div>`; }).join("")}</div>`;
   return `${items.length && !adding ? shelves : ""}${pantryAddHTML()}${items.length && adding ? shelves : ""}
   ${soon.length ? `<section class="card"><h3>Use first</h3><div>${soon.map(({ i, f }) => `<div class="item" style="grid-template-columns:1fr auto"><span><b>${esc(i.name)}</b>${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}${f.left <= 1 ? ` <span class="stamp hot">${f.left <= 0 ? "Use now" : "Last day"}</span>` : ""}<br><span class="small ${f.left <= 0 ? "" : "muted"}">${f.left <= 0 ? "Use it today, or check it's still good" : f.left === 1 ? "In the " + WHERE.find(w => w[0] === f.where)[1].toLowerCase() : `About ${f.left} days left, in the ${WHERE.find(w => w[0] === f.where)[1].toLowerCase()}`}</span></span><button class="btn quiet sm" data-act="usedup" data-id="${esc(i.id)}" aria-label="Used up ${esc(i.name)}">Used up</button></div>`).join("")}</div></section>` : ""}
   ${cook.length || (items.length && sample) ? `<section class="card"><h3>Cook from what you have</h3>${cook.length ? `<div>${cook.map(c => `<button class="cookrow" data-act="openrecipe" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><span class="small muted num">${c.have} of ${c.total}</span><span class="small muted why">${c.uses.length ? `Uses up ${esc(c.uses.slice(0, 3).join(", ").toLowerCase())}. ` : ""}${c.missing.length ? `To buy: ${esc(c.missing.slice(0, 4).join(", "))}${c.missing.length > 4 ? ` and ${c.missing.length - 4} more` : ""}.` : "Nothing to buy."}</span></button>`).join("")}</div>` : `<p class="small muted">None of your saved meals is mostly covered by what's here yet.</p>`}
@@ -1567,25 +1613,29 @@ function loveHTML(part) {
     : `<p class="small muted" style="text-align:center;max-width:none">Your note for ${esc(pname(you))}: \u201c${esc(out.text.length > 60 ? out.text.slice(0, 58) + "\u2026" : out.text)}\u201d · ${out.seen ? `${esc(pname(you))} has seen it` : `waiting for ${esc(pname(you))} to open the app`}. <button class="act" data-act="notenew">Write another</button></p>`;
   return part === "got" ? got : part === "write" ? mine : got + mine;
 }
-/* Breakfast from what's in the kitchen. Made once a day, the first time the app is opened in the morning, and shared by both phones. */
-const morning = () => { const m = S.household.morning; return m && m.d === TODAY() && Array.isArray(m.ideas) ? m : null; };
-async function morningIdeas(auto) {
-  const t = TODAY(), items = pantryItems(); if (!sample || !items.length) { if (!auto) toast(items.length ? "Claude isn't available in this view." : "Stock the pantry first."); return; }
-  UI.morningTried = t;
+/* Ideas for the meal you're about to have, from what's in the fridge, freezer and cupboard. Made the first time the app is opened
+   around that meal if it hasn't been logged or planned, once per meal a day, and shared by both phones. */
+const mealDue = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h >= 4 && h < 10.5 ? "breakfast" : h >= 10.5 && h < 15 ? "lunch" : h >= 15 && h < 21 ? "dinner" : null; };
+const ideasFor = meal => { const m = meal && S.household["ideas_" + meal]; return m && m.d === TODAY() && Array.isArray(m.ideas) ? m : null; };
+const SKOF = { breakfast: "b", lunch: "l", dinner: "d" };
+async function mealIdeas(meal, auto) {
+  const t = TODAY(), items = pantryItems(); if (!meal) return; if (!sample || !items.length) { if (!auto) toast(items.length ? "Claude isn't available in this view." : "Stock the pantry first."); return; }
+  UI.ideaTried = { ...(UI.ideaTried || {}), [t + meal]: true };
   const soon = items.filter(i => fresh(i).soon).map(i => i.name), labels = items.map(i => { const p = i.pid && S.products[i.pid], f = fresh(i), l = levelOf(i); return `${i.name}${i.qty ? " (" + i.qty + ")" : ""} [${f.where}${l != null && l <= .2 ? ", nearly out" : ""}]${p && p.nutrition ? ` label per ${p.servingSize || "serving"}: ${Math.round(p.nutrition.calories)} kcal, ${p.nutrition.protein} g protein, ${p.nutrition.fiber} g fiber, ${Math.round(p.nutrition.sodium)} mg sodium, ${p.nutrition.satFat} g saturated fat` : ""}`; });
-  const per = PEOPLE.map(k => { const T = targets(k); return `${pname(k)}: ${T.calories ? "about " + Math.round(T.calories / 3 / 10) * 10 + " kcal and " + Math.round((T.protein || 60) / 3) + " g protein for breakfast" : "a normal breakfast"}`; }).join("; ");
-  const out = await callClaude("morning", "Looking in the kitchen for breakfast", `Suggest 3 different breakfasts this household could make right now from ONLY what is in their kitchen (listed below), plus water, salt, pepper and cooking oil. Do not use anything that is not listed. Make them genuinely different from each other (for example one quick, one hearty, one lighter), realistic for a weekday morning, and within the house rules.\n\n${ctx()}\n\nBreakfast targets: ${per}.\n${soon.length ? "Use up first: " + soon.join(", ") + ".\n" : ""}${S.eaten[addDays(t, -1)] ? "Yesterday they ate: " + (S.eaten[addDays(t, -1)].entries || []).filter(e => e.meal === "breakfast").map(e => e.what).join("; ") + " (suggest something else).\n" : ""}\nIn the kitchen:\n${labels.join("\n")}\n\nWhere a label is given, use its figures for the amount in the dish. Reply with only JSON: {"ideas":[{"title":string (at most 7 words),"how":string (one or two short sentences: what goes in, with amounts for one person, and how it's made),"minutes":number,"uses":[string] (pantry items it uses, named exactly as listed),"why":string (a few words: what makes it a good pick today, such as "uses up the spinach" or "high in protein"),"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number (for one person's portion as described)}]}`, { quiet: !!auto });
+  const per = PEOPLE.map(k => { const T = targets(k), day = sumN(entriesFor(t, k)), share = meal === "dinner" ? .38 : meal === "lunch" ? .32 : .28; return `${pname(k)}: ${T.calories ? `about ${Math.round(Math.min(T.calories * share, Math.max(250, T.calories - day.calories)) / 10) * 10} kcal and ${Math.round((T.protein || 60) * share)} g protein for this ${meal} (eaten so far today: ${Math.round(day.calories)} kcal, ${Math.round(day.sodium)} mg sodium)` : `a normal ${meal}`}${entriesFor(t, k).some(e => e.meal === meal) ? " (already ate, no need to plan for them)" : ""}`; }).join("; ");
+  const fr = leftovers(), earlier = (S.eaten[t]?.entries || []).map(e => `${e.meal}: ${e.what}`).join("; "), yest = (S.eaten[addDays(t, -1)]?.entries || []).filter(e => e.meal === meal).map(e => e.what).join("; ");
+  const out = await callClaude("ideas", `Looking in the kitchen for ${meal}`, `Suggest 3 different ${meal}s this household could make right now from ONLY what is in their kitchen (listed below, with where each is kept), plus water, salt, pepper and cooking oil. Do not use anything that is not listed. Make them genuinely different from each other (for example one quick, one hearty, one lighter), realistic for today, within the house rules, and suited to what each person likes and will not eat.\n\n${ctx()}\n\nTargets for this ${meal}: ${per}.\n${fr.length ? "Leftovers in the fridge to use first: " + fr.map(x => `${x.title} (about ${frac(x.left)} servings)`).join("; ") + ". One idea should be those leftovers, perhaps with something fresh alongside.\n" : ""}${soon.length ? "Use up first: " + soon.join(", ") + ".\n" : ""}${earlier ? "Already eaten today (don't repeat it): " + earlier + ".\n" : ""}${yest ? `Yesterday's ${meal}: ${yest} (suggest something else).\n` : ""}\nIn the kitchen:\n${labels.join("\n")}\n\nWhere a label is given, use its figures for the amount in the dish. Reply with only JSON: {"ideas":[{"title":string (at most 7 words),"how":string (one or two short sentences: what goes in, with amounts for one person, and how it's made),"minutes":number,"uses":[string] (pantry items it uses, named exactly as listed),"why":string (a few words: what makes it a good pick now, such as "uses up the spinach" or "high in protein"),"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number (for one person's portion as described)}]}`, { quiet: !!auto });
   const ideas = out && Array.isArray(out.ideas) ? out.ideas.map(x => ({ x, n: normN(x) })).filter(o => o.n && o.x.title).slice(0, 3).map(({ x, n }) => ({ title: String(x.title).slice(0, 80), how: String(x.how || "").slice(0, 300), minutes: num(x.minutes), why: String(x.why || "").slice(0, 80), uses: strs(x.uses).filter(u => items.some(i => i.name.toLowerCase() === u.toLowerCase())), n })) : [];
-  if (ideas.length) put("household", "morning", { d: t, ideas, at: new Date().toISOString() }); else if (!auto) toast("No ideas came back. Try again.");
+  if (ideas.length) put("household", "ideas_" + meal, { d: t, meal, ideas, at: new Date().toISOString() }); else if (!auto) toast("No ideas came back. Try again.");
 }
 function morningHTML() {
-  const t = TODAY(), m = morning(), busy = UI.busy && UI.busy.where === "morning", mine = entriesFor(t, UI.me).some(e => e.meal === "breakfast"), h = new Date().getHours();
-  if (mine || (!m && !busy && (h >= 11 || !sample || !pantryItems().length))) return "";
-  const s = slotOf(t, "b");
-  return `<section class="card"><div class="between"><h3>${h < 11 ? "Good morning" : "Breakfast"}</h3>${m && !busy ? `<button class="btn quiet sm" data-act="morningagain">Other ideas</button>` : ""}</div>
-    ${busy ? resultHTML("morning") : m ? `<p class="small muted">${term("Breakfast from what you have", "Made once each morning from your pantry and fridge, your goals and your rules. Numbers are for one person's portion and use your scanned labels where there are any.")}${s ? `. Planned already: ${esc(slotTitle(s))}.` : "."}</p>
+  const t = TODAY(), meal = mealDue(); if (!meal) return ""; const m = ideasFor(meal), busy = UI.busy && UI.busy.where === "ideas", mine = entriesFor(t, UI.me).some(e => e.meal === meal);
+  if (mine || (!m && !busy && (!sample || !pantryItems().length))) return "";
+  const s = slotOf(t, SKOF[meal], UI.me);
+  return `<section class="card"><div class="between"><h3>${meal === "breakfast" ? "Good morning" : meal === "lunch" ? "Lunch ideas" : "Dinner ideas"}</h3>${m && !busy ? `<button class="btn quiet sm" data-act="morningagain">Other ideas</button>` : ""}</div>
+    ${busy ? resultHTML("ideas") : m ? `<p class="small muted">${term(`${meal[0].toUpperCase() + meal.slice(1)} from what you have`, "Made once for each meal from your fridge, freezer and cupboard, your goals, what each of you likes and your rules. Numbers are for one person's portion and use your scanned labels where there are any.")}${s ? `. Planned already: ${esc(slotTitle(s))}.` : "."}</p>
       <div>${m.ideas.map((x, i) => `<div class="idea"><b>${esc(x.title)}</b><span class="small">${esc(x.how)}</span><span class="small muted num">${[x.minutes ? x.minutes + " min" : "", `~${Math.round(x.n.calories)} kcal`, `${Math.round(x.n.protein)} g protein`, x.why].filter(Boolean).map(esc).join(" · ")}</span><div class="row"><button class="btn sm pri" data-act="ideaate" data-i="${i}">I'm having this</button><button class="btn sm" data-act="ideaplan" data-i="${i}">Plan it for us</button></div></div>`).join("")}</div>`
-      : `<p class="small muted">Breakfast ideas from what's in your kitchen.</p><div><button class="btn" data-act="morningagain">Show me ideas</button></div>`}</section>`;
+      : `<p class="small muted">${meal[0].toUpperCase() + meal.slice(1)} ideas from what's in your kitchen.</p><div><button class="btn" data-act="morningagain">Show me ideas</button></div>`}</section>`;
 }
 /* After a meal is logged: what, if anything, would sensibly round it out for each person. It must suit the dish and the
    time of day, lean on what that person usually eats and likes, and prefer what is in the kitchen. */
@@ -1866,7 +1916,7 @@ function viewUs() {
     ${targetsHTML(k)}${tdeeHTML(k)}${weightHTML(k)}
     <details class="fold" ${UI.fold === "taste-" + k ? "open" : ""} data-fold="taste-${k}"><summary>Food preferences${tasteCount(k) ? ` <span class="lbl">${tasteCount(k)} noted</span>` : ` <span class="stamp">New</span>`}</summary><div class="stack">
       <p class="small muted">Tap what's true for ${esc(pname(k))}. Suggestions, breakfast ideas and the week's plan all read this.</p>
-      ${TASTEQ.map(([q, label, opts]) => `<span class="lbl">${label}</span><div class="row">${opts.map(o => `<button class="chip" aria-pressed="${(tasteOf(k)[q] || []).includes(o)}" data-act="taste" data-who="${k}" data-q="${q}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`).join("")}
+      ${TASTEQ.map(([q, label, opts, tri]) => `<span class="lbl">${label}</span><div class="row">${opts.map(o => { const yes = (tasteOf(k)[q] || []).includes(o), no = tri && (tasteOf(k)[q + "No"] || []).includes(o); return `<button class="chip ${no ? "no" : ""}" aria-pressed="${yes}" ${tri ? `data-tri="1" aria-label="${esc(o)}: ${yes ? "like" : no ? "won't eat" : "no preference"}"` : ""} data-act="taste" data-who="${k}" data-q="${q}" data-v="${esc(o)}">${esc(o)}${no ? " ✕" : ""}</button>`; }).join("")}</div>`).join("")}
       <label class="f">Won't eat<input type="text" id="f-profiles-${k}-tasteAvoid" data-bind="profiles/${k}/tasteAvoid" value="${esc(p.tasteAvoid ?? "")}" placeholder="cilantro, anything too fishy"></label>
       <label class="f">Anything else worth knowing<input type="text" id="f-profiles-${k}-tasteNotes" data-bind="profiles/${k}/tasteNotes" value="${esc(p.tasteNotes ?? "")}" placeholder="half a cup of egg whites most mornings; kiwi over banana"></label>
     </div></details></section>`; }).join("")}
@@ -2043,9 +2093,11 @@ function healLog() {
     if (changed) put("eaten", date, doc); });
 }
 function wakeUp() {
-  const t = TODAY(), h = new Date().getHours(); if (UI.tab !== "today" || UI.morningTried === t || h < 4 || h >= 11 || !sample || UI.busy || !allReady() || UI.mode === "loading" || pantryItems().length < 3 || morning() || document.hidden) return;
-  if (PEOPLE.some(p => entriesFor(t, p).some(e => e.meal === "breakfast")) || slotOf(t, "b")) { UI.morningTried = t; return; }
-  UI.morningTried = t; morningIdeas(true).then(() => render());
+  const t = TODAY(), meal = mealDue(); if (!meal || UI.tab !== "today" || UI.pick || UI.logging || (UI.ideaTried || {})[t + meal] || !sample || UI.busy || !allReady() || UI.mode === "loading" || pantryItems().length < 3 || ideasFor(meal) || document.hidden) return;
+  UI.ideaTried = { ...(UI.ideaTried || {}), [t + meal]: true };
+  /* only when this person hasn't logged or planned that meal yet */
+  if (entriesFor(t, UI.me).some(e => e.meal === meal) || slotOf(t, SKOF[meal], UI.me)) return;
+  mealIdeas(meal, true).then(() => render());
 }
 function afterRender() {
   healLog(); setTimeout(wakeUp, 900);
@@ -2091,15 +2143,18 @@ const ACT = {
   logday: el => { UI.logDay = el.dataset.d === TODAY() ? null : el.dataset.d; UI.editLog = null; },
   dayclose: () => closeDay(),
   diarywho: el => { UI.diaryWho = el.dataset.v; UI.editLog = null; },
-  taste: el => { const k = el.dataset.who, q = el.dataset.q, v = el.dataset.v, p = S.profiles[k] || {}, t = { ...(p.taste || {}) }, cur = t[q] || []; t[q] = cur.includes(v) ? cur.filter(x => x !== v) : cur.concat(v); put("profiles", k, { ...p, taste: t }); },
+  taste: el => { const k = el.dataset.who, q = el.dataset.q, v = el.dataset.v, p = S.profiles[k] || {}, t = { ...(p.taste || {}) }, cur = t[q] || [], no = t[q + "No"] || [];
+    if (el.dataset.tri) { /* nothing, then like, then won't eat, then nothing */ if (cur.includes(v)) { t[q] = cur.filter(x => x !== v); t[q + "No"] = no.concat(v); } else if (no.includes(v)) t[q + "No"] = no.filter(x => x !== v); else t[q] = cur.concat(v); }
+    else t[q] = cur.includes(v) ? cur.filter(x => x !== v) : cur.concat(v);
+    put("profiles", k, { ...p, taste: t }); },
   gear: el => { const st = S.household.settings || {}, g = st.gear || [], v = el.dataset.v; put("household", "settings", { ...st, gear: g.includes(v) ? g.filter(x => x !== v) : g.concat(v) }); },
   roundout: el => { UI.roundFor = el.dataset.sk; return roundOut(el.dataset.sk); },
   roundadd: el => { const r = UI.round; if (!r) return; const pp = r.people.find(x => x.who === el.dataset.who), a = pp && pp.adds[+el.dataset.i]; if (!a) return; const doc = clone(S.eaten[r.date]) || { date: r.date, entries: [] };
     doc.entries.push({ id: uid(), who: pp.who, meal: MEALKEY[r.sk], what: a.what, n: clone(a.n), est: true }); put("eaten", r.date, doc); pp.adds.splice(+el.dataset.i, 1); toast(`Added for ${pname(pp.who)}.`); },
   roundclose: () => { UI.round = null; },
-  morningagain: () => morningIdeas(false),
-  ideaplan: el => { const x = morning()?.ideas[+el.dataset.i]; if (!x) return; setSlot(TODAY(), "b", { title: x.title, idea: x.how, said: x.how, n: x.n, uses: x.uses }); toast("Breakfast is planned."); },
-  ideaate: el => { const x = morning()?.ideas[+el.dataset.i]; if (!x) return; const t = TODAY(); if (!slotOf(t, "b")) setSlot(t, "b", { title: x.title, idea: x.how, said: x.how, n: x.n, uses: x.uses }); const doc = clone(S.eaten[t]) || { date: t, entries: [] }; doc.entries.push({ id: uid(), who: UI.me, meal: "breakfast", what: x.title, n: clone(x.n), est: true, hint: x.how }); put("eaten", t, doc); toast(`Logged for ${pname(UI.me)}.`); },
+  morningagain: () => mealIdeas(mealDue(), false),
+  ideaplan: el => { const meal = mealDue(), x = ideasFor(meal)?.ideas[+el.dataset.i]; if (!x) return; setSlot(TODAY(), SKOF[meal], { title: x.title, idea: x.how, said: x.how, n: x.n, uses: x.uses }); toast(`${meal[0].toUpperCase() + meal.slice(1)} is planned.`); },
+  ideaate: el => { const meal = mealDue(), x = ideasFor(meal)?.ideas[+el.dataset.i]; if (!x) return; const t = TODAY(); if (!slotOf(t, SKOF[meal], UI.me)) setSlot(t, SKOF[meal], { title: x.title, idea: x.how, said: x.how, n: x.n, uses: x.uses }, slotSplit(t, SKOF[meal]) ? UI.me : "both"); const doc = clone(S.eaten[t]) || { date: t, entries: [] }; doc.entries.push({ id: uid(), who: UI.me, meal, what: x.title, n: clone(x.n), est: true, hint: x.how }); put("eaten", t, doc); toast(`Logged for ${pname(UI.me)}.`); },
   weighit: async el => { const id = el.dataset.id, p = S.products[id]; if (!p) return;
     const out = await callClaude("find", "Weighing it up", `Report the facts about this packaged food so it can be judged as a whole and against others of its kind. Be exact: the app weighs what you report.\n\nProduct: ${[p.brand, p.name].filter(Boolean).join(" ")}\nIngredients: ${(p.ingredients || []).join(", ")}\n\nReply with only JSON: {${FACTS}}`);
     const f = factsOf(out || {}), cur = S.products[id]; if (!f.processing || !cur) return; put("products", id, { ...cur, ...f }); },
