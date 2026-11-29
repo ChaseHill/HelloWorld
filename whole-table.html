@@ -585,6 +585,36 @@ h2 { font-size: 1.5rem } h3 { font-size: 1.12rem } .diary .mhead b { font-size: 
 .waterline .wdot, .waterline .wdot.on { width: 19px; height: 19px; margin: 0 } .waterline .wrow { gap: 3px }
 /* a tick: their empty circle before, their ticked circle after, their rays for the moment it lands */
 input[type=checkbox]:checked { -webkit-mask: var(--hd-on) center / contain no-repeat; mask: var(--hd-on) center / contain no-repeat }
+/* ---- after the reference app: quiet paper, lowercase lines, one accent, soft hand-cut shapes instead of boxes ---- */
+.btn, label.btn { border: 0; border-radius: 15px 19px 13px 17px / 17px 13px 19px 15px; background: var(--accent-soft); color: var(--ink); text-transform: lowercase; font-weight: 600; box-shadow: none }
+.btn.pri { background: var(--ink); color: var(--bg); border: 0 } .btn.quiet { background: none } .btn:active { transform: scale(.97) }
+.chip { border: 0; border-radius: 13px 16px 12px 15px / 15px 12px 16px 13px; background: var(--accent-soft); text-transform: lowercase } .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+input[type=text], input[type=number], input[type=search], input[type=date], textarea, select { border: 0; background: var(--accent-soft); border-radius: 14px 17px 13px 16px / 16px 13px 17px 14px }
+.card { border: 0; background: none; box-shadow: none; padding-inline: 0 }
+/* Today */
+.today { gap: 6px } .hero2 { justify-items: start; gap: 0 }
+.hdate { flex-direction: row; justify-content: space-between; align-items: baseline; min-height: 0; margin-bottom: 4px } .hdate > span:last-child { font-size: .78rem }
+.hero2 .burst { top: 30px } .hnum { justify-items: start; margin: 6px 0 0; transform: rotate(-1.5deg); transform-origin: left center; text-align: left }
+.hnum b { font-size: 3.6rem } .hnum span { font-size: .95rem; margin-top: 0; color: var(--ink) } .wob { width: min(62%, 240px); margin: 6px 0 8px }
+.today .diary .mhead, .today .diary .mhead:first-of-type { border: 0; padding: 5px 0 1px; gap: 8px; align-items: center }
+.today .diary .mhead::before { content: ""; flex: none; width: 18px; height: 18px; background: var(--muted); -webkit-mask: var(--hd-off) center / contain no-repeat; mask: var(--hd-off) center / contain no-repeat }
+.today .diary .mhead.has::before { background: var(--ink); -webkit-mask-image: var(--hd-on); mask-image: var(--hd-on) }
+.today .diary .mhead b { font-size: .98rem } .today .diary .mhead .num { font-size: .76rem } .today .diary .mhead .addrow { font-size: .9rem; padding: 4px 0 4px 10px }
+.today .diary .drow { padding: 0 0 4px 26px; font-size: .8rem } .today .diary .planned { align-items: center }
+.waterline { border: 0; padding: 5px 0 0; gap: 8px } .waterline > svg { width: 18px; flex: none } .waterline b { font: 400 .98rem/1.2 var(--hand); text-transform: uppercase; letter-spacing: .05em }
+.waterline .wdot, .waterline .wdot.on { width: 15px; height: 15px } .waterline .wrow { gap: 1px }
+.tiny { background: none; border: 0; padding: 6px 4px; color: var(--ink); cursor: pointer; font-size: .9rem; min-width: 28px; min-height: 28px }
+.idealine { padding-left: 26px }
+.bigplus { position: relative; justify-self: center; width: 76px; height: 76px; margin: 26px 0 8px; background: none; border: 0; padding: 0; color: var(--ink); cursor: pointer; display: grid; place-items: center }
+.bigplus svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 5; stroke-linejoin: round } .bigplus .hd { font-size: 34px } .bigplus:active { transform: scale(.94) rotate(-3deg) }
+/* drawing tools */
+.padwrap { gap: 6px } .tray { display: flex; align-items: center; gap: 4px; flex-wrap: wrap }
+.tool { background: none; border: 0; padding: 4px; width: 38px; height: 34px; border-radius: 11px 13px 10px 12px; cursor: pointer; color: var(--ink); display: grid; place-items: center } .tool[aria-pressed="true"] { background: var(--accent-soft) }
+.tool svg { width: 26px; height: 22px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round } .tool.dot { width: 28px } .tool.dot i { background: var(--ink); border-radius: 50% 46% 52% 48% }
+.swatch { width: 24px; height: 24px; padding: 0; border: 0; cursor: pointer; background: var(--c); border-radius: 52% 46% 55% 45% / 48% 54% 46% 52%; margin: 2px } .swatch[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 2px }
+.padfield input, .padfield .btn { background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--bg) }
+.swatch { width: 21px; height: 21px; margin: 1px } .padtools .tray { flex-wrap: nowrap } .padwrap.empty::before { top: 150px }
+.padfield p { background: var(--bg); width: fit-content; margin-inline: auto; padding: 2px 6px; border-radius: 8px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1680,21 +1710,21 @@ const mealNow = () => { const h = new Date().getHours() + new Date().getMinutes(
 function logHTML() {
   const t = TODAY(), k = diaryWho(), n = waterOf(t, k), TT = targets(k), goal = TT.water;
   return `<section class="today">${heroHTML(k)}
-    <div class="row addline" style="flex-wrap:nowrap"><input type="text" id="ql-what" data-draft="ql-what" style="flex:1;width:auto;min-width:0" value="${esc(UI.drafts["ql-what"] || "")}" placeholder="what did you eat?" aria-label="What did you eat or drink?"><button class="btn pri" data-act="quicklog">Log it</button><button class="plusbtn" data-act="logopen" aria-label="More ways to add: photo, pantry, recipes"><i class="hd plus" aria-hidden="true"></i></button></div>
-    ${resultHTML("track")}
     ${diaryHTML(k)}
-    <div class="waterline">${gl("drop", 18)}<span class="wrow" role="img" aria-label="${esc(pname(k))}: ${n} of ${goal} glasses of water">${Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="wdot ${i < n ? "on" : ""} ${UI.fx === "water" + k + i ? "just" : ""}"></i>`).join("")}</span><span class="small muted num">${n}/${goal > TT.waterBase ? term(String(goal), "Two more glasses than usual today. A salty day holds water, and drinking more helps it pass.") : goal}</span>${n ? `<button class="btn sm" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}<button class="btn sm" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}"><i class="hd plus" aria-hidden="true"></i></button></div></section>`;
+    <div class="waterline">${gl("drop", 16)}<b>water</b><span class="wrow" role="img" aria-label="${esc(pname(k))}: ${n} of ${goal} glasses of water">${Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="wdot ${i < n ? "on" : ""} ${UI.fx === "water" + k + i ? "just" : ""}"></i>`).join("")}</span>${n ? `<button class="tiny" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}<button class="tiny" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}, ${n} of ${goal > TT.waterBase ? goal + " today, two more than usual after a salty day" : goal}"><i class="hd plus" aria-hidden="true"></i></button></div>
+    ${morningHTML()}
+    ${resultHTML("track")}
+    <button class="bigplus" data-act="logopen" aria-label="Add something you ate: type it, say it, photograph it, or pick from your pantry and recipes"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 11c17-3 39-2 57 1 2 18 2 38-1 56-18 2-39 2-56-2-2-17-2-37 0-55z"/></svg><i class="hd plus" aria-hidden="true"></i></button></section>`;
 }
-/* the top of Today: one hand-written number and a wobbly line. The sums behind it open on a tap. */
+/* the top of Today: who, the date, and one hand-written number. The sums behind it open on a tap. */
 function heroHTML(k) {
-  const t = TODAY(), T = targets(k), c = Math.round(sumN(entriesFor(t, k)).calories), N = v => Math.round(v).toLocaleString(), left = T.calories ? T.calories - c : 0, pct = T.calories ? Math.max(0, Math.min(100, c / T.calories * 100)) : 0, d = dayStatus(k);
+  const t = TODAY(), T = targets(k), c = Math.round(sumN(entriesFor(t, k)).calories), N = v => Math.round(v).toLocaleString(), left = T.calories ? T.calories - c : 0, pct = T.calories ? Math.max(0, Math.min(100, c / T.calories * 100)) : 0;
   const W = "M3 8c22-5 48 3 76 0s52-5 82-1 58 3 84 0 38-2 52 0";
-  return `<div class="hero2"><div class="hdate"><span>${esc(dayName(t, true))}, ${esc(dayNice(t))}</span><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span></div>
+  return `<div class="hero2"><div class="hdate"><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span>${esc(dayNice(t))}</span></div>
     ${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day<span>${w30day()}</span></b></span>` : ""}
-    <button class="hnum ${left < 0 ? "neg" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}. Show the numbers."><b>${N(T.calories ? Math.abs(left) : c)}</b><span>${T.calories ? (left < 0 ? "over today" : "left to eat today") : "eaten today"}</span></button>
+    <button class="hnum ${left < 0 ? "neg" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}. ${UI.factsOpen ? "Hide" : "Show"} the numbers."><b>${N(T.calories ? Math.abs(left) : c)}</b><span>${T.calories ? (left < 0 ? "over today" : "left to eat today") : "eaten today"} &gt;</span></button>
     <svg class="wob" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="${W}"/>${pct ? `<path class="on" pathLength="100" stroke-dasharray="${pct.toFixed(1)} 100" d="${W}"/>` : ""}</svg>
-    <p class="hsub num">${T.calories ? `${N(c)} eaten · ${N(d.got.protein)}${T.protein ? " of " + N(T.protein) : ""} g protein · ` : ""}<button class="more2" data-act="factsopen" aria-expanded="${!!UI.factsOpen}">${UI.factsOpen ? "hide the numbers" : "the numbers"}</button></p>
-    ${!T.calories ? `<p class="small muted" style="text-align:center">${esc(pname(k))} has no calorie goal yet. <button class="act" data-act="ivopen" data-who="${k}">Get started</button></p>` : ""}
+    ${!T.calories ? `<p class="small muted">${esc(pname(k))} has no calorie goal yet. <button class="act" data-act="ivopen" data-who="${k}">Get started</button></p>` : ""}
     ${UI.factsOpen ? `<div class="hmore">${T.calories ? sumHTML(k) : ""}${factsHTML(k)}</div>` : ""}</div>`;
 }
 /* whose diary is on screen: your own by default, your partner's with one tap */
@@ -1719,47 +1749,62 @@ function diaryHTML(k) {
     <div class="row" style="margin-top:10px"><button class="btn quiet sm" data-act="delate" data-date="${t}" data-id="${esc(e.id)}">Remove from the log</button></div></div>`;
   return `<div class="diary">
     ${MEALS.map(m => { const l = list.filter(e => e.meal === m), sub = Math.round(sumN(l).calories), sk = Object.keys(MEALKEY).find(x => MEALKEY[x] === m), sl = sk !== "s" && !l.length ? slotOf(t, sk, k) : null, pn = sl ? slotNutrition(t, sk, k) : null;
-      return `<div class="mhead"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? sub.toLocaleString() + " kcal" : ""}</span><button class="addrow" data-act="logopen" data-meal="${m}" data-who="${k}" aria-label="Add ${m === "snack" ? "a snack" : "to " + m}"><i class="hd plus" aria-hidden="true"></i></button></div>
+      return `<div class="mhead ${l.length ? "has" : ""}"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? sub.toLocaleString() + " kcal" : ""}</span><button class="addrow" data-act="logopen" data-meal="${m}" data-who="${k}" aria-label="Add ${m === "snack" ? "a snack" : "to " + m}"><i class="hd plus" aria-hidden="true"></i></button></div>
       ${l.map(e => `<div class="drow"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}"><span class="nm">${esc(e.what)}</span>${e.x && e.x !== 1 ? ` <span class="muted num">× ${frac(e.x)}</span>` : ""}${e.who === "both" ? ` <span class="muted small">both</span>` : ""}${e.parts ? `<span class="parts">${esc(e.parts.map(p => `${p.what} ${Math.round(p.calories * (e.x || 1))}`).join(" · "))}</span>` : ""}</button><span class="kc">${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories).toLocaleString() : e.pend ? "…" : "–"}</span><button class="x" data-act="delate" data-date="${t}" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
       ${sl ? `<div class="drow planned"><span>planned: ${esc(slotTitle(sl) || "a meal")}</span><span class="kc">${pn ? "~" + pn.n.calories : ""}</span><button class="btn sm" data-act="ateplan" data-sk="${sk}" data-who="${k}">ate this</button></div>` : ""}
       ${l.some(e => e.id === UI.editLog) && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}</div>`;
 }
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
    drawing at once never overwrite each other) and both are shown together, each in their own colour. */
-const DRAW = { cur: null }, DW = 1000, DCOL = { partner: "#E8553D" }, BRUSHES = [["pen", "pen"], ["marker", "marker"], ["crayon", "crayon"], ["glow", "highlighter"]];
+const DRAW = { cur: null, gone: null }, DW = 1000, DCOL = { partner: "#E8553D" }, BRUSHES = [["pen", "pen"], ["marker", "marker"], ["crayon", "crayon"], ["glow", "highlighter"]];
+const PAL = [null, "#1B1B1F", "#D7261E", "#FFC21A", "#2FA36B", "#F28BB3", "#3B82F6"], PALN = ["my colour", "black", "red", "yellow", "green", "pink", "blue"], SIZES = [.55, 1, 1.9];
 const strokesOf = k => { const d = S.household["doodle_" + k]; return d && Array.isArray(d.s) ? d.s.filter(Array.isArray) : []; };
-const brushNow = () => BRUSHES.some(b => b[0] === UI.brush) ? UI.brush : (UI.brush = BRUSHES.some(b => b[0] === ls("brush")) ? ls("brush") : "pen");
+const pick3 = (key, ok, dflt) => { if (UI[key] == null) { const v = ls(key); UI[key] = v != null && v !== "" && ok(v) ? v : dflt; } return UI[key]; };
+const brushNow = () => pick3("brush", v => v === "eraser" || BRUSHES.some(b => b[0] === v), "pen"), colNow = () => +pick3("pcol", v => PAL[+v] !== undefined, "0"), sizeNow = () => +pick3("psize", v => SIZES[+v] !== undefined, "1");
+const SQ = "M3 15c3-9 5-9 7-3s4 5 6-6 4-5 5 1";
 /* the drawing space is the whole foot of the page, edge to edge and down to the floor; the note field floats on top of it */
 function doodleHTML(field) {
-  const me = UI.me, you = other(me), mine = strokesOf(me), theirs = strokesOf(you), td = S.household["doodle_" + you], br = brushNow();
+  const me = UI.me, you = other(me), mine = strokesOf(me), theirs = strokesOf(you), td = S.household["doodle_" + you], br = brushNow(), col = colNow(), sz = sizeNow(), myc = DCOL[me] || "var(--ink)";
+  const samp = b => `<svg viewBox="0 0 24 20" aria-hidden="true"><path d="${SQ}" style="${b === "pen" ? "stroke-width:1.7" : b === "marker" ? "stroke-width:4.2;opacity:.6" : b === "crayon" ? "stroke-width:3;stroke-dasharray:1.6 1.1;opacity:.75" : "stroke-width:7.5;opacity:.5;stroke:#FFC21A;stroke-linecap:butt"}"/></svg>`;
   return `<div class="padwrap ${mine.length || theirs.length ? "" : "empty"}"><canvas id="doodle" role="img" aria-label="A space you and ${esc(pname(you))} draw in together. ${theirs.length ? esc(pname(you)) + " has drawn here." : ""}"></canvas>
-    <div class="padtools"><span role="group" aria-label="Brush">${BRUSHES.map(([b, n]) => `<button class="wholink" aria-pressed="${br === b}" data-act="brush" data-v="${b}">${n}</button>`).join("")}</span>${mine.length ? `<span><button class="act" data-act="doodleundo">undo</button> <button class="act" data-act="doodleclear">clear mine</button></span>` : ""}</div>
+    <div class="padtools"><span class="tray" role="group" aria-label="Brush">${BRUSHES.map(([b, n]) => `<button class="tool" aria-pressed="${br === b}" data-act="brush" data-v="${b}" aria-label="${n}">${samp(b)}</button>`).join("")}<button class="tool" aria-pressed="${br === "eraser"}" data-act="brush" data-v="eraser" aria-label="Eraser: rub out your own lines"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M5 13l8-9 6 5-8 9H7z M9 9l6 5" style="stroke-width:1.8"/></svg></button></span>
+      <span class="tray">${mine.length ? `<button class="tool" data-act="doodleundo" aria-label="Undo your last line"><svg viewBox="0 0 24 20" aria-hidden="true"><path d="M9 4L4 9l5 5M4 9h10c4 0 6 3 5 7" style="stroke-width:2"/></svg></button><button class="act" data-act="doodleclear">clear mine</button>` : ""}</span></div>
+    <div class="padtools"><span class="tray" role="group" aria-label="Colour">${PAL.map((c, i) => `<button class="swatch" aria-pressed="${col === i}" data-act="pcol" data-v="${i}" aria-label="${PALN[i]}" style="--c:${c || myc}"></button>`).join("")}</span><span class="tray" role="group" aria-label="Line size">${SIZES.map((z, i) => `<button class="tool dot" aria-pressed="${sz === i}" data-act="psize" data-v="${i}" aria-label="${["thin", "medium", "thick"][i]}"><i style="width:${4 + i * 5}px;height:${4 + i * 5}px"></i></button>`).join("")}</span></div>
     <p class="padhint small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : mine.length ? "" : `draw anywhere down here for ${esc(pname(you))}`}</p>
     <div class="padfield">${field || ""}</div></div>`;
 }
-/* a stroke is a flat list of points; one drawn with a brush other than the pen starts with a negative number naming the brush */
-const BCODE = { marker: -1, crayon: -2, glow: -3 };
+/* A stroke is a flat list of points. One drawn with anything but the plain pen starts with a negative number:
+   -(1000 + brush + 10 x colour + 100 x size). The first version's -1, -2, -3 (marker, crayon, highlighter) still read. */
+const BIDX = { pen: 0, marker: 1, crayon: 2, glow: 3 };
+const strokeCode = () => { const b = BIDX[brushNow()] || 0, c = colNow(), z = sizeNow(); return b || c || z !== 1 ? -(1000 + b + 10 * c + 100 * z) : 0; };
+const readCode = v => v >= 0 ? null : v > -1000 ? { b: -v, c: 0, z: 1 } : { b: (-v - 1000) % 10, c: Math.floor((-v - 1000) / 10) % 10, z: Math.floor((-v - 1000) / 100) % 10 };
 function paintDoodle(c) {
   const x = c.getContext("2d"), w = c.width, h = c.height, u = w / DW, ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1F269F";
   x.clearRect(0, 0, w, h); x.lineCap = "round"; x.lineJoin = "round";
   const path = (p, dx, dy) => { x.beginPath(); x.moveTo(p[0] * u + dx, p[1] * u + dy); if (p.length === 2) x.lineTo(p[0] * u + dx + .01, p[1] * u + dy); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i] * u + dx, p[i + 1] * u + dy); x.stroke(); };
-  const line = (raw, col) => { const code = raw[0] < 0 ? raw[0] : 0, p = code ? raw.slice(1) : raw; if (p.length < 2) return; x.strokeStyle = code === -3 ? "#FFD43B" : col; x.globalAlpha = 1;
-    if (code === -1) { x.lineWidth = w / 48; x.globalAlpha = .6; path(p, 0, 0); }
-    else if (code === -3) { x.lineWidth = w / 20; x.globalAlpha = .5; x.lineCap = "butt"; path(p, 0, 0); x.lineCap = "round"; }
-    else if (code === -2) { x.lineWidth = w / 330; x.globalAlpha = .38; x.setLineDash([w / 60, w / 240]); const r = w / 190; for (let i = 0; i < 11; i++) { x.lineDashOffset = i * w / 97; path(p, Math.sin(i * 2.4 + p[0]) * r, Math.cos(i * 1.7 + p[1]) * r); } x.setLineDash([]); }
-    else { x.lineWidth = Math.max(2, w / 150); path(p, 0, 0); } x.globalAlpha = 1; };
+  const line = (raw, own) => { const k = readCode(raw[0]) || { b: 0, c: 0, z: 1 }, p = raw[0] < 0 ? raw.slice(1) : raw; if (p.length < 2) return; const z = SIZES[k.z] || 1;
+    x.strokeStyle = PAL[k.c] || (k.b === 3 ? "#FFC21A" : own); x.globalAlpha = 1;
+    if (k.b === 1) { x.lineWidth = w / 48 * z; x.globalAlpha = .6; path(p, 0, 0); }
+    else if (k.b === 3) { x.lineWidth = w / 20 * z; x.globalAlpha = .5; x.lineCap = "butt"; path(p, 0, 0); x.lineCap = "round"; }
+    else if (k.b === 2) { x.lineWidth = w / 330 * z; x.globalAlpha = .38; x.setLineDash([w / 60, w / 240]); const r = w / 190 * z; for (let i = 0; i < 11; i++) { x.lineDashOffset = i * w / 97; path(p, Math.sin(i * 2.4 + p[0]) * r, Math.cos(i * 1.7 + p[1]) * r); } x.setLineDash([]); }
+    else { x.lineWidth = Math.max(1.5, w / 150 * z); path(p, 0, 0); } x.globalAlpha = 1; };
+  const glow = p => { const k = readCode(p[0]); return !!k && k.b === 3; };
   /* highlighter goes underneath everything, the way it does on paper */
-  [true, false].forEach(under => PEOPLE.forEach(k => strokesOf(k).forEach(p => { if ((p[0] === -3) === under) line(p, DCOL[k] || ink); })));
+  [true, false].forEach(under => PEOPLE.forEach(k => strokesOf(k).forEach((p, i) => { if (k === UI.me && DRAW.gone && DRAW.gone.has(i)) return; if (glow(p) === under) line(p, DCOL[k] || ink); })));
   if (DRAW.cur) line(DRAW.cur, DCOL[UI.me] || ink);
 }
-function saveDoodle(list) { let n = 0; const keep = []; for (let i = list.length - 1; i >= 0; i--) { n += list[i].length; if (n > 7000) break; keep.unshift(list[i]); } put("household", "doodle_" + UI.me, { s: keep, d: TODAY(), at: new Date().toISOString() }); }
+function saveDoodle(list) { let n = 0; const keep = []; for (let i = list.length - 1; i >= 0; i--) { n += list[i].length; if (n > 9000) break; keep.unshift(list[i]); } put("household", "doodle_" + UI.me, { s: keep, d: TODAY(), at: new Date().toISOString() }); }
 function setupDoodle() {
   const c = document.getElementById("doodle"); if (!c) return; const r = c.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
   c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); paintDoodle(c);
   const at = e => { const b = c.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(b.width, e.clientX - b.left)) / b.width * DW), Math.round(Math.max(0, Math.min(b.height, e.clientY - b.top)) / b.width * DW)]; };
-  c.onpointerdown = e => { if (!ready("household")) { toast(WAIT); return; } e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} const code = BCODE[brushNow()]; DRAW.cur = code ? [code, ...at(e)] : at(e); c.parentNode.classList.remove("empty"); paintDoodle(c); };
-  c.onpointermove = e => { const p = DRAW.cur; if (!p) return; const [px, py] = at(e), dx = px - p[p.length - 2], dy = py - p[p.length - 1]; if (dx * dx + dy * dy < 30) return; p.push(px, py); paintDoodle(c); };
-  c.onpointerup = c.onpointercancel = () => { const p = DRAW.cur; if (!p) return; DRAW.cur = null; saveDoodle([...strokesOf(UI.me), p]); render(true); };
+  const rub = e => { const [px, py] = at(e), R = 34 * 34; strokesOf(UI.me).forEach((p, i) => { if (DRAW.gone.has(i)) return; for (let j = p[0] < 0 ? 1 : 0; j < p.length - 1; j += 2) { const dx = p[j] - px, dy = p[j + 1] - py; if (dx * dx + dy * dy < R) { DRAW.gone.add(i); break; } } }); paintDoodle(c); };
+  c.onpointerdown = e => { if (!ready("household")) { toast(WAIT); return; } e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {}
+    if (brushNow() === "eraser") { DRAW.gone = new Set(); rub(e); return; }
+    const code = strokeCode(); DRAW.cur = code ? [code, ...at(e)] : at(e); c.parentNode.classList.remove("empty"); paintDoodle(c); };
+  c.onpointermove = e => { if (DRAW.gone) return rub(e); const p = DRAW.cur; if (!p) return; const [px, py] = at(e), dx = px - p[p.length - 2], dy = py - p[p.length - 1]; if (dx * dx + dy * dy < 30) return; p.push(px, py); paintDoodle(c); };
+  c.onpointerup = c.onpointercancel = () => { if (DRAW.gone) { const g = DRAW.gone; DRAW.gone = null; if (g.size) saveDoodle(strokesOf(UI.me).filter((_, i) => !g.has(i))); render(true); return; }
+    const p = DRAW.cur; if (!p) return; DRAW.cur = null; saveDoodle([...strokesOf(UI.me), p]); render(true); };
 }
 /* a little note for the other person: they find it at the top the next time they open the app */
 const other = k => k === "chase" ? "partner" : "chase";
@@ -1826,7 +1871,6 @@ function viewToday() {
   return `${banner()}
   ${loveHTML("got")}
   ${logHTML()}
-  ${morningHTML()}
   ${setupHTML()}
   ${doodleHTML(loveHTML("write"))}`;
 }
@@ -2084,7 +2128,7 @@ const TABS = [["today", "Today", "sun"], ["recipes", "Cookbook", "book"], ["plan
 function render(force) {
   const v = $("#view"), a = document.activeElement;
   if (!force && a && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") { dirty = true; return; }
-  if (DRAW.cur) { dirty = true; return; }
+  if (DRAW.cur || DRAW.gone) { dirty = true; return; }
   dirty = false; const y = window.scrollY, form = $("#rf-title") ? Object.fromEntries([...v.querySelectorAll('[id^="rf-"]')].map(e => [e.id, e.value])) : null;
   /* remember which control had focus, so a keyboard or screen-reader user isn't thrown back to the top after every press */
   const fk = a && a !== document.body && (v.contains(a) || $("#tabs").contains(a)) ? (a.id ? "#" + CSS.escape(a.id) : a.dataset.act ? "[data-act=\"" + a.dataset.act + "\"]" + ["id", "i", "n", "who", "key", "v", "sk", "tab", "where", "min", "kind", "mode", "name"].filter(k => a.dataset[k] != null).map(k => "[data-" + k + "=\"" + CSS.escape(a.dataset[k]) + "\"]").join("") : null) : null;
@@ -2250,7 +2294,7 @@ function wakeUp() {
   mealIdeas(meal, true).then(() => render());
 }
 function afterRender() {
-  healLog(); setupDoodle(); setTimeout(wakeUp, 900);
+  healLog(); setupDoodle(); if (UI.focusLog) { UI.focusLog = false; const q = document.querySelector("textarea#ql-what"); if (q) try { q.focus({ preventScroll: true }); } catch (_) {} } setTimeout(wakeUp, 900);
   if (document.getElementById("pop") && !document.querySelector('.term[aria-expanded="true"]')) closePop();
   watchPrints(); greetNote();
   /* bars glide from where they were */
@@ -2304,6 +2348,8 @@ const ACT = {
     doc.entries.push({ id: uid(), who: pp.who, meal: MEALKEY[r.sk], what: a.what, n: clone(a.n), est: true }); put("eaten", r.date, doc); pp.adds.splice(+el.dataset.i, 1); toast(`Added for ${pname(pp.who)}.`); },
   roundclose: () => { UI.round = null; },
   brush: el => { UI.brush = el.dataset.v; ls("brush", UI.brush); },
+  pcol: el => { UI.pcol = el.dataset.v; ls("pcol", UI.pcol); if (brushNow() === "eraser") { UI.brush = "pen"; ls("brush", "pen"); } },
+  psize: el => { UI.psize = el.dataset.v; ls("psize", UI.psize); },
   doodleundo: () => saveDoodle(strokesOf(UI.me).slice(0, -1)),
   doodleclear: () => saveDoodle([]),
   morningagain: () => mealIdeas(mealDue(), false),
@@ -2412,7 +2458,7 @@ const ACT = {
   pickset: el => { const p = UI.pick; if (!p) return; const [d, k] = p.key.split("_"); let n = null; try { n = normN(JSON.parse(el.dataset.n || "null")); } catch (e) { }
     setSlot(d, k, el.dataset.rid ? { rid: el.dataset.rid } : { title: String(el.dataset.title || "").slice(0, 120), said: String(el.dataset.title || "").slice(0, 400), ...(n ? { n } : {}) }, p.who); UI.pick = null; toast("Planned."); },
   pickwho: el => { if (UI.pick) UI.pick.who = el.dataset.v; },
-  logopen: el => { UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
+  logopen: el => { UI.focusLog = true; UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
   logclose: () => { UI.logging = null; },
   logpick: el => { UI.drafts[el.dataset.f === "who" ? "ql-who" : "ql-meal"] = el.dataset.v; },
   logrecipe: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = r0.asIs ? r0 : fitOf(r0), t = TODAY(), w = $("#ql-who")?.value || UI.me, meal = $("#ql-meal")?.value || mealNow(), doc = clone(S.eaten[t]) || { date: t, entries: [] };
