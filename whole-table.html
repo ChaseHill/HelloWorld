@@ -179,6 +179,9 @@ dialog { background: var(--bg); border-bottom-width: 3px }
 .wdot { width: 16px; height: 20px; border: 1.5px solid var(--line); border-radius: 3px 3px 6px 6px; display: block } .wdot.on { background: var(--ink); border-color: var(--ink) }
 .swapnote { font-size: .86rem; color: var(--muted); padding: 0 0 6px 34px; margin: 0 }
 .tick.step + .swapnote, li .swapnote { padding-left: 0 }
+/* type scale: everything about an eighth smaller, same faces and proportions */
+html { font-size: 87.5% }
+body { font-size: 13px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -996,6 +999,7 @@ function viewFind() {
 function viewUs() {
   const st = settings(), b = (path, v, type, extra) => `<input type="${type || "text"}" id="f-${path.replace(/\//g, "-")}" data-bind="${path}" value="${esc(v ?? "")}" ${extra || ""}>`;
   return `${banner()}<h2>Us</h2>
+  <label class="row" style="gap:10px;flex-wrap:nowrap"><input type="checkbox" id="f-haptics" data-local="haptics" ${ls("haptics") === "off" ? "" : "checked"} style="width:20px;height:20px;accent-color:var(--ink)"><span>Haptics on this device (a small tap when you press or save something)</span></label>
   <label class="f">This device is mostly used by<select id="f-me" data-local="me">${PEOPLE.map(k => `<option value="${k}" ${UI.me === k ? "selected" : ""}>${esc(pname(k))}</option>`).join("")}</select><span class="small" style="font-weight:400">When you say "I had eggs", it is logged for this person.</span></label>
   <section class="card"><h3>Our rules: Whole30*</h3>
     <p class="small muted">Whole foods first: no added sugar, processed meat, bouillon or other ultra-processed products, and olive oil for cooking. Tick what you allow on top. Recipes get a swap note only where they break these.</p>
@@ -1037,6 +1041,19 @@ function openSlot(key) {
     <div class="row"><button class="btn pri" data-act="slotsave">Save</button>${r ? `<button class="btn" data-act="slotopen">Open recipe</button>` : ""}${s && !r && s.title && sample ? `<button class="btn" data-act="slotbuild">Build this recipe</button>` : ""}${s ? `<button class="btn quiet danger" data-act="slotclear">Clear</button>` : ""}<button class="btn quiet" data-act="slotclose">Close</button></div></div>`;
   $("#dlg").showModal();
 }
+
+/* ---------- haptics: a light tick for taps, a double pulse when something is saved. Android vibrates; recent iPhones tick through a hidden switch control. ---------- */
+let hapticEl = null;
+function haptic(kind) {
+  if (ls("haptics") === "off") return;
+  try { if (navigator.vibrate) navigator.vibrate(kind === "done" ? [14, 40, 22] : kind === "warn" ? [30, 30, 30] : 9); } catch (e) { }
+  try {
+    if (!hapticEl) { hapticEl = document.createElement("label"); hapticEl.setAttribute("aria-hidden", "true"); hapticEl.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; hapticEl.appendChild(i); document.body.appendChild(hapticEl); }
+    hapticEl.click(); if (kind === "done") setTimeout(() => { try { hapticEl.click(); } catch (e) { } }, 90);
+  } catch (e) { }
+}
+const HAPTIC_DONE = new Set(["quicklog", "water", "ateplan", "cooked", "addreceipt", "saveres", "ivdone", "weigh", "log", "addfood", "saveform", "addplan", "additem", "addpantry", "slotsave"]);
+const HAPTIC_NONE = new Set(["stop", "mic"]);
 
 /* ---------- actions ---------- */
 const leaveRecipe = () => { delete UI.res.tweak; UI.drafts["ask-tweak"] = ""; };
@@ -1179,10 +1196,12 @@ const ACT = {
   asis: el => { const r = S.recipes[el.dataset.id]; if (r) put("recipes", el.dataset.id, { ...r, asIs: !r.asIs }); }
 };
 document.addEventListener("click", e => { const sm = e.target.closest("details.fold > summary"); if (sm) { const d = sm.parentElement; UI.fold = d.open ? null : d.dataset.fold; }
-  const el = e.target.closest("[data-act]"); if (!el) return; const p = ACT[el.dataset.act]?.(el); render(true); if (p && p.then) p.then(() => render(true)); });
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  if (!HAPTIC_NONE.has(el.dataset.act)) haptic(HAPTIC_DONE.has(el.dataset.act) ? "done" : "tap"); const p = ACT[el.dataset.act]?.(el); render(true); if (p && p.then) p.then(() => render(true)); });
 document.addEventListener("input", e => { const k = e.target.dataset?.draft; if (k) UI.drafts[k] = e.target.value; if (k === "q" && $("#rlist")) $("#rlist").innerHTML = recipeListHTML(); });
 document.addEventListener("change", e => {
-  const el = e.target;
+  const el = e.target; if (el.type === "checkbox" && el !== hapticEl?.firstChild) haptic("tap");
+  if (el.dataset.local === "haptics") { ls("haptics", el.checked ? "on" : "off"); if (el.checked) haptic("done"); return; }
   if (el.dataset.bind) { const [coll, id, field] = el.dataset.bind.split("/"), base = coll === "profiles" ? (S.profiles[id] || {}) : coll === "household" ? (S.household[id] || {}) : {}; let v = el.value; if ("num" in el.dataset) v = num(v); else v = String(v).trim(); put(coll, id, { ...base, [field]: v === "" ? null : v }); if (el.tagName === "SELECT") render(true); else dirty = true; }
   else if (el.dataset.man) { const [k, f] = el.dataset.man.split("/"), p = S.profiles[k] || {}, man = { ...(p.manual || {}) }, v = num(el.value); if (v) man[f] = v; else delete man[f]; put("profiles", k, { ...p, manual: man }); dirty = true; }
   else if (el.dataset.allow) { const st = S.household.settings || {}, a = { ...(st.allow || {}) }; ALLOWS.forEach(([k]) => { if (!(k in a)) a[k] = allow(k); }); a[el.dataset.allow] = el.checked; put("household", "settings", { ...st, allow: a }); render(true); }
