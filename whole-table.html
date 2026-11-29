@@ -177,6 +177,62 @@ dialog { background: var(--bg); border-bottom-width: 3px }
 .tray .btn { position: absolute; top: -8px; right: -8px; min-height: 26px; width: 26px; padding: 0; border-radius: 99px }
 .swapnote { font-size: .86rem; color: var(--muted); padding: 0 0 6px 34px; margin: 0 }
 .tick.step + .swapnote, li .swapnote { padding-left: 0 }
+
+/* ===== Soft Focus illustrations: small objects only. The page, type and controls above are untouched. ===== */
+:root { --paper: var(--bg); --paper-raised: #fdfbf3; --frost: #ece8da; --frost-line: #dcd6c4; --sf-ink: #3b3823; --ink-black: #161616; --sparkle: #ffffff;
+  --cobalt: #3f86f4; --cobalt-haze: #b7d1fa; --tangerine: #fb7e1c; --tangerine-haze: #ffd2a8; --lemon: #ffd43b; --lemon-haze: #fff0b3;
+  --chartreuse: #c4e43c; --chartreuse-haze: #e8f5b4; --tomato: #ee4a2e; --tomato-haze: #f9c3b5; --violet: #7e2bd0; --violet-haze: #d9c1f2;
+  --aqua: #72cde3; --aqua-haze: #cfeef6; --bottle-green: #0b7a3b; --espresso: #3b2417;
+  --radius-glass: 14px; --radius-round: 9999px; --veil-frost: 0.45; --glow-sparkle: 0 0 6px #ffffff }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --frost: #2a2d55; --frost-line: #3a3e6e; --paper-raised: #1a1c44 } }
+:root[data-theme="dark"] { --frost: #2a2d55; --frost-line: #3a3e6e; --paper-raised: #1a1c44 }
+/* ---------- Soft Focus techniques, from the system's own stylesheet ---------- */
+.sf-stage { --sf-rim: 0%; --sf-level: var(--sf-rim); --sf-shape: inset(var(--sf-rim) 0 0 0 round var(--radius-glass) var(--radius-glass) 4px 4px); position: relative; display: block; flex: none }
+.sf-stage--tumbler { --sf-shape: polygon(0 var(--sf-rim), 100% var(--sf-rim), 93% 100%, 7% 100%) }
+.sf-stage--pan { --sf-shape: inset(var(--sf-rim) 0 0 0 round 4px 4px 14px 14px) }
+.sf-stage--bowl { --sf-shape: inset(var(--sf-rim) 0 0 0 round 0 0 50% 50% / 0 0 72% 72%) }
+.sf-stage--jar { --sf-shape: polygon(30% var(--sf-rim), 70% var(--sf-rim), 70% calc(var(--sf-rim) + 9%), 100% calc(var(--sf-rim) + 24%), 100% 100%, 0 100%, 0 calc(var(--sf-rim) + 24%), 30% calc(var(--sf-rim) + 9%)) }
+.sf-glass, .sf-liquid { position: absolute; inset: 0; clip-path: var(--sf-shape); display: block }
+.sf-glass { background: var(--frost) }
+.sf-liquid { z-index: 2; overflow: hidden; isolation: isolate; background: var(--sf-base, transparent);
+  -webkit-mask-image: linear-gradient(180deg, transparent calc(var(--sf-level) - 3%), black calc(var(--sf-level) + 8%)); mask-image: linear-gradient(180deg, transparent calc(var(--sf-level) - 3%), black calc(var(--sf-level) + 8%)) }
+.sf-liquid > :not(.sf-sparkle) { filter: blur(var(--sf-blur, 22px)) }
+.sf-liquid::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: var(--veil-frost);
+  background: linear-gradient(180deg, var(--paper) var(--sf-level), transparent calc(var(--sf-level) + 20%)), linear-gradient(90deg, var(--paper) 0%, transparent 22%) }
+.sf-blob { position: absolute; aspect-ratio: 1; border-radius: var(--radius-round); background: var(--sf-c, var(--cobalt)); display: block }
+.sf-breakout { --sf-c: var(--cobalt); position: absolute; z-index: 1; aspect-ratio: 1; border-radius: var(--radius-round); display: block; background: radial-gradient(circle at 34% 30%, color-mix(in oklab, var(--sf-c) 72%, var(--sparkle)) 0%, var(--sf-c) 58%) }
+.sf-breakout--leaf { aspect-ratio: 2 / 1; border-radius: 100% 0; background: linear-gradient(135deg, color-mix(in oklab, var(--sf-c) 70%, var(--sparkle)), var(--sf-c) 60%); transform: rotate(var(--sf-turn, -24deg)) }
+.sf-breakout--wedge { aspect-ratio: 2 / 1; box-sizing: border-box; border-radius: 999px 999px 0 0; border: var(--sf-rind, 3px) solid var(--sf-c); border-bottom: 0; box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--sf-c) 25%, var(--sparkle));
+  background: repeating-conic-gradient(from -90deg at 50% 100%, color-mix(in oklab, var(--sf-c) 75%, var(--sparkle)) 0deg 26deg, color-mix(in oklab, var(--sf-c) 30%, var(--sparkle)) 26deg 30deg); transform: rotate(var(--sf-turn, 0deg)) }
+.sf-sparkle { position: absolute; z-index: 3; width: var(--sf-size, 18px); aspect-ratio: 1; pointer-events: none; display: block; filter: drop-shadow(var(--glow-sparkle)) blur(.4px) }
+.sf-sparkle::before { content: ""; position: absolute; inset: 0; background: var(--sf-tint, var(--sparkle)); clip-path: polygon(50% 0%, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0% 50%, 42% 42%) }
+.sf-orb { --sf-c: var(--violet); --sf-h: var(--violet-haze); position: relative; aspect-ratio: 1; border-radius: var(--radius-round); display: block; flex: none;
+  background: radial-gradient(circle at 50% 44%, var(--sf-c) 0%, color-mix(in oklab, var(--sf-c) 55%, var(--sf-h)) 24%, var(--sf-h) 46%, color-mix(in oklab, var(--sf-h) 40%, transparent) 60%, transparent 70%) }
+.sf-orb--mark::before { content: ""; position: absolute; left: 39%; top: 6%; width: 22%; aspect-ratio: 1; transform: rotate(var(--sf-turn, -8deg)); background: color-mix(in oklab, var(--sf-c) 50%, var(--ink-black));
+  clip-path: polygon(50% 0%, 62% 36%, 100% 37%, 69% 59%, 80% 96%, 50% 73%, 20% 96%, 31% 59%, 0% 37%, 38% 36%) }
+.sf-burst { --sf-c: var(--lemon); position: relative; display: grid; place-items: center; width: var(--sf-size, 64px); aspect-ratio: 1; color: var(--sf-ink); text-align: center; flex: none }
+.sf-burst::before { content: ""; position: absolute; inset: 0; background: var(--sf-c);
+  clip-path: polygon(50.0% 0.0%, 56.9% 10.6%, 67.1% 3.0%, 70.0% 15.4%, 82.1% 11.7%, 80.6% 24.3%, 93.3% 25.0%, 87.6% 36.3%, 99.2% 41.3%, 90.0% 50.0%, 99.2% 58.7%, 87.6% 63.7%, 93.3% 75.0%, 80.6% 75.7%, 82.1% 88.3%, 70.0% 84.6%, 67.1% 97.0%, 56.9% 89.4%, 50.0% 100.0%, 43.1% 89.4%, 32.9% 97.0%, 30.0% 84.6%, 17.9% 88.3%, 19.4% 75.7%, 6.7% 75.0%, 12.4% 63.7%, 0.8% 58.7%, 10.0% 50.0%, 0.8% 41.3%, 12.4% 36.3%, 6.7% 25.0%, 19.4% 24.3%, 17.9% 11.7%, 30.0% 15.4%, 32.9% 3.0%, 43.1% 10.6%) }
+.sf-burst b { position: relative; font: 600 var(--sf-font, 13px)/1 "Lexend", system-ui, sans-serif }
+.sf-star { --sf-c: var(--tomato); --sf-h: var(--tomato-haze); width: var(--sf-size, 22px); aspect-ratio: 1; display: block; flex: none;
+  background: radial-gradient(circle at 50% 62%, var(--sf-h) 0 16%, color-mix(in oklab, var(--sf-c) 55%, var(--sf-h)) 44%, var(--sf-c) 78%);
+  clip-path: polygon(50% 0%, 62% 36%, 100% 37%, 69% 59%, 80% 96%, 50% 73%, 20% 96%, 31% 59%, 0% 37%, 38% 36%) }
+.sf-pearl { width: var(--sf-size, 12px); aspect-ratio: 1; border-radius: var(--radius-round); display: block; flex: none; background: radial-gradient(circle at 34% 30%, var(--sparkle) 0 16%, var(--paper-raised) 30%, var(--frost) 62%, var(--frost-line) 100%) }
+.sf-bubble { width: var(--sf-size, 9px); aspect-ratio: 1; border-radius: var(--radius-round); background: var(--frost-line); display: block; flex: none }
+
+.rrow.fl { flex-direction: row; align-items: center; gap: 14px } .rrow .rt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px }
+.rrow .ob { width: 76px; display: grid; place-items: center; flex: none }
+.rhead { position: relative; display: flex; flex-direction: column; gap: 10px; padding-right: 31%; min-height: 128px; overflow: hidden; margin-right: calc(-1 * max(16px, env(safe-area-inset-right, 0px))) }
+.rhead .ob { position: absolute; right: -26px; bottom: -22px }
+.rhead .sf-burst { position: absolute; right: 12px; top: 0 }
+.meal.fl { grid-template-columns: 34px 1fr; column-gap: 12px; align-items: start } .meal.fl > .sf-orb { margin-top: 2px }
+.glassrow { display: flex; align-items: flex-end; gap: 14px; min-width: 0 }
+.weekl { display: flex; gap: 2px; align-items: center } .weekl > span { display: grid; justify-items: center; gap: 2px; width: 34px }
+.weekl .off { width: 30px; height: 30px; display: grid; place-items: center }
+.pearls { display: inline-flex; gap: 3px; vertical-align: -2px; margin-left: 6px }
+.fav { display: inline-block; vertical-align: -3px; margin-right: 4px }
+.emptyrow { display: flex; align-items: center; gap: 14px; padding: 10px 0 }
+.daytop { display: flex; align-items: center; gap: 6px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -353,6 +409,34 @@ function weightHTML(k) {
     ${ws.length ? `<div>${ws.slice(-6).reverse().map(w => `<div class="item" style="grid-template-columns:1fr auto auto"><span>${esc(dayNice(w.d))}</span><b class="num">${w.lb} lb</b><button class="btn quiet sm" data-act="unweigh" data-who="${k}" data-d="${w.d}" aria-label="Remove ${esc(dayNice(w.d))}">✕</button></div>`).join("")}</div>` : ""}
   </div></details>`;
 }
+
+/* ---------- Soft Focus illustrations: a dish's vessel and hue come from its words ---------- */
+const flair = () => settings().flair !== false;
+const HUES = [["tomato", /tomato|paprika|goulash|cherry|strawber|raspber|\bjam\b|salsa|chili|red pepper/], ["cobalt", /blueberr|blackberr/], ["chartreuse", /lime|matcha|spinach|kale|\bpeas?\b|avocado|pesto|zucchini|broccoli|herb/], ["lemon", /lemon|banana|honey|shortbread|madeleine|butter|\begg|corn|baguette|bread/], ["tangerine", /orange|carrot|pumpkin|sweet potato|apple|cider|peach|toffee|caramel|granola|onion|squash/], ["violet", /grape|beet|eggplant|plum|\bfig|berry/], ["aqua", /fish|\bcod\b|salmon|mint|coconut|cucumber|yogurt/]];
+const VSIZE = { bowl: 1.5, tumbler: .72, jar: .8, pan: 1.7 };
+const strHash = x => { let h = 7; for (const c of String(x)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const hueOfText = t => /chocolate|cocoa|coffee|espresso|cola/.test(t) ? "espresso" : (HUES.find(h => h[1].test(t)) || [null])[0];
+function vessel(shape, hue, h, opts) {
+  opts = opts || {}; const w = Math.round(h * VSIZE[shape]), seed = strHash((opts.seed || "") + shape + hue), r = n => ((seed >> (n * 3)) % 100) / 100;
+  const rim = shape === "jar" ? 0 : shape === "bowl" ? 14 : shape === "pan" ? 26 : 10, level = opts.level != null ? opts.level : rim + (shape === "jar" ? 30 : 4);
+  const dark = hue === "espresso", base = dark ? "linear-gradient(180deg, var(--espresso) 0 45%, var(--lemon-haze) 70%)" : `var(--${hue}-haze)`, c = dark ? "var(--espresso)" : `var(--${hue})`;
+  const blobs = opts.empty ? "" : [0, 1, 2].map(i => `<i class="sf-blob" style="left:${Math.round(-10 + r(i) * 60 + i * 12)}%;top:${Math.round(level + 8 + r(i + 3) * 34)}%;width:${Math.round(46 + r(i + 5) * 34)}%;--sf-c:${c}"></i>`).join("");
+  const g = opts.garnish, gx = shape === "bowl" ? 56 : 50, gy = level - (g === "leaf" ? 9 : 14), gw = g === "berry" ? 26 : 34;
+  const gs = g === "berry" ? `class="sf-breakout" style="left:${gx}%;top:${gy}%;width:${gw}%;--sf-c:var(--${dark ? "tangerine" : hue})"` : g === "leaf" ? `class="sf-breakout sf-breakout--leaf" style="left:${gx}%;top:${gy}%;width:${gw}%;--sf-c:var(--bottle-green)"` : g === "wedge" ? `class="sf-breakout sf-breakout--wedge" style="left:${gx}%;top:${gy + 4}%;width:${gw}%;--sf-c:var(--${hue});--sf-rind:${Math.max(2, Math.round(h / 22))}px;--sf-turn:-14deg"` : "";
+  const cap = shape === "jar" && !opts.empty ? `<i style="position:absolute;left:26%;top:-3%;width:48%;height:9%;border-radius:2px;background:var(--ink-black);z-index:3;display:block"></i>` : "";
+  return `<span class="sf-stage sf-stage--${shape}" aria-hidden="true" style="width:${w}px;height:${h}px;--sf-rim:${rim}%;--sf-level:${level}%;--sf-blur:${Math.max(2, Math.round(w * .09))}px"><span class="sf-glass"></span>${gs ? `<i ${gs}></i>` : ""}${opts.empty ? "" : `<span class="sf-liquid" style="--sf-base:${base}">${gs ? `<i ${gs}></i>` : ""}${blobs}${h >= 70 && !opts.noSpark ? `<i class="sf-sparkle" style="left:${22 + Math.round(r(7) * 40)}%;top:${Math.min(84, level + 30)}%;--sf-size:${Math.round(h / 7)}px"></i>` : ""}</span>`}${cap}</span>`;
+}
+/* the object for a recipe: hue from the title first, then the ingredients; shape from the dish */
+function recipeHue(r) { const t = String(r.title || "").toLowerCase(); return hueOfText(t) || hueOfText((r.ingredients || []).join(" ").toLowerCase()) || "tangerine"; }
+function recipeObj(r, h, opts) {
+  const t = String(r.title || "").toLowerCase(), kind = kindOf(r);
+  const shape = /soup|stew|goulash|chili|curry|salad|\bbowl|porridge/.test(t) ? "bowl" : /smoothie|juice|drink|latte|\btea\b|lemonade|shake/.test(t) ? "tumbler" : kind !== "meal" ? "jar" : "pan";
+  const garnish = /blueberr/.test(t) ? "berry" : /lemon|lime/.test(t) ? "wedge" : shape === "bowl" || shape === "pan" ? "leaf" : null;
+  return vessel(shape, recipeHue(r), h, { seed: r.title, garnish, ...(opts || {}) });
+}
+const orb = (hue, size, mark) => `<i class="sf-orb ${mark ? "sf-orb--mark" : ""}" aria-hidden="true" style="width:${size}px;--sf-c:var(--${hue});--sf-h:var(--${hue}-haze)"></i>`;
+const MEALHUE = { b: "tangerine", l: "chartreuse", d: "violet", s: "lemon" };
+const pearls = n => n ? `<span class="pearls" aria-hidden="true">${Array.from({ length: Math.min(n, 8) }, () => `<i class="sf-pearl"></i>`).join("")}</span>` : "";
 
 /* A recipe is a meal, a side or snack, or a treat. Only meals are sized toward a third of the day. */
 const KINDS = [["meal", "Meal"], ["side", "Side or snack"], ["treat", "Treat"]];
@@ -654,6 +738,7 @@ function activityHTML() {
   return PEOPLE.map(k => { const g = prof(k).walkGoal || 30, m = actMin(TODAY(), k), s = streak(k), log = S.activity[TODAY() + "_" + k]?.log || [];
     return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${m} of ${g} min${s ? ` · ${s}-day streak` : ""}${log.length ? " · " + esc([...new Set(log.map(l => l.kind.toLowerCase()))].join(", ")) : ""}</span></div>
     <div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(m, g)}" aria-label="${esc(pname(k))} activity today"><i style="width:${Math.min(100, m / g * 100)}%"></i></div>
+    ${flair() ? `<div class="weekl" role="img" aria-label="Goal met on ${[6, 5, 4, 3, 2, 1, 0].filter(i => actMin(addDays(TODAY(), -i), k) >= g).length} of the last 7 days">${[6, 5, 4, 3, 2, 1, 0].map(i => { const d = addDays(TODAY(), -i), met = actMin(d, k) >= g; return `<span>${met ? orb("chartreuse", 30, i === 0 && s >= 3) : `<span class="off"><i class="sf-bubble"></i></span>`}<span class="lbl">${esc(dayName(d).slice(0, 1))}</span></span>`; }).join("")}</div>` : ""}
     <div class="row"><select id="kind-${k}" aria-label="Activity type" class="small" style="width:auto;min-height:34px;padding:3px 8px">${["Walk", "Stretch", "Yoga", "Bike", "Strength"].map(x => `<option ${UI.drafts["kind-" + k] === x ? "selected" : ""}>${x}</option>`).join("")}</select>${[10, 20, 30].map(n => `<button class="btn sm" data-act="log" data-who="${k}" data-min="${n}">+${n}</button>`).join("")}${log.length ? `<button class="btn quiet sm" data-act="log" data-who="${k}" data-min="-1">Undo</button>` : ""}</div></div>`; }).join("");
 }
 function guessSection(l) { l = l.toLowerCase(); if (/chicken|beef|salmon|fish|shrimp|\bcod\b|turkey|steak|pork|lamb|sausage|bacon/.test(l)) return "Meat & Fish"; if (/\bground (?:cinnamon|cumin|ginger|coriander|pepper|nutmeg|cloves|turmeric|cardamom|allspice)|\bdried (?:oregano|thyme|basil|herbs|parsley|dill|rosemary|sage|chil)|black pepper|bay lea|paprika|cumin|oregano|cinnamon|\bsalt\b|chili powder|turmeric|coriander|thyme|seasoning/.test(l)) return "Spices"; if (/onion|garlic|carrot|pepper|mushroom|potato|lemon|lime|parsley|cilantro|basil|spinach|kale|broccoli|zucchini|celery|ginger|avocado|apple|banana|berr|lettuce|cabbage|cauliflower|squash|cucumber|fresh/.test(l)) return "Produce"; if (/egg|ghee|milk|yogurt|cheese|butter/.test(l)) return "Refrigerated"; if (/frozen/.test(l)) return "Frozen"; return "Pantry"; }
@@ -738,9 +823,10 @@ function trackHTML() {
   return PEOPLE.map(k => { const d = dayStatus(k), tgt = d.p.calories, c = Math.round(d.got.calories), end = c + d.coming;
     const bits = [d.p.protein ? `protein ${N(d.got.protein)} of ${d.p.protein} g` : `protein ${N(d.got.protein)} g`, `fiber ${N(d.got.fiber)} g`, d.p.sodium ? `sodium ${N(d.got.sodium)} of ${N(d.p.sodium)} mg` : `sodium ${N(d.got.sodium)} mg`, `sat fat ${N(d.got.satFat)} g`];
     const pace = d.pace == null ? "" : Math.abs(d.pace) < 0.1 ? ", about holding steady" : `, about ${Math.abs(d.pace).toFixed(1)} lb a week ${d.pace > 0 ? "down" : "up"} at this pace`;
-    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${N(c)}${tgt ? " of " + N(tgt) : ""} kcal</span></div>
+    const glass = flair() && tgt ? vessel("tumbler", c > tgt ? "tomato" : "tangerine", 84, { seed: k, level: Math.round(10 + (1 - Math.min(1, c / tgt)) * 82), garnish: c > tgt || !c ? null : "berry" }) : "";
+    return `<div class="stack"><div class="${glass ? "glassrow" : ""}">${glass}<div class="stack grow" style="gap:6px"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${N(c)}${tgt ? " of " + N(tgt) : ""} kcal</span></div>
     ${tgt ? `<div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(c, tgt)}" aria-label="${esc(pname(k))} calories today"><i style="width:${Math.min(100, c / tgt * 100)}%"></i></div>` : `<p class="small muted">No calorie target yet. <button class="link" data-act="tab" data-tab="us">Work one out in Us</button></p>`}
-    <p class="small muted num">${tgt ? (tgt - c >= 0 ? `${N(tgt - c)} left` : `${N(c - tgt)} over`) + " · " : ""}${bits.join(" · ")}</p>
+    <p class="small muted num">${tgt ? (tgt - c >= 0 ? `${N(tgt - c)} left` : `${N(c - tgt)} over`) + " · " : ""}${bits.join(" · ")}</p></div></div>
     ${d.coming ? `<p class="small num">With what's still planned today you'd finish near ${N(end)} kcal${tgt ? `, ${N(Math.abs(tgt - end))} ${end <= tgt ? "under" : "over"} your target` : ""}.</p>` : ""}
     ${d.comingUnknown ? `<p class="small muted">${d.comingUnknown} planned meal${d.comingUnknown === 1 ? " has" : "s have"} no nutrition numbers, so ${d.comingUnknown === 1 ? "it isn't" : "they aren't"} in the forecast.</p>` : ""}
     ${d.avg ? `<p class="small muted num">Your last ${d.days} logged day${d.days === 1 ? "" : "s"} averaged ${N(d.avg)} kcal${pace}.</p>` : ""}
@@ -767,12 +853,12 @@ function viewToday() {
   const ate = k => eatenToday.filter(e => e.meal === MEAL[k]).map(e => `<span class="row" style="gap:6px"><span class="grow">${esc(whoName(e.who))} had ${esc(e.what)}<span class="muted num"> · ${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories) + " kcal" : "no numbers"}</span></span><button class="btn quiet sm" data-act="delate" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></span>`).join("");
   const t = TODAY(), st = settings(), w = monday(t), items = S.shopping[w]?.items || [], open = items.filter(i => !i.done);
   return `${banner()}
-  <div class="between"><h2>${esc(dayName(t, true))}, ${esc(dayNice(t))}</h2></div>
+  <div class="between" style="align-items:center"><h2>${esc(dayName(t, true))}, ${esc(dayNice(t))}</h2>${(d => flair() && d >= 1 && d <= 30 ? `<span class="sf-burst" style="--sf-size:60px;--sf-font:11px;transform:rotate(8deg)" role="img" aria-label="Whole30 day ${d}"><b>Day ${d}</b></span>` : "")(st.whole30Start ? Math.round((pd(t) - pd(st.whole30Start)) / 864e5) + 1 : 0)}</div>
   <section class="card"><div class="between"><h3>Today's meals</h3><button class="btn quiet sm" data-act="tab" data-tab="plan">Week plan</button></div>
     <div>${SLOTS.map(([k, n]) => { const s = slotOf(t, k), r = s?.rid && S.recipes[s.rid];
-      return `<div class="meal"><h4>${n}</h4><div class="stack" style="gap:2px">${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(s.rid)}">${esc(r.title)}</button>` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}`) : `<button class="link muted" style="font-weight:500" data-act="slot" data-key="${t}_${k}">Nothing planned. Add a meal</button>`}
+      return `<div class="meal ${flair() ? "fl" : ""}">${flair() ? orb(MEALHUE[k], 32) : ""}<div class="stack" style="gap:2px"><h4>${n}</h4>${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(s.rid)}">${esc(r.title)}</button>` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}`) : `<button class="link muted" style="font-weight:500" data-act="slot" data-key="${t}_${k}">Nothing planned. Add a meal</button>`}
       ${s && PEOPLE.some(p => !entriesFor(t, p).some(e => e.meal === MEALKEY[k])) ? `<span class="row">${entriesFor(t, UI.me).some(e => e.meal === MEALKEY[k]) ? "" : `<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="me">${esc(pname(UI.me))} ate this</button>`}<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="both">We both did</button></span>` : ""}
-      ${ate(k)}${r ? (rr => `<span class="small muted">${[rr.nutrition && (rr.nutritionFrom === "source" ? "" : "~") + Math.round(rr.nutrition.calories) + " kcal a serving", r.asIs ? "our exception" : r.fit ? "Whole30* version" : !fits(r) && house(r).n + (house(r).n === 1 ? " swap" : " swaps") + " to fit"].filter(Boolean).map(esc).join(" · ")}</span>`)(r.asIs ? r : fitOf(r)) : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal"><h4>Snacks</h4><div class="stack" style="gap:2px">${ate("s")}</div></div>` : ""}</div></section>
+      ${ate(k)}${r ? (rr => `<span class="small muted">${[rr.nutrition && (rr.nutritionFrom === "source" ? "" : "~") + Math.round(rr.nutrition.calories) + " kcal a serving", r.asIs ? "our exception" : r.fit ? "Whole30* version" : !fits(r) && house(r).n + (house(r).n === 1 ? " swap" : " swaps") + " to fit"].filter(Boolean).map(esc).join(" · ")}</span>`)(r.asIs ? r : fitOf(r)) : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal ${flair() ? "fl" : ""}">${flair() ? orb(MEALHUE.s, 32) : ""}<div class="stack" style="gap:2px"><h4>Snacks</h4>${ate("s")}</div></div>` : ""}</div></section>
   <section class="card"><h3>Today so far</h3>${trackHTML()}</section>
   <section class="card"><h3>Quick ask</h3>${askBox("today", "Say or type what you ate, ask for a food, or paste a recipe or ingredient list", "auto", "Ask")}</section>
   <section class="card"><div class="between"><h3>This week's shopping</h3><button class="btn quiet sm" data-act="tab" data-tab="shop">Open list</button></div>
@@ -827,7 +913,8 @@ function recipeListHTML() {
   const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => (!!b.liked - !!a.liked) || a.title.localeCompare(b.title));
   let list = UI.filter === "fits" ? all.filter(r => fits(r) || r.fit) : UI.filter === "fav" ? all.filter(r => r.liked) : all;
   if (q) list = list.filter(r => [r.title, r.cuisine, ...(r.tags || []), ...(r.ingredients || [])].join(" \n ").toLowerCase().includes(q));
-  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${r.liked ? "♥ favorite · " : ""}${cookedLine(r)}${r.asIs ? " · our exception" : r.fit ? " · Whole30* version ready" : fits(r) ? "" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} to fit`}</span></button>`).join("")
+  if (flair() && S.loaded && !all.length && !q) return `<div class="emptyrow">${vessel("jar", "tangerine", 64, { empty: true })}<span><h3>Your cookbook is empty</h3><span class="small muted">Add a recipe, build one, or type one in by hand to fill the jar.</span></span></div>`;
+  return list.map(r => `<button class="rrow ${flair() ? "fl" : ""}" data-act="openrecipe" data-id="${esc(r.id)}"><span class="rt"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${r.liked ? (flair() ? `<i class="sf-star fav" style="--sf-size:16px" aria-hidden="true"></i>favorite · ` : "♥ favorite · ") : ""}${cookedLine(r)}${r.asIs ? " · our exception" : r.fit ? " · Whole30* version ready" : fits(r) ? "" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} to fit`}</span></span>${flair() ? `<span class="ob">${recipeObj(r, 48)}</span>` : ""}</button>`).join("")
     || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : UI.filter === "fav" && all.length ? "No favorites yet. Tap the heart on a recipe you love." : all.length ? "No saved recipes fit our rules without a swap." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
 }
 function viewRecipes() {
@@ -853,8 +940,8 @@ function viewRecipe(id) {
   const ing = x => { const t = scaleLine(x, f), m = /^\s*(?:\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch(?:es)?|cloves?|cans?)\b)?/i.exec(t); return m ? `<b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}` : esc(t); };
   return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="like" data-id="${esc(id)}" aria-pressed="${!!o.liked}" aria-label="${o.liked ? "Remove from favorites" : "Mark as a favorite"}" title="${o.liked ? "A favorite" : "Mark as a favorite"}">${o.liked ? "♥" : "♡"}</button><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
   ${tags.length ? `<p class="lbl">${tags.map(esc).join(" · ")}</p>` : ""}
-  <h2 class="rtitle">${esc(r.title)}</h2>
-  <p class="lbl">Source · ${src ? `<a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude" : "None saved"} · ${cookedLine(r)}</p>
+  ${flair() ? `<div class="rhead">` : ""}<h2 class="rtitle">${esc(r.title)}</h2>
+  <p class="lbl">Source · ${src ? `<a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude" : "None saved"} · ${cookedLine(r)}${flair() ? pearls(r.cooked) : ""}</p>${flair() ? `<span class="ob">${recipeObj(r, 96)}</span>${!o.asIs && (showFit && hasFit ? h.n === 0 : h0.n === 0) && !(twoViews ? h.nut : h0.nut).length ? `<span class="sf-burst" style="--sf-size:58px;--sf-font:12px;transform:rotate(-10deg)"><b>Fits!</b></span>` : ""}</div>` : ""}
   ${twoViews ? `<div class="row"><button class="chip" aria-pressed="${!showFit}" data-act="ver" data-id="${esc(id)}" data-v="orig">As written</button><button class="chip" aria-pressed="${showFit}" data-act="ver" data-id="${esc(id)}" data-v="fit">Whole30*</button><span class="lbl grow">${showFit ? (hasFit ? (h.n ? `${h.n} left to swap` : "fits our rules") : `${h0.n} swap${h0.n === 1 ? "" : "s"} shown below`) : `${h0.n} swap${h0.n === 1 ? "" : "s"} to fit`}</span></div>` : `<div class="row"><span class="lbl grow">${esc(o.asIs ? "Whole30* · our exception" : h0.nut.length ? "Whole30* · ingredients fit, numbers are high" : "Whole30* · fits as written")}</span>${o.asIs ? `<button class="btn quiet sm" data-act="asis" data-id="${esc(id)}">Undo</button>` : ""}</div>`}
   ${showFit && !hasFit ? `<p class="small muted">This is your recipe with the swap written under each line that breaks our rules.${sample ? " Have the whole recipe rewritten with the swaps applied:" : ""}</p>${sample ? `<div class="row"><button class="btn pri" data-act="makefit" data-id="${esc(id)}">Write out the Whole30* version</button></div>` : ""}` : ""}
   ${showFit && hasFit && o.fit.changes?.length ? `<div class="stack" style="gap:2px"><span class="lbl">What changed from yours</span>${o.fit.changes.map(c => `<p class="small">${esc(c)}</p>`).join("")}</div>` : ""}
@@ -869,7 +956,7 @@ function viewRecipe(id) {
   ${f !== 1 ? `<p class="small muted">Scaled from ${r.servings} servings. Amounts written inside the steps are not scaled.</p>` : ""}
   <div class="sechead"><h3>Instructions</h3></div>
   <div>${r.steps.map((x, i) => isHead(x) ? `<h4 class="subhead">${esc(headText(x))}</h4>` : `<button class="tick step" aria-pressed="${tk.step.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="step" data-i="${i}"><span><span class="lbl">Step ${++stepNo}${tk.step.includes(i) ? " · done" : ""}</span><span class="tx">${esc(x)}</span></span></button>${swapNote(h.step[i])}`).join("")}</div>
-  <div class="finish"><span class="lbl">${left > 0 ? `${left} step${left === 1 ? "" : "s"} to finish` : "All steps done"}</span><button class="btn ${left > 0 ? "" : "pri"}" data-act="cooked" data-id="${esc(id)}">Done cooking</button></div>
+  <div class="finish">${flair() && left <= 0 ? recipeObj(r, 34, { noSpark: true }) : ""}<span class="lbl grow">${left > 0 ? `${left} step${left === 1 ? "" : "s"} to finish` : "All steps done"}</span><button class="btn ${left > 0 ? "" : "pri"}" data-act="cooked" data-id="${esc(id)}">Done cooking</button></div>
   <div>
   <details class="fold" ${UI.fold === "tweak" ? "open" : ""} data-fold="tweak"><summary>Change this recipe</summary><div class="stack"><p class="small muted">Say or type what you both want from it. You'll see the rewritten recipe before anything is saved.</p>${askBox("tweak", "Less potato, add chicken, make it a bit spicier", "tweak", "Rewrite recipe")}</div></details>
   <details class="fold" ${UI.fold === "plates" ? "open" : ""} data-fold="plates"><summary>Two plates</summary><div class="stack">${platesHTML(r)}</div></details>
@@ -882,7 +969,7 @@ function viewPlan() {
   return `${banner()}<div class="between"><h2>Week of ${esc(dayNice(w))}</h2><div class="row"><button class="btn sm" data-act="week" data-n="-7" aria-label="Previous week">←</button><button class="btn sm" data-act="week" data-n="0">This week</button><button class="btn sm" data-act="week" data-n="7" aria-label="Next week">→</button></div></div>
   <div class="row"><button class="btn pri" data-act="fillplan" ${sample ? "" : "disabled"}>Plan the week from our taste</button><button class="btn" data-act="fillsaved">Fill dinners from saved</button></div>
   ${resultHTML("plan")}
-  <section class="card"><div>${weekDates(w).map(dt => `<div class="day ${dt === t ? "today" : ""}"><div class="dl"><b>${esc(dayName(dt))}</b><span class="small muted">${esc(dayNice(dt))}</span><div class="dots" title="Movement goal met">${PEOPLE.map(k => `<i class="${k} ${actMin(dt, k) >= (prof(k).walkGoal || 30) ? "on" : ""}"></i>`).join("")}</div></div>
+  <section class="card"><div>${weekDates(w).map(dt => `<div class="day ${dt === t ? "today" : ""}"><div class="dl"><span class="daytop"><b>${esc(dayName(dt))}</b>${(sl => flair() && sl ? orb(sl.rid && S.recipes[sl.rid] ? (h => h === "espresso" ? "tangerine" : h)(recipeHue(S.recipes[sl.rid])) : (h => !h || h === "espresso" ? "tangerine" : h)(hueOfText(String(sl.title || "").toLowerCase())), 20) : "")(d.slots?.[dt + "_d"])}</span><span class="small muted">${esc(dayNice(dt))}</span><div class="dots" title="Movement goal met">${PEOPLE.map(k => `<i class="${k} ${actMin(dt, k) >= (prof(k).walkGoal || 30) ? "on" : ""}"></i>`).join("")}</div></div>
     <div>${SLOTS.map(([k, n]) => { const s = d.slots?.[dt + "_" + k], r = s?.rid && S.recipes[s.rid]; return `<button class="slot" data-act="slot" data-key="${dt}_${k}" aria-label="${n}, ${esc(dayName(dt, true))}"><span class="k">${n[0]}</span><span>${s ? `${esc(slotTitle(s) || "Removed recipe")}${!r && s.title ? ` <span class="pill plain">idea</span>` : ""}` : `<span class="empty">Add ${n.toLowerCase()}</span>`}</span></button>`; }).join("")}</div></div>`).join("")}</div>
     <p class="small muted">Dots show who met their movement goal: <span class="who chase">${esc(pname("chase"))}</span>, <span class="who partner">${esc(pname("partner"))}</span>.</p></section>
   ${d.taste ? `<section class="card"><h3>Planned around your taste</h3><p>${esc(d.taste)}</p></section>` : ""}
@@ -914,6 +1001,7 @@ function viewFind() {
 function viewUs() {
   const st = settings(), b = (path, v, type, extra) => `<input type="${type || "text"}" id="f-${path.replace(/\//g, "-")}" data-bind="${path}" value="${esc(v ?? "")}" ${extra || ""}>`;
   return `${banner()}<h2>Us</h2>
+  <label class="row" style="gap:10px;flex-wrap:nowrap"><input type="checkbox" id="f-flair" data-flair ${flair() ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--ink)"><span>Show illustrations (the little bowls, jars, lights and badges)</span></label>
   <label class="f">This device is mostly used by<select id="f-me" data-local="me">${PEOPLE.map(k => `<option value="${k}" ${UI.me === k ? "selected" : ""}>${esc(pname(k))}</option>`).join("")}</select><span class="small" style="font-weight:400">When you say "I had eggs", it is logged for this person.</span></label>
   <section class="card"><h3>Our rules: Whole30*</h3>
     <p class="small muted">Whole foods first: no added sugar, processed meat, bouillon or other ultra-processed products, and olive oil for cooking. Tick what you allow on top. Recipes get a swap note only where they break these.</p>
@@ -1089,6 +1177,7 @@ document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.bind) { const [coll, id, field] = el.dataset.bind.split("/"), base = coll === "profiles" ? (S.profiles[id] || {}) : coll === "household" ? (S.household[id] || {}) : {}; let v = el.value; if ("num" in el.dataset) v = num(v); else v = String(v).trim(); put(coll, id, { ...base, [field]: v === "" ? null : v }); if (el.tagName === "SELECT") render(true); else dirty = true; }
   else if (el.dataset.allow) { const st = S.household.settings || {}, a = { ...(st.allow || {}) }; ALLOWS.forEach(([k]) => { if (!(k in a)) a[k] = allow(k); }); a[el.dataset.allow] = el.checked; put("household", "settings", { ...st, allow: a }); render(true); }
+  else if ("flair" in el.dataset) { put("household", "settings", { ...(S.household.settings || {}), flair: el.checked }); render(true); }
   else if (el.dataset.local === "me") { UI.me = el.value === "partner" ? "partner" : "chase"; ls("me", UI.me); render(true); }
   else if ("rphoto" in el.dataset) { const fs = [...(el.files || [])]; if (!fs.length) return; UI.rfiles = UI.rfiles.concat(fs.map(file => ({ file, url: URL.createObjectURL(file) }))).slice(0, 12); if (UI.tab !== "shop") go("shop"); UI.shopView = "pantry"; render(true); const b = document.querySelector('[data-act="readreceipt"]'); if (b) b.scrollIntoView({ block: "center" }); }
   else if (el.dataset.ritem) { const it = receiptItems().find(i => i.id === el.dataset.ritem); if (it) { it.keep = el.checked; render(true); } }
