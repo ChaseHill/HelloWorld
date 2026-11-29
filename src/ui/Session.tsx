@@ -3,13 +3,14 @@ import { aiError, aiOn, explainFeedback } from '../ai';
 import { CFG } from '../config';
 import { cat, examples, pick, secOf, skillIn } from '../content';
 import type { SectionContent } from '../content-types';
-import { addTime, advance, clearMissRun, dueTomorrow, finishSession, prerequisite, ratingFor, record } from '../engine';
+import { addTime, advance, angleCheck, clearMissRun, countAngle, dueTomorrow, finishSession, prerequisite, ratingFor, record, setMistakeWhy } from '../engine';
 import { getState, useStore, type Step } from '../store';
 import { Credit, Html, inDays, Loading, plural, useSection } from './common';
 import { Lesson } from './Lesson';
 import { Problem } from './Problem';
+import { Sprint } from './Sprint';
 
-const PART: Record<Step['k'], string> = { warm: 'Warm-up', concept: 'Warm-up', refresh: 'Refresher', lesson: 'New idea', mixed: 'Mixed set', quiz: 'Weekly quiz', explain: 'Explain it', wrap: 'Wrap' };
+const PART: Record<Step['k'], string> = { sprint: 'Warm-up', warm: 'Warm-up', concept: 'Warm-up', refresh: 'Refresher', lesson: 'New idea', mixed: 'Mixed set', quiz: 'Weekly quiz', explain: 'Explain it', wrap: 'Wrap' };
 
 function Practice({ sec, step, onNext }: { sec: SectionContent; step: Extract<Step, { k: 'warm' | 'mixed' | 'quiz' }>; onNext: (insert?: Step[]) => void }) {
   const skill = skillIn(sec, step.skill);
@@ -31,9 +32,15 @@ function Practice({ sec, step, onNext }: { sec: SectionContent; step: Extract<St
             const pre = prerequisite(step.skill);
             if (pre) { setInsert([{ k: 'refresh', skill: pre.id, forSkill: step.skill }, { k: 'mixed', skill: step.skill }]); clearMissRun(step.skill); }
           }
+          // a second angle: once a skill is well known, a right answer is followed by a "why" question
+          if (r.correct && !r.usedHelp && step.k !== 'quiz') {
+            const id = angleCheck(getState(), step.skill);
+            if (id) { setInsert([{ k: 'concept', id, why: true }]); countAngle(); }
+          }
           return days;
         }}
-        onNext={() => onNext(insert)} nextLabel={insert ? 'Quick refresher' : 'Next'} />
+        traps={sec.key?.traps} onDiagnose={(w) => setMistakeWhy(chosen.item.id, w)}
+        onNext={() => onNext(insert)} nextLabel={insert ? (insert[0].k === 'refresh' ? 'Quick refresher' : 'Now the why') : 'Next'} />
     </>
   );
 }
@@ -64,7 +71,7 @@ function Refresher({ sec, step, onNext }: { sec: SectionContent; step: Extract<S
  * Keystone checks: "prove it" questions on the one idea a section rests on.
  * A miss shows why, and the question returns before the session can end.
  */
-function CoreCheck({ sec, cardId, onNext }: { sec: SectionContent; cardId?: string; onNext: () => void }) {
+function CoreCheck({ sec, cardId, why, onNext }: { sec: SectionContent; cardId?: string; why?: boolean; onNext: () => void }) {
   const checks = sec.key!.checks;
   const queue0 = useMemo(() => {
     if (cardId) return [+cardId.split(':')[2].slice(1)].filter((i) => checks[i]);
@@ -87,7 +94,7 @@ function CoreCheck({ sec, cardId, onNext }: { sec: SectionContent; cardId?: stri
   const done = pickd !== null, right = pickd === c.answer;
   return (
     <div>
-      <p className="chip">{cardId ? 'Keystone review' : 'Explain it · prove the one idea'}</p>
+      <p className="chip">{why ? 'Now the why · you can do it; say why it works' : cardId ? 'Keystone review' : 'Explain it · prove the one idea'}</p>
       <p className="muted small">{sec.n} {sec.title}</p>
       <h2>{c.q}</h2>
       <div className="options">
@@ -203,7 +210,7 @@ export function Session({ onExit }: { onExit: () => void }) {
   const s = useStore();
   const ses = s.session;
   const step = ses?.steps[ses.at];
-  const secId = !step || step.k === 'wrap' ? undefined : step.k === 'explain' ? step.sec : step.k === 'concept' ? step.id.split(':')[1] : secOf(step.skill);
+  const secId = !step || step.k === 'wrap' || step.k === 'sprint' ? undefined : step.k === 'explain' ? step.sec : step.k === 'concept' ? step.id.split(':')[1] : secOf(step.skill);
   const { sec, error, retry } = useSection(secId);
 
   // time on task, counted only while the app is visible
@@ -227,13 +234,14 @@ export function Session({ onExit }: { onExit: () => void }) {
       </header>
       <main>
         {step.k === 'wrap' ? <Wrap onDone={() => { finishSession(); onExit(); }} />
+          : step.k === 'sprint' ? <Sprint onDone={() => next()} />
           : !sec ? <Loading error={error} retry={retry} />
           : step.k === 'lesson' ? <Lesson key={step.skill} sec={sec} skillId={step.skill} onDone={() => next()} />
           : step.k === 'refresh' ? <Refresher key={ses.at} sec={sec} step={step} onNext={() => next()} />
           : step.k === 'explain' ? (sec.key?.checks.length ? <CoreCheck key={ses.at} sec={sec} onNext={() => next()} /> : <Explain key={ses.at} sec={sec} onNext={() => next()} />)
-          : step.k === 'concept' ? (step.id.split(':')[2].startsWith('k') ? (sec.key ? <CoreCheck key={ses.at} sec={sec} cardId={step.id} onNext={() => next()} /> : <Skip onNext={() => next()} />) : <Explain key={ses.at} sec={sec} cardId={step.id} onNext={() => next()} />)
+          : step.k === 'concept' ? (step.id.split(':')[2].startsWith('k') ? (sec.key ? <CoreCheck key={ses.at} sec={sec} cardId={step.id} why={step.why} onNext={() => next()} /> : <Skip onNext={() => next()} />) : <Explain key={ses.at} sec={sec} cardId={step.id} onNext={() => next()} />)
           : <Practice key={ses.at} sec={sec} step={step} onNext={next} />}
-        {sec && step.k !== 'wrap' && <Credit sec={sec} />}
+        {sec && step.k !== 'wrap' && step.k !== 'sprint' && <Credit sec={sec} />}
       </main>
     </div>
   );

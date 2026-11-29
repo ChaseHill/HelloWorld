@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-10-1",
+    "title": "Counting the Digits",
+    "problem": "The number 4^8 * 5^13 is far too large for most pocket calculators to show exactly. When it is written out in ordinary decimal form, how many digits does it have?",
+    "hints": [
+      "Do not multiply it out. Numbers that are easy to count digits for are those like 3 * 10^6. Can you find a power of ten hiding in this product?",
+      "Rewrite 4^8 as a power of 2 using the Power Property. A 2 and a 5 together make a 10.",
+      "4^8 = 2^16. Split 2^16 as 2^3 * 2^13 and pair 2^13 with 5^13 using the Product to a Power Property."
+    ],
+    "answer": "14",
+    "solution": "Since 4 = 2^2, the Power Property gives 4^8 = (2^2)^8 = 2^16. By the Product Property, 2^16 = 2^3 * 2^13. So the number is 2^3 * 2^13 * 5^13 = 8 * (2 * 5)^13 = 8 * 10^13, using the Product to a Power Property backwards. That is the digit 8 followed by 13 zeros: 80,000,000,000,000. It has 1 + 13 = 14 digits."
+  },
+  {
+    "id": "prealgebra-2e-10-2",
+    "title": "Sum of the Coefficients",
+    "problem": "Suppose the product (x^2 - 3x + 4)(2x - 1)(x + 2)(3x - 1) were multiplied out completely and written as a single polynomial in standard form. What is the sum of all of its coefficients, including the constant term?",
+    "hints": [
+      "You could multiply everything out, but there is a much shorter way. Try a small example first: for 2x^2 + 5x - 3, how could you get 2 + 5 - 3 from the polynomial without picking the coefficients out one by one?",
+      "Evaluating a polynomial at x = 1 turns every power of x into 1, so the result is exactly the sum of the coefficients.",
+      "The multiplied-out polynomial and the factored product are equal for every value of x, including x = 1. So evaluate each factor at x = 1 and multiply the four results."
+    ],
+    "answer": "12",
+    "solution": "For any polynomial, substituting x = 1 makes every power of x equal to 1, so the value at x = 1 is the sum of the coefficients. The expanded polynomial equals the factored product for every x, so we may substitute x = 1 into the factors instead. The factors become 1 - 3 + 4 = 2, 2 - 1 = 1, 1 + 2 = 3 and 3 - 1 = 2. Their product is 2 * 1 * 3 * 2 = 12. As a check, the full expansion is 6x^5 - 11x^4 - 6x^3 + 57x^2 - 42x + 8, and 6 - 11 - 6 + 57 - 42 + 8 = 12."
+  },
+  {
+    "id": "prealgebra-2e-10-3",
+    "title": "Four Equal Powers",
+    "problem": "Find the integer n for which 4^n + 4^n + 4^n + 4^n = 2^(-10).",
+    "hints": [
+      "The right side is a tiny fraction, 1/1024, so n must be negative. But guessing is not needed: start by simplifying the left side. Adding four equal things is the same as multiplying by what?",
+      "The left side is 4 * 4^n. Use the Product Property to write it as a single power of 4.",
+      "Now write that power of 4 as a power of 2 using 4 = 2^2 and the Power Property. Two powers of 2 are equal only when their exponents are equal."
+    ],
+    "answer": "-6",
+    "solution": "Adding four copies of 4^n gives 4 * 4^n = 4^1 * 4^n = 4^(n + 1) by the Product Property. Since 4 = 2^2, the Power Property gives 4^(n + 1) = (2^2)^(n + 1) = 2^(2n + 2). So the equation says 2^(2n + 2) = 2^(-10). Different exponents on 2 give different values, so 2n + 2 = -10, which gives 2n = -12 and n = -6. Check: 4^(-6) = 1/4096, and four of these make 4/4096 = 1/1024 = 2^(-10)."
+  }
+]

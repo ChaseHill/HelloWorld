@@ -1,0 +1,38 @@
+[
+  {
+    "id": "elementary-algebra-2e-1-1",
+    "title": "Crates of records",
+    "problem": "Mira is packing her vinyl records. In crates of 4, crates of 6 or crates of 10 there is always exactly 1 record left over. In crates of 7 they fit with none left over. She owns more than 1 record. What is the smallest number of records she can have?",
+    "hints": [
+      "Take one record away. What can you now say about the pile and the numbers 4, 6 and 10?",
+      "The pile minus one is a common multiple of 4, 6 and 10, so it is a multiple of their least common multiple.",
+      "List 1 more than each multiple of 60 and test each for divisibility by 7 until one works."
+    ],
+    "answer": "301",
+    "solution": "Removing one record leaves a number divisible by 4, 6 and 10, so it is a multiple of their least common multiple. Since 4 = 2*2, 6 = 2*3 and 10 = 2*5, the LCM is 2*2*3*5 = 60. So the number of records is 61, 121, 181, 241, 301, ... Dividing by 7 leaves remainders 5, 2, 6, 3 and then 0, because 301 = 7*43. No smaller candidate works, so the smallest number is 301."
+  },
+  {
+    "id": "elementary-algebra-2e-1-2",
+    "title": "Squeezed between fractions",
+    "problem": "Among all fractions that are greater than 3/7 and less than 4/9, exactly one has the smallest possible denominator. Which fraction is it?",
+    "hints": [
+      "The two fractions are very close: 3/7 is about 0.4286 and 4/9 is about 0.4444. Small denominators will not have a fraction that lands in the gap.",
+      "Go through the denominators 2, 3, 4, ... in order. For each one, find the numerator that gets closest to the gap and compare using a common denominator.",
+      "For denominator d you need a whole number n with 3d < 7n and 9n < 4d. Keep going past d = 12; the first success comes a little later."
+    ],
+    "answer": "7/16",
+    "solution": "A fraction n/d lies in the gap exactly when 3d < 7n and 9n < 4d, which comes from cross multiplying. So the whole numbers 7n - 3d and 4d - 9n are both at least 1. Now 7*(4d - 9n) + 9*(7n - 3d) simplifies to d, so d is at least 7*1 + 9*1 = 16. Denominator 16 is reached only when both of those numbers equal 1, and then 3*(4d - 9n) + 4*(7n - 3d), which simplifies to n, equals 3 + 4 = 7. Check: 3/7 = 48/112 < 7/16 = 49/112 and 7/16 = 63/144 < 4/9 = 64/144. So the fraction is 7/16, and a patient search through denominators 2 to 15 confirms that none of them works."
+  },
+  {
+    "id": "elementary-algebra-2e-1-3",
+    "title": "Fewest minus signs",
+    "problem": "Write the numbers 1, 2, 3, ..., 10 in a row and put a + or a - sign in front of each one. You want the total to be exactly 7. What is the smallest number of minus signs that can do it?",
+    "hints": [
+      "Start with all plus signs. What is the total, and how far is it from 7?",
+      "Changing the sign in front of a number k from + to - lowers the total by 2k, not by k.",
+      "The numbers that get a minus sign must add up to 24. How few of the numbers 1 to 10 can add up to 24?"
+    ],
+    "answer": "3",
+    "solution": "With all plus signs the total is 1 + 2 + ... + 10 = 55. Putting a minus in front of k replaces +k by -k, which lowers the total by 2k. To reach 7 the total must drop by 48, so the numbers with minus signs must add up to 24. Two different numbers from 1 to 10 add up to at most 10 + 9 = 19, so two minus signs (or one) are not enough. Three are enough, for example 10 + 9 + 5 = 24, and indeed 1 + 2 + 3 + 4 - 5 + 6 + 7 + 8 - 9 - 10 = 7. So the smallest number of minus signs is 3."
+  }
+]

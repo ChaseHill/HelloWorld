@@ -1,0 +1,38 @@
+[
+  {
+    "id": "elementary-algebra-2e-5-1",
+    "title": "One line in disguise",
+    "problem": "The system ax + 6y = 10, 3x + by = 15 has infinitely many solutions. Find the ordered pair (a, b).",
+    "hints": [
+      "A system of two linear equations has infinitely many solutions only when both equations describe the same line.",
+      "Two equations describe the same line when one is a constant multiple of the other. Which parts of the two equations already tell you the multiplier?",
+      "The constants are 10 and 15, so the second equation is 3/2 times the first. Apply that multiplier to the x and y coefficients."
+    ],
+    "answer": "(2, 9)",
+    "solution": "Infinitely many solutions means the two equations are the same line, so the second equation is a constant multiple of the first. The constants 10 and 15 show the multiplier is 15/10 = 3/2. Then 3 = (3/2)a gives a = 2, and b = (3/2)*6 = 9. Check: 2x + 6y = 10 and 3x + 9y = 15 both simplify to x + 3y = 5, with the same slope -1/3 and the same y-intercept 5/3. Any other a or b changes the slope or the intercept of one line, so (a, b) = (2, 9) is the only possibility."
+  },
+  {
+    "id": "elementary-algebra-2e-5-2",
+    "title": "One of each",
+    "problem": "At a cafe, 1 coffee, 2 teas and 3 muffins cost $20 altogether. At the same prices, 3 coffees, 2 teas and 1 muffin cost $16. How many dollars do 1 coffee, 1 tea and 1 muffin cost altogether?",
+    "hints": [
+      "There are three unknown prices but only two equations, so you cannot find each price. You are not asked to.",
+      "Write both equations with the coffee, tea and muffin terms lined up, as you would for elimination. Instead of trying to cancel something, look at what adding gives.",
+      "Adding the equations gives 4 coffees + 4 teas + 4 muffins on the left side."
+    ],
+    "answer": "9",
+    "solution": "Let c, t and m be the prices in dollars. Then c + 2t + 3m = 20 and 3c + 2t + m = 16. Adding the two equations gives 4c + 4t + 4m = 36. Dividing by 4 gives c + t + m = 9. The individual prices are not determined (for example c = 2, t = 3, m = 4 and c = 1, t = 5, m = 3 both fit), but every possibility gives the same total, so one of each costs 9 dollars."
+  },
+  {
+    "id": "elementary-algebra-2e-5-3",
+    "title": "The drifting raft",
+    "problem": "A motorboat travels 24 km downstream in 2 hours and then needs 3 hours to come back the same 24 km upstream, with the engine at the same setting and the current steady. A raft with no engine is released at the same starting point and simply drifts with the current. How many hours does the raft take to drift the 24 km?",
+    "hints": [
+      "The raft moves at the speed of the current. So the real question is how fast the river flows.",
+      "Let b be the boat's speed in still water and c the speed of the current. Downstream the boat moves at b + c, upstream at b - c.",
+      "From distance = rate * time you get b + c = 12 and b - c = 8. Eliminate b to get c."
+    ],
+    "answer": "12",
+    "solution": "Let b be the boat's speed in still water and c the speed of the current, in km/h. Downstream: 2(b + c) = 24, so b + c = 12. Upstream: 3(b - c) = 24, so b - c = 8. Subtracting the second equation from the first gives 2c = 4, so c = 2 (and b = 10). The raft drifts at the speed of the current, 2 km/h, so it needs 24/2 = 12 hours."
+  }
+]

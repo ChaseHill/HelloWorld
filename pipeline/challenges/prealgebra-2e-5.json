@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-5-1",
+    "title": "Slipped Decimal Point",
+    "problem": "While typing a price, Tomas put the decimal point one place too far to the right. The amount he typed was 31.86 more than the correct amount. What was the correct amount?",
+    "hints": [
+      "Moving a decimal point one place to the right is the same as one particular multiplication.",
+      "The typed amount is 10 times the correct amount. So how many times the correct amount is the difference between them?",
+      "The difference, 31.86, is 9 times the correct amount."
+    ],
+    "answer": "3.54",
+    "solution": "Moving the decimal point one place to the right multiplies a number by 10. So the typed amount is 10 times the correct amount, and the typed amount minus the correct amount is 9 times the correct amount. That means 9 times the correct amount is 31.86, so the correct amount is 31.86 / 9 = 3.54. Check: he typed 35.4, and 35.4 - 3.54 = 31.86."
+  },
+  {
+    "id": "prealgebra-2e-5-2",
+    "title": "Stretching the Maximum",
+    "problem": "Five different positive whole numbers have a mean of 12 and a median of 14. What is the largest value that the biggest of the five numbers could have?",
+    "hints": [
+      "The mean tells you the sum of the five numbers. The median tells you the middle number when they are in order.",
+      "The sum is 60 and the middle number is 14. To make the biggest number as large as possible, make the other three as small as the rules allow.",
+      "The two numbers below 14 must be different positive whole numbers, and the fourth number must be a whole number greater than 14. Choose the smallest possibilities."
+    ],
+    "answer": "28",
+    "solution": "A mean of 12 for five numbers means the sum is 5 * 12 = 60. In order, the third number is the median, 14. The biggest number is 60 minus the other four, so it is largest when the others are smallest. The two numbers below the median are different positive whole numbers, so they are at least 1 and 2. The fourth number is a whole number greater than 14, so it is at least 15. Then the biggest number is at most 60 - 1 - 2 - 14 - 15 = 28, and the set 1, 2, 14, 15, 28 does have mean 12 and median 14."
+  },
+  {
+    "id": "prealgebra-2e-5-3",
+    "title": "Half and Half Download",
+    "problem": "A large file downloads at 2.4 MB per second until exactly half of the file has arrived. Then the connection improves and the second half downloads at 4 MB per second. What is the average download rate for the whole file, in MB per second?",
+    "hints": [
+      "The answer is not 3.2. The two halves have the same size, but they do not take the same time.",
+      "Average rate is total size divided by total time. The file size is not given, so pick a convenient one, such as 24 MB, and find the time for each half.",
+      "With a 24 MB file, each half is 12 MB. Find 12 / 2.4 and 12 / 4, add the times, and divide the total size by the total time."
+    ],
+    "answer": "3",
+    "solution": "An average rate is the total amount divided by the total time. Suppose the file is 24 MB, so each half is 12 MB. The first half takes 12 / 2.4 = 5 seconds and the second half takes 12 / 4 = 3 seconds. The whole file takes 8 seconds, so the average rate is 24 / 8 = 3 MB per second. A different file size multiplies both the total size and the total time by the same number, so the rate is the same. It is less than 3.2 because more of the time is spent at the slower rate."
+  }
+]

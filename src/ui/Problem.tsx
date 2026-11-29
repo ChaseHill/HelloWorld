@@ -13,11 +13,13 @@ type Props = {
   onNext: () => void;
   nextLabel?: string;
   intro?: string;
+  traps?: string[]; // the section's known traps, offered when naming a mistake
+  onDiagnose?: (why: string) => void; // after a miss: which mistake was it?
   oneShot?: boolean; // placement: one attempt, no help
   givenSteps?: number; // faded support: this many example steps are shown from the start, free
 };
 
-export function Problem({ sec, skill, item, ex, graded, onResult, onNext, nextLabel = 'Next', intro, givenSteps = 0, oneShot = false }: Props) {
+export function Problem({ sec, skill, item, ex, graded, onResult, onNext, nextLabel = 'Next', intro, givenSteps = 0, oneShot = false, traps, onDiagnose }: Props) {
   const parts = item.c ?? [];
   const ai = aiOn();
   const tutorGraded = !item.c; // no auto-gradable book answer: the tutor checks typed work or a photo
@@ -34,6 +36,7 @@ export function Problem({ sec, skill, item, ex, graded, onResult, onNext, nextLa
   const [busy, setBusy] = useState(false);
   const [interval, setIntervalDays] = useState<number | null>(null);
   const [free, setFree] = useState('');
+  const [why, setWhy] = useState<string | null>(null);
   const started = useRef(Date.now());
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -228,7 +231,19 @@ export function Problem({ sec, skill, item, ex, graded, onResult, onNext, nextLa
           </div>
         </>
       ) : (
-        <div className="actions"><button className="btn primary" onClick={onNext} autoFocus>{nextLabel}</button></div>
+        <>
+          {onDiagnose && graded && (wrong > 0 || status === 'shown') && (
+            <div className="diagnose">
+              <div className="core-h">Name the mistake before moving on</div>
+              <div className="options">
+                {[...(traps ?? []), 'A slip: arithmetic, a sign, or copying it down wrong', 'I did not know how to start', 'Something else'].map((t) => (
+                  <button key={t} className={`option ${why === t ? 'right' : ''}`} onClick={() => { setWhy(t); onDiagnose(t); }}>{t}</button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="actions"><button className="btn primary" onClick={onNext} disabled={!!onDiagnose && graded && (wrong > 0 || status === 'shown') && !why}>{nextLabel}</button></div>
+        </>
       )}
     </div>
   );

@@ -5,7 +5,7 @@ import { aiError, aiOn, applyProblem, whyLines, type Applied, type Ctx } from '.
 import { CFG } from '../config';
 import { cat, examples, pool, skillIn, type Ex } from '../content';
 import type { Item, SectionContent } from '../content-types';
-import { accuracy, lessonDone, lessonFailed, record, ratingFor, schedule } from '../engine';
+import { accuracy, lessonDone, lessonFailed, record, ratingFor, schedule, setMistakeWhy } from '../engine';
 import { equivalent } from '../lib/mathexpr';
 import { getState, type Rating } from '../store';
 import { Html, inDays } from './common';
@@ -192,6 +192,7 @@ export function Lesson({ sec, skillId, onDone }: { sec: SectionContent; skillId:
             setRatings((x) => [...x, rating]);
             return null;
           }}
+          traps={sec.key?.traps} onDiagnose={(w) => setMistakeWhy(phase.item.id, w)}
           onNext={next} />
       )}
 
@@ -200,7 +201,7 @@ export function Lesson({ sec, skillId, onDone }: { sec: SectionContent; skillId:
       {phase.k === 'done' && failed && (
         <div className="card">
           <h3>Not passed: {skill.title}</h3>
-          <p>{ratings.filter((r) => r === 1).length} of {ratings.length} missed on the first try. The standard here is {allowed === 0 ? 'none missed: this is the skill the rest of the section is built on' : `at most ${allowed}`}.</p>
+          <p>{ratings.filter((r) => r === 1).length} of {ratings.length} missed on the first try. The standard is at most {allowed}{isKey ? ', and this is the skill the rest of the section is built on' : ''}.</p>
           <p className="muted">It is not marked as learned. You take this lesson again next session, before anything new. Reread the one idea first.</p>
           {sec.key && <div className="core"><div className="core-h">The one idea</div><p>{sec.key.core}</p></div>}
           <div className="actions"><button className="btn primary" onClick={onDone}>Continue</button></div>

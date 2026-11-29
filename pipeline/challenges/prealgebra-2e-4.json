@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-4-1",
+    "title": "The Fraction Between",
+    "problem": "Many fractions lie strictly between 2/5 and 3/7. Among all of them, find the one with the smallest denominator.",
+    "hints": [
+      "2/5 and 3/7 are close together. Rewrite both with a common denominator to see how narrow the gap is.",
+      "For a chosen denominator d, a fraction n/d lies between them exactly when n is between 2d/5 and 3d/7. Test denominators in order: 2, 3, 4, ...",
+      "Denominators up to 11 all fail. For example, with 11 the candidates are 4/11 (too small) and 5/11 (too big). Try the next denominator and compare using 35ths or cross products."
+    ],
+    "answer": "5/12",
+    "solution": "With common denominator 35, the two fractions are 14/35 and 15/35, so they are only 1/35 apart. Test each denominator d by looking at the fractions nearest to this gap. For d = 2, 3, 4, 6, 8, 9 and 11 the neighbours are 1/2, 1/3, 1/4 and 1/2, 1/3 and 1/2, 3/8 and 1/2, 4/9, 4/11 and 5/11, all of which are below 2/5 or above 3/7. For d = 5 and 10 the nearest fraction is 2/5 itself, and for d = 7 it is 3/7 itself, and neither is strictly between. For d = 12, compare 5/12 with each end: 5 * 5 = 25 > 2 * 12 = 24, so 5/12 > 2/5, and 5 * 7 = 35 < 3 * 12 = 36, so 5/12 < 3/7. So 12 is the smallest denominator that works, and 5/12 is the only fraction with that denominator in the gap."
+  },
+  {
+    "id": "prealgebra-2e-4-2",
+    "title": "Three-Day Playlist",
+    "problem": "Noor works through a playlist over three days. On Monday she listens to 1/3 of the songs and then 4 more. On Tuesday she listens to 1/2 of the songs that are left and then 3 more. On Wednesday she listens to 3/4 of the songs still left, and after that exactly 5 songs remain unheard. How many songs are in the playlist?",
+    "hints": [
+      "The only number you know for certain is the 5 at the end. Start there.",
+      "On Wednesday she heard 3/4 of what was left, so the 5 remaining songs are 1/4 of the number she had on Wednesday morning.",
+      "Wednesday began with 20 songs. On Tuesday, put the 3 extra songs back first, and then ask: this number is half of what?"
+    ],
+    "answer": "75",
+    "solution": "Work backwards. The 5 songs left are 1/4 of Wednesday's starting amount, so Wednesday began with 5 * 4 = 20 songs. On Tuesday she heard half and then 3 more, so before the extra 3 there were 23, and 23 is half of Tuesday's starting amount, 46. On Monday she heard a third and then 4 more, so before the extra 4 there were 50, and 50 is 2/3 of the playlist. The playlist has 50 / (2/3) = 50 * 3/2 = 75 songs. Check: 75 - 25 - 4 = 46, then 46 - 23 - 3 = 20, then 20 - 15 = 5."
+  },
+  {
+    "id": "prealgebra-2e-4-3",
+    "title": "Two Unit Fractions",
+    "problem": "Whole numbers a and b with a < b satisfy 1/a + 1/b = 2/7. Find a and b, and give your answer as (a, b).",
+    "hints": [
+      "Since a < b, the fraction 1/a is the bigger of the two. How does 1/a compare with half of 2/7?",
+      "1/a must be more than 1/7 (half of the total) but less than 2/7 (the whole total). That leaves very few values of a.",
+      "Only a = 4, 5 and 6 are possible. For each one, subtract 1/a from 2/7 and see whether what is left has numerator 1 when simplified."
+    ],
+    "answer": "(4, 28)",
+    "solution": "Because a < b, 1/a is larger than 1/b, so 1/a is more than half of 2/7, which is 1/7. That gives a < 7. Also 1/a is less than the whole sum 2/7 = 1/3.5, so a > 3.5. So a is 4, 5 or 6. For a = 4: 2/7 - 1/4 = 8/28 - 7/28 = 1/28, so b = 28. For a = 5: 2/7 - 1/5 = 3/35, which is not one over a whole number. For a = 6: 2/7 - 1/6 = 5/42, which is not either. The only solution is (4, 28)."
+  }
+]

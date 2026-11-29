@@ -6,7 +6,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { join } from 'node:path';
 import { DOMParser } from '@xmldom/xmldom';
 import { canParse, gradePart, UNIT_WORDS, type CheckPart } from '../src/lib/mathexpr';
-import type { Block, ChapterCore, ContentIndex, Item, Keystone, SectionContent, Skill } from '../src/content-types';
+import type { Block, Challenge, ChapterCore, ContentIndex, Item, Keystone, SectionContent, Skill } from '../src/content-types';
 
 const BOOKS: { repo: string; subject: string; slugs: string[] }[] = [
   { repo: 'osbooks-prealgebra-bundle', subject: 'math', slugs: ['prealgebra-2e', 'elementary-algebra-2e'] },
@@ -507,7 +507,7 @@ function main() {
             id, n: sec.n, title: sTitle,
             skills: sec.skills.map((s) => ({ id: s.id, title: s.title, n: count(s) })),
             rev: sec.review.filter((r) => r.c).length || undefined,
-            key: sec.key?.keySkill, core: sec.key?.core,
+            key: sec.key?.keySkill, core: sec.key?.core, kc: sec.key?.checks.length || undefined,
           });
         }
         if (chapter.sections.length) book.chapters.push(chapter);
@@ -529,6 +529,23 @@ function main() {
     if (set.size) { s.pre = [...set]; pre += set.size; }
   }
   writeFileSync(join(OUT, 'index.json'), JSON.stringify(index));
+  // weekly hard problems, authored per chapter in pipeline/challenges/
+  const challenges: Record<string, Challenge[]> = {};
+  let nCh = 0;
+  for (const b of index.books) for (const c of b.chapters) {
+    const file = join(process.cwd(), 'pipeline', 'challenges', `${b.slug}-${c.n}.json`);
+    if (!existsSync(file)) continue;
+    const str = (x: unknown) => typeof x === 'string' && x.trim().length > 0;
+    const ok = (JSON.parse(readFileSync(file, 'utf8')) as Challenge[]).filter((p) => {
+      const good = str(p.id) && str(p.title) && str(p.problem) && str(p.solution) && Array.isArray(p.hints) && p.hints.length > 0 && p.hints.every(str)
+        && str(p.answer) && canParse(p.answer) && gradePart({ k: 'expr', v: p.answer }, p.answer).ok;
+      if (!good) { console.warn(`challenge dropped: ${p.id} (answer "${p.answer}")`); stats.keystoneWarnings++; }
+      return good;
+    });
+    if (ok.length) { challenges[`${b.slug}/${c.n}`] = ok; nCh += ok.length; }
+  }
+  writeFileSync(join(OUT, 'challenges.json'), JSON.stringify(challenges));
+  console.log({ challenges: nCh });
   console.log(stats, { prereqLinks: pre });
 }
 

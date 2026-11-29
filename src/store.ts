@@ -12,22 +12,26 @@ export type CardState = {
   missRun: number; // misses in a row
   lastRated?: number; // day number of the last scheduler update
   low?: boolean; // known from placement: low-priority review
+  credited?: boolean; // pushed back once by a correct answer on a skill built on this one
   recent?: string[]; // recently used exercise ids, so reviews vary
 };
 export type Attempt = { t: number; skill: string; item: string; r: Rating; ms: number; k: 'warm' | 'lesson' | 'mixed' | 'quiz' | 'explain' };
-export type Mistake = { t: number; skill: string; sec: string; item: string; given: string };
+export type Mistake = { t: number; skill: string; sec: string; item: string; given: string; why?: string };
+export type Fluency = { n: number; right: number; ms: number };
+export type ChallengeState = { id: string; start: number; tries: number; hints: number; notes: string; solved?: number; revealed?: boolean };
 export type DayLog = { ms: number; done: boolean; right: number; total: number; learned: number };
 export type ChapterLevel = 'solid' | 'assumed' | 'shaky' | 'start' | 'ahead';
 export type Step =
   | { k: 'warm'; skill: string }
-  | { k: 'concept'; id: string }
+  | { k: 'concept'; id: string; why?: boolean }
   | { k: 'refresh'; skill: string; forSkill: string }
   | { k: 'lesson'; skill: string }
   | { k: 'mixed'; skill: string }
   | { k: 'quiz'; skill: string }
   | { k: 'explain'; sec: string }
+  | { k: 'sprint' }
   | { k: 'wrap' };
-export type Session = { day: number; steps: Step[]; at: number; startedAt: number; right: number; total: number; learned: string[]; waiting: number; quiz?: boolean };
+export type Session = { day: number; steps: Step[]; at: number; startedAt: number; right: number; total: number; learned: string[]; waiting: number; quiz?: boolean; angles?: number };
 
 export type AppState = {
   v: 1;
@@ -43,6 +47,10 @@ export type AppState = {
   session?: Session;
   lastQuizDay: number;
   kenken?: { day: number; solved: boolean };
+  fluency: Record<string, Fluency>; // per fact family
+  sprints: { day: number; right: number; total: number }[];
+  challenge?: ChallengeState; // this week's hard problem
+  challengesDone: Record<string, 'solved' | 'seen'>;
   settings: { minutes: number; apiKey: string; ai: boolean; theme: 'system' | 'light' | 'dark' };
 };
 
@@ -50,7 +58,7 @@ export const dayNum = (t = Date.now()) => { const d = new Date(t); return Math.f
 export const dayKey = (n = dayNum()) => new Date(n * 86400000).toISOString().slice(0, 10);
 
 const fresh = (): AppState => ({
-  v: 1, placed: false, cursor: null, cards: {}, lessons: {}, retakes: {}, attempts: [], mistakes: [], days: {}, lastQuizDay: 0,
+  v: 1, placed: false, cursor: null, cards: {}, lessons: {}, retakes: {}, fluency: {}, sprints: [], challengesDone: {}, attempts: [], mistakes: [], days: {}, lastQuizDay: 0,
   settings: { minutes: CFG.sessionMinutes, apiKey: '', ai: false, theme: 'system' },
 });
 

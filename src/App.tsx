@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react';
 import { loadCatalog } from './content';
 import { isLoaded, loadState, useStore } from './store';
 import { Loading } from './ui/common';
+import { ChallengeView } from './ui/Challenge';
 import { KenKen } from './ui/KenKen';
 import { Placement } from './ui/Placement';
 import { Mistakes, Progress, Settings, Today } from './ui/Screens';
 import { Session } from './ui/Session';
 
-type View = 'today' | 'progress' | 'mistakes' | 'settings' | 'session' | 'kenken';
+type View = 'today' | 'progress' | 'mistakes' | 'settings' | 'session' | 'kenken' | 'challenge';
 const TABS: { v: View; label: string; icon: string }[] = [
   { v: 'today', label: 'Today', icon: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z' },
   { v: 'progress', label: 'Progress', icon: 'M4 20V10h4v10zm6 0V4h4v16zm6 0v-7h4v7z' },
@@ -28,6 +29,7 @@ export function App() {
   if (!s.placed) return <Placement />;
   if (view === 'session' && s.session) return <Session onExit={() => setView('today')} />;
   if (view === 'kenken') return <KenKen onExit={() => setView('today')} />;
+  if (view === 'challenge') return <ChallengeView onExit={() => setView('today')} />;
   const v = view === 'session' ? 'today' : view;
   return (
     <>

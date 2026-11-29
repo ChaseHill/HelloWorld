@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-3-1",
+    "title": "Two Distances",
+    "problem": "How many integers n make this equation true? |n - 3| + |n + 5| = 8",
+    "hints": [
+      "Think of |n - 3| as the distance on the number line between n and 3. What distance does |n + 5| measure?",
+      "|n + 5| is the distance between n and -5. How far apart are -5 and 3?",
+      "If n lies between -5 and 3, the two distances fit together to make exactly the gap from -5 to 3. If n lies outside, the sum is more than that gap. Now count the integers."
+    ],
+    "answer": "9",
+    "solution": "|n - 3| is the distance from n to 3, and |n + 5| = |n - (-5)| is the distance from n to -5. The points -5 and 3 are 8 units apart. If n is anywhere from -5 to 3, including the ends, the two distances add up to exactly that gap, 8. If n is to the left of -5 or to the right of 3, the distance to the farther point alone is already more than 8. So the solutions are the integers -5, -4, -3, -2, -1, 0, 1, 2, 3. There are 9 of them."
+  },
+  {
+    "id": "prealgebra-2e-3-2",
+    "title": "Two Up, Two Down",
+    "problem": "Find the value of 1 + 2 - 3 - 4 + 5 + 6 - 7 - 8 + ... + 97 + 98 - 99 - 100. The pattern of signs (two added, two subtracted) continues all the way to 100.",
+    "hints": [
+      "Do not add from left to right. Look for groups that repeat.",
+      "Split the expression into blocks of four numbers: 1 + 2 - 3 - 4, then 5 + 6 - 7 - 8, and so on. Find the value of the first few blocks.",
+      "Every block of four has the same value. Count how many blocks there are from 1 to 100."
+    ],
+    "answer": "-100",
+    "solution": "Group the numbers in fours. The first block is 1 + 2 - 3 - 4 = -4 and the second is 5 + 6 - 7 - 8 = -4. In every block the two subtracted numbers are each 2 more than one of the two added numbers, so every block equals -2 + (-2) = -4. The numbers 1 to 100 make 100 / 4 = 25 blocks, and the last block, 97 + 98 - 99 - 100, ends exactly at 100. The total is 25(-4) = -100."
+  },
+  {
+    "id": "prealgebra-2e-3-3",
+    "title": "Lowest Sum",
+    "problem": "Three different integers have a product of -12. What is the smallest possible value of their sum?",
+    "hints": [
+      "A negative product of three integers means the number of negative factors is odd. That allows two different sign patterns.",
+      "With exactly one negative factor, the two positive factors must be different, so -12, 1, 1 is not allowed. Also try making all three factors negative.",
+      "List the ways to write 12 as a product of three different positive whole numbers. Making all three negative gives a product of -12 and makes the sum as low as that set allows."
+    ],
+    "answer": "-9",
+    "solution": "The product is negative, so either one factor is negative or all three are. The absolute values multiply to 12. If all three are negative, the absolute values are three different whole numbers with product 12: 1, 2, 6 or 1, 3, 4, giving sums -9 and -8. If exactly one is negative, the two positive factors are different, so their product is at least 2 and the negative factor is at least -6. The lowest such sum is -6 + 1 + 2 = -3, and the other choices (-4, 1, 3 and so on) give larger sums. Comparing all cases, the smallest sum is -1 + (-2) + (-6) = -9."
+  }
+]

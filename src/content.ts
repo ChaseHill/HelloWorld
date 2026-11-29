@@ -1,7 +1,7 @@
-import type { Block, BookRef, ChapterRef, ContentIndex, Item, SectionContent, SectionRef, Skill } from './content-types';
+import type { Block, BookRef, Challenge, ChapterRef, ContentIndex, Item, SectionContent, SectionRef, Skill } from './content-types';
 
 export type FlatSkill = { id: string; title: string; n: number; sec: SectionRef; ch: ChapterRef; book: BookRef; order: number; chKey: string };
-export type Catalog = { index: ContentIndex; skills: FlatSkill[]; byId: Map<string, FlatSkill>; chapters: { key: string; book: BookRef; ch: ChapterRef; skills: FlatSkill[] }[] };
+export type Catalog = { index: ContentIndex; skills: FlatSkill[]; byId: Map<string, FlatSkill>; chapters: { key: string; book: BookRef; ch: ChapterRef; skills: FlatSkill[] }[]; challenges: Record<string, Challenge[]> };
 
 let catalog: Catalog | undefined;
 const sections = new Map<string, Promise<SectionContent>>();
@@ -21,7 +21,8 @@ export async function loadCatalog(): Promise<Catalog> {
     }
     chapters.push({ key, book, ch, skills: list });
   }
-  catalog = { index, skills, byId: new Map(skills.map((s) => [s.id, s])), chapters };
+  const challenges = await fetch(`${base}content/challenges.json`).then((r) => (r.ok ? r.json() : {}), () => ({})) as Record<string, Challenge[]>;
+  catalog = { index, skills, byId: new Map(skills.map((s) => [s.id, s])), chapters, challenges };
   return catalog;
 }
 export const cat = () => catalog!;

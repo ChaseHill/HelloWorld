@@ -1,0 +1,38 @@
+[
+  {
+    "id": "elementary-algebra-2e-3-1",
+    "title": "The shrinking log archive",
+    "problem": "A log archive is 100 GB in size, and 99% of it is debug lines. An admin deletes some of the debug lines and nothing else. Afterwards debug lines make up 98% of what is left. How many GB is the archive now?",
+    "hints": [
+      "It is tempting to say almost nothing changed. Instead of following the debug lines, follow the part that was not touched.",
+      "The non-debug lines are 1% of 100 GB before the deletion. How many GB is that, and what percent of the archive are they afterwards?",
+      "Afterwards the same untouched amount is 2% of the new size. Translate '2% of what number is that amount' into an equation."
+    ],
+    "answer": "50",
+    "solution": "The non-debug lines are 1% of 100 GB, which is 1 GB, and none of them are deleted. Afterwards debug lines are 98% of the archive, so the non-debug lines are 2% of it. If the new size is n GB then 0.02n = 1, so n = 50. Check: 50 GB with 1 GB non-debug has 49 GB of debug lines, and 49/50 = 98%. So going from 99% to 98% meant deleting half of the archive, and its size is now 50 GB."
+  },
+  {
+    "id": "elementary-algebra-2e-3-2",
+    "title": "The early train",
+    "problem": "Every weekday Jonas's train arrives at 6:00 pm. His partner leaves home so as to reach the station exactly at 6:00 and drives him straight home, always at a steady 30 km/h. One day Jonas takes an earlier train that arrives at 5:00 pm and starts walking home along the same road at a steady speed. His partner, who left home at the usual time, meets him on the way, picks him up, turns around at once, and they get home 20 minutes earlier than usual. What is Jonas's walking speed in km/h?",
+    "hints": [
+      "Look at the day from the driver's point of view. The car left at the usual time and got back 20 minutes early. Where did those 20 minutes go?",
+      "The car skipped the stretch from the meeting point to the station and back. That stretch, driven both ways, takes 20 minutes, so one way takes 10 minutes. At what time did they meet?",
+      "They met at 5:50, so Jonas walked for 50 minutes over a distance the car covers in 10 minutes. Use distance = rate * time for both."
+    ],
+    "answer": "6",
+    "solution": "The car left at the usual time and returned 20 minutes early, so it saved driving from the meeting point to the station and back. One way of that stretch therefore takes the car 10 minutes. Normally the car is at the station at 6:00, so it was at the meeting point 10 minutes before that, at 5:50. Jonas had been walking since 5:00, which is 50 minutes. The stretch is 30 * (10/60) = 5 km long. Jonas covered 5 km in 50/60 hour, so his speed is 5 / (5/6) = 6 km/h."
+  },
+  {
+    "id": "elementary-algebra-2e-3-3",
+    "title": "Drain and refill",
+    "problem": "A 15-liter cooling system is full of a mixture that is 20% antifreeze. A mechanic drains some of the mixture and replaces it with the same volume of pure (100%) antifreeze, so the system is again full with 15 liters, now at 36% antifreeze. How many liters did she drain?",
+    "hints": [
+      "Keep track of the liters of antifreeze, not the percent. How many liters of antifreeze are in the system at the start, and how many are needed at the end?",
+      "If she drains x liters, the mixture that stays behind is 15 - x liters, still at 20%. The x liters she adds are all antifreeze.",
+      "Write: antifreeze left behind + antifreeze added = antifreeze needed, that is 0.20(15 - x) + x = 0.36 * 15."
+    ],
+    "answer": "3",
+    "solution": "Let x be the liters drained. What stays behind is 15 - x liters at 20%, containing 0.20(15 - x) liters of antifreeze. Adding x liters of pure antifreeze gives 0.20(15 - x) + x liters, and this must equal 36% of 15, which is 5.4. So 3 - 0.2x + x = 5.4, giving 0.8x = 2.4 and x = 3. Check: 12 liters at 20% hold 2.4 liters of antifreeze, plus 3 liters is 5.4 liters, and 5.4/15 = 36%."
+  }
+]

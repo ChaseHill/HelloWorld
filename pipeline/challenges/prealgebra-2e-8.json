@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-8-1",
+    "title": "The Miscopied Sign",
+    "problem": "A homework equation has the form 5x - a = 3x + 11, where a is a certain number printed in the book. Dana miscopied it as 5x + a = 3x + 11, solved her version correctly, and got x = 2. What is the solution of the equation as it was actually printed?",
+    "hints": [
+      "You are not told a, but Dana's result tells you something about it. A solution is a number that makes the equation true.",
+      "Substitute x = 2 into Dana's version, 5x + a = 3x + 11. That gives an equation with a as the only unknown.",
+      "Once you know a, write the original equation with that number in place and solve it with variables and constants on both sides."
+    ],
+    "answer": "9",
+    "solution": "Dana solved 5x + a = 3x + 11 correctly, so x = 2 makes it true: 10 + a = 6 + 11, which gives a = 7. The printed equation is therefore 5x - 7 = 3x + 11. Subtract 3x from both sides: 2x - 7 = 11. Add 7 to both sides: 2x = 18. Divide by 2: x = 9. Check: 5(9) - 7 = 38 and 3(9) + 11 = 38."
+  },
+  {
+    "id": "prealgebra-2e-8-2",
+    "title": "Five Equal Three",
+    "problem": "Eight consecutive whole numbers are written in a row. The sum of the first five of them equals the sum of the last three. What is the smallest of the eight numbers?",
+    "hints": [
+      "Give the smallest number a name, say n. Then every one of the eight numbers can be written using n.",
+      "The numbers are n, n + 1, n + 2, ..., n + 7. Write the sum of the first five and the sum of the last three as simplified expressions.",
+      "You should get an equation with 5n on one side and 3n on the other, plus constants. Collect the variable terms on one side and the constants on the other."
+    ],
+    "answer": "4",
+    "solution": "Let the smallest number be n, so the eight numbers are n, n + 1, ..., n + 7. The first five add to 5n + (0 + 1 + 2 + 3 + 4) = 5n + 10. The last three are n + 5, n + 6, n + 7, which add to 3n + 18. Setting them equal: 5n + 10 = 3n + 18. Subtract 3n and then 10 from both sides: 2n = 8, so n = 4. Check: 4 + 5 + 6 + 7 + 8 = 30 and 9 + 10 + 11 = 30. A linear equation like this has exactly one solution, so 4 is the only possibility."
+  },
+  {
+    "id": "prealgebra-2e-8-3",
+    "title": "Two Candles",
+    "problem": "Two candles have the same height and are lit at the same moment. Each burns down at its own steady rate: the thin one would be completely gone in 4 hours, the thick one in 6 hours. After how many hours is the thick candle exactly twice as tall as the thin one?",
+    "hints": [
+      "The actual height does not matter. Call the starting height 1 and ask what fraction of each candle is left after t hours.",
+      "After t hours the thin candle has burned t/4 of its height and the thick one t/6. So the remaining heights are 1 - t/4 and 1 - t/6.",
+      "Write the equation saying the thick candle's remaining height is 2 times the thin candle's, then clear the fractions by multiplying both sides by the least common denominator."
+    ],
+    "answer": "3",
+    "solution": "Take the starting height as 1 unit. The thin candle loses 1/4 of its height each hour and the thick one 1/6, so after t hours their heights are 1 - t/4 and 1 - t/6. We need 1 - t/6 = 2(1 - t/4), that is 1 - t/6 = 2 - t/2. Multiply both sides by 6 to clear fractions: 6 - t = 12 - 3t. Add 3t and subtract 6: 2t = 6, so t = 3. Check: after 3 hours the thin candle is 1 - 3/4 = 1/4 of its height and the thick one is 1 - 3/6 = 1/2, which is twice as much. The equation has only one solution, and it falls before the thin candle burns out at 4 hours, so the answer is 3."
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-11-1",
+    "title": "Grid Points on a Line",
+    "problem": "On the graph of 3x + 5y = 100, some points have coordinates that are both positive whole numbers (1, 2, 3, ...), so they sit exactly on crossings of the grid lines in Quadrant I. How many such points are there?",
+    "hints": [
+      "Pick a whole-number value for y and solve for x. Sometimes x comes out whole and sometimes not. Try a few values and look for a pattern.",
+      "Rewrite the equation as 3x = 100 - 5y. For x to be a whole number, 100 - 5y must be a multiple of 3. Also, for x to be positive, 5y must be less than 100.",
+      "y = 2 works (x = 30). Raising y by 1 lowers 100 - 5y by 5, so you land on a multiple of 3 again only every third step. List those y values up to the largest one that keeps x positive."
+    ],
+    "answer": "6",
+    "solution": "From 3x = 100 - 5y, x is a positive whole number exactly when 100 - 5y is a positive multiple of 3. Positive means 5y < 100, so y is at most 19. Testing y = 1, 2, 3 gives 95, 90, 85, and only 90 is a multiple of 3, so y = 2 works with x = 30. Each increase of y by 1 lowers 100 - 5y by 5, and a multiple of 3 is reached again only after 3 steps (a drop of 15). So the working values are y = 2, 5, 8, 11, 14, 17, giving the points (30, 2), (25, 5), (20, 8), (15, 11), (10, 14), (5, 17). The next one, y = 20, gives x = 0, which is on the y-axis and not positive. So there are 6 points."
+  },
+  {
+    "id": "prealgebra-2e-11-2",
+    "title": "Triangle Cut by a Line",
+    "problem": "For a certain positive number k, the graph of 3x + 4y = k, together with the x-axis and the y-axis, encloses a triangle whose area is 54 square units. Find k.",
+    "hints": [
+      "The corners of the triangle are the origin and the two intercepts of the line. Find the intercepts in terms of k.",
+      "Setting y = 0 gives the x-intercept (k/3, 0); setting x = 0 gives the y-intercept (0, k/4). The triangle is a right triangle with these two lengths as its legs.",
+      "The area is (1/2)(k/3)(k/4). Set this equal to 54 and work out what k * k must be."
+    ],
+    "answer": "36",
+    "solution": "To find the x-intercept set y = 0: 3x = k, so x = k/3. To find the y-intercept set x = 0: 4y = k, so y = k/4. Since k is positive, both intercepts are on the positive axes, and the triangle has a right angle at the origin with legs k/3 and k/4. Its area is (1/2)(k/3)(k/4) = k^2/24. Setting k^2/24 = 54 gives k^2 = 1296, and the only positive number whose square is 1296 is 36. Check: 3x + 4y = 36 has intercepts 12 and 9, and (1/2)(12)(9) = 54."
+  },
+  {
+    "id": "prealgebra-2e-11-3",
+    "title": "Three Points in Line",
+    "problem": "The three points (2, 3), (8, k) and (11, 2k) all lie on one straight line. Find k.",
+    "hints": [
+      "A straight line has the same slope everywhere. What does that say about the slope between the first two points and the slope between the last two?",
+      "Use the slope formula twice. From (2, 3) to (8, k) the slope is (k - 3)/6. From (8, k) to (11, 2k) the slope is (2k - k)/3.",
+      "Set the two slopes equal and clear the fractions by multiplying both sides by 6. You get a linear equation in k."
+    ],
+    "answer": "-3",
+    "solution": "On a line, the slope between any two points is the same. The slope from (2, 3) to (8, k) is (k - 3)/(8 - 2) = (k - 3)/6. The slope from (8, k) to (11, 2k) is (2k - k)/(11 - 8) = k/3. Setting them equal, (k - 3)/6 = k/3; multiplying both sides by 6 gives k - 3 = 2k, so k = -3. Check: the points are (2, 3), (8, -3) and (11, -6); the slopes are -6/6 = -1 and -3/3 = -1, so they do line up. The equation for k has only one solution, so no other value works."
+  }
+]

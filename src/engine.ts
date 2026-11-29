@@ -67,6 +67,7 @@ export function record(skill: string, item: string, r: Rating, ms: number, k: At
     if (schedule && c.lastRated !== today) {
       c.card = f.next(c.card, new Date(now), r as Grade).card;
       c.lastRated = today;
+      c.credited = false;
       if (r === 1) c.low = false; // a miss on a "known" skill makes it a normal review
     } else if (r === 1 && c.lastRated === today && c.card.state === State.Review) {
       // a later miss the same day still counts: every miss strengthens review
@@ -74,9 +75,65 @@ export function record(skill: string, item: string, r: Rating, ms: number, k: At
     }
     interval = Math.max(0, Math.round((+c.card.due - now) / DAY));
     s.cards = { ...s.cards, [skill]: c };
+    if (schedule && r >= 3 && !skill.startsWith('c:')) creditPrerequisites(s, skill, now);
   });
   return interval;
 }
+
+/**
+ * An unaided correct answer also exercises what the skill is built on. Prerequisites that are
+ * about to come due are pushed back, once, until they are next reviewed for real.
+ * Only true dependencies count: the book's Be Prepared links and the section's keystone skill.
+ */
+function creditPrerequisites(s: AppState, skill: string, now: number) {
+  const sk = cat().byId.get(skill);
+  if (!sk) return;
+  const today = dayNum(now);
+  const targets = [...(sk.sec.pre ?? []), ...(sk.sec.key && sk.sec.key !== skill ? [sk.sec.key] : [])];
+  for (const id of new Set(targets)) {
+    const t = s.cards[id];
+    if (!t || t.credited || t.lastRated === today || t.card.state !== State.Review) continue;
+    if (+t.card.due > now + CFG.creditWindowDays * DAY) continue;
+    const push = Math.max(2, Math.min(CFG.creditMaxDays, Math.round(t.card.scheduled_days * 0.5)));
+    s.cards = { ...s.cards, [id]: { ...t, credited: true, card: { ...t.card, due: new Date(Math.max(+t.card.due, now) + push * DAY) } } };
+  }
+}
+
+export function setMistakeWhy(item: string, why: string) {
+  update((s) => {
+    const i = s.mistakes.findIndex((m) => m.item === item);
+    if (i >= 0) s.mistakes = s.mistakes.map((m, j) => (j === i ? { ...m, why } : m));
+  });
+}
+
+export function recordSprint(results: { fam: string; ok: boolean; ms: number }[]) {
+  if (!results.length) return;
+  update((s) => {
+    const fl = { ...s.fluency };
+    for (const r of results) {
+      const f0 = fl[r.fam] ?? { n: 0, right: 0, ms: 0 };
+      // running averages that favour recent sprints
+      const n = Math.min(f0.n + 1, 30);
+      fl[r.fam] = { n, right: f0.right + ((r.ok ? 1 : 0) - f0.right) / n, ms: f0.ms + (Math.min(r.ms, 15000) - f0.ms) / n };
+    }
+    s.fluency = fl;
+    s.sprints = [...s.sprints, { day: dayNum(), right: results.filter((r) => r.ok).length, total: results.length }].slice(-60);
+  });
+}
+
+/** A "why" question from the skill's section, for a second angle on a skill that is already well known. */
+export function angleCheck(s: AppState, skill: string): string | null {
+  const sk = cat().byId.get(skill), c = s.cards[skill];
+  if (!sk || !c || !sk.sec.kc || (s.session?.angles ?? 0) >= CFG.angleChecksPerSession) return null;
+  const m = mastery(c);
+  if (m !== 'Familiar' && m !== 'Mastered') return null;
+  const today = dayNum();
+  const ids = Array.from({ length: sk.sec.kc }, (_, i) => `c:${sk.sec.id}:k${i}`).filter((id) => s.cards[id]?.lastRated !== today);
+  if (!ids.length) return null;
+  ids.sort((a, b) => (s.cards[a]?.lastRated ?? 0) - (s.cards[b]?.lastRated ?? 0));
+  return ids[0];
+}
+export function countAngle() { update((s) => { if (s.session) s.session = { ...s.session, angles: (s.session.angles ?? 0) + 1 }; }); }
 
 /** Scheduler-only update, used once at the end of a lesson with the aggregate result. */
 export function schedule(skill: string, r: Rating): number {
@@ -208,6 +265,7 @@ export function interleave(ids: string[]): string[] {
 
 export function startSession(plan: Plan): Session {
   const steps: Step[] = [
+    { k: 'sprint' },
     ...plan.warm.map((skill): Step => ({ k: 'warm', skill })),
     ...plan.concepts.map((id): Step => ({ k: 'concept', id })),
     ...plan.lessons.map((l): Step => ({ k: 'lesson', skill: l.id })),

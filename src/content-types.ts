@@ -45,7 +45,8 @@ export type SectionContent = {
 };
 
 export type SkillRef = { id: string; title: string; n: number };
-export type SectionRef = { id: string; n: string; title: string; skills: SkillRef[]; rev?: number; pre?: string[]; key?: string; core?: string };
+export type SectionRef = { id: string; n: string; title: string; skills: SkillRef[]; rev?: number; pre?: string[]; key?: string; core?: string; kc?: number };
 export type ChapterRef = { n: number; title: string; sections: SectionRef[]; core?: ChapterCore };
 export type BookRef = { slug: string; title: string; subject: string; url: string; chapters: ChapterRef[] };
+export type Challenge = { id: string; title: string; problem: string; hints: string[]; answer: string; solution: string };
 export type ContentIndex = { built: string; license: string; books: BookRef[] };

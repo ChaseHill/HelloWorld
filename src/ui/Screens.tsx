@@ -1,4 +1,6 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { findChallenge, rollChallenge } from './Challenge';
+import { FAMILIES } from './Sprint';
 import { aiError, testKey } from '../ai';
 import { CFG } from '../config';
 import { cat } from '../content';
@@ -16,7 +18,7 @@ function chapterFill(s: AppState, key: string): number {
   return gradable.reduce((a, k) => a + score[mastery(s.cards[k.id], s.lessons[k.id] !== undefined)], 0) / gradable.length;
 }
 
-export function Today({ go }: { go: (v: 'session' | 'kenken') => void }) {
+export function Today({ go }: { go: (v: 'session' | 'kenken' | 'challenge') => void }) {
   const s = useStore();
   const c = cat();
   const plan = useMemo(() => planSession(s), [s.cards, s.cursor, s.settings.minutes, s.lessons]);
@@ -28,6 +30,8 @@ export function Today({ go }: { go: (v: 'session' | 'kenken') => void }) {
   const current = lesson ?? (s.cursor ? c.byId.get(s.cursor) : undefined);
   const book = current?.book ?? c.index.books[0];
   const kkDone = s.kenken?.day === dayNum() && s.kenken.solved;
+  useEffect(() => { rollChallenge(); }, [s.lessons, s.placed]);
+  const hard = findChallenge(s.challenge?.id);
 
   return (
     <main className="page">
@@ -70,6 +74,11 @@ export function Today({ go }: { go: (v: 'session' | 'kenken') => void }) {
           <button className="btn ghost" onClick={() => { startQuiz(); go('session'); }}>Take it</button></Card>
       )}
 
+      {hard && s.challenge && (
+        <Card className="rowcard"><div><b>This week’s hard problem</b><span className="muted small">{hard.title} · {s.challenge.solved !== undefined ? 'solved' : s.challenge.revealed ? 'solution opened' : `day ${dayNum() - s.challenge.start + 1} of ${CFG.challengeDays}, ${s.challenge.tries} ${s.challenge.tries === 1 ? 'attempt' : 'attempts'}`}</span></div>
+          <button className="btn ghost" onClick={() => go('challenge')}>Open</button></Card>
+      )}
+
       <Card className={`rowcard ${done ? '' : 'locked'}`}>
         <div><b>KenKen cooldown</b><span className="muted small">{done ? (kkDone ? 'Solved today. Play again if you like.' : 'Unlocked. A small reward.') : 'Unlocks after today’s session'}</span></div>
         {done ? <button className="btn ghost" onClick={() => go('kenken')}>Play</button> : <span aria-hidden className="lock">🔒</span>}
@@ -109,6 +118,19 @@ export function Progress() {
           <div><b>{daysPractised(s)}</b><span>days practised</span></div>
         </div>
         <p className="muted small">Accuracy trend: {pct(weekAcc(now - 2 * W, now - W))} the week before → {pct(weekAcc(now - W, now))} this week. Missed days never reset anything.</p>
+      </Card>
+      {Object.keys(s.fluency).length > 0 && (
+        <Card>
+          <b>Fluency</b>
+          <p className="muted small">Accuracy and typical answer time in the daily sprint. Slow or shaky families come up more often.</p>
+          {Object.entries(FAMILIES).filter(([k]) => s.fluency[k]).map(([k, f]) => (
+            <div key={k} className="flu"><span>{f.label}</span><em>{Math.round(s.fluency[k].right * 100)}% · {(s.fluency[k].ms / 1000).toFixed(1)}s</em></div>
+          ))}
+        </Card>
+      )}
+      <Card>
+        <b>Hard problems</b>
+        <p className="muted small">{Object.values(s.challengesDone).filter((x) => x === 'solved').length} solved, {Object.values(s.challengesDone).filter((x) => x === 'seen').length} closed unsolved. One opens each week from material you have met.</p>
       </Card>
       <Card>
         <b>Mastery</b>
@@ -153,7 +175,7 @@ function MistakeRow({ m }: { m: AppState['mistakes'][number] }) {
   }, [sec]);
   return (
     <div className="mistake">
-      <button className="chap-h" onClick={() => setOpen(!open)} aria-expanded={open}><span>{skill?.title ?? 'Problem'}</span><em>{new Date(m.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</em></button>
+      <button className="chap-h" onClick={() => setOpen(!open)} aria-expanded={open}><span>{skill?.title ?? 'Problem'}{m.why && <small className="muted why-line">{m.why}</small>}</span><em>{new Date(m.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</em></button>
       {open && (!sec ? <Loading error={error} retry={retry} /> : item ? (
         <div className="mistake-b">
           {item.i && <Html h={item.i} className="instr" />}
@@ -172,6 +194,12 @@ export function Mistakes() {
   return (
     <main className="page">
       <header className="hello"><h1>Mistakes</h1><p className="muted">Every miss comes back as a review. These are the most recent.</p></header>
+      {(() => {
+        const counts = new Map<string, number>();
+        s.mistakes.forEach((m) => { if (m.why) counts.set(m.why, (counts.get(m.why) ?? 0) + 1); });
+        const top = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+        return top.length > 0 && <Card><b>What keeps going wrong</b><ul className="tight">{top.map(([w, n]) => <li key={w}><b>{n}×</b> {w}</li>)}</ul><p className="muted small">From the mistakes you named. The top one is what to watch for tomorrow.</p></Card>;
+      })()}
       {s.mistakes.length === 0 ? <Card className="center muted">No misses yet. They’ll show up here when they happen, and that’s the point of the practice.</Card>
         : <Card>{s.mistakes.slice(0, 40).map((m) => <MistakeRow key={m.t} m={m} />)}</Card>}
     </main>

@@ -10,7 +10,14 @@ A personal phone app for a daily, roughly 25-minute math workout: due reviews, o
 - **App** (`src/ui/`): placement quiz, Today, session (warm-up, lesson loop, mixed set, explain it, wrap), weekly quiz, progress, mistakes, settings, KenKen cooldown.
 - **Optional AI tutor** (`src/ai.ts`): with your own Claude API key, adds "Why:" lines, hints, photo checking, grading of problems the book has no answer for, and Apply-it problems. Without a key the app runs on book answers alone.
 
-- **Strict-teacher layer** (`pipeline/keystones/`): for every chapter and section, the one idea the rest is built on, what it unlocks, the common traps, and three "prove it" questions. The app shows the idea before each lesson, holds lessons to a pass standard (no first-try misses on a section's keystone skill, otherwise the lesson is retaken next session), and schedules the prove-it questions like any other review. These notes are original, written on top of the OpenStax sections; see `pipeline/keystones/AUTHORING.md`.
+- **Strict-teacher layer** (`pipeline/keystones/`): for every chapter and section, the one idea the rest is built on, what it unlocks, the common traps, and three "prove it" questions. The app shows the idea before each lesson, holds lessons to a pass standard (at most one first-try miss, otherwise the lesson is retaken next session), and schedules the prove-it questions like any other review. These notes are original, written on top of the OpenStax sections; see `pipeline/keystones/AUTHORING.md`.
+
+- **Practices adopted from learning research** (all original to this app, not from OpenStax):
+  - *Fluency sprint* (`src/ui/Sprint.tsx`): 100 seconds of generated basics at the start of each session, weighted toward the fact families that are slow or shaky.
+  - *Name the mistake*: after a miss, pick which of the section's traps it was (or a slip, or not knowing how to start). The Mistakes screen shows what keeps going wrong.
+  - *Now the why*: once a skill is Familiar, a correct unaided answer is followed by a why-question from its section.
+  - *Review credit*: an unaided correct answer pushes back, once, the nearly due skills it is truly built on (the book's Be Prepared links and the section's keystone skill).
+  - *Weekly hard problem* (`pipeline/challenges/`, `src/ui/Challenge.tsx`): 63 original non-routine problems, three per chapter. One stays open for a week with earned hints and a write-up; see `pipeline/challenges/AUTHORING.md`.
 
 Every tunable number is in `src/config.ts`.
 

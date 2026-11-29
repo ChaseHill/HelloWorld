@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-2-1",
+    "title": "Fifty Like Terms",
+    "problem": "Simplify: x + 3x + 5x + 7x + ... + 97x + 99x. The coefficients are all the odd numbers from 1 to 99.",
+    "hints": [
+      "All fifty terms are like terms, so the only real work is adding the coefficients. Look for a way to avoid adding them one by one.",
+      "Add the first term to the last, the second to the second-to-last, and so on. What do you notice?",
+      "Each pair, such as x + 99x or 3x + 97x, combines to 100x. Count how many pairs there are."
+    ],
+    "answer": "2500x",
+    "solution": "Every term is a multiple of x, so the terms are like terms and we add the coefficients 1 + 3 + 5 + ... + 99. The odd numbers from 1 to 99 are half of the numbers from 1 to 100, so there are 50 of them. Pair them from the outside in: 1 + 99, 3 + 97, 5 + 95, down to 49 + 51. Each pair is 100 and there are 25 pairs, so the coefficients add to 2,500. The expression simplifies to 2500x."
+  },
+  {
+    "id": "prealgebra-2e-2-2",
+    "title": "Three Drives",
+    "problem": "Three backup drives hold different amounts of data. The two smaller drives together hold 23 GB. The smallest and the largest together hold 30 GB. The two larger drives together hold 37 GB. How many GB does the largest drive hold?",
+    "hints": [
+      "You do not need to find the drives one at a time. What happens if you add all three totals?",
+      "In the sum 23 + 30 + 37, each drive has been counted exactly twice.",
+      "Half of 23 + 30 + 37 is the total on all three drives. Compare that total with the amount on the two smaller drives."
+    ],
+    "answer": "22",
+    "solution": "Add the three pair totals: 23 + 30 + 37 = 90. Each drive appears in exactly two of the pairs, so 90 is twice the total on all three drives, and the three drives hold 45 GB altogether. The two smaller drives hold 23 GB, so the largest holds 45 - 23 = 22 GB. Check: the other drives hold 45 - 37 = 8 and 45 - 30 = 15, and 8 + 15 = 23, 8 + 22 = 30, 15 + 22 = 37."
+  },
+  {
+    "id": "prealgebra-2e-2-3",
+    "title": "Busy Days",
+    "problem": "Three maintenance jobs run on a server. Job A runs on every 6th day (days 6, 12, 18, ...), job B on every 10th day, and job C on every 15th day. During days 1 to 300, on how many days does at least one job run?",
+    "hints": [
+      "Adding the three separate counts gives too many, because some days are counted more than once. Which days?",
+      "Days when two jobs run together are common multiples. Find the least common multiple of each pair: 6 and 10, 6 and 15, 10 and 15.",
+      "Every pair has the same least common multiple, 30, so on any day when two jobs run, all three run. Those days were counted three times instead of once."
+    ],
+    "answer": "80",
+    "solution": "Job A runs 300 / 6 = 50 times, job B 300 / 10 = 30 times and job C 300 / 15 = 20 times, 100 runs in all. The least common multiple of 6 and 10 is 30, and the same is true for 6 and 15 and for 10 and 15. So two jobs share a day only on multiples of 30, and on those days all three run. There are 300 / 30 = 10 such days, and each was counted 3 times in the 100 when it should count once. Remove the extra 2 counts for each of them: 100 - 20 = 80 days."
+  }
+]

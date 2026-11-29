@@ -1,0 +1,38 @@
+[
+  {
+    "id": "elementary-algebra-2e-8-1",
+    "title": "Four fractions collapse",
+    "problem": "Find the positive number x for which 1/(x(x+1)) + 1/((x+1)(x+2)) + 1/((x+2)(x+3)) + 1/((x+3)(x+4)) = 1/15.",
+    "hints": [
+      "Putting all four fractions over one common denominator works but is painful. Look at a single term first: can 1/(x(x+1)) be written as a difference of two simpler fractions?",
+      "Compute 1/x - 1/(x+1) and compare. Then rewrite every term the same way and see what cancels.",
+      "The sum collapses to 1/x - 1/(x+4). Combine that into one fraction and solve the resulting equation."
+    ],
+    "answer": "6",
+    "solution": "Since 1/x - 1/(x+1) = (x + 1 - x)/(x(x+1)) = 1/(x(x+1)), each term is a difference of two unit fractions. The sum becomes (1/x - 1/(x+1)) + (1/(x+1) - 1/(x+2)) + (1/(x+2) - 1/(x+3)) + (1/(x+3) - 1/(x+4)), and all the middle fractions cancel, leaving 1/x - 1/(x+4) = 4/(x(x+4)). So 4/(x(x+4)) = 1/15, which gives x(x + 4) = 60, or x^2 + 4x - 60 = 0. Factoring, (x + 10)(x - 6) = 0, so x = -10 or x = 6. The positive solution is x = 6, and it makes no denominator zero. Check: 1/42 + 1/56 + 1/72 + 1/90 = 1/6 - 1/10 = 1/15."
+  },
+  {
+    "id": "elementary-algebra-2e-8-2",
+    "title": "Three backup drives",
+    "problem": "Three drives A, B and C each copy data at their own steady rate. Copying a certain archive takes 12 minutes if A and B work together, 15 minutes if B and C work together, and 20 minutes if A and C work together. How many minutes would drive C need to copy the archive on its own?",
+    "hints": [
+      "Think in rates: the fraction of the archive each drive copies per minute. Each pair gives you the sum of two rates.",
+      "You cannot read off any single rate directly, but add the three pair rates together. How many times does each drive appear?",
+      "The three pair rates add to twice the combined rate of all three drives. Once you know the rate of A, B and C together, subtract the rate of the pair that leaves C out."
+    ],
+    "answer": "60",
+    "solution": "Let a, b and c be the fractions of the archive each drive copies per minute. Then a + b = 1/12, b + c = 1/15 and a + c = 1/20. Adding all three, 2(a + b + c) = 5/60 + 4/60 + 3/60 = 12/60 = 1/5, so a + b + c = 1/10. Subtracting the first equation, c = 1/10 - 1/12 = 6/60 - 5/60 = 1/60. So C copies 1/60 of the archive per minute and needs 60 minutes alone. Check: a = 1/10 - 1/15 = 1/30 and b = 1/10 - 1/20 = 1/20, and indeed 1/30 + 1/20 = 1/12."
+  },
+  {
+    "id": "elementary-algebra-2e-8-3",
+    "title": "Unwinding a tower",
+    "problem": "Find the number x for which 2 + 1/(3 + 1/(4 + 1/x)) = 157/68.",
+    "hints": [
+      "Clearing every denominator at once gets messy. Instead, treat the big denominator 3 + 1/(4 + 1/x) as a single unknown and find its value first.",
+      "Subtracting 2 gives 1/(3 + 1/(4 + 1/x)) = 21/68. If one over a quantity is 21/68, the quantity is 68/21.",
+      "Repeat the same two moves: subtract the whole number, then take the reciprocal. Each layer peels off in turn."
+    ],
+    "answer": "5",
+    "solution": "Work from the outside in. Subtract 2: 1/(3 + 1/(4 + 1/x)) = 157/68 - 136/68 = 21/68, so 3 + 1/(4 + 1/x) = 68/21. Subtract 3: 1/(4 + 1/x) = 68/21 - 63/21 = 5/21, so 4 + 1/x = 21/5. Subtract 4: 1/x = 21/5 - 20/5 = 1/5, so x = 5. Each step was forced, so this is the only solution. Check by building back up: 4 + 1/5 = 21/5, then 3 + 5/21 = 68/21, then 2 + 21/68 = 157/68."
+  }
+]

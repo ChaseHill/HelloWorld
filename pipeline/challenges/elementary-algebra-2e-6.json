@@ -1,0 +1,38 @@
+[
+  {
+    "id": "elementary-algebra-2e-6-1",
+    "title": "Counting the digits",
+    "problem": "The number 4^21 * 25^19 is far too large for a calculator to show in full. Written out in ordinary decimal form, how many digits does it have?",
+    "hints": [
+      "Big powers of 2 and big powers of 5 are awkward separately but very friendly together.",
+      "Rewrite 4^21 as a power of 2 and 25^19 as a power of 5, then pair up as many 2s with 5s as you can.",
+      "You should reach a small whole number times a power of 10. Count the digits of the small number and add the zeros."
+    ],
+    "answer": "40",
+    "solution": "By the Power Property, 4^21 = (2^2)^21 = 2^42 and 25^19 = (5^2)^19 = 5^38. Split 2^42 as 2^4 * 2^38, so the product is 2^4 * (2^38 * 5^38). By the Product to a Power Property, 2^38 * 5^38 = 10^38. So the number is 16 * 10^38, or 1.6 * 10^39 in scientific notation. That is the digits 16 followed by 38 zeros, which is 2 + 38 = 40 digits."
+  },
+  {
+    "id": "elementary-algebra-2e-6-2",
+    "title": "Two vanishing terms",
+    "problem": "When (x^2 + ax + 3)(x^2 - 2x + b) is multiplied out and like terms are combined, the result has no x^3 term and no x term. Here a and b are fixed numbers. What is the coefficient of x^2 in the result?",
+    "hints": [
+      "You do not need the whole product at once. Ask which pairs of terms, one from each bracket, multiply to give an x^3 term.",
+      "The x^3 terms are x^2 * (-2x) and ax * x^2, so the x^3 coefficient is a - 2. Do the same for the x terms.",
+      "The x coefficient is ab - 6. Once you know a and b, collect the three products that give x^2."
+    ],
+    "answer": "2",
+    "solution": "The x^3 terms come from x^2 * (-2x) and ax * x^2, giving (a - 2)x^3, so a = 2. The x terms come from ax * b and 3 * (-2x), giving (ab - 6)x, so 2b = 6 and b = 3. The x^2 terms come from x^2 * b, ax * (-2x) and 3 * x^2, giving b - 2a + 3 = 3 - 4 + 3 = 2. Check: (x^2 + 2x + 3)(x^2 - 2x + 3) is a product of conjugates, (x^2 + 3)^2 - (2x)^2 = x^4 + 6x^2 + 9 - 4x^2 = x^4 + 2x^2 + 9. The coefficient of x^2 is 2."
+  },
+  {
+    "id": "elementary-algebra-2e-6-3",
+    "title": "Cubes without the numbers",
+    "problem": "Two numbers a and b have sum 7 and product 5. They are not whole numbers, and you are not asked to find them. What is a^3 + b^3?",
+    "hints": [
+      "Squaring a + b produces a^2 + b^2 together with something you already know.",
+      "(a + b)^2 = a^2 + 2ab + b^2, so a^2 + b^2 = 49 - 10. Now look for a product of things you know that contains a^3 and b^3.",
+      "Multiply out (a + b)(a^2 + b^2). You get a^3 + b^3 plus two extra terms; factor ab out of those extras."
+    ],
+    "answer": "238",
+    "solution": "From the Binomial Squares pattern, (a + b)^2 = a^2 + 2ab + b^2, so a^2 + b^2 = 7^2 - 2 * 5 = 39. Now multiply: (a + b)(a^2 + b^2) = a^3 + ab^2 + a^2 b + b^3 = a^3 + b^3 + ab(a + b). The left side is 7 * 39 = 273 and ab(a + b) = 5 * 7 = 35. So a^3 + b^3 = 273 - 35 = 238. Every step used only the sum and the product, so the value is forced even though a and b themselves were never found."
+  }
+]

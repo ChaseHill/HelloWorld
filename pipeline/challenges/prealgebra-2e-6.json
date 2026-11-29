@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-6-1",
+    "title": "Markup, Then Sale",
+    "problem": "A shop buys a jacket and sets the price tag 60% above what it paid. Later it sells the jacket at a discount off the tag price, and still ends up receiving 20% more than it paid. What percent was the discount?",
+    "hints": [
+      "The answer is not 40. The markup is a percent of the cost, but the discount is a percent of the tag price, which is a bigger amount.",
+      "Choose a cost that is easy to work with, such as $100. Find the tag price and the final selling price.",
+      "With a cost of $100, the tag says $160 and the jacket sells for $120. The discount is $40. What percent of 160 is 40?"
+    ],
+    "answer": "25",
+    "solution": "Suppose the shop paid $100. The tag price is 60% more, $160. The shop receives 20% more than it paid, so the selling price is $120. The discount is 160 - 120 = $40, and a discount is measured as a percent of the tag price: 40 / 160 = 0.25 = 25%. Any other cost scales all three amounts by the same factor, so the percent is the same. The discount was 25%."
+  },
+  {
+    "id": "prealgebra-2e-6-2",
+    "title": "Uptime Budget",
+    "problem": "A service promises 99.7% uptime over a 30-day month. For the first 20 days its uptime was 99.8%. What is the lowest uptime percent it can have over the last 10 days and still meet the promise for the whole month?",
+    "hints": [
+      "Uptime percents are awkward to combine. Think about downtime instead: what percent of the time is the service allowed to be down?",
+      "Measure downtime in days. The promise allows 0.3% of 30 days. How much downtime was used in the first 20 days?",
+      "The month allows 0.09 days of downtime and 0.04 days are already used. What percent of 10 days is the downtime that is left?"
+    ],
+    "answer": "99.5",
+    "solution": "A 99.7% uptime allows 0.3% downtime, and 0.3% of 30 days is 0.003 * 30 = 0.09 days. In the first 20 days the downtime was 0.2%, which is 0.002 * 20 = 0.04 days. That leaves 0.09 - 0.04 = 0.05 days of downtime for the last 10 days. As a percent of 10 days, 0.05 / 10 = 0.005 = 0.5%. So the uptime over the last 10 days must be at least 100% - 0.5% = 99.5%."
+  },
+  {
+    "id": "prealgebra-2e-6-3",
+    "title": "Split Savings",
+    "problem": "Ines has $10,000. She puts part of it in an account that pays 3% simple interest per year and the rest in an account that pays 5% simple interest per year. After one year the two accounts have earned $380 in interest altogether. How many dollars did she put in the 5% account?",
+    "hints": [
+      "Imagine first that all $10,000 went into the 3% account. How much interest would that earn in a year?",
+      "All at 3% would earn $300, which is $80 short of $380. Each dollar moved to the 5% account earns a little extra.",
+      "A dollar in the 5% account earns 2% of a dollar more than it would at 3%. The extra $80 must be 2% of the amount in the 5% account."
+    ],
+    "answer": "4000",
+    "solution": "If all $10,000 earned 3%, the interest for one year would be 0.03 * 10,000 = $300. The actual interest is $380, which is $80 more. Every dollar in the 5% account earns 5% instead of 3%, an extra 2% of that dollar. So $80 is 2% of the amount in the 5% account, and that amount is 80 / 0.02 = $4,000. Check: 0.05 * 4,000 = 200 and 0.03 * 6,000 = 180, and 200 + 180 = 380."
+  }
+]

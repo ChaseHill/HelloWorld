@@ -1,0 +1,38 @@
+[
+  {
+    "id": "elementary-algebra-2e-9-1",
+    "title": "Eighty awkward fractions",
+    "problem": "Find the exact value of the sum 1/(sqrt(1) + sqrt(2)) + 1/(sqrt(2) + sqrt(3)) + 1/(sqrt(3) + sqrt(4)) + ... + 1/(sqrt(80) + sqrt(81)), where the pattern continues through all 80 terms.",
+    "hints": [
+      "No single term is pleasant as it stands. What do you normally do with a square root expression in a denominator?",
+      "Rationalize one term: multiply the top and bottom of 1/(sqrt(2) + sqrt(3)) by the conjugate sqrt(3) - sqrt(2). What is the new denominator?",
+      "Every term becomes sqrt(n+1) - sqrt(n). Write the first few and the last few in a row and see what survives."
+    ],
+    "answer": "8",
+    "solution": "Rationalize a general term by multiplying top and bottom by the conjugate: 1/(sqrt(n) + sqrt(n+1)) = (sqrt(n+1) - sqrt(n))/((n + 1) - n) = sqrt(n+1) - sqrt(n). So the sum is (sqrt(2) - sqrt(1)) + (sqrt(3) - sqrt(2)) + (sqrt(4) - sqrt(3)) + ... + (sqrt(81) - sqrt(80)). Each positive square root is cancelled by the negative one in the next term. Only -sqrt(1) from the first term and sqrt(81) from the last survive. The sum is sqrt(81) - sqrt(1) = 9 - 1 = 8."
+  },
+  {
+    "id": "elementary-algebra-2e-9-2",
+    "title": "Roots inside roots",
+    "problem": "Find the exact value of sqrt(11 + 6 sqrt(2)) + sqrt(11 - 6 sqrt(2)). The answer is a whole number.",
+    "hints": [
+      "Call the whole expression S. It is positive, so if you can find S^2 you know S.",
+      "Square S with the Binomial Squares pattern. The two squared terms are easy; the middle term is twice a product of two square roots.",
+      "The product under the combined square root is (11 + 6 sqrt(2))(11 - 6 sqrt(2)), a product of conjugates."
+    ],
+    "answer": "6",
+    "solution": "Let S be the expression; both square roots are of positive numbers (6 sqrt(2) is about 8.5, less than 11), so S is positive. Then S^2 = (11 + 6 sqrt(2)) + (11 - 6 sqrt(2)) + 2 sqrt((11 + 6 sqrt(2))(11 - 6 sqrt(2))). The first two parts add to 22. The product of conjugates is 11^2 - (6 sqrt(2))^2 = 121 - 72 = 49, whose square root is 7. So S^2 = 22 + 14 = 36, and since S is positive, S = 6. A second route confirms it: (3 + sqrt(2))^2 = 11 + 6 sqrt(2) and (3 - sqrt(2))^2 = 11 - 6 sqrt(2), so S = (3 + sqrt(2)) + (3 - sqrt(2)) = 6."
+  },
+  {
+    "id": "elementary-algebra-2e-9-3",
+    "title": "Three layers deep",
+    "problem": "Find the positive number x for which sqrt(x * sqrt(x * sqrt(x))) = 128.",
+    "hints": [
+      "Squaring three times to clear the roots is possible but clumsy. Try writing each square root as a power of 1/2 instead.",
+      "Work from the inside out: sqrt(x) = x^(1/2), so x * sqrt(x) = x^(3/2), and the square root of that is x^(3/4). Keep going one more layer.",
+      "The left side is a single power of x with a fraction as exponent. Write 128 as a power of 2 and compare."
+    ],
+    "answer": "256",
+    "solution": "Work from the inside out with rational exponents. The innermost root is x^(1/2), so x * sqrt(x) = x^(3/2), and its square root is x^(3/4). Then x * x^(3/4) = x^(7/4), and its square root is x^(7/8). So the equation is x^(7/8) = 128 = 2^7. Raising both sides to the power 8/7 gives x = (2^7)^(8/7) = 2^8 = 256, and this is the only positive solution because larger x gives a larger left side. Check: sqrt(256) = 16, 256 * 16 = 4096 with square root 64, and 256 * 64 = 16384 with square root 128."
+  }
+]

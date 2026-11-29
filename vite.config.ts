@@ -22,7 +22,7 @@ export default defineConfig({
         icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg}', 'content/index.json'],
+        globPatterns: ['**/*.{js,css,html,svg}', 'content/index.json', 'content/challenges.json'],
         runtimeCaching: [
           { urlPattern: /\/content\/s\/.*\.json$/, handler: 'StaleWhileRevalidate', options: { cacheName: 'sections', expiration: { maxEntries: 400 } } },
           { urlPattern: /^https:\/\/raw\.githubusercontent\.com\/openstax\//, handler: 'CacheFirst', options: { cacheName: 'openstax-media', expiration: { maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 90 }, cacheableResponse: { statuses: [0, 200] } } },

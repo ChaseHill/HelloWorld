@@ -1,0 +1,38 @@
+[
+  {
+    "id": "elementary-algebra-2e-10-1",
+    "title": "Exactly one solution",
+    "problem": "The equation x^2 + kx + (k + 3) = 0 has exactly one real solution for x. Find every value of k for which this happens, listing them in increasing order.",
+    "hints": [
+      "What must be true of the discriminant b^2 - 4ac when a quadratic equation has exactly one solution?",
+      "Here a = 1, b = k and c = k + 3, so the discriminant is itself an expression in k.",
+      "Set k^2 - 4(k + 3) equal to 0. That is a quadratic equation in k, and it has more than one solution."
+    ],
+    "answer": "-2, 6",
+    "solution": "A quadratic equation has exactly one real solution precisely when its discriminant is 0. Here a = 1, b = k and c = k + 3, so the discriminant is k^2 - 4(k + 3) = k^2 - 4k - 12. Setting it to 0 and factoring gives (k - 6)(k + 2) = 0, so k = -2 or k = 6. Check: k = -2 gives x^2 - 2x + 1 = (x - 1)^2 = 0, with the single solution x = 1, and k = 6 gives x^2 + 6x + 9 = (x + 3)^2 = 0, with the single solution x = -3. For any other k the discriminant is not 0, so there are two solutions or none."
+  },
+  {
+    "id": "elementary-algebra-2e-10-2",
+    "title": "One equation, two unknowns",
+    "problem": "Usually one equation is not enough to pin down two unknowns. But exactly one pair of real numbers (x, y) satisfies x^2 + y^2 - 6x + 4y + 13 = 0. Find it.",
+    "hints": [
+      "Group the x terms together and the y terms together. Each group is the start of a perfect square trinomial.",
+      "Complete the square for x^2 - 6x and for y^2 + 4y. Compare the numbers you need to add with the 13 already there.",
+      "You should reach a sum of two squares equal to 0. What does that force each square to be?"
+    ],
+    "answer": "(3, -2)",
+    "solution": "Completing the square, x^2 - 6x needs 9 and y^2 + 4y needs 4, and 9 + 4 is exactly the 13 in the equation. So the equation is (x^2 - 6x + 9) + (y^2 + 4y + 4) = 0, that is (x - 3)^2 + (y + 2)^2 = 0. A square of a real number is never negative, so two squares can add to 0 only if each is 0. That forces x - 3 = 0 and y + 2 = 0, so (x, y) = (3, -2). Check: 9 + 4 - 18 - 8 + 13 = 0."
+  },
+  {
+    "id": "elementary-algebra-2e-10-3",
+    "title": "Parabola from three clues",
+    "problem": "The graph of y = ax^2 + bx + c crosses the x-axis at x = 2 and at x = 8, and its lowest point has y-coordinate -18. What is the y-coordinate of the point where the graph crosses the y-axis?",
+    "hints": [
+      "A parabola is symmetric about the vertical line through its vertex. Where must that line be if the x-intercepts are 2 and 8?",
+      "The vertex is at x = 5, so the point (5, -18) is on the graph. Also, a quadratic that is 0 at x = 2 and x = 8 can be written as a(x - 2)(x - 8).",
+      "Substitute x = 5, y = -18 into y = a(x - 2)(x - 8) to find a, then substitute x = 0."
+    ],
+    "answer": "32",
+    "solution": "The x-intercepts are mirror images across the axis of symmetry, so the axis is x = (2 + 8)/2 = 5 and the vertex is (5, -18). Because y = 0 at x = 2 and x = 8, the expression factors as y = a(x - 2)(x - 8). Substituting the vertex: -18 = a(3)(-3) = -9a, so a = 2, which is positive, as it must be for the parabola to have a lowest point. So y = 2(x - 2)(x - 8) = 2x^2 - 20x + 32. At x = 0 this gives y = 32. Check with the vertex formula: x = -b/(2a) = 20/4 = 5 and y = 50 - 100 + 32 = -18."
+  }
+]

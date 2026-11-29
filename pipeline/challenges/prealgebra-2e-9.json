@@ -1,0 +1,38 @@
+[
+  {
+    "id": "prealgebra-2e-9-1",
+    "title": "Swapped Coins",
+    "problem": "A jar contains only dimes and quarters, worth $3.70 in total. If every dime were replaced by a quarter and every quarter by a dime, the jar would be worth $4.00. How many quarters are in the jar?",
+    "hints": [
+      "Imagine the real jar and the swapped jar side by side. Each coin in the real jar has a partner in the swapped jar.",
+      "A dime and its partner quarter are worth 35 cents together, and so are a quarter and its partner dime. What does the combined value of both jars tell you about the number of coins?",
+      "Once you know the total number of coins, let q be the number of quarters, write the number of dimes in terms of q, and set up the usual coin equation for $3.70."
+    ],
+    "answer": "10",
+    "solution": "Put the real jar and the swapped jar together. Every coin is paired with a coin of the other type, and each pair is worth 10 + 25 = 35 cents. Together the jars are worth 370 + 400 = 770 cents, so the number of coins in one jar is 770 / 35 = 22. Let q be the number of quarters; then there are 22 - q dimes. The real jar gives 25q + 10(22 - q) = 370, so 15q + 220 = 370, 15q = 150 and q = 10. Check: 10 quarters and 12 dimes are worth 250 + 120 = 370 cents, and swapped, 12 quarters and 10 dimes are worth 300 + 100 = 400 cents."
+  },
+  {
+    "id": "prealgebra-2e-9-2",
+    "title": "Shortest Garden Path",
+    "problem": "A triangular garden has a right angle at one corner, and the two sides that meet there are 15 meters and 20 meters long. A straight path is laid from the right-angle corner to the opposite (longest) side, meeting that side at a right angle. How many meters long is the path?",
+    "hints": [
+      "First find the length of the longest side. Then ask: what role does the path play in the triangle if you turn the picture so the longest side is on the bottom?",
+      "The path is the height of the triangle when the longest side is used as the base.",
+      "The area of the garden does not depend on which side you call the base. Compute the area using the two shorter sides, then write the area formula again with the longest side as base and the path as height."
+    ],
+    "answer": "12",
+    "solution": "By the Pythagorean Theorem the longest side c satisfies c^2 = 15^2 + 20^2 = 225 + 400 = 625, so c = 25 meters. Using the two perpendicular sides as base and height, the area is (1/2)(15)(20) = 150 square meters. The path meets the longest side at a right angle, so it is the height h of the same triangle when the 25-meter side is the base. The area is the same either way: (1/2)(25)h = 150. So 25h = 300 and h = 12. The path is 12 meters long."
+  },
+  {
+    "id": "prealgebra-2e-9-3",
+    "title": "Three Faces, One Box",
+    "problem": "A closed rectangular shipping box has three different kinds of faces. Measured in square centimeters, their areas are 12, 15 and 20. What is the volume of the box in cubic centimeters?",
+    "hints": [
+      "Call the edges L, W and H. Each face area is a product of two of them, and the volume is the product of all three.",
+      "Multiply the three face areas together. How many times does each of L, W and H appear in that product?",
+      "The product of the three areas is (L*W)(L*H)(W*H) = (L*W*H)^2, the square of the volume. Compute it and take the square root."
+    ],
+    "answer": "60",
+    "solution": "Let the edges be L, W and H, with L*W = 12, L*H = 15 and W*H = 20. Multiplying the three equations, each edge appears exactly twice, so (L*W*H)^2 = 12 * 15 * 20 = 3600. The volume V = L*W*H is positive, so V = sqrt(3600) = 60. This is forced whatever the individual edges are, but we can also recover them: H = V / (L*W) = 60/12 = 5, W = 60/15 = 4, L = 60/20 = 3. Check: 3*4 = 12, 3*5 = 15, 4*5 = 20, and 3*4*5 = 60."
+  }
+]
