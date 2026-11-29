@@ -97,7 +97,7 @@ dialog { border: 1px solid var(--line); border-radius: var(--r); background: var
 dialog::backdrop { background: rgba(0,0,0,.45) }
 #toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: .9rem; font-weight: 600; z-index: 20; max-width: calc(100vw - 32px) }
 .thinking { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--muted) }
-.thinking::before { content: ""; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--line); border-top-color: var(--accent); animation: spin 1s linear infinite }
+.thinking::before { content: ""; box-sizing: border-box; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--accent); animation: spin .9s linear infinite }
 @keyframes spin { to { transform: rotate(360deg) } }
 @media (prefers-reduced-motion: reduce) { .thinking::before { animation: none } }
 .pre { white-space: pre-wrap; overflow-wrap: anywhere }
@@ -707,7 +707,7 @@ function fillFromSaved() {
 function banner() {
   const out = [];
   if (UI.mode === "local") out.push(`<p class="note warn">Saved data isn't available in this view, so changes won't be kept. Open the page signed in to claude.ai to save. </p>`);
-  if (UI.mode === "loading" || (UI.mode === "db" && !S.loaded)) out.push(`<p class="note">${UI.slow ? "Saved data can't be reached yet. Still trying." : "Loading your saved data…"}</p>`);
+  if (UI.mode === "loading" || (UI.mode === "db" && !S.loaded)) out.push(`<p class="note thinking" style="font-weight:400">${UI.slow ? "Saved data can't be reached yet. Still trying." : "Loading your saved data…"}</p>`);
   else if (UI.slow) out.push(`<p class="note warn">Saved data may be out of date; the connection is slow.</p>`);
   if (UI.readOnly) out.push(`<p class="note warn">You have view-only access, so your changes aren't being saved.</p>`);
   return out.join("");
