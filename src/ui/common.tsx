@@ -59,5 +59,17 @@ export function Keypad({ vars, onKey, onBack, onText }: { vars: string[]; onKey:
   );
 }
 
+/** A button that asks once more before doing something that cannot be undone. No browser dialogs. */
+export function ConfirmButton({ label, ask, yes, onConfirm, className = 'btn ghost' }: { label: string; ask: string; yes: string; onConfirm: () => void; className?: string }) {
+  const [open, setOpen] = useState(false);
+  if (!open) return <button className={className} onClick={() => setOpen(true)}>{label}</button>;
+  return (
+    <div className="confirm" role="alertdialog" aria-label={ask}>
+      <p>{ask}</p>
+      <div className="row"><button className="btn ghost danger" onClick={() => { setOpen(false); onConfirm(); }}>{yes}</button><button className="btn ghost" onClick={() => setOpen(false)}>Cancel</button></div>
+    </div>
+  );
+}
+
 export const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 export const inDays = (n: number | null) => (n === null ? '' : n <= 0 ? 'later today' : n === 1 ? 'tomorrow' : `in ${n} days`);

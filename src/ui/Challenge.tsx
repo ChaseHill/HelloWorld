@@ -5,6 +5,7 @@ import { CFG } from '../config';
 import { cat } from '../content';
 import type { Challenge as Ch } from '../content-types';
 import { equivalent } from '../lib/mathexpr';
+import { ConfirmButton } from './common';
 import { dayNum, getState, update, useStore, type AppState } from '../store';
 
 export function findChallenge(id: string | undefined): Ch | undefined {
@@ -80,7 +81,7 @@ export function ChallengeView({ onExit }: { onExit: () => void }) {
                 {st.hints < p.hints.length && (st.hints < hintsEarned
                   ? <button className="btn ghost" onClick={() => set((c) => { c.hints++; })}>Show hint {st.hints + 1} of {p.hints.length}</button>
                   : <span className="muted small pad">The next hint opens after another attempt or tomorrow.</span>)}
-                {canGiveUp && <button className="btn ghost" onClick={() => { if (confirm('Open the solution? This closes the problem.')) set((c) => { c.revealed = true; }); }}>Open the solution</button>}
+                {canGiveUp && <ConfirmButton label="Open the solution" ask="Open the solution? This closes the problem." yes="Open it" onConfirm={() => set((c) => { c.revealed = true; })} />}
               </div>
             </div>
           </>

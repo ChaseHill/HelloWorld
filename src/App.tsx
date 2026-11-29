@@ -16,6 +16,8 @@ const TABS: { v: View; label: string; icon: string }[] = [
   { v: 'settings', label: 'Settings', icon: 'M4 7h10v2H4zm12-2h2v6h-2zM4 15h4v2H4zm6-2h2v6h-2zm4 2h6v2h-6zm6-8h0z' },
 ];
 
+const hostTheme = document.documentElement.dataset.theme;
+
 export function App() {
   const s = useStore();
   const [ready, setReady] = useState(false);
@@ -23,7 +25,12 @@ export function App() {
   const [view, setView] = useState<View>('today');
   const boot = () => { setError(''); Promise.all([loadCatalog(), loadState()]).then(() => setReady(true), (e) => setError(String(e.message ?? e))); };
   useEffect(boot, []);
-  useEffect(() => { document.documentElement.dataset.theme = s.settings.theme; }, [s.settings.theme]);
+  useEffect(() => {
+    // "system" leaves the page as its host set it; an explicit choice overrides
+    const root = document.documentElement;
+    if (s.settings.theme === 'system') { if (hostTheme) root.dataset.theme = hostTheme; else delete root.dataset.theme; }
+    else root.dataset.theme = s.settings.theme;
+  }, [s.settings.theme]);
 
   if (!ready || !isLoaded()) return <div className="session"><main><Loading error={error && 'Could not load the app content. Check your connection.'} retry={boot} /></main></div>;
   if (!s.placed) return <Placement />;

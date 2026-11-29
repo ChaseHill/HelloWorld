@@ -6,7 +6,7 @@ import { CFG } from '../config';
 import { cat } from '../content';
 import { accuracy, daysPractised, dueCards, mastery, memoryStrength, planSession, startQuiz, startSession, type Mastery } from '../engine';
 import { dayKey, dayNum, exportBackup, importBackup, resetAll, update, useStore, type AppState } from '../store';
-import { Card, Credit, Html, Loading, plural, useSection } from './common';
+import { Card, ConfirmButton, Credit, Html, Loading, plural, useSection } from './common';
 
 const pct = (x: number | null) => (x === null ? '—' : `${Math.round(x * 100)}%`);
 
@@ -210,6 +210,9 @@ export function Settings() {
   const s = useStore();
   const [test, setTest] = useState('');
   const [note, setNote] = useState('');
+  const [backup, setBackup] = useState('');
+  const [pasting, setPasting] = useState(false);
+  const [pending, setPending] = useState('');
   const file = useRef<HTMLInputElement>(null);
   const set = (fn: (st: AppState['settings']) => void) => update((st) => { const n = { ...st.settings }; fn(n); st.settings = n; });
   return (
@@ -234,19 +237,44 @@ export function Settings() {
         <p className="muted small">Progress lives only on this phone. Export a backup file now and then; import it to restore. The API key is never included.</p>
         <div className="row">
           <button className="btn ghost" onClick={() => {
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(new Blob([exportBackup()], { type: 'application/json' }));
-            a.download = `daily-math-backup-${dayKey()}.json`; a.click(); setNote('Backup file saved to your downloads.');
+            // a file download where the browser allows it; the text box below always works
+            try {
+              const a = document.createElement('a');
+              a.href = URL.createObjectURL(new Blob([exportBackup()], { type: 'application/json' }));
+              a.download = `daily-math-backup-${dayKey()}.json`; a.click();
+            } catch { /* the text box is the fallback */ }
+            setBackup(exportBackup()); setNote('Backup ready. If no file was saved, copy the text below and keep it somewhere safe.');
           }}>Export backup</button>
-          <button className="btn ghost" onClick={() => file.current?.click()}>Import backup</button>
+          <button className="btn ghost" onClick={() => file.current?.click()}>Import from file</button>
+          <button className="btn ghost" onClick={() => { setBackup(''); setPasting(true); setNote(''); }}>Import from text</button>
         </div>
         <input ref={file} type="file" accept="application/json,.json" hidden onChange={async (e) => {
           const f = e.target.files?.[0]; if (!f) return;
-          if (!confirm('Replace the progress on this phone with the backup?')) return;
-          try { importBackup(await f.text()); setNote('Backup restored.'); } catch (err) { setNote(err instanceof Error ? err.message : 'That file could not be read.'); }
+          setPending(await f.text()); setNote('');
         }} />
+        {backup && !pasting && (
+          <>
+            <textarea id="backup-text" readOnly rows={4} value={backup} onFocus={(e) => e.target.select()} aria-label="Backup text" />
+            <button className="btn ghost" onClick={() => { navigator.clipboard?.writeText(backup).then(() => setNote('Copied.'), () => { (document.getElementById('backup-text') as HTMLTextAreaElement | null)?.select(); setNote('Select all of the text and copy it.'); }); }}>Copy backup text</button>
+          </>
+        )}
+        {pasting && (
+          <>
+            <textarea id="backup-paste" rows={4} value={backup} onChange={(e) => setBackup(e.target.value)} placeholder="Paste backup text here" aria-label="Paste backup text" />
+            <button className="btn ghost" disabled={!backup.trim()} onClick={() => { setPending(backup); setPasting(false); setBackup(''); }}>Use this backup</button>
+          </>
+        )}
+        {pending && (
+          <div className="confirm" role="alertdialog" aria-label="Replace progress">
+            <p>Replace the progress on this phone with the backup?</p>
+            <div className="row">
+              <button className="btn ghost danger" onClick={() => { try { importBackup(pending); setNote('Backup restored.'); } catch (err) { setNote(err instanceof SyntaxError ? 'That is not a Daily Math backup.' : err instanceof Error ? err.message : 'That backup could not be read.'); } setPending(''); }}>Replace</button>
+              <button className="btn ghost" onClick={() => setPending('')}>Cancel</button>
+            </div>
+          </div>
+        )}
         {note && <p className="msg info">{note}</p>}
-        <button className="btn ghost danger" onClick={() => { if (confirm('Erase all progress on this phone and start again? This cannot be undone.')) resetAll(); }}>Erase all progress</button>
+        <ConfirmButton className="btn ghost danger" label="Erase all progress" ask="Erase all progress on this phone and start again? This cannot be undone." yes="Erase everything" onConfirm={resetAll} />
       </Card>
       <Card>
         <b>Credits and license</b>

@@ -163,3 +163,7 @@ details.more { margin: 12px 0; } details.more summary { color: var(--accent); fo
 .why-line { display: block; font-size: 13px; font-weight: 400; } ul.tight { margin: 4px 0; padding-left: 20px; } ul.tight li { margin: 4px 0; }
 .flu { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; } .flu em { font-style: normal; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pad { padding: 10px 4px; }
+
+.confirm { border: 2px solid var(--bad); border-radius: 12px; padding: 10px 12px; } .confirm p { margin: 0 0 8px; font-weight: 600; }
+.img-alt { display: block; border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; font-size: 14.5px; color: var(--muted); background: var(--info-bg); }
+.img-alt::before { content: 'Picture: '; font-weight: 700; }
