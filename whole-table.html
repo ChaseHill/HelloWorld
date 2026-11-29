@@ -331,17 +331,78 @@ function tdee(p) {
   const bmr = 10 * kg + 6.25 * cm - 5 * p.age + (p.sex === "m" ? 5 : -161), total = bmr * act[2], r = v => Math.round(v / 10) * 10;
   return { bmr: r(bmr), total: r(total), floor: p.sex === "m" ? 1500 : 1200, goals: [["Stay the same weight", r(total)], ["Lose about ½ lb a week", r(total - 250)], ["Lose about 1 lb a week", r(total - 500)]], protein: Math.round(p.weightLb * 0.7 / 5) * 5 };
 }
+/* ---------- targets: worked out from the body details and a few answers, then kept up to date by the app ---------- */
+const GOALS = [["lose1", "Lose about 1 lb a week", -500], ["lose05", "Lose about ½ lb a week", -250], ["maintain", "Stay the same weight", 0], ["gain", "Gain slowly", 250]];
+function weightTrend(p) {
+  const ws = (p.weights || []).filter(w => w.d >= addDays(TODAY(), -35)).sort((a, b) => a.d.localeCompare(b.d)); if (ws.length < 3) return null;
+  const a = ws[0], z = ws[ws.length - 1], span = Math.round((pd(z.d) - pd(a.d)) / 864e5); return span >= 14 ? { rate: (z.lb - a.lb) / span * 7, span, n: ws.length } : null;
+}
+const daySodium = (date, k) => sumN(entriesFor(date, k)).sodium;
+function targets(k) {
+  const p = prof(k), t = tdee(p), man = p.manual || {}, goal = GOALS.find(g => g[0] === p.goal);
+  const T = { calories: null, protein: null, sodium: null, fiber: null, satFat: null, water: 8, auto: false, adj: 0 };
+  if (t && goal) {
+    const tr = weightTrend(p), goalRate = goal[2] * 7 / 3500;
+    /* adapt: close half the gap between the real weekly change and the planned one, 200 kcal at most */
+    const adj = tr ? -Math.max(-200, Math.min(200, Math.round((tr.rate - goalRate) * 500 / 2 / 50) * 50)) : 0;
+    let cal = Math.round((t.total + goal[2] + adj) / 10) * 10, floored = false; if (cal < t.floor) { cal = t.floor; floored = true; }
+    Object.assign(T, { auto: true, burn: t.total, goal, adj, floored, trend: tr, calories: cal,
+      protein: Math.round(p.weightLb * (0.6 + (goal[2] < 0 ? 0.15 : 0) + (p.strength ? 0.15 : 0)) / 5) * 5,
+      sodium: p.heart ? 1500 : 2300, fiber: Math.round(cal / 1000 * 14), satFat: Math.round(cal * (p.heart ? 0.06 : 0.10) / 9),
+      water: Math.max(6, Math.min(12, Math.round(p.weightLb / 16))) + (p.activity === "very" || p.activity === "extra" ? 1 : 0) });
+  } else Object.assign(T, { calories: p.calories || null, protein: p.protein || null, sodium: p.sodium || null, water: p.waterGoal || 8 });
+  ["calories", "protein", "sodium", "water"].forEach(f => { if (man[f]) { T[f] = man[f]; T.manual = true; } });
+  /* salt and water: a day well over the sodium limit holds water, so the next day's water goal goes up */
+  const lim = T.sodium || 2300, y = daySodium(addDays(TODAY(), -1), k), now = daySodium(TODAY(), k);
+  T.saltYesterday = y > lim * 1.25 ? Math.round(y) : 0; T.saltToday = now > lim ? Math.round(now) : 0; T.waterBase = T.water;
+  if (T.saltYesterday || T.saltToday) T.water += 2;
+  return T;
+}
+function targetsHTML(k) {
+  const p = prof(k), T = targets(k), N = v => Math.round(v).toLocaleString(), man = p.manual || {};
+  const rows = T.calories ? [["Calories", N(T.calories) + " a day", T.auto && !man.calories ? `You burn about ${N(T.burn)}. ${T.goal[2] ? (T.goal[2] < 0 ? "Minus " : "Plus ") + Math.abs(T.goal[2]) + " to " + T.goal[1].toLowerCase() + "." : "Matched, to stay the same weight."}${T.adj ? ` ${T.adj > 0 ? "Raised" : "Lowered"} by ${Math.abs(T.adj)} because your weight has been ${T.trend.rate < -0.05 ? "dropping" : T.trend.rate > 0.05 ? "rising" : "holding"} ${T.adj > 0 ? "faster" : "slower"} than planned.` : ""}${T.floored ? " Held at the lowest level this app will set; talk to a doctor before going under it." : ""}` : "Set by hand."],
+    ["Protein", T.protein ? T.protein + " g" : "none set", T.auto && !man.protein ? `${(0.6 + (T.goal[2] < 0 ? 0.15 : 0) + (p.strength ? 0.15 : 0)).toFixed(2).replace(/0$/, "")} g per lb of body weight${T.goal[2] < 0 ? ", raised to protect muscle while losing" : ""}${p.strength ? ", and for strength training" : ""}.` : "Set by hand."],
+    ["Sodium", T.sodium ? "under " + N(T.sodium) + " mg" : "none set", T.auto && !man.sodium ? (p.heart ? "The American Heart Association's ideal limit for heart health and blood pressure." : "The general limit in the Dietary Guidelines.") : "Set by hand."],
+    T.fiber ? ["Fiber", "at least " + T.fiber + " g", "14 g for every 1,000 calories."] : null,
+    T.satFat ? ["Saturated fat", "under " + T.satFat + " g", p.heart ? "Under 6% of calories, the heart-health limit." : "Under 10% of calories."] : null,
+    ["Water", T.water + " glasses", (T.auto && !man.water ? "About half your weight in ounces, in 8 oz glasses." : "Set by hand.") + (T.water > T.waterBase ? " Two extra today because of a salty day." : "")]].filter(Boolean) : [];
+  return `<div class="stack"><span class="lbl">${esc(pname(k))}'s targets${T.auto ? ", worked out for you" : ""}</span>
+    ${rows.length ? `<div>${rows.map(([n, v, why]) => `<div class="item" style="grid-template-columns:1fr auto;align-items:start"><span>${n}<br><span class="small muted">${esc(why)}</span></span><b class="num">${esc(v)}</b></div>`).join("")}</div>` : `<p class="small muted">No targets yet. Six quick questions set calories, protein, sodium, fiber and water, and the app keeps them up to date from there.</p>`}
+    <div class="row"><button class="btn ${T.auto ? "" : "pri"}" data-act="ivopen" data-who="${k}">${T.auto ? "Redo the questions" : "Answer six questions"}</button></div>
+    ${T.auto ? `<p class="small muted">These update by themselves when you log your weight. After two weeks of weigh-ins the calorie target also shifts toward what your real results show.</p>` : ""}
+    <details class="fold" ${UI.fold === "man-" + k ? "open" : ""} data-fold="man-${k}" style="border-top:0;padding:2px 0"><summary style="font:500 .92rem/1.4 var(--body);text-decoration:underline dotted;text-underline-offset:4px;letter-spacing:0">Set a number by hand instead</summary><div class="stack"><p class="small muted">Anything you fill in here replaces the worked-out number. Clear it to go back.</p>
+      <div class="grid2">${[["calories", "Calories"], ["protein", "Protein (g)"], ["sodium", "Sodium (mg)"], ["water", "Water (glasses)"]].map(([f, n]) => `<label class="f">${n}<input type="number" id="man-${k}-${f}" data-man="${k}/${f}" min="0" value="${esc(man[f] ?? "")}" placeholder="worked out"></label>`).join("")}</div></div></details></div>`;
+}
+/* the interview: one question a screen, tap an answer to move on */
+const IVQ = [
+  { f: "activity", q: "How active are you in a normal week?", o: () => ACTIVITY.map(a => [a[0], a[1]]) },
+  { f: "goal", q: "What do you want your weight to do?", o: () => GOALS.map(g => [g[0], g[1]]) },
+  { f: "heart", q: "Are you watching your blood pressure or heart health, or has a doctor told you to cut back on salt?", o: () => [[true, "Yes"], [false, "No"]] },
+  { f: "strength", q: "Do you lift weights or do other strength training twice a week or more?", o: () => [[true, "Yes"], [false, "No"]] }
+];
+function ivRender() {
+  const v = UI.iv; if (!v) return; const a = v.a, k = v.k, n = IVQ.length + 2, back = v.step > 0 ? `<button class="btn quiet" data-act="ivback">Back</button>` : "", head = `<span class="lbl">${esc(pname(k))} · question ${Math.min(v.step + 1, n)} of ${n}</span>`;
+  let body;
+  if (v.step === 0) body = `<h3>First, the basics</h3>
+    <div class="row">${[["f", "Female"], ["m", "Male"]].map(([x, l]) => `<button class="chip" aria-pressed="${a.sex === x}" data-act="ivpick" data-f="sex" data-v="${x}" data-stay="1">${l}</button>`).join("")}</div>
+    <div class="grid2"><label class="f">Age<input type="number" id="iv-age" min="15" max="100" value="${esc(a.age ?? "")}"></label><label class="f">Weight (lb)<input type="number" id="iv-weightLb" min="60" max="600" step="any" value="${esc(a.weightLb ?? "")}"></label></div>
+    <div class="grid2"><label class="f">Height (ft)<input type="number" id="iv-heightFt" min="3" max="8" value="${esc(a.heightFt ?? "")}"></label><label class="f">Height (in)<input type="number" id="iv-heightIn" min="0" max="11" step="any" value="${esc(a.heightIn ?? "")}"></label></div>
+    <p class="small muted">Used for the standard formula for how much energy your body burns.</p>
+    <div class="row"><button class="btn pri" data-act="ivnext">Next</button><button class="btn quiet" data-act="ivclose">Cancel</button></div>`;
+  else if (v.step <= IVQ.length) { const Q = IVQ[v.step - 1]; body = `<h3>${esc(Q.q)}</h3><div class="stack">${Q.o().map(([x, l]) => `<button class="btn ${String(a[Q.f]) === String(x) ? "pri" : ""}" style="text-align:left" data-act="ivpick" data-f="${Q.f}" data-v="${x}">${esc(l)}</button>`).join("")}</div><div class="row">${back}<button class="btn quiet" data-act="ivclose">Cancel</button></div>`; }
+  else { const saved = S.profiles[k]; S.profiles = { ...S.profiles, [k]: { ...(saved || {}), ...a, manual: {} } }; const T = targets(k); S.profiles = { ...S.profiles, [k]: saved }; if (!saved) { const o = { ...S.profiles }; delete o[k]; S.profiles = o; }
+    body = `<h3>Here's what that works out to</h3>${T.auto ? `<div>${[["Calories", T.calories.toLocaleString() + " a day"], ["Protein", T.protein + " g"], ["Sodium", "under " + T.sodium.toLocaleString() + " mg"], ["Fiber", "at least " + T.fiber + " g"], ["Saturated fat", "under " + T.satFat + " g"], ["Water", T.waterBase + " glasses"]].map(([x, y]) => `<div class="item" style="grid-template-columns:1fr auto"><span>${x}</span><b class="num">${y}</b></div>`).join("")}</div><p class="small muted">You burn about ${T.burn.toLocaleString()} kcal a day.${T.floored ? " Your calorie target is held at the lowest level this app will set." : ""} The app tracks against these and adjusts them as your weight changes. General guidance, not medical advice.</p>` : `<p class="small">Something's missing from the basics. Go back and fill in every field.</p>`}
+    <div class="row">${T.auto ? `<button class="btn pri" data-act="ivdone">Use these</button>` : ""}${back}<button class="btn quiet" data-act="ivclose">Cancel</button></div>`; }
+  $("#dlg").innerHTML = `<div class="stack">${head}${body}</div>`;
+}
 function tdeeHTML(k) {
   const p = prof(k), t = tdee(p), b = (f, v, extra) => `<input type="number" id="f-profiles-${k}-${f}" data-bind="profiles/${k}/${f}" data-num value="${esc(v ?? "")}" ${extra || ""}>`;
-  return `<details class="fold" ${UI.fold === "tdee-" + k ? "open" : ""} data-fold="tdee-${k}"><summary>Calorie calculator${t ? ` <span class="lbl">about ${t.total.toLocaleString()} kcal a day</span>` : ""}</summary><div class="stack">
+  return `<details class="fold" ${UI.fold === "tdee-" + k ? "open" : ""} data-fold="tdee-${k}"><summary>Body details${t ? ` <span class="lbl">burns about ${t.total.toLocaleString()} kcal a day</span>` : ""}</summary><div class="stack">
     <div class="grid2"><label class="f">Sex<select id="f-profiles-${k}-sex" data-bind="profiles/${k}/sex"><option value="">Choose</option><option value="f" ${p.sex === "f" ? "selected" : ""}>Female</option><option value="m" ${p.sex === "m" ? "selected" : ""}>Male</option></select></label><label class="f">Age${b("age", p.age, 'min="15" max="100"')}</label><label class="f">Weight (lb)${b("weightLb", p.weightLb, 'min="60" max="600" step="any"')}</label></div>
     <div class="grid2"><label class="f">Height (ft)${b("heightFt", p.heightFt, 'min="3" max="8"')}</label><label class="f">Height (in)${b("heightIn", p.heightIn, 'min="0" max="11" step="any"')}</label></div>
     <label class="f">Activity<select id="f-profiles-${k}-activity" data-bind="profiles/${k}/activity"><option value="">Choose</option>${ACTIVITY.map(a => `<option value="${a[0]}" ${p.activity === a[0] ? "selected" : ""}>${a[1]}</option>`).join("")}</select></label>
-    ${t ? `<p class="small">At rest you burn about <b>${t.bmr.toLocaleString()}</b> kcal a day. With your activity that comes to about <b>${t.total.toLocaleString()}</b> (your TDEE).</p>
-    <div>${t.goals.map(([n, v]) => `<div class="item" style="grid-template-columns:1fr auto auto"><span>${n}</span><b class="num">${v.toLocaleString()}</b>${v >= t.floor ? `<button class="btn sm" data-act="usecal" data-who="${k}" data-v="${v}" ${p.calories === v ? "disabled" : ""}>${p.calories === v ? "In use" : "Use"}</button>` : `<span class="small muted">too low</span>`}</div>`).join("")}</div>
-    ${t.goals.some(g => g[1] < t.floor) ? `<p class="small muted">Targets under ${t.floor.toLocaleString()} kcal aren't offered here. Talk to a doctor before eating less than that.</p>` : ""}
-    <div class="item" style="grid-template-columns:1fr auto auto"><span>Protein, at 0.7 g per lb</span><b class="num">${t.protein} g</b><button class="btn sm" data-act="usepro" data-who="${k}" data-v="${t.protein}" ${p.protein === t.protein ? "disabled" : ""}>${p.protein === t.protein ? "In use" : "Use"}</button></div>
-    <p class="small muted">An estimate from the Mifflin-St Jeor equation, usually within about 10%. If your weight isn't moving as expected after two or three weeks, adjust by 100 to 200 kcal. Not medical advice.</p>` : `<p class="small muted">Fill in all six fields to see your daily calories.</p>`}
+    ${t ? `<p class="small">At rest you burn about <b>${t.bmr.toLocaleString()}</b> kcal a day. With your activity that comes to about <b>${t.total.toLocaleString()}</b>. Your targets above are worked out from this, so changing anything here updates them.</p>
+    <p class="small muted">An estimate from the Mifflin-St Jeor equation, usually within about 10%. Not medical advice.</p>` : `<p class="small muted">Fill in all six fields, or answer the questions above.</p>`}
   </div></details>`;
 }
 
@@ -352,7 +413,7 @@ function weightHTML(k) {
   return `<details class="fold" ${UI.fold === "wt-" + k ? "open" : ""} data-fold="wt-${k}"><summary>Weight log${last ? ` <span class="lbl">${last.lb} lb · ${esc(dayNice(last.d))}</span>` : ""}</summary><div class="stack">
     <div class="row"><input type="number" id="wt-${k}" data-draft="wt-${k}" value="${esc(UI.drafts["wt-" + k] || "")}" min="60" max="600" step="0.1" placeholder="Today's weight (lb)" aria-label="Today's weight in pounds" style="flex:1;width:auto"><button class="btn" data-act="weigh" data-who="${k}">Save</button></div>
     ${rate != null ? `<p class="small num">${Math.abs(z.lb - a.lb) < 0.05 ? "No change" : (z.lb < a.lb ? "Down " : "Up ") + Math.abs(z.lb - a.lb).toFixed(1) + " lb"} over ${span} days, about ${Math.abs(rate).toFixed(1)} lb a week.${pace != null ? ` Your food log predicted about ${Math.abs(pace).toFixed(1)} lb a week ${pace >= 0 ? "down" : "up"}.` : ""}</p>${pace != null && Math.abs(rate + pace) > 0.5 ? `<p class="small muted">Those don't match. Either the log is missing food or drinks, or your real needs differ from the calculator's estimate. Trust the scale and nudge your target by 100 to 200 kcal.</p>` : ""}` : ws.length ? `<p class="small muted">Weigh in again in about a week to see your real pace next to what the food log predicts.</p>` : `<p class="small muted">Weigh in about once a week, same time of day. Saving also updates the calculator.</p>`}
-    ${ws.length ? `<div>${ws.slice(-6).reverse().map(w => `<div class="item" style="grid-template-columns:1fr auto auto"><span>${esc(dayNice(w.d))}</span><b class="num">${w.lb} lb</b><button class="btn quiet sm" data-act="unweigh" data-who="${k}" data-d="${w.d}" aria-label="Remove ${esc(dayNice(w.d))}">✕</button></div>`).join("")}</div>` : ""}
+    ${ws.length ? `<div>${ws.slice(-6).reverse().map(w => `<div class="item" style="grid-template-columns:1fr auto auto"><span>${esc(dayNice(w.d))}${daySodium(addDays(w.d, -1), k) > (targets(k).sodium || 2300) * 1.25 ? `<br><span class="small muted">after a salty day; some of this is water</span>` : ""}</span><b class="num">${w.lb} lb</b><button class="btn quiet sm" data-act="unweigh" data-who="${k}" data-d="${w.d}" aria-label="Remove ${esc(dayNice(w.d))}">✕</button></div>`).join("")}</div>` : ""}
   </div></details>`;
 }
 
@@ -362,7 +423,7 @@ const kindOf = r => r.kind || (/chicken|beef|steak|fish|salmon|\bcod\b|shrimp|tu
 
 /* ---------- plates ---------- */
 function plate(r, k, plain) {
-  const p = prof(k), n = r.nutrition, kind = kindOf(r), tgt = p.calories && kind === "meal" ? p.calories / 3 : null;
+  const p = targets(k), n = r.nutrition, kind = kindOf(r), tgt = p.calories && kind === "meal" ? p.calories / 3 : null;
   let serv = 1; if (tgt && n.calories > 0) serv = Math.min(1.5, Math.max(.75, Math.round(tgt / n.calories * 4) / 4));
   const key = (r.id || "x") + k, sel = plain ? [] : UI.addons[key] || [], tot = {};
   NUT.forEach(([f]) => tot[f] = (Number(n[f]) || 0) * serv + sel.reduce((a, id) => a + (ADDONS[id]?.[f] || 0), 0));
@@ -371,7 +432,7 @@ function plate(r, k, plain) {
   if (tgt) { const gap = Math.round(tgt - tot.calories); if (gap > 120) tips.push(`About ${gap} kcal under a third of the day.`); else if (gap < -120) tips.push(`About ${-gap} kcal over a third of the day.`); }
   if (p.protein && kind === "meal") { const g = Math.round(p.protein / 3 - tot.protein); if (g > 8) tips.push(`About ${g} g short on protein for one meal.`); }
   if (k === "chase" && kind === "meal" && tot.fiber < 8) tips.push("Light on fiber; add vegetables" + (allow("beans") ? " or lentils." : "."));
-  if (tot.sodium > (p.sodium ? p.sodium / 3 : 600)) tips.push("Sodium is high for one meal. Use unsalted stock and skip added salt.");
+  if (tot.sodium > (p.sodium ? p.sodium / 3 : 600)) tips.push(`Sodium is high for one meal${p.sodium ? `: ${Math.round(tot.sodium / p.sodium * 100)}% of ${pname(k)}'s limit for the whole day` : ""}. Use unsalted stock and skip added salt.`);
   if (k === "chase" && tot.satFat > 5) tips.push("Saturated fat is high for one meal.");
   return { k, serv, tot, opts: kind === "meal" ? opts : [], sel, key, tips, kind, hasTarget: !!tgt, mealTarget: tgt ? Math.round(tgt / 10) * 10 : null, dayTarget: p.calories || null };
 }
@@ -428,7 +489,7 @@ async function boot() {
 /* ---------- Claude ---------- */
 const ERR = { not_granted: "Claude isn't allowed on this page, so the ask features are off.", sampling_disabled: "Claude isn't available for this account.", rate_limited: "Too many requests or you've hit a usage limit. Try again later.", session_expired: "Please sign in again.", image_rejected: "That photo couldn't be read. Try a smaller JPEG or PNG.", images_unavailable: "Photos can't be sent from this view. Paste the ingredient list instead.", refused: "Claude declined that request. Try rewording it.", invalid_json: "The answer came back garbled. Try again.", empty_completion: "No answer came back. Try asking for less.", prompt_too_large: "That's too much text at once. Paste a shorter piece." };
 function ctx() {
-  const st = settings(), t = k => { const p = prof(k); return [p.calories && `about ${p.calories} kcal/day`, p.protein && `${p.protein} g protein/day`, p.sodium && `under ${p.sodium} mg sodium/day`].filter(Boolean).join(", "); };
+  const st = settings(), t = k => { const p = targets(k); return [p.calories && `about ${p.calories} kcal/day`, p.protein && `${p.protein} g protein/day`, p.sodium && `under ${p.sodium} mg sodium/day`, p.fiber && `at least ${p.fiber} g fiber/day`, p.satFat && `under ${p.satFat} g saturated fat/day`, p.saltYesterday && "had a high-sodium day yesterday, so keep today's meals low in salt"].filter(Boolean).join(", "); };
   return [
     "Household: two people who live together and share most meals.",
     rulesText(),
@@ -730,21 +791,23 @@ function slotNutrition(date, sk, k) {
 }
 function dayStatus(k) {
   const t = TODAY(), p = prof(k), list = entriesFor(t, k), got = sumN(list), unknown = list.filter(e => !e.n).length;
-  let coming = 0, comingUnknown = 0;
-  SLOTS.forEach(([sk]) => { if (!slotOf(t, sk) || list.some(e => e.meal === MEALKEY[sk])) return; const x = slotNutrition(t, sk, k); if (x) coming += x.n.calories; else comingUnknown++; });
+  let coming = 0, comingSodium = 0, comingUnknown = 0;
+  SLOTS.forEach(([sk]) => { if (!slotOf(t, sk) || list.some(e => e.meal === MEALKEY[sk])) return; const x = slotNutrition(t, sk, k); if (x) { coming += x.n.calories; comingSodium += x.n.sodium || 0; } else comingUnknown++; });
   const past = []; for (let i = 1; i <= 7; i++) { const l = entriesFor(addDays(t, -i), k).filter(e => e.n); if (l.length >= 2) past.push(sumN(l).calories); }
   const avg = past.length ? Math.round(past.reduce((a, b) => a + b, 0) / past.length / 10) * 10 : null, burn = tdee(p)?.total || null;
-  return { p, list, got, unknown, coming, comingUnknown, avg, days: past.length, pace: avg && burn && past.length >= 3 ? (burn - avg) * 7 / 3500 : null };
+  return { p, T: targets(k), list, got, unknown, coming, comingSodium, comingUnknown, avg, days: past.length, pace: avg && burn && past.length >= 3 ? (burn - avg) * 7 / 3500 : null };
 }
 function trackHTML() {
   const N = v => Math.round(v).toLocaleString(), missing = (S.eaten[TODAY()]?.entries || []).some(e => !e.n);
-  return PEOPLE.map(k => { const d = dayStatus(k), tgt = d.p.calories, c = Math.round(d.got.calories), end = c + d.coming;
-    const wn = waterOf(TODAY(), k), wg = d.p.waterGoal || 8;
-    const bits = [`water ${wn} of ${wg}`, d.p.protein ? `protein ${N(d.got.protein)} of ${d.p.protein} g` : `protein ${N(d.got.protein)} g`, `fiber ${N(d.got.fiber)} g`, d.p.sodium ? `sodium ${N(d.got.sodium)} of ${N(d.p.sodium)} mg` : `sodium ${N(d.got.sodium)} mg`, `sat fat ${N(d.got.satFat)} g`];
+  return PEOPLE.map(k => { const d = dayStatus(k), T = d.T, tgt = T.calories, c = Math.round(d.got.calories), end = c + d.coming, sodEnd = d.got.sodium + d.comingSodium;
+    const wn = waterOf(TODAY(), k), of = (v, t, u) => t ? `${N(v)} of ${N(t)}${u}` : `${N(v)}${u}`;
+    const bits = [`water ${wn} of ${T.water}`, `protein ${of(d.got.protein, T.protein, " g")}`, `fiber ${of(d.got.fiber, T.fiber, " g")}`, `sodium ${of(d.got.sodium, T.sodium, " mg")}`, `sat fat ${of(d.got.satFat, T.satFat, " g")}`];
+    const salt = [T.saltYesterday ? `Yesterday's sodium was about ${N(T.saltYesterday)} mg, well over your limit. Salt holds water, so the scale can read a pound or two higher for a day or two. That is water, not fat. Today's water goal is up by two glasses.` : "", T.saltToday ? `Sodium is over your limit for today. Keep the rest of the day low in salt and drink the extra water.` : T.sodium && d.comingSodium && sodEnd > T.sodium ? `What's still planned would bring sodium to about ${N(sodEnd)} mg, over your ${N(T.sodium)} mg limit. A lower-salt swap for one of them would fix it.` : ""].filter(Boolean);
     const pace = d.pace == null ? "" : Math.abs(d.pace) < 0.1 ? ", about holding steady" : `, about ${Math.abs(d.pace).toFixed(1)} lb a week ${d.pace > 0 ? "down" : "up"} at this pace`;
     return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${N(c)}${tgt ? " of " + N(tgt) : ""} kcal</span></div>
-    ${tgt ? `<div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(c, tgt)}" aria-label="${esc(pname(k))} calories today"><i style="width:${Math.min(100, c / tgt * 100)}%"></i></div>` : `<p class="small muted">No calorie target yet. <button class="link" data-act="tab" data-tab="us">Work one out in Us</button></p>`}
+    ${tgt ? `<div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(c, tgt)}" aria-label="${esc(pname(k))} calories today"><i style="width:${Math.min(100, c / tgt * 100)}%"></i></div>` : `<p class="small muted">No targets yet. <button class="link" data-act="ivopen" data-who="${k}">Answer six quick questions</button> and the app works them out.</p>`}
     <p class="small muted num">${tgt ? (tgt - c >= 0 ? `${N(tgt - c)} left` : `${N(c - tgt)} over`) + " · " : ""}${bits.join(" · ")}</p>
+    ${salt.map(x => `<p class="small">${esc(x)}</p>`).join("")}
     ${d.coming ? `<p class="small num">With what's still planned today you'd finish near ${N(end)} kcal${tgt ? `, ${N(Math.abs(tgt - end))} ${end <= tgt ? "under" : "over"} your target` : ""}.</p>` : ""}
     ${d.comingUnknown ? `<p class="small muted">${d.comingUnknown} planned meal${d.comingUnknown === 1 ? " has" : "s have"} no nutrition numbers, so ${d.comingUnknown === 1 ? "it isn't" : "they aren't"} in the forecast.</p>` : ""}
     ${d.avg ? `<p class="small muted num">Your last ${d.days} logged day${d.days === 1 ? "" : "s"} averaged ${N(d.avg)} kcal${pace}.</p>` : ""}
@@ -777,7 +840,7 @@ function logHTML() {
       <div class="row"><select id="ql-meal" aria-label="Meal" style="width:auto;flex:1">${["breakfast", "lunch", "dinner", "snack"].map(m => `<option ${meal === m ? "selected" : ""}>${m}</option>`).join("")}</select><select id="ql-who" aria-label="Who" style="width:auto;flex:1">${[[UI.me, pname(UI.me)], [UI.me === "chase" ? "partner" : "chase", pname(UI.me === "chase" ? "partner" : "chase")], ["both", "Both of us"]].map(([v, n]) => `<option value="${v}" ${who === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><button class="btn pri" data-act="quicklog">Log it</button></div>
       <p class="small muted">${sample ? "Calories are estimated for you. " : ""}A planned meal can be logged with one tap below.</p></div>
     <div class="stack"><span class="lbl">Water</span>
-      ${PEOPLE.map(k => { const n = waterOf(t, k), goal = prof(k).waterGoal || 8; return `<div class="row"><b style="min-width:4.5em">${esc(pname(k))}</b><span class="grow small muted num">${n} of ${goal} glasses</span>${n ? `<button class="btn sm" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}">−</button>` : ""}<button class="btn ${k === UI.me ? "pri" : ""}" data-act="water" data-who="${k}" data-n="1">+ glass</button></div>
+      ${PEOPLE.map(k => { const n = waterOf(t, k), TT = targets(k), goal = TT.water; return `<div class="row"><b style="min-width:4.5em">${esc(pname(k))}</b><span class="grow small muted num">${n} of ${goal} glasses${goal > TT.waterBase ? " (2 extra: salty day)" : ""}</span>${n ? `<button class="btn sm" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}">−</button>` : ""}<button class="btn ${k === UI.me ? "pri" : ""}" data-act="water" data-who="${k}" data-n="1">+ glass</button></div>
       <div class="wrow" role="img" aria-label="${n} of ${goal} glasses">${Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="wdot ${i < n ? "on" : ""}"></i>`).join("")}</div>`; }).join("")}</div></section>`;
 }
 function viewToday() {
@@ -940,7 +1003,8 @@ function viewUs() {
     <label class="f">Also allowed, separated by commas${b("household/settings/alsoAllowed", st.alsoAllowed, "text", 'placeholder="feta, sourdough, dark chocolate"')}</label>
     <label class="f">Start date, for the day count (optional)${b("household/settings/whole30Start", st.whole30Start, "date")}</label></section>
   ${PEOPLE.map(k => { const p = prof(k); return `<section class="card"><h3 class="who ${k}">${esc(pname(k))}</h3><p class="small muted">${GOAL[k]}</p>
-    <div class="grid2"><label class="f">Name${b(`profiles/${k}/name`, p.name)}</label><label class="f">Calories per day${b(`profiles/${k}/calories`, p.calories, "number", 'data-num min="0" placeholder="none"')}</label><label class="f">Protein per day (g)${b(`profiles/${k}/protein`, p.protein, "number", 'data-num min="0" placeholder="none"')}</label>${k === "chase" ? `<label class="f">Sodium limit per day (mg)${b(`profiles/${k}/sodium`, p.sodium, "number", 'data-num min="0" placeholder="ask your doctor"')}</label>` : ""}<label class="f">Water goal (glasses/day)${b(`profiles/${k}/waterGoal`, p.waterGoal, "number", 'data-num min="1" max="20" placeholder="8"')}</label><label class="f">Movement goal (min/day)${b(`profiles/${k}/walkGoal`, p.walkGoal, "number", 'data-num min="5"')}</label></div>${tdeeHTML(k)}${weightHTML(k)}</section>`; }).join("")}
+    <div class="grid2"><label class="f">Name${b(`profiles/${k}/name`, p.name)}</label><label class="f">Movement goal (min/day)${b(`profiles/${k}/walkGoal`, p.walkGoal, "number", 'data-num min="5"')}</label></div>
+    ${targetsHTML(k)}${tdeeHTML(k)}${weightHTML(k)}</section>`; }).join("")}
   <section class="card"><h3>Shared</h3>
     <label class="f">Likes${b("household/settings/likes", st.likes)}</label><label class="f">Dislikes${b("household/settings/dislikes", st.dislikes)}</label><label class="f">Allergies and hard no's${b("household/settings/allergies", st.allergies)}</label><label class="f">Favorite cuisines${b("household/settings/cuisines", st.cuisines)}</label>
     <div class="grid2"><label class="f">Cooking time limit (min)${b("household/settings/timeLimit", st.timeLimit, "number", 'data-num min="0"')}</label><label class="f">Weekly budget ($)${b("household/settings/budget", st.budget, "number", 'data-num min="0"')}</label><label class="f">Zip code${b("household/settings/zip", st.zip, "text", 'inputmode="numeric" maxlength="10"')}</label></div></section>
@@ -1092,8 +1156,13 @@ const ACT = {
   weigh: el => { const k = el.dataset.who, v = num(UI.drafts["wt-" + k]); if (!v || v < 60 || v > 600) return toast("Enter a weight in pounds."); const p = S.profiles[k] || {}, ws = (p.weights || []).filter(w => w.d !== TODAY()).concat({ d: TODAY(), lb: Math.round(v * 10) / 10 }).sort((a, b) => a.d.localeCompare(b.d)).slice(-60); put("profiles", k, { ...p, weights: ws, weightLb: Math.round(v * 10) / 10 }); UI.drafts["wt-" + k] = ""; toast("Weight saved."); },
   unweigh: el => { const k = el.dataset.who, p = S.profiles[k] || {}; put("profiles", k, { ...p, weights: (p.weights || []).filter(w => w.d !== el.dataset.d) }); },
   backup: () => { try { navigator.clipboard.writeText(JSON.stringify({ savedOn: TODAY(), recipes: S.recipes }, null, 1)).then(() => toast("Backup copied. Paste it somewhere safe."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); } },
-  usecal: el => put("profiles", el.dataset.who, { ...(S.profiles[el.dataset.who] || {}), calories: +el.dataset.v }),
-  usepro: el => put("profiles", el.dataset.who, { ...(S.profiles[el.dataset.who] || {}), protein: +el.dataset.v }),
+  ivopen: el => { const k = el.dataset.who, p = S.profiles[k] || {}; UI.iv = { k, step: 0, a: { sex: p.sex || "", age: p.age ?? null, weightLb: p.weightLb ?? null, heightFt: p.heightFt ?? null, heightIn: p.heightIn ?? null, activity: p.activity || "", goal: p.goal || "", heart: p.heart ?? (k === "chase" ? true : null), strength: p.strength ?? null } }; ivRender(); $("#dlg").showModal(); },
+  ivread: () => { const v = UI.iv; if (!v || v.step !== 0) return; ["age", "weightLb", "heightFt", "heightIn"].forEach(f => { const e = $("#iv-" + f); if (e) v.a[f] = num(e.value); }); },
+  ivpick: el => { const v = UI.iv; if (!v) return; ACT.ivread(); const raw = el.dataset.v; v.a[el.dataset.f] = raw === "true" ? true : raw === "false" ? false : raw; if (!el.dataset.stay) v.step++; ivRender(); },
+  ivnext: () => { const v = UI.iv; if (!v) return; ACT.ivread(); const a = v.a; if (!a.sex || !a.age || !a.weightLb || !a.heightFt) return toast("Fill in sex, age, weight and height first."); if (a.heightIn == null) a.heightIn = 0; v.step++; ivRender(); },
+  ivback: () => { const v = UI.iv; if (!v) return; v.step = Math.max(0, v.step - 1); ivRender(); },
+  ivclose: () => { UI.iv = null; $("#dlg").close(); },
+  ivdone: () => { const v = UI.iv; if (!v) return; const p = S.profiles[v.k] || {}, a = v.a; put("profiles", v.k, { ...p, ...a, weightLb: Math.round(a.weightLb * 10) / 10, manual: {} }); UI.iv = null; $("#dlg").close(); toast("Targets set. The app will keep them up to date."); },
   kind: el => { const r = S.recipes[el.dataset.id]; if (r) put("recipes", el.dataset.id, { ...r, kind: el.dataset.v }); },
   like: el => { const r = S.recipes[el.dataset.id]; if (r) put("recipes", el.dataset.id, { ...r, liked: !r.liked }); },
   ver: el => { UI.ver[el.dataset.id] = el.dataset.v; delete UI.ticks[el.dataset.id]; },
@@ -1115,6 +1184,7 @@ document.addEventListener("input", e => { const k = e.target.dataset?.draft; if 
 document.addEventListener("change", e => {
   const el = e.target;
   if (el.dataset.bind) { const [coll, id, field] = el.dataset.bind.split("/"), base = coll === "profiles" ? (S.profiles[id] || {}) : coll === "household" ? (S.household[id] || {}) : {}; let v = el.value; if ("num" in el.dataset) v = num(v); else v = String(v).trim(); put(coll, id, { ...base, [field]: v === "" ? null : v }); if (el.tagName === "SELECT") render(true); else dirty = true; }
+  else if (el.dataset.man) { const [k, f] = el.dataset.man.split("/"), p = S.profiles[k] || {}, man = { ...(p.manual || {}) }, v = num(el.value); if (v) man[f] = v; else delete man[f]; put("profiles", k, { ...p, manual: man }); dirty = true; }
   else if (el.dataset.allow) { const st = S.household.settings || {}, a = { ...(st.allow || {}) }; ALLOWS.forEach(([k]) => { if (!(k in a)) a[k] = allow(k); }); a[el.dataset.allow] = el.checked; put("household", "settings", { ...st, allow: a }); render(true); }
   else if (el.dataset.local === "me") { UI.me = el.value === "partner" ? "partner" : "chase"; ls("me", UI.me); render(true); }
   else if ("rphoto" in el.dataset) { const fs = [...(el.files || [])]; if (!fs.length) return; UI.rfiles = UI.rfiles.concat(fs.map(file => ({ file, url: URL.createObjectURL(file) }))).slice(0, 12); if (UI.tab !== "shop") go("shop"); UI.shopView = "pantry"; render(true); const b = document.querySelector('[data-act="readreceipt"]'); if (b) b.scrollIntoView({ block: "center" }); }
