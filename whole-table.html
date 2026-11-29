@@ -630,6 +630,12 @@ input[type=checkbox]:checked { -webkit-mask: var(--hd-on) center / contain no-re
 @media (prefers-reduced-motion: no-preference) { .thinking::before { animation: spin 1.6s linear infinite } }
 .idealine { display: flex; align-items: center; gap: 8px; padding-left: 1px } .idealine .gl { flex: none }
 .brand { gap: 0; letter-spacing: 0; text-transform: none } .bkc { color: var(--muted); font-weight: 400; padding: 0 1px } .idealine .hd { font-size: 17px }
+/* clearing and undo */
+.clearline { margin: 0; text-align: right; max-width: none } .act.clr { color: var(--muted) } .today .clearline { padding: 0 0 2px }
+#toast { pointer-events: auto } #toast .undo { background: none; border: 0; padding: 4px 2px 4px 8px; margin: -4px 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+.diary .planned { grid-template-columns: 1fr auto auto auto }
+/* the swirl: smaller, and turning the way it was drawn */
+.thinking::before { width: 24px; height: 24px } @media (prefers-reduced-motion: no-preference) { .thinking::before { animation-direction: reverse } }
 </style>
 
 <header class="top"><div class="wrap">
@@ -660,7 +666,11 @@ const frac = n => { const w = Math.floor(n), f = n - w; const g = { 0: "", .25: 
 const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : null; };
 const httpsOnly = u => /^https:\/\/\S+$/i.test(String(u || "")) ? String(u) : "";
 function ls(k, v) { try { if (v === undefined) return localStorage.getItem("wt-" + k); localStorage.setItem("wt-" + k, v); } catch (e) { return null; } }
-let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
+let toastT, UNDO = null; function toast(m, undo) { const t = $("#toast"); t.textContent = m; if (undo) { const b = document.createElement("button"); b.className = "undo"; b.dataset.act = "undo"; b.textContent = "undo"; t.append(" ", b); } else UNDO = null; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, undo ? 8000 : 4200); }
+/* anything removed can be put back for a few seconds; anything that clears a lot asks for a second tap first */
+function undoable(msg, back) { UNDO = back; toast(msg, true); }
+const ask = key => { if (UI.confirm === key) { UI.confirm = null; return true; } UI.confirm = key; setTimeout(() => { if (UI.confirm === key) { UI.confirm = null; render(); } }, 4500); return false; };
+const askBtn = (act, key, label, attrs) => `<button class="act clr" data-act="${act}" ${attrs || ""}>${UI.confirm === key ? "tap again to " + label : label}</button>`;
 
 /* ---------- state ---------- */
 const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, pantry: {}, water: {}, ready: {}, loaded: false };
@@ -1434,7 +1444,7 @@ function shelfPage(wv) {
   const list = shelfItems(wv), name = WHERE.find(w => w[0] === wv)[1], soon = list.filter(x => x.f.soon).length;
   return `<div class="topbar"><button class="btn icon" data-act="shelfback" aria-label="Back to the pantry">←</button><span class="row">${["fridge", "freezer", "cupboard"].filter(x => x !== wv).map(x => `<button class="btn quiet sm" data-act="shelf" data-v="${x}">${WHERE.find(w => w[0] === x)[1]}</button>`).join("")}</span></div>
   <div class="shelfhead ${wv}"><svg viewBox="0 0 28 28" aria-hidden="true">${SHELFICON[wv]}</svg><div><b>${name}</b><span class="sub">${list.length} item${list.length === 1 ? "" : "s"}${soon ? ` · ${soon} to use soon` : ""} · soonest first</span></div></div>
-  ${list.length ? `<div class="pgrid ${wv}">${list.map(({ i, f }) => `<button class="pcard" data-act="pitem" data-id="${esc(i.id)}">${thumb(i, "pimg")}<span class="nm">${esc(i.name)}${i.added === TODAY() ? ` <span class="stamp">New</span>` : ""}${f.soon && f.left <= 1 ? ` <span class="stamp hot">${f.left <= 0 ? "Use now" : "Last day"}</span>` : ""}</span>${stockHTML(i)}<span class="who">${wv === "freezer" || f.keeps > 45 ? "" : "keeps " + leftWords(f) + (i.qty ? " · " : "")}${esc(i.qty || "")}</span></button>`).join("")}</div>`
+  ${list.length ? `<div class="pgrid ${wv}">${list.map(({ i, f }) => `<button class="pcard" data-act="pitem" data-id="${esc(i.id)}">${thumb(i, "pimg")}<span class="nm">${esc(i.name)}${i.added === TODAY() ? ` <span class="stamp">New</span>` : ""}${f.soon && f.left <= 1 ? ` <span class="stamp hot">${f.left <= 0 ? "Use now" : "Last day"}</span>` : ""}</span>${stockHTML(i)}<span class="who">${wv === "freezer" || f.keeps > 45 ? "" : "keeps " + leftWords(f) + (i.qty ? " · " : "")}${esc(i.qty || "")}</span></button>`).join("")}</div><p class="clearline">${askBtn("clearshelf", "shelf" + wv, "clear the " + name.toLowerCase(), `data-v="${wv}"`)}</p>`
     : `<p class="note">Nothing in the ${name.toLowerCase()} yet.</p><div><button class="btn" data-act="shelfback">Add something</button></div>`}`;
 }
 function itemPage(i) {
@@ -1449,7 +1459,7 @@ function itemPage(i) {
   <section class="card"><h3>How much is left</h3>${stockHTML(i)}
     ${i.total > 0 ? `<div class="row"><button class="btn" data-act="pleft" data-id="${esc(i.id)}" data-n="-1" aria-label="One serving fewer"><i class="hd minus" aria-hidden="true"></i></button><b class="num">${frac(Math.round((i.left ?? i.total) * 2) / 2) || "0"} of ${frac(i.total) || i.total} servings</b><button class="btn" data-act="pleft" data-id="${esc(i.id)}" data-n="1" aria-label="One serving more"><i class="hd plus" aria-hidden="true"></i></button><button class="btn quiet sm" data-act="pleft" data-id="${esc(i.id)}" data-n="full">Full again</button></div>`
       : `<div class="row">${[[1, "Full"], [.75, "¾"], [.5, "Half"], [.25, "¼"], [.08, "Nearly out"]].map(([v, n]) => `<button class="chip" aria-pressed="${i.level === v}" data-act="plevel" data-id="${esc(i.id)}" data-v="${v}">${n}</button>`).join("")}</div>`}
-    <div class="row">${np && np.nutrition ? `<button class="btn pri" data-act="pate" data-id="${esc(i.id)}">${esc(pname(UI.me))} ate a serving</button>` : ""}<button class="btn" data-act="usedup" data-id="${esc(i.id)}">Used up</button><button class="btn" data-act="usedup" data-id="${esc(i.id)}" data-buy="1">Used up, buy again</button></div></section>
+    <div class="row">${np && np.nutrition ? `<button class="btn pri" data-act="pate" data-id="${esc(i.id)}">${esc(pname(UI.me))} ate a serving</button>` : ""}<button class="btn" data-act="usedup" data-id="${esc(i.id)}">Used up</button><button class="btn" data-act="usedup" data-id="${esc(i.id)}" data-buy="1">Used up, buy again</button><button class="btn quiet" data-act="premove" data-id="${esc(i.id)}">Remove it</button></div></section>
   <section class="card"><h3>Where and how long</h3>
     <div class="row">${WHERE.map(([v, n]) => `<button class="chip" aria-pressed="${f.where === v}" data-act="pmove" data-id="${esc(i.id)}" data-v="${v}">${n}</button>`).join("")}</div>
     <p class="small">${f.where === "freezer" ? "Frozen: keeps for months." : f.left <= 0 ? "Use it today, or check it's still good." : `${term("Keeps", "About how much longer it stays good, counted from the day it came home. An estimate: trust your eyes and nose.")} about ${leftWords(f)} more.`} ${f.where !== "freezer" && f.left <= 3 ? `<button class="act" data-act="pstill" data-id="${esc(i.id)}">Still good</button>` : ""}</p>
@@ -1468,7 +1478,7 @@ function viewPantry() {
     ${sample && items.length ? `<div><button class="btn" data-act="pantrybuild">Invent a meal from what's here</button></div>` : ""}</section>` : ""}
   ${items.length ? "" : `<p class="note">The pantry is empty. Scan your products, tell it what you have, or snap the fridge.</p>`}`;
 }
-function viewPantryTab() { return `${banner()}${UI.shelf || UI.pitem ? "" : `<div class="between"><h2>Pantry</h2><span class="small muted">${pantryItems().length} item${pantryItems().length === 1 ? "" : "s"}</span></div>`}${viewPantry()}`; }
+function viewPantryTab() { return `${banner()}${UI.shelf || UI.pitem ? "" : `<div class="between"><h2>Pantry</h2><span class="small muted">${pantryItems().length} item${pantryItems().length === 1 ? "" : "s"}</span></div>`}${viewPantry()}${!UI.shelf && !UI.pitem && pantryItems().length ? `<p class="clearline">${askBtn("clearpantry", "pantry", "empty the whole pantry")}</p>` : ""}`; }
 
 /* ---------- plan and shopping ---------- */
 const planDoc = w => clone(S.plans[w]) || { slots: {}, tips: [] };
@@ -1726,6 +1736,7 @@ function logHTML() {
   const t = TODAY(), k = diaryWho(), n = waterOf(t, k), TT = targets(k), goal = TT.water;
   return `<section class="today">${heroHTML(k)}
     ${diaryHTML(k)}
+    ${entriesFor(t, k).length ? `<p class="clearline">${askBtn("cleartoday", "day" + k, `clear ${esc(pname(k))}'s day`, `data-who="${k}"`)}</p>` : ""}
     <div class="waterline">${gl("drop", 16)}<b>water</b><span class="wrow" role="img" aria-label="${esc(pname(k))}: ${n} of ${goal} glasses of water">${Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="wdot ${i < n ? "on" : ""} ${UI.fx === "water" + k + i ? "just" : ""}"></i>`).join("")}</span>${n ? `<button class="tiny" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}<button class="tiny" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}, ${n} of ${goal > TT.waterBase ? goal + " today, two more than usual after a salty day" : goal}"><i class="hd plus" aria-hidden="true"></i></button></div>
     ${morningHTML()}
     ${resultHTML("track")}
@@ -1766,7 +1777,7 @@ function diaryHTML(k) {
     ${MEALS.map(m => { const l = list.filter(e => e.meal === m), sub = Math.round(sumN(l).calories), sk = Object.keys(MEALKEY).find(x => MEALKEY[x] === m), sl = sk !== "s" && !l.length ? slotOf(t, sk, k) : null, pn = sl ? slotNutrition(t, sk, k) : null;
       return `<div class="mhead ${l.length ? "has" : ""}"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? sub.toLocaleString() + " kcal" : ""}</span><button class="addrow" data-act="logopen" data-meal="${m}" data-who="${k}" aria-label="Add ${m === "snack" ? "a snack" : "to " + m}"><i class="hd plus" aria-hidden="true"></i></button></div>
       ${l.map(e => `<div class="drow"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}"><span class="nm">${esc(e.what)}</span>${e.x && e.x !== 1 ? ` <span class="muted num">× ${frac(e.x)}</span>` : ""}${e.who === "both" ? ` <span class="muted small">both</span>` : ""}${e.parts ? `<span class="parts">${esc(e.parts.map(p => `${p.what} ${Math.round(p.calories * (e.x || 1))}`).join(" · "))}</span>` : ""}</button><span class="kc">${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories).toLocaleString() : e.pend ? "…" : "–"}</span><button class="x" data-act="delate" data-date="${t}" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
-      ${sl ? `<div class="drow planned"><span>planned: ${esc(slotTitle(sl) || "a meal")}</span><span class="kc">${pn ? "~" + pn.n.calories : ""}</span><button class="btn sm" data-act="ateplan" data-sk="${sk}" data-who="${k}">ate this</button></div>` : ""}
+      ${sl ? `<div class="drow planned"><span>planned: ${esc(slotTitle(sl) || "a meal")}</span><span class="kc">${pn ? "~" + pn.n.calories : ""}</span><button class="btn sm" data-act="ateplan" data-sk="${sk}" data-who="${k}">ate this</button><button class="x" data-act="unplan" data-sk="${sk}" data-who="${k}" aria-label="Take this off the plan">✕</button></div>` : ""}
       ${l.some(e => e.id === UI.editLog) && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}</div>`;
 }
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
@@ -2110,7 +2121,7 @@ function viewShop() {
   <div class="row">${[["list", "Shopping list"], ["find", "Check a product"]].map(([v, n]) => `<button class="chip" aria-pressed="${UI.shopView === v}" data-act="shopview" data-v="${v}">${n}</button>`).join("")}</div>`;
   if (UI.shopView === "find") return head + viewFind(true);
   return `${head}
-  <div class="row"><button class="btn pri" data-act="buildshop">${items.length ? "Rebuild from the plan" : "Build from the plan"}</button>${items.length ? `<button class="btn" data-act="copyshop">Copy list</button>` : ""}${items.some(i => i.done) ? `<button class="btn" data-act="cleardone">Remove ticked</button>` : ""}<label class="f" style="flex-direction:row;align-items:center;gap:6px">Store<select id="f-store" data-bind="household/settings/store" style="width:auto">${Object.keys(STORES).map(s => `<option ${st.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div>
+  <div class="row"><button class="btn pri" data-act="buildshop">${items.length ? "Rebuild from the plan" : "Build from the plan"}</button>${items.length ? `<button class="btn" data-act="copyshop">Copy list</button>` : ""}${items.some(i => i.done) ? `<button class="btn" data-act="cleardone">Remove ticked</button>` : ""}${items.length ? askBtn("clearshop", "shop", "clear the list") : ""}<label class="f" style="flex-direction:row;align-items:center;gap:6px">Store<select id="f-store" data-bind="household/settings/store" style="width:auto">${Object.keys(STORES).map(s => `<option ${st.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div>
   ${resultHTML("shop")}
   ${items.length ? `<p class="small num">${priced ? `Rough total: about $${total.toFixed(0)}${st.budget ? ` of your $${esc(st.budget)} weekly budget` : ""}${priced < items.length ? ` (${items.length - priced} items unpriced)` : ""}.` : "No cost estimates on this list."}</p>` : ""}
   ${SECTIONS.map(sec => { const list = items.filter(i => i.section === sec); return list.length ? `<section class="card"><h4>${esc(sec)}</h4><div>${list.map(i => `<div class="item ${i.done ? "done" : ""}"><input type="checkbox" id="it-${esc(i.id)}" data-item="${esc(i.id)}" ${i.done ? "checked" : ""} aria-label="${esc(i.name)}"><label for="it-${esc(i.id)}" class="nm">${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}</label><span class="row small num" style="gap:10px;flex-wrap:nowrap">${i.est != null ? `<span class="muted">~$${Number(i.est).toFixed(2)}</span>` : ""}<button class="act" data-act="finditem" data-name="${esc(i.name.replace(/\(.*?\)/g, "").trim())}">Find</button><button class="btn quiet sm danger" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">✕</button></span></div>`).join("")}</div></section>` : ""; }).join("")}
@@ -2598,6 +2609,21 @@ const ACT = {
   },
   asis: el => { const r = S.recipes[el.dataset.id]; if (r) put("recipes", el.dataset.id, { ...r, asIs: !r.asIs }); }
 };
+Object.assign(ACT, {
+  undo: () => { const f = UNDO; UNDO = null; $("#toast").hidden = true; if (f) { f(); toast("Put back."); } },
+  cleartoday: el => { const k = el.dataset.who, t = TODAY(), prev = clone(S.eaten[t]); if (!prev || !ready("eaten")) return; if (!ask("day" + k)) return; put("eaten", t, { ...prev, entries: prev.entries.flatMap(e => e.who === k ? [] : e.who === "both" ? [{ ...e, who: other(k) }] : [e]) }); UI.editLog = null; undoable(`Cleared ${pname(k)}'s day.`, () => put("eaten", t, prev)); },
+  unplan: el => { const t = TODAY(), w = monday(t), prev = clone(S.plans[w]); setSlot(t, el.dataset.sk, null, el.dataset.who); if (prev) undoable("Taken off the plan.", () => put("plans", w, prev)); },
+  premove: el => { if (!ready("pantry")) return toast(WAIT); const prev = clone(pantryItems()), i = prev.find(x => x.id === el.dataset.id); savePantry(prev.filter(x => x.id !== el.dataset.id)); UI.pitem = null; undoable(`Removed ${i ? i.name : "it"}.`, () => savePantry(prev)); },
+  clearshelf: el => { const wv = el.dataset.v; if (!ready("pantry")) return toast(WAIT); if (!ask("shelf" + wv)) return; const prev = clone(pantryItems()), ids = new Set(shelfItems(wv).map(x => x.i.id)); savePantry(prev.filter(x => !ids.has(x.id))); undoable("Shelf cleared.", () => savePantry(prev)); },
+  clearpantry: () => { if (!ready("pantry")) return toast(WAIT); if (!ask("pantry")) return; const prev = clone(pantryItems()); savePantry([]); undoable("Pantry emptied.", () => savePantry(prev)); },
+  clearshop: () => { const w = UI.week, prev = clone(S.shopping[w]); if (!prev || !ready("shopping")) return; if (!ask("shop")) return; put("shopping", w, { ...prev, items: [] }); undoable("List cleared.", () => put("shopping", w, prev)); },
+});
+{ const wrap = (name, msg, snap, back) => { const f = ACT[name]; if (f) ACT[name] = el => { const before = snap(el); const r = f(el); if (before != null && UI.confirm == null) undoable(msg, () => back(before, el)); return r; }; };
+  wrap("delate", "Removed from the log.", el => clone(S.eaten[el.dataset.date || TODAY()]) || null, (b, el) => put("eaten", el.dataset.date || TODAY(), b));
+  wrap("delitem", "Removed from the list.", () => clone(S.shopping[UI.week]) || null, b => put("shopping", UI.week, b));
+  wrap("cleardone", "Ticked items removed.", () => clone(S.shopping[UI.week]) || null, b => put("shopping", UI.week, b));
+  wrap("usedup", "Marked used up.", () => ({ p: clone(pantryItems()), s: clone(S.shopping[UI.week]) || null, w: UI.week }), b => { savePantry(b.p); if (b.s) put("shopping", b.w, b.s); });
+  wrap("slotclear", "Taken off the plan.", () => clone(S.plans[UI.week]) || null, b => put("plans", UI.week, b)); }
 document.addEventListener("click", e => { const sm = e.target.closest("details.fold > summary"); if (sm) { const d = sm.parentElement; UI.fold = d.open ? null : d.dataset.fold; }
   const el = e.target.closest("[data-act]"); if (!el || el.dataset.act !== "tip") closePop();
   if (!el) return;
