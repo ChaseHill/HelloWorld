@@ -171,6 +171,10 @@ nav.tabs button[aria-current=page] { background: none; color: var(--ink); font-w
 dialog { background: var(--bg); border-bottom-width: 3px }
 .topbar { display: flex; justify-content: space-between; gap: 8px }
 .subhead { padding: 16px 0 6px; color: var(--ink) }
+.tray { display: flex; gap: 12px; overflow-x: auto; padding: 8px 2px 4px }
+.tray > span { position: relative; flex: none; display: grid; justify-items: center; gap: 3px }
+.tray img { width: 62px; height: 84px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: block }
+.tray .btn { position: absolute; top: -8px; right: -8px; min-height: 26px; width: 26px; padding: 0; border-radius: 99px }
 .swapnote { font-size: .86rem; color: var(--muted); padding: 0 0 6px 34px; margin: 0 }
 .tick.step + .swapnote, li .swapnote { padding-left: 0 }
 </style>
@@ -571,43 +575,62 @@ async function receiptTiles(files, maxCount) {
   if (groups.length > 4) toast("That's more than can be read at once. The last photos were left out; add them as another photo after this.");
   return groups.slice(0, 4);
 }
+const receiptItems = () => UI.receipt ? UI.receipt.groups.flatMap(g => g.items) : [];
+const clearTray = () => { UI.rfiles.forEach(x => { try { URL.revokeObjectURL(x.url); } catch (e) { } }); UI.rfiles = []; };
+const sameStore = (a, b) => { const n = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""); return !!n(a) && !!n(b) && (n(a).includes(n(b)) || n(b).includes(n(a))); };
+/* One trip, read in one go: every photo in the tray is sent together so overlaps are seen side by side, and items come back grouped by store. */
 async function readReceipt() {
   if (!UI.rfiles.length) return;
   if (!sample || !imgLimits) return toast("Reading photos isn't available in this view. Add items by hand below.");
-  let groups; try { groups = await receiptTiles(UI.rfiles, imgLimits.maxCount || 1); } catch (e) { groups = [UI.rfiles.slice(0, imgLimits.maxCount || 1)]; }
-  const prev = UI.receipt, all = prev ? prev.items.slice() : []; let store = prev ? prev.store : null, date = prev ? prev.date : null; const before = all.length;
-  for (let g = 0; g < groups.length; g++) {
-    const prompt = `The attached image${groups[g].length > 1 ? "s are sections of one grocery receipt, top to bottom, with a little overlap between neighbors. Do not list an item twice because it shows in an overlap" : " is a grocery receipt"}${groups.length > 1 ? ` (part ${g + 1} of ${groups.length} of the same receipt)` : ""}. List every food, drink and household grocery item that was bought. Receipts abbreviate: write each name out in plain words when you are confident (ORG BNLS CHKN BRST becomes "Organic boneless chicken breast"). If you cannot tell what a line is, still include it with "unsure": true and your best reading. Skip totals, tax, discounts, coupons, bag fees, deposits and payment lines. Never invent an item that is not printed.\nSections allowed: ${SECTIONS.join(", ")}.\nReply with only JSON: {"store":string|null,"date":"YYYY-MM-DD"|null,"items":[{"name":string,"qty":string (count, weight or size as printed, or ""),"section":string,"unsure":boolean,"raw":string (the line as printed)}]}`;
-    const out = await callClaude("receipt", groups.length > 1 ? `Reading the receipt, part ${g + 1} of ${groups.length}` : "Reading the receipt", prompt, { images: groups[g] });
-    if (!out || !Array.isArray(out.items)) { if (!all.length) return; break; }
-    store = store || (out.store ? String(out.store).slice(0, 60) : null); date = date || (/^\d{4}-\d\d-\d\d$/.test(out.date) ? out.date : null);
-    out.items.forEach(x => { if (!x || !x.name) return; const name = String(x.name).slice(0, 80), raw = String(x.raw || "").slice(0, 80); if (all.some(y => y.raw && y.raw === raw)) return; all.push({ id: uid(), name, qty: String(x.qty || "").slice(0, 30), section: SECTIONS.includes(x.section) ? x.section : guessSection(name), unsure: !!x.unsure, raw, keep: !x.unsure }); });
+  const files = UI.rfiles.map(x => x.file), max = imgLimits.maxCount || 1;
+  let batches; try { batches = await receiptTiles(files, max); } catch (e) { batches = [files.slice(0, max)]; }
+  const rec = UI.receipt ? UI.receipt.groups.slice() : [], before = receiptItems().length, hadPrev = rec.length > 0;
+  for (let g = 0; g < batches.length; g++) {
+    const n = batches[g].length, cont = g > 0 || hadPrev;
+    const prompt = `${n > 1 ? `These ${n} images are` : "This image is"} from one grocery shopping trip, in the order taken. A long receipt is usually spread over two or three overlapping photos, top to bottom (a very long photo may also have been cut into overlapping sections). Where two images overlap, list each printed line only once. The trip may include receipts from more than one store: start a new receipt whenever the store name or header changes.${cont ? " These continue an earlier batch: the first image may carry on the last receipt already read" + (rec.length && rec[rec.length - 1].store ? ` (from ${rec[rec.length - 1].store})` : "") + ". If it does, give that receipt first with the same store name." : ""}
+List every food, drink and household grocery item bought. Receipts abbreviate: write each name out in plain words when you are confident (ORG BNLS CHKN BRST becomes "Organic boneless chicken breast"). If you cannot tell what a line is, still include it with "unsure": true and your best reading. Skip totals, tax, discounts, coupons, bag fees, deposits and payment lines. Never invent an item that is not printed.
+Sections allowed: ${SECTIONS.join(", ")}.
+Reply with only JSON: {"receipts":[{"store":string|null,"date":"YYYY-MM-DD"|null,"printedItemCount":number|null (the item count printed on the receipt, such as "ITEMS SOLD 23", if there is one),"items":[{"name":string,"qty":string (count, weight or size as printed, or ""),"section":string,"unsure":boolean,"raw":string (the line as printed)}]}]}`;
+    const out = await callClaude("receipt", batches.length > 1 ? `Reading the receipts, part ${g + 1} of ${batches.length}` : `Reading ${files.length} photo${files.length === 1 ? "" : "s"}`, prompt, { images: batches[g] });
+    const list = out && Array.isArray(out.receipts) ? out.receipts : out && Array.isArray(out.items) ? [out] : null;
+    if (!list) { if (!rec.length) return; break; }
+    list.forEach((R, idx) => {
+      if (!R || !Array.isArray(R.items)) return; const last = rec[rec.length - 1], store = R.store ? String(R.store).slice(0, 60) : null;
+      let grp = idx === 0 && cont && last && (!store || sameStore(store, last.store)) ? last : null;
+      if (!grp) { grp = { id: uid(), store, date: /^\d{4}-\d\d-\d\d$/.test(R.date) ? R.date : null, printed: null, items: [] }; rec.push(grp); } else rec[rec.length - 1] = grp = { ...grp, items: grp.items.slice() };
+      const pc = num(R.printedItemCount); if (pc) grp.printed = pc;
+      R.items.forEach(x => { if (!x || !x.name) return; const name = String(x.name).slice(0, 80), raw = String(x.raw || "").slice(0, 80); if (raw && grp.items.some(y => y.raw === raw && y.name === name)) return; grp.items.push({ id: uid(), name, qty: String(x.qty || "").slice(0, 30), section: SECTIONS.includes(x.section) ? x.section : guessSection(name), unsure: !!x.unsure, raw, keep: !x.unsure }); });
+    });
   }
-  UI.receipt = { store, date, items: all }; UI.rfiles = [];
-  if (all.length === before) toast(prev ? "Nothing new was found in that photo." : "No items could be read. Try again in good light with the receipt flat and filling the frame.");
+  UI.receipt = { groups: rec.filter(g => g.items.length) }; clearTray();
+  if (receiptItems().length === before) toast(hadPrev ? "Nothing new was found in those photos." : "No items could be read. Try again in good light with the receipt flat and filling the frame.");
+  if (!UI.receipt.groups.length) UI.receipt = null;
 }
 function addReceiptToPantry() {
-  const r = UI.receipt; if (!r) return; const keep = r.items.filter(i => i.keep); if (!keep.length) return toast("Tick at least one item to add.");
-  const cur = clone(pantryItems()) || [], when = r.date || TODAY();
-  keep.forEach(i => { const j = cur.findIndex(x => x.name.toLowerCase() === i.name.toLowerCase()), item = { id: uid(), name: i.name, qty: i.qty, section: i.section, added: when }; if (j >= 0) cur[j] = { ...item, id: cur[j].id }; else cur.push(item); });
+  const r = UI.receipt; if (!r) return; const keep = receiptItems().filter(i => i.keep); if (!keep.length) return toast("Tick at least one item to add.");
+  const cur = clone(pantryItems()) || [];
+  r.groups.forEach(g => g.items.filter(i => i.keep).forEach(i => { const j = cur.findIndex(x => x.name.toLowerCase() === i.name.toLowerCase()), item = { id: uid(), name: i.name, qty: i.qty, section: i.section, added: g.date || TODAY(), store: g.store || "" }; if (j >= 0) cur[j] = { ...item, id: cur[j].id }; else cur.push(item); }));
   savePantry(cur);
   const w = monday(TODAY()), doc = clone(S.shopping[w]); let ticked = 0;
   if (doc) { const wordsOf = n => n.toLowerCase().replace(/\(.*?\)/g, " ").split(/[^a-z]+/).filter(x => x.length > 2).map(x => x.replace(/oes$/, "o").replace(/s$/, "")), bought = keep.map(i => new Set(wordsOf(i.name))); doc.items.forEach(it => { if (it.done) return; const need = wordsOf(it.name); if (need.length && bought.some(set => need.every(x => set.has(x)))) { it.done = true; ticked++; } }); if (ticked) put("shopping", w, doc); }
   UI.receipt = null; toast(`Added ${keep.length} item${keep.length === 1 ? "" : "s"} to the pantry${ticked ? ` and ticked ${ticked} off this week's list` : ""}.`);
 }
-const receiptButtons = more => { const ok = sample && imgLimits, acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*");
-  return `<div class="row"><label class="btn ${more ? "" : "pri"}" for="rcam" ${ok ? "" : 'aria-disabled="true" style="opacity:.5;pointer-events:none"'}>${more ? "Add another photo" : "Take a photo"}</label><input type="file" id="rcam" data-rphoto accept="${acc}" capture="environment" hidden>
-    <label class="btn" for="rphoto" ${ok ? "" : 'aria-disabled="true" style="opacity:.5;pointer-events:none"'}>${more ? "Add from library" : "Choose from library"}</label><input type="file" id="rphoto" data-rphoto accept="${acc}" multiple hidden></div>`; };
+const receiptButtons = (camLabel, libLabel, pri) => { const ok = sample && imgLimits, acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*"), off = ok ? "" : 'aria-disabled="true" style="opacity:.5;pointer-events:none"';
+  return `<label class="btn ${pri ? "pri" : ""}" for="rcam" ${off}>${camLabel}</label><input type="file" id="rcam" data-rphoto accept="${acc}" capture="environment" hidden><label class="btn" for="rphoto" ${off}>${libLabel}</label><input type="file" id="rphoto" data-rphoto accept="${acc}" multiple hidden>`; };
 function viewPantry() {
   const items = pantryItems(), r = UI.receipt;
-  return `<section class="card"><h3>${r ? "Check the receipt" : "Scan a receipt"}</h3>
-    ${r ? "" : `<p class="small muted">Take a photo and it's read straight away. For a long receipt, take it in two or three overlapping photos, or pick a panorama from your library. Flat, well lit and filling the frame reads best.</p>`}
-    ${receiptButtons(!!r)}
+  const tray = UI.rfiles, kept = receiptItems().filter(i => i.keep).length, busy = UI.busy && UI.busy.where === "receipt";
+  return `<section class="card"><h3>${tray.length ? "Photos from this trip" : r ? "Check what was read" : "Scan receipts"}</h3>
+    ${!tray.length && !r ? `<p class="small muted">Photograph each receipt top to bottom in two or three overlapping shots. Receipts from several stores can go in together; they come back sorted by store. Nothing is read until you tap Read.</p><div class="row">${receiptButtons("Take a photo", "Choose from library", true)}</div>` : ""}
+    ${tray.length ? `<div class="tray">${tray.map((x, i) => `<span><img src="${esc(x.url)}" alt="Photo ${i + 1}"><button class="btn sm" data-act="rmphoto" data-i="${i}" aria-label="Remove photo ${i + 1}">✕</button><span class="lbl">${i + 1}</span></span>`).join("")}</div>
+      <p class="small muted">${tray.length} photo${tray.length === 1 ? "" : "s"}. Keep going down the receipt, then on to the next store's. Let each shot overlap the last by a few lines.</p>
+      <div class="row">${busy ? "" : receiptButtons("Next photo", "From library", false)}${busy ? "" : `<button class="btn pri" data-act="readreceipt">Read ${tray.length} photo${tray.length === 1 ? "" : "s"}</button>`}</div>` : ""}
     ${sample && imgLimits ? "" : `<p class="small muted">Reading photos isn't available in this view. You can still add items by hand below.</p>`}
     ${resultHTML("receipt")}
-    ${r && r.items.length ? `<div class="stack"><span class="lbl">${esc([r.store, r.date && dayNice(r.date)].filter(Boolean).join(" · ") || "Receipt")} · ${r.items.filter(i => i.keep).length} of ${r.items.length} ticked</span>
-      <div>${r.items.map(i => `<div class="item"><input type="checkbox" id="rc-${esc(i.id)}" data-ritem="${esc(i.id)}" ${i.keep ? "checked" : ""} aria-label="${esc(i.name)}"><label for="rc-${esc(i.id)}">${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}${i.unsure ? `<br><span class="muted small">Not sure. Printed as: ${esc(i.raw || "unreadable")}</span>` : ""}</label><span class="lbl">${esc(i.section)}</span></div>`).join("")}</div>
-      <div class="row"><button class="btn pri" data-act="addreceipt">Add ${r.items.filter(i => i.keep).length} to the pantry</button><button class="btn quiet sm" data-act="dropreceipt">Discard</button></div></div>` : ""}</section>
+    ${r ? r.groups.map(g => `<div class="stack"><span class="lbl">${esc([g.store || "Receipt", g.date && dayNice(g.date)].filter(Boolean).join(" · "))} · ${g.items.filter(i => i.keep).length} of ${g.items.length} ticked</span>
+      ${g.printed && g.printed !== g.items.length ? `<p class="small">This receipt says ${g.printed} items and ${g.items.length} were read. ${g.printed > g.items.length ? "Something may be missing; add another photo of the part that was skipped." : "A line may be listed twice; untick the extra."}</p>` : ""}
+      <div>${g.items.map(i => `<div class="item"><input type="checkbox" id="rc-${esc(i.id)}" data-ritem="${esc(i.id)}" ${i.keep ? "checked" : ""} aria-label="${esc(i.name)}"><label for="rc-${esc(i.id)}">${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}${i.unsure ? `<br><span class="muted small">Not sure. Printed as: ${esc(i.raw || "unreadable")}</span>` : ""}</label><span class="lbl">${esc(i.section)}</span></div>`).join("")}</div></div>`).join("") : ""}
+    ${r && !tray.length ? `<div class="row"><button class="btn pri" data-act="addreceipt">Add ${kept} to the pantry</button>${busy ? "" : receiptButtons("Add a missed photo", "From library", false)}<button class="btn quiet sm" data-act="dropreceipt">Discard</button></div>` : ""}</section>
   ${SECTIONS.map(sec => { const list = items.filter(i => i.section === sec).sort((a, b) => a.name.localeCompare(b.name)); return list.length ? `<section class="card"><h4>${esc(sec)}</h4><div>${list.map(i => `<div class="item" style="grid-template-columns:1fr auto"><span>${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}<br><span class="muted small">${i.added ? "since " + esc(dayNice(i.added)) : ""}</span></span><button class="btn quiet sm" data-act="usedup" data-id="${esc(i.id)}" aria-label="Used up ${esc(i.name)}">Used up</button></div>`).join("")}</div></section>` : ""; }).join("")}
   ${items.length ? "" : `<p class="note">The pantry is empty. Read a receipt or add things by hand.</p>`}
   <section class="card"><h3>Add by hand</h3><div class="row"><input type="text" id="new-pantry" class="grow" data-draft="new-pantry" value="${esc(UI.drafts["new-pantry"] || "")}" placeholder="Olive oil" aria-label="Pantry item" style="flex:1;width:auto"><button class="btn" data-act="addpantry">Add</button></div></section>
@@ -1026,7 +1049,9 @@ const ACT = {
   slotbuild: () => { const [d, k] = UI.slot.split("_"), s = slotOf(d, k); $("#dlg").close(); go("recipes"); UI.recMode = "build"; UI.attach = { date: d, k }; UI.drafts["ask-build"] = s.title + (s.idea ? ". " + s.idea : ""); return askClaude("build", "build"); },
   shopview: el => { UI.shopView = el.dataset.v; },
   addreceipt: () => addReceiptToPantry(),
-  dropreceipt: () => { UI.receipt = null; },
+  dropreceipt: () => { UI.receipt = null; clearTray(); },
+  readreceipt: () => readReceipt(),
+  rmphoto: el => { const x = UI.rfiles[+el.dataset.i]; if (!x) return; try { URL.revokeObjectURL(x.url); } catch (e) { } UI.rfiles = UI.rfiles.filter((_, i) => i !== +el.dataset.i); },
   usedup: el => savePantry(pantryItems().filter(i => i.id !== el.dataset.id)),
   addpantry: () => { const name = (UI.drafts["new-pantry"] || "").trim(); if (!name) return; savePantry((clone(pantryItems()) || []).concat({ id: uid(), name: name.slice(0, 80), qty: "", section: guessSection(name), added: TODAY() })); UI.drafts["new-pantry"] = ""; },
   buildshop: () => buildShopping(),
@@ -1065,8 +1090,8 @@ document.addEventListener("change", e => {
   if (el.dataset.bind) { const [coll, id, field] = el.dataset.bind.split("/"), base = coll === "profiles" ? (S.profiles[id] || {}) : coll === "household" ? (S.household[id] || {}) : {}; let v = el.value; if ("num" in el.dataset) v = num(v); else v = String(v).trim(); put(coll, id, { ...base, [field]: v === "" ? null : v }); if (el.tagName === "SELECT") render(true); else dirty = true; }
   else if (el.dataset.allow) { const st = S.household.settings || {}, a = { ...(st.allow || {}) }; ALLOWS.forEach(([k]) => { if (!(k in a)) a[k] = allow(k); }); a[el.dataset.allow] = el.checked; put("household", "settings", { ...st, allow: a }); render(true); }
   else if (el.dataset.local === "me") { UI.me = el.value === "partner" ? "partner" : "chase"; ls("me", UI.me); render(true); }
-  else if ("rphoto" in el.dataset) { const fs = [...(el.files || [])].slice(0, 8); if (!fs.length) return; UI.rfiles = fs; if (UI.tab !== "shop") go("shop"); UI.shopView = "pantry"; render(true); readReceipt().then(() => render(true)); }
-  else if (el.dataset.ritem) { const it = UI.receipt?.items.find(i => i.id === el.dataset.ritem); if (it) { it.keep = el.checked; render(true); } }
+  else if ("rphoto" in el.dataset) { const fs = [...(el.files || [])]; if (!fs.length) return; UI.rfiles = UI.rfiles.concat(fs.map(file => ({ file, url: URL.createObjectURL(file) }))).slice(0, 12); if (UI.tab !== "shop") go("shop"); UI.shopView = "pantry"; render(true); const b = document.querySelector('[data-act="readreceipt"]'); if (b) b.scrollIntoView({ block: "center" }); }
+  else if (el.dataset.ritem) { const it = receiptItems().find(i => i.id === el.dataset.ritem); if (it) { it.keep = el.checked; render(true); } }
   else if (el.dataset.item) { const w = UI.week, doc = clone(S.shopping[w]); const it = doc?.items.find(i => i.id === el.dataset.item); if (it) { it.done = el.checked; put("shopping", w, doc); render(true); } }
   else if ("photo" in el.dataset) { const f = el.files?.[0]; if (f && imgLimits && f.size > imgLimits.maxInputBytes) toast("That photo is too large. Try a smaller one."); else if (f) UI.files[el.dataset.photo] = f; render(true); }
   else if (el.id && (el.id.startsWith("kind-") || el.id.startsWith("af-"))) UI.drafts[el.id] = el.value;
