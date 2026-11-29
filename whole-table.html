@@ -2319,7 +2319,7 @@ function logPage() {
     <input type="hidden" id="ql-meal" value="${meal}"><input type="hidden" id="ql-who" value="${who}">
     <div class="row" style="justify-content:center" role="group" aria-label="Meal">${MEALS.map(m => `<button class="chip" aria-pressed="${meal === m}" data-act="logpick" data-f="meal" data-v="${m}">${m}</button>`).join("")}</div>
     <div class="row" style="justify-content:center" role="group" aria-label="Who">${[...PEOPLE.map(x => [x, pname(x)]), ["both", "both of us"]].map(([v, n]) => `<button class="chip" aria-pressed="${who === v}" data-act="logpick" data-f="who" data-v="${v}">${esc(n)}</button>`).join("")}</div>
-    <div class="stack" style="gap:8px"><textarea id="ql-what" data-draft="ql-what" style="min-height:74px" placeholder="search, or just say it: two eggs and toast" aria-label="What did you eat or drink?">${esc(UI.drafts["ql-what"] || "")}</textarea>
+    <div class="stack" style="gap:8px"><textarea id="ql-what" data-draft="ql-what" rows="1" style="min-height:46px" placeholder="search, or just say it: two eggs and toast" aria-label="What did you eat or drink?">${esc(UI.drafts["ql-what"] || "")}</textarea>
       <div class="row"><button class="btn pri" data-act="quicklog">log it</button><label class="btn" tabindex="0" role="button" for="ql-photo">${UI.files.ql ? "change photo" : "photo"}</label><input type="file" id="ql-photo" data-qphoto accept="image/*" hidden>${sample && imgLimits ? `<label class="btn" tabindex="0" role="button" for="scan-log">scan a package</label><input type="file" id="scan-log" data-scan accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden>` : ""}${micBtn("ql")}${UI.files.ql ? `<span class="qlphoto"><img src="${esc(UI.qlURL || "")}" alt=""><button class="btn quiet sm" data-act="nophoto" data-where="ql">remove</button></span>` : ""}</div>
       ${resultHTML("track")}</div>
     <div id="loglists" class="stack" style="gap:18px">${logLists()}</div>
@@ -2578,7 +2578,7 @@ const ACT = {
   pickset: el => { const p = UI.pick; if (!p) return; const [d, k] = p.key.split("_"); let n = null; try { n = normN(JSON.parse(el.dataset.n || "null")); } catch (e) { }
     setSlot(d, k, el.dataset.rid ? { rid: el.dataset.rid } : { title: String(el.dataset.title || "").slice(0, 120), said: String(el.dataset.title || "").slice(0, 400), ...(n ? { n } : {}) }, p.who); UI.pick = null; toast("Planned."); },
   pickwho: el => { if (UI.pick) UI.pick.who = el.dataset.v; },
-  logopen: el => { UI.focusLog = true; UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
+  logopen: el => { UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
   logclose: () => { UI.logging = null; },
   logpick: el => { UI.drafts[el.dataset.f === "who" ? "ql-who" : "ql-meal"] = el.dataset.v; },
   logrecipe: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = r0.asIs ? r0 : fitOf(r0), t = TODAY(), w = $("#ql-who")?.value || UI.me, meal = $("#ql-meal")?.value || mealNow(), doc = clone(S.eaten[t]) || { date: t, entries: [] };
