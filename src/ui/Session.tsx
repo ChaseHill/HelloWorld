@@ -80,7 +80,8 @@ function CoreCheck({ sec, cardId, onNext }: { sec: SectionContent; cardId?: stri
   const [t0, setT0] = useState(Date.now());
   const i = queue[0];
   const c = checks[i];
-  const order = useMemo(() => (c ? c.options.map((_, k) => k).sort(() => Math.random() - 0.5) : []), [i, queue.length]);
+  const [round, setRound] = useState(0);
+  const order = useMemo(() => (c ? c.options.map((_, k) => k).sort(() => Math.random() - 0.5) : []), [i, round]);
   useEffect(() => { if (!c) onNext(); }, [c]);
   if (!c) return null;
   const done = pickd !== null, right = pickd === c.answer;
@@ -101,7 +102,7 @@ function CoreCheck({ sec, cardId, onNext }: { sec: SectionContent; cardId?: stri
         ))}
       </div>
       {done && <div className={`msg ${right ? 'good' : 'bad'}`}><b>{right ? 'Right.' : 'Wrong.'}</b> {c.why}{!right && <p>You will get this one again before the session ends.</p>}{right && days !== null && seen.filter((x) => x === i).length === 1 && <p>Comes back {inDays(days)}.</p>}</div>}
-      {done && <div className="actions"><button className="btn primary" onClick={() => { setQueue((q) => (right ? q.slice(1) : [...q.slice(1), i])); setPick(null); setT0(Date.now()); }}>Continue</button></div>}
+      {done && <div className="actions"><button className="btn primary" onClick={() => { setQueue((q) => (right ? q.slice(1) : [...q.slice(1), i])); setPick(null); setRound((r) => r + 1); setT0(Date.now()); }}>Continue</button></div>}
       {!cardId && <div className="core"><div className="core-h">The one idea</div><p>{sec.key!.core}</p></div>}
     </div>
   );

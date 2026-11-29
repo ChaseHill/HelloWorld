@@ -1,0 +1,318 @@
+{
+  "chapter": {
+    "core": "A polynomial is a sum of terms, and two facts run everything done to it: only like terms combine, by adding coefficients, and an exponent counts repeated factors, so multiplying adds exponents and dividing subtracts them.",
+    "builds_on": "The Distributive Property and combining like terms, together with signed-number arithmetic.",
+    "unlocks": "Factoring, which is polynomial multiplication run backwards, and through it quadratic equations and rational expressions."
+  },
+  "sections": {
+    "m82501": {
+      "core": "Only like terms combine, because adding is counting copies of the same thing: the coefficients add and the variable part does not change. Subtracting a polynomial subtracts every one of its terms.",
+      "unlocks": "Adding and subtracting polynomials is nothing more than this, and every later simplification ends by combining like terms.",
+      "keySkill": "m82501.3",
+      "traps": [
+        "Writing 3x^2 + 4x^2 = 7x^4: adding counts copies of x^2, so the exponent stays 2; exponents change only when multiplying.",
+        "Changing the sign of only the first term after a subtraction sign: the minus applies to the whole polynomial, so every term inside changes sign.",
+        "Taking the degree of 8xy^2 to be 2: the degree of a term is the sum of the exponents of all its variables, here 1 + 2 = 3."
+      ],
+      "checks": [
+        {
+          "q": "Why is 25y^2 + 15y^2 equal to 40y^2 and not 40y^4?",
+          "options": [
+            "Exponents are added only when the coefficients are different",
+            "It is 25 copies plus 15 copies of the same quantity, y^2",
+            "When adding, the rule is to keep the smaller of the exponents"
+          ],
+          "answer": 1,
+          "why": "Adding like terms counts how many of the same thing you have, so only the count changes. Exponents add when powers are multiplied, not when they are added."
+        },
+        {
+          "q": "Find the error: (9w^2 - 7w + 5) - (2w^2 - 4) = 9w^2 - 7w + 5 - 2w^2 - 4 = 7w^2 - 7w + 1.",
+          "options": [
+            "9w^2 - 2w^2 should be 7, with the w^2 cancelled",
+            "-7w should have been combined with the w^2 terms",
+            "The -4 should become +4; the minus applies to every term",
+            "No error; 7w^2 - 7w + 1 is the difference"
+          ],
+          "answer": 2,
+          "why": "Subtracting (2w^2 - 4) subtracts 2w^2 and subtracts -4, which adds 4. The correct result is 7w^2 - 7w + 9."
+        },
+        {
+          "q": "What is the degree of the polynomial 8xy^2 + 2y?",
+          "options": [
+            "3",
+            "2",
+            "4",
+            "1"
+          ],
+          "answer": 0,
+          "why": "The term 8xy^2 has degree 1 + 2 = 3 and 2y has degree 1; the polynomial takes the highest. Answering 2 looks only at the largest single exponent, and 4 adds exponents across different terms."
+        }
+      ]
+    },
+    "m82504": {
+      "core": "An exponent counts repeated factors of its base, and every property is that count: multiplying like bases adds the counts, a power of a power multiplies them, and a power on a product goes on every factor.",
+      "unlocks": "The three multiplication properties need no memorizing once you can expand the factors, and multiplying monomials is just these plus multiplying coefficients.",
+      "keySkill": "m82504.4",
+      "traps": [
+        "Writing x^2 * x^3 = x^6: that is 2 factors of x followed by 3 more, 5 in all, so the exponents add.",
+        "Reading -5^4 as (-5)^4: without parentheses the exponent belongs to 5 only, so -5^4 = -625 while (-5)^4 = 625.",
+        "Writing (3x)^2 = 3x^2: the exponent applies to every factor inside the parentheses, so the 3 is squared too, giving 9x^2."
+      ],
+      "checks": [
+        {
+          "q": "Why is (y^5)^3 equal to y^15 rather than y^8?",
+          "options": [
+            "Exponents are multiplied whenever the same base appears twice",
+            "y^5 used as a factor 3 times gives 5 + 5 + 5 factors of y",
+            "A power outside parentheses multiplies every number found inside them"
+          ],
+          "answer": 1,
+          "why": "Three groups of five factors is fifteen factors. Exponents are not multiplied every time a base repeats: y^5 * y^3 is five factors and three more, y^8."
+        },
+        {
+          "q": "Find the error: (-6x^4y^5)^2 = -36x^8y^10.",
+          "options": [
+            "The sign: (-6)^2 is 36, so the result is positive",
+            "x^4 squared should be x^16, not x^8",
+            "y^5 squared should be y^7, not y^10",
+            "No error; the line is correct as written"
+          ],
+          "answer": 0,
+          "why": "The -6 is inside the parentheses, so it is squared along with everything else: (-6)(-6) = 36. The exponents 8 and 10 are right because a power of a power multiplies."
+        },
+        {
+          "q": "What are the values of (-5)^4 and -5^4, in that order?",
+          "options": [
+            "625 and 625",
+            "-625 and 625",
+            "625 and -625",
+            "-20 and -20"
+          ],
+          "answer": 2,
+          "why": "(-5)^4 is four factors of -5, which is positive 625. In -5^4 the base is 5 alone, so it is the opposite of 625."
+        }
+      ]
+    },
+    "m82507": {
+      "core": "Multiplying polynomials is the Distributive Property applied until every term of one factor has multiplied every term of the other. FOIL and the Vertical Method are only bookkeeping for that.",
+      "unlocks": "Any product of polynomials can be done the same way, the special products are shortcuts for it, and factoring is this process reversed.",
+      "keySkill": "m82507.1",
+      "traps": [
+        "Writing (x + 3)(x + 5) = x^2 + 15: multiplying only firsts and lasts drops the outer and inner products 5x and 3x.",
+        "Using FOIL on a binomial times a trinomial: FOIL names only four products, and 2 terms times 3 terms needs six.",
+        "Writing y(y - 2) = y^2 - 2: the monomial must multiply every term in the parentheses, giving y^2 - 2y."
+      ],
+      "checks": [
+        {
+          "q": "Why does FOIL give the correct product of two binomials?",
+          "options": [
+            "First and Last give the product; Outer and Inner only check it",
+            "It works because both binomials contain the same variable",
+            "It lists all four products of a term from each binomial"
+          ],
+          "answer": 2,
+          "why": "Distributing twice produces exactly four products, and FOIL is a way to make sure none is skipped. Outer and Inner are part of the product, not a check on it."
+        },
+        {
+          "q": "Find the error: (y + 5)(y + 8) = y^2 + 40.",
+          "options": [
+            "The last term should be 5 + 8 = 13, not 40",
+            "The products 8y and 5y are missing; it is y^2 + 13y + 40",
+            "The first term should be 2y, since y times y is 2y",
+            "No error; the product is y^2 + 40"
+          ],
+          "answer": 1,
+          "why": "Each term of y + 5 must multiply each term of y + 8, which gives four products: y^2, 8y, 5y and 40. Leaving out the middle two is the standard mistake."
+        },
+        {
+          "q": "To multiply (b + 3)(2b^2 - 5b + 8), how many separate products are formed before like terms are combined?",
+          "options": [
+            "3, one for each term of the trinomial",
+            "4, the same as in FOIL",
+            "5, one for each term in the problem",
+            "6, each of the 2 terms times each of the 3"
+          ],
+          "answer": 3,
+          "why": "Every term of the binomial multiplies every term of the trinomial: 2 times 3 = 6 products. FOIL's four products apply only to two binomials."
+        }
+      ]
+    },
+    "m82508": {
+      "core": "(a + b)^2 means (a + b)(a + b), so it always has the middle term 2ab. Conjugates (a - b)(a + b) are the one case where the outer and inner products cancel, leaving a^2 - b^2.",
+      "unlocks": "Both patterns can be written down on sight, and reading them backwards is how perfect square trinomials and differences of squares are factored.",
+      "keySkill": "m82508.2",
+      "traps": [
+        "Writing (x + 5)^2 = x^2 + 25: an exponent does not distribute over a sum, and the middle term 2 * x * 5 = 10x is lost.",
+        "Writing (2x + 5)(2x - 5) = 2x^2 - 25: the whole first term is squared, and (2x)^2 is 4x^2.",
+        "Using the conjugates pattern on (5x - 6)(6x + 5): the two binomials do not have the same first and last terms, so no pattern fits and FOIL is needed."
+      ],
+      "checks": [
+        {
+          "q": "Why does the product (a - b)(a + b) have no middle term?",
+          "options": [
+            "The outer and inner products are ab and -ab, which add to zero",
+            "Conjugates are multiplied first times first and last times last only",
+            "The minus sign in one factor removes every term that contains b"
+          ],
+          "answer": 0,
+          "why": "All four products are still formed; two of them happen to be opposites. That cancellation is exactly why the pattern needs the same two terms with opposite signs."
+        },
+        {
+          "q": "Find the error: (y - 3)^2 = y^2 - 9.",
+          "options": [
+            "It should be y^2 + 9",
+            "It should be y^2 - 6y - 9",
+            "It should be y^2 - 6y + 9",
+            "It should be y^2 - 3y + 9"
+          ],
+          "answer": 2,
+          "why": "(y - 3)(y - 3) gives y^2 - 3y - 3y + 9. The middle term is twice the product, -6y, and the last term is (-3)^2 = +9."
+        },
+        {
+          "q": "Which of these products is a difference of squares?",
+          "options": [
+            "(2x - 3)(2x - 3)",
+            "(2x - 3)(2x + 3)",
+            "(2x - 3)(3x + 2)",
+            "(2x + 3)(2x + 3)"
+          ],
+          "answer": 1,
+          "why": "Only a pair of conjugates, same terms with opposite signs between them, gives a^2 - b^2: here 4x^2 - 9. The squared binomials keep a middle term, and (2x - 3)(3x + 2) fits no pattern."
+        }
+      ]
+    },
+    "m82509": {
+      "core": "Dividing powers of the same base cancels matching factors, so the counts subtract. When the counts are equal everything cancels to 1, which is why a^0 = 1 for any a that is not 0.",
+      "unlocks": "The Quotient Property, the zero exponent and dividing monomials all follow, and negative exponents later come from the same subtraction.",
+      "keySkill": "m82509.0",
+      "traps": [
+        "Writing x^8 / x^2 = x^4: exponents are subtracted when dividing, not divided, so the result is x^6.",
+        "Writing b^8 / b^12 = b^4: the denominator has the extra four factors, so they stay there and the result is 1/b^4.",
+        "Saying (5b)^0 is 0 or 5: any non-zero quantity to the zero power is 1, and the parentheses put the 5 under the exponent as well."
+      ],
+      "checks": [
+        {
+          "q": "Why is a^0 equal to 1 when a is not 0?",
+          "options": [
+            "a^0 means a times 0, and that product is defined to be 1",
+            "a^m / a^m equals 1, and subtracting exponents writes it as a^0",
+            "It is a bare convention, unrelated to the other exponent properties"
+          ],
+          "answer": 1,
+          "why": "A non-zero number divided by itself is 1, and the Quotient Property names that same quotient a^(m-m) = a^0. The value is forced by the property, not chosen freely."
+        },
+        {
+          "q": "Find the error: b^8 / b^12 = b^4.",
+          "options": [
+            "The exponents should be divided, giving b^(2/3)",
+            "The exponents should be added, giving b^20",
+            "No error; 12 - 8 = 4, so it is b^4",
+            "More factors are below, so the result is 1/b^4"
+          ],
+          "answer": 3,
+          "why": "Eight factors of b cancel from top and bottom, leaving four in the denominator. Subtracting 12 - 8 gives the right count but the leftover factors sit below the bar."
+        },
+        {
+          "q": "For b not equal to 0, what are 5b^0 and (5b)^0, in that order?",
+          "options": [
+            "5 and 1",
+            "1 and 1",
+            "5 and 5",
+            "0 and 0"
+          ],
+          "answer": 0,
+          "why": "In 5b^0 the exponent belongs to b only, so it is 5 * 1 = 5. In (5b)^0 the whole product is the base, so the value is 1."
+        }
+      ]
+    },
+    "m82513": {
+      "core": "A sum over a single denominator splits into separate fractions: (a + b)/c = a/c + b/c. So every term of the dividend is divided by the divisor, and nothing cancels unless it is a factor of the whole numerator.",
+      "unlocks": "Dividing by a monomial is term-by-term division, and dividing by a binomial is the same idea organized as long division and checked by multiplying back.",
+      "keySkill": "m82513.0",
+      "traps": [
+        "Writing (7y^2 + 21)/7 = y^2 + 21: the divisor must divide every term of the numerator, not just the first.",
+        "Cancelling the x in (x^2 + 9x + 20)/(x + 5): x is a term of the divisor, not a factor, so it cannot be divided out.",
+        "In long division, adding the product row instead of subtracting it: the whole row is subtracted, so each of its signs changes."
+      ],
+      "checks": [
+        {
+          "q": "Why may each term of 18x^3 - 36x^2 be divided by 6x separately?",
+          "options": [
+            "6x divides 18, and such a factor may be cancelled from one term",
+            "Division is commutative, so the terms can be handled in any order",
+            "A sum over one denominator equals the sum of fractions over that denominator"
+          ],
+          "answer": 2,
+          "why": "(a + b)/c = a/c + b/c is fraction addition read backwards. Cancelling from just one term is exactly what this rule forbids, and division is not commutative."
+        },
+        {
+          "q": "Find the error: (7y^2 + 21)/7 = y^2 + 21.",
+          "options": [
+            "21 was not divided by 7; the quotient is y^2 + 3",
+            "7y^2 divided by 7 should be 7y, not y^2",
+            "21 should have 7 subtracted from it, giving y^2 + 14",
+            "No error; only the term with the variable is divided"
+          ],
+          "answer": 0,
+          "why": "Both terms sit over the 7, so both are divided: 7y^2/7 + 21/7 = y^2 + 3."
+        },
+        {
+          "q": "Dividing 2x^2 - 5x - 3 by x - 3, the first quotient term is 2x. After subtracting 2x(x - 3) from 2x^2 - 5x, what is left?",
+          "options": [
+            "-11x",
+            "x",
+            "-x",
+            "-5x"
+          ],
+          "answer": 1,
+          "why": "2x(x - 3) = 2x^2 - 6x, and -5x - (-6x) = x. Getting -11x comes from adding the row's sign instead of subtracting the whole row."
+        }
+      ]
+    },
+    "m82514": {
+      "core": "A negative exponent means reciprocal, not a negative number: a^(-n) = 1/a^n, which is what subtracting exponents forces. Scientific notation uses it: the power of 10 records how far and which way the decimal point moved.",
+      "unlocks": "All the exponent properties now hold for any integer exponent, and very large or very small numbers can be multiplied and divided by handling the powers of 10 separately.",
+      "keySkill": "m82514.0",
+      "traps": [
+        "Writing 4^(-2) = -16 or -8: the negative sign in an exponent sends the power to the denominator, so 4^(-2) = 1/16, a positive number.",
+        "Writing 0.0052 = 5.2 x 10^3: a number less than 1 needs a negative power of 10, so it is 5.2 x 10^(-3).",
+        "Writing 37,000 = 37 x 10^3: equal in value but not scientific notation, because the first factor must be at least 1 and less than 10."
+      ],
+      "checks": [
+        {
+          "q": "What does the Quotient Property force 10^(-3) to be, and why?",
+          "options": [
+            "-1000, since a negative exponent makes the result negative",
+            "-30, since the exponent multiplies the base it sits on",
+            "0.003, since the exponent sets the number of decimal places",
+            "1/1000, since 10^2 / 10^5 is both 10^(2-5) and 100/100000"
+          ],
+          "answer": 3,
+          "why": "Cancelling two factors of 10 from 10^2/10^5 leaves 1/10^3, and subtracting exponents calls the same thing 10^(-3). The negative exponent says reciprocal; it never makes the value negative."
+        },
+        {
+          "q": "Find the error: 0.0052 = 5.2 x 10^3.",
+          "options": [
+            "The first factor should be 52, a whole number",
+            "The exponent should be -3, because the number is less than 1",
+            "The exponent should be -2, counting only the zeros",
+            "No error; the decimal point moved three places"
+          ],
+          "answer": 1,
+          "why": "The decimal point does move three places, but 5.2 x 10^3 is 5200. Multiplying by 10^(-3) is what makes 5.2 a thousand times smaller."
+        },
+        {
+          "q": "What is (4 x 10^5)(2 x 10^(-7)) in decimal form?",
+          "options": [
+            "0.008",
+            "800",
+            "0.08",
+            "0.8"
+          ],
+          "answer": 2,
+          "why": "Multiply the number parts, 4 * 2 = 8, and add the exponents, 5 + (-7) = -2. Then 8 x 10^(-2) moves the decimal two places left: 0.08."
+        }
+      ]
+    }
+  }
+}

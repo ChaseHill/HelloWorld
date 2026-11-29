@@ -1,0 +1,402 @@
+{
+  "chapter": {
+    "core": "A rational expression is a fraction whose numerator and denominator are polynomials. Every fraction rule from arithmetic applies unchanged, provided you work with factors rather than terms and never let a denominator be zero.",
+    "builds_on": "Arithmetic with numerical fractions, and factoring polynomials completely.",
+    "unlocks": "Solving equations that contain fractions, and with them proportion, motion, work and variation problems."
+  },
+  "sections": {
+    "m82532": {
+      "core": "Only a common factor of the whole numerator and the whole denominator divides out, because that is dividing by 1. Terms joined by addition are not factors, so factor first; and no value may make a denominator zero.",
+      "unlocks": "Simplifying, and later multiplying, dividing and adding rational expressions, all begin by factoring and all end with this step.",
+      "keySkill": "m82532.2",
+      "traps": [
+        "Cancelling terms, as in (x + 6)/(x + 3) = 2: x is added, not multiplied, so it is not a factor and cannot be divided out.",
+        "Writing (x - 8)/(8 - x) = 1: the numerator and denominator are opposites, so the quotient is -1.",
+        "Finding where an expression is undefined from its numerator: only the values that make the denominator zero are excluded."
+      ],
+      "checks": [
+        {
+          "q": "Why may x + 2 be removed from both parts of (x + 2)(x + 3) / ((x + 2)(x + 5))?",
+          "options": [
+            "Anything that appears both above and below can be crossed out",
+            "(x + 2)/(x + 2) is 1, and multiplying by 1 changes nothing",
+            "Subtracting x + 2 from top and bottom keeps the value the same"
+          ],
+          "answer": 1,
+          "why": "The expression is (x + 2)/(x + 2) times (x + 3)/(x + 5), and the first fraction is 1. This works only for factors: subtracting the same amount from top and bottom changes a fraction."
+        },
+        {
+          "q": "Find the error: (x + 6)/(x + 3) = 6/3 = 2.",
+          "options": [
+            "x is a term here, not a factor, so it cannot be divided out",
+            "6/3 should be left as a fraction, not written as 2",
+            "The result should be -2, because the two are opposites",
+            "No error; the x's cancel and 6/3 is 2"
+          ],
+          "answer": 0,
+          "why": "Try x = 1: 7/4 is not 2. Nothing is a common factor of x + 6 and x + 3, so the expression is already simplified."
+        },
+        {
+          "q": "For which values of x is (x + 4)/(x^2 + 5x + 6) undefined?",
+          "options": [
+            "x = -4 only",
+            "x = 2 and x = 3",
+            "x = -4, x = -2 and x = -3",
+            "x = -2 and x = -3"
+          ],
+          "answer": 3,
+          "why": "The denominator factors as (x + 2)(x + 3), which is zero at -2 and -3. At x = -4 the numerator is zero, which makes the expression 0, not undefined."
+        }
+      ]
+    },
+    "m82533": {
+      "core": "Rational expressions multiply exactly as number fractions do: numerators together and denominators together, factored first so that common factors divide out. Dividing is multiplying by the reciprocal of the second expression.",
+      "unlocks": "Every product or quotient becomes one fraction of factors, and complex rational expressions are later handled as divisions.",
+      "keySkill": "m82533.1",
+      "traps": [
+        "Inverting the first expression, or both, when dividing: only the divisor, the second expression, is replaced by its reciprocal.",
+        "Dividing out common factors across a division sign: factors may be divided out only after the division has been rewritten as multiplication.",
+        "Treating 6 - x and x - 6 as the same factor: they are opposites, so dividing one by the other leaves -1, not 1."
+      ],
+      "checks": [
+        {
+          "q": "Why is dividing by r/s the same as multiplying by s/r?",
+          "options": [
+            "Inverting either of the two fractions gives the same quotient",
+            "Division of fractions is commutative, so the parts can be rearranged",
+            "Dividing by a number is multiplying by its reciprocal, as 6 divided by 2 is 6 * (1/2)"
+          ],
+          "answer": 2,
+          "why": "The reciprocal rule is the meaning of division, not a trick for fractions. Which fraction is inverted matters: inverting the first gives the reciprocal of the right answer."
+        },
+        {
+          "q": "Find the error: (x/3) divided by (x/6) = (3/x)(x/6) = 1/2.",
+          "options": [
+            "The first fraction was inverted; inverting the second gives 2",
+            "The x cannot be divided out of this product",
+            "Both fractions should have been inverted before multiplying",
+            "No error; the quotient is 1/2"
+          ],
+          "answer": 0,
+          "why": "(x/3) divided by (x/6) = (x/3)(6/x) = 6x/(3x) = 2. Inverting the dividend instead of the divisor produces the reciprocal, 1/2."
+        },
+        {
+          "q": "What does (x + 9)/(6 - x) * (x - 6)/(x + 9) simplify to?",
+          "options": [
+            "1",
+            "-1",
+            "0",
+            "It cannot be simplified"
+          ],
+          "answer": 1,
+          "why": "The x + 9 factors divide out, leaving (x - 6)/(6 - x). Those are opposites, since 6 - x = -(x - 6), so the quotient is -1."
+        }
+      ]
+    },
+    "m82534": {
+      "core": "With a common denominator the parts are the same size, so only the numerators combine and the denominator is kept. In subtraction the whole second numerator is subtracted, so every one of its terms changes sign.",
+      "unlocks": "Addition and subtraction of any rational expressions reduce to this once a common denominator has been built.",
+      "keySkill": "m82534.1",
+      "traps": [
+        "Adding the denominators as well, as in 3/(x + 1) + 2/(x + 1) = 5/(2x + 2): the denominator names the size of the parts and is not added.",
+        "Subtracting only the first term of the second numerator: y^2 - (2y + 24) is y^2 - 2y - 24, not y^2 - 2y + 24.",
+        "Treating opposite denominators such as 3u - 1 and 1 - 3u as equal: one fraction must have numerator and denominator both multiplied by -1."
+      ],
+      "checks": [
+        {
+          "q": "Why is the denominator kept, not added, when adding 3/(x + 1) + 2/(x + 1)?",
+          "options": [
+            "Denominators are added too, but the result is then halved",
+            "The denominator cancels whenever two fractions are added together",
+            "It names the size of the parts; adding only counts parts of that size"
+          ],
+          "answer": 2,
+          "why": "Three parts plus two parts of the same size is five parts of that size: 5/(x + 1). Adding denominators would change the size of the part."
+        },
+        {
+          "q": "Find the error: y^2/(y - 6) - (2y + 24)/(y - 6) = (y^2 - 2y + 24)/(y - 6).",
+          "options": [
+            "The denominators should be subtracted as well, giving 0",
+            "+24 should be -24; the whole numerator 2y + 24 is subtracted",
+            "y^2 - 2y should have been combined into -y",
+            "No error; the numerators were subtracted correctly"
+          ],
+          "answer": 1,
+          "why": "The numerator is y^2 - (2y + 24) = y^2 - 2y - 24 = (y - 6)(y + 4), so the result simplifies to y + 4."
+        },
+        {
+          "q": "To add (4u - 1)/(3u - 1) + u/(1 - 3u), the second fraction is rewritten as which equal fraction?",
+          "options": [
+            "-u/(3u - 1)",
+            "u/(3u - 1)",
+            "-u/(1 - 3u)",
+            "u/(-3u - 1)"
+          ],
+          "answer": 0,
+          "why": "Multiplying numerator and denominator by -1 gives -u/(3u - 1), an equal fraction. Changing only the denominator, or only the numerator, changes the value."
+        }
+      ]
+    },
+    "m82535": {
+      "core": "Fractions add only when their denominators match, so each is multiplied by a form of 1 to build the LCD: the product of every distinct factor, each taken the greatest number of times it appears in any one denominator.",
+      "unlocks": "Finding an LCD, writing equivalent expressions and adding or subtracting with unlike denominators are one procedure, and the LCD returns in complex fractions and rational equations.",
+      "keySkill": "m82535.2",
+      "traps": [
+        "Adding straight across, as in 1/x + 1/3 = 2/(x + 3): parts of different sizes cannot be counted together.",
+        "Multiplying only the denominator by the missing factor: the numerator must be multiplied by it too, or the fraction's value changes.",
+        "Multiplying through by the LCD and dropping the denominators: that is allowed for an equation, but it changes the value of an expression."
+      ],
+      "checks": [
+        {
+          "q": "Why is it legal to multiply the numerator and denominator of a fraction by the same factor?",
+          "options": [
+            "It scales the fraction up, which is undone when the fractions are added",
+            "It multiplies the fraction by 1, so its value is unchanged",
+            "Only the denominator matters; the numerator is multiplied for neatness"
+          ],
+          "answer": 1,
+          "why": "(x + 3)/(x + 3) is 1, so the new fraction is equal to the old one and only its form has changed. Nothing is undone later because nothing was changed."
+        },
+        {
+          "q": "Find the error: 1/x + 1/3 = 2/(x + 3).",
+          "options": [
+            "The numerators are right; the sum is 2/(3x)",
+            "The denominators are right; the sum is 1/(x + 3)",
+            "No error; the sum is 2/(x + 3)",
+            "Tops and bottoms were added; the sum is (x + 3)/(3x)"
+          ],
+          "answer": 3,
+          "why": "With LCD 3x the sum is 3/(3x) + x/(3x) = (x + 3)/(3x). Test x = 3: 1/3 + 1/3 = 2/3, while 2/(x + 3) gives 1/3."
+        },
+        {
+          "q": "What is the LCD of 8/(x^2 - 2x - 3) and 3x/(x^2 + 4x + 3)?",
+          "options": [
+            "(x - 3)(x + 1)(x + 3)",
+            "(x - 3)(x + 1)(x + 1)(x + 3)",
+            "(x + 1)",
+            "(x - 3)(x + 3)"
+          ],
+          "answer": 0,
+          "why": "The denominators are (x - 3)(x + 1) and (x + 1)(x + 3). The shared factor x + 1 appears once in each, so it is used once; x + 1 alone is the common factor, not a common denominator."
+        }
+      ]
+    },
+    "m82537": {
+      "core": "A complex rational expression is a division: its main fraction bar means the numerator divided by the denominator. Either carry out that division, or multiply top and bottom by the LCD of all the small fractions, which is multiplying by 1.",
+      "unlocks": "Both methods of the section follow, and neither needs anything beyond adding, dividing and simplifying rational expressions.",
+      "keySkill": "m82537.0",
+      "traps": [
+        "Dividing out pieces of the small fractions before the numerator and denominator are each a single fraction: terms of a sum are not factors.",
+        "Multiplying only some of the terms by the LCD: every term in both the numerator and the denominator must be multiplied.",
+        "Multiplying the numerator by the denominator instead of dividing: the main bar means divide, so multiply by the reciprocal of the bottom."
+      ],
+      "checks": [
+        {
+          "q": "Why is it legal to multiply the numerator and the denominator of a complex rational expression by the LCD?",
+          "options": [
+            "It is multiplying by LCD/LCD, which equals 1",
+            "The LCD equals zero, so the small fractions vanish",
+            "Any quantity may be multiplied into a fraction without changing it"
+          ],
+          "answer": 0,
+          "why": "Top and bottom are multiplied by the same non-zero quantity, so the value is unchanged while the small denominators divide out."
+        },
+        {
+          "q": "Find the error: (1/3 + 1/6) / (1/2 - 1/3) = (1/2) / (1/6) = 1/12.",
+          "options": [
+            "1/3 + 1/6 is 2/9, not 1/2",
+            "1/2 - 1/3 is 1/5, not 1/6",
+            "The bar means divide: 1/2 divided by 1/6 is (1/2)(6) = 3",
+            "No error; the value is 1/12"
+          ],
+          "answer": 2,
+          "why": "The numerator 1/2 and denominator 1/6 are right, but they were multiplied. Dividing by 1/6 is multiplying by 6, which gives 3."
+        },
+        {
+          "q": "Multiplying top and bottom of (1/x + 1/y) / (x/y - y/x) by xy and simplifying gives what?",
+          "options": [
+            "1/(x + y)",
+            "1/(x - y)",
+            "x - y",
+            "(x + y)/(x^2 + y^2)"
+          ],
+          "answer": 1,
+          "why": "The top becomes y + x and the bottom x^2 - y^2 = (x - y)(x + y). Dividing out x + y leaves 1/(x - y)."
+        }
+      ]
+    },
+    "m82538": {
+      "core": "Multiplying both sides by the LCD clears the fractions, but the multiplier contains the variable, so it can admit values that make an original denominator zero. Every candidate is checked against the original equation; such values are extraneous and discarded.",
+      "unlocks": "Rational equations turn into the linear or quadratic equations already known, and the same multiplying step solves a formula for a chosen variable.",
+      "keySkill": "m82538.0",
+      "traps": [
+        "Keeping a solution that makes a denominator of the original equation zero: it is extraneous and is not a solution.",
+        "Multiplying only the fractions by the LCD: every term on both sides is multiplied, including terms with no denominator.",
+        "Solving D/T = R for T as T = DR: multiplying by T gives D = RT, and dividing by R gives T = D/R."
+      ],
+      "checks": [
+        {
+          "q": "Why can an extraneous solution appear when a rational equation is solved?",
+          "options": [
+            "Arithmetic slips are common with fractions, so answers are rechecked",
+            "Multiplying by an expression that can equal zero may add solutions the original excludes",
+            "A rational equation always has exactly one false solution"
+          ],
+          "answer": 1,
+          "why": "The cleared equation has no denominators and so allows values the original forbids. The check is part of the method, not a guard against carelessness."
+        },
+        {
+          "q": "Find the error: 1 - 5/y = -6/y^2. Multiplying by y^2 gives 1 - 5y = -6.",
+          "options": [
+            "The 1 was not multiplied by y^2; it should be y^2 - 5y = -6",
+            "5/y times y^2 should be 5y^2, not 5y",
+            "The right side should be -6y^2, not -6",
+            "No error; the fractions are cleared correctly"
+          ],
+          "answer": 0,
+          "why": "Every term on both sides is multiplied by the LCD. The correct equation y^2 - 5y + 6 = 0 gives y = 2 or y = 3."
+        },
+        {
+          "q": "Clearing fractions in x/(x - 2) = 2/(x - 2) gives x = 2. What is the solution of the equation?",
+          "options": [
+            "x = 2",
+            "x = 0",
+            "There is no solution; x = 2 makes the denominators zero",
+            "Every real number is a solution"
+          ],
+          "answer": 2,
+          "why": "At x = 2 both sides are undefined, so 2 is extraneous. No other value makes the numerators equal, so the equation has no solution."
+        }
+      ]
+    },
+    "m82539": {
+      "core": "A proportion says two ratios are equal, a/b = c/d, and multiplying both sides by bd gives ad = bc. It describes a situation only when both ratios compare corresponding quantities in the same order.",
+      "unlocks": "Proportions are solved in one step, and similar figures and map scales become proportions once corresponding sides are matched.",
+      "keySkill": "m82539.0",
+      "traps": [
+        "Writing the two ratios in different orders, such as inches/miles on one side and miles/inches on the other: the equation then says something false.",
+        "Cross-multiplying when a side is not a single fraction, as in a/b + 1 = c/d: the shortcut holds only for one fraction equal to one fraction.",
+        "Pairing sides of similar figures that do not correspond: only corresponding sides are in the same ratio."
+      ],
+      "checks": [
+        {
+          "q": "Why does cross-multiplying a/b = c/d give a true equation?",
+          "options": [
+            "Multiplying both sides by bd gives ad = bc",
+            "The diagonal products of any two fractions are always equal",
+            "A fraction is unchanged when its numerator and denominator are swapped"
+          ],
+          "answer": 0,
+          "why": "Cross-multiplication is clearing the fractions with the common denominator bd. Diagonal products are equal only when the two fractions are equal."
+        },
+        {
+          "q": "A map scale is 1 inch to 50 miles, and two towns are 3.5 inches apart. Find the error in the set-up 1/50 = x/3.5 for the distance x in miles.",
+          "options": [
+            "No error; the towns are 0.07 miles apart",
+            "Orders differ; it should be 1/50 = 3.5/x, giving x = 175",
+            "It should be 1/3.5 = x/50, giving x about 14.3"
+          ],
+          "answer": 1,
+          "why": "The left side is inches over miles, so the right must be too: 3.5 inches over x miles. Then x = 3.5 * 50 = 175 miles."
+        },
+        {
+          "q": "Triangle ABC is similar to triangle XYZ. AB = 4 corresponds to XY = 6, and BC = 6. What is YZ?",
+          "options": [
+            "8",
+            "4",
+            "36",
+            "9"
+          ],
+          "answer": 3,
+          "why": "Corresponding sides are in the same ratio: 4/6 = 6/YZ, so 4 * YZ = 36 and YZ = 9. Answering 8 adds 2 to each side, but similar figures scale by multiplying."
+        }
+      ]
+    },
+    "m82543": {
+      "core": "Both problem types are rate equations. Distance = rate * time, so time = distance/rate; work done = rate * time, where the rate is the fraction of the job done per unit of time. Rates add; times do not.",
+      "unlocks": "Each problem becomes a rational equation as soon as the time or rate of every part is written as a fraction.",
+      "keySkill": "m82543.1",
+      "traps": [
+        "Adding or averaging the times of two workers: together they must finish faster than either alone, and it is the rates 1/a and 1/b that add.",
+        "Applying a headwind or current to the distance or the time: it changes the rate, giving r - 30 against the wind and r + 30 with it.",
+        "Setting the two rates equal when the problem says the times are equal: equal times means the two distance/rate expressions are equal."
+      ],
+      "checks": [
+        {
+          "q": "One worker takes 4 hours for a job and another takes 6. Why is 1/4 + 1/6 the right thing to add?",
+          "options": [
+            "The reciprocal of a time is the time taken when a helper is added",
+            "Each fraction is the part of the job done per hour, and parts add",
+            "Times are averaged by adding their reciprocals and then halving"
+          ],
+          "answer": 1,
+          "why": "In one hour the first does 1/4 of the job and the second 1/6, so together they do 5/12 of it. Hours themselves cannot be added: working together does not take longer."
+        },
+        {
+          "q": "Find the error: Pat paints a room in 4 hours and Sam in 6, so together they take (4 + 6)/2 = 5 hours.",
+          "options": [
+            "Rates add: 1/4 + 1/6 = 1/t, so t = 2.4 hours",
+            "The times should be added, giving 10 hours",
+            "The times should be subtracted, giving 2 hours",
+            "No error; the average of the times is correct"
+          ],
+          "answer": 0,
+          "why": "1/4 + 1/6 = 5/12 of the room per hour, so t = 12/5 = 2.4 hours. Five hours is slower than Pat alone, which is impossible."
+        },
+        {
+          "q": "A plane flies 200 miles into a 30 mph headwind in the same time it flies 300 miles with a 30 mph tailwind. Which equation gives its speed r in still air?",
+          "options": [
+            "200/(r + 30) = 300/(r - 30)",
+            "200(r - 30) = 300(r + 30)",
+            "200/(r - 30) = 300/(r + 30)"
+          ],
+          "answer": 2,
+          "why": "Time is distance divided by rate, and the headwind lowers the rate to r - 30. Equal times give 200/(r - 30) = 300/(r + 30), so r = 150 mph."
+        }
+      ]
+    },
+    "m82560": {
+      "core": "Direct variation y = kx means the ratio y/x is constant; inverse variation y = k/x means the product xy is constant. One known pair of values fixes k, and the equation then answers every question.",
+      "unlocks": "Every variation problem is the same three steps: write the form, find k from the given pair, substitute the new value.",
+      "keySkill": "m82560.0",
+      "traps": [
+        "Finding k as y/x for an inverse variation: there the constant is the product, k = xy.",
+        "Reading inverse variation as y = -kx or y = k - x: it means y = k/x, so doubling x halves y.",
+        "Calling any relation in which y rises with x a direct variation: y = 2x + 3 is not one, because y/x is not constant."
+      ],
+      "checks": [
+        {
+          "q": "In a direct variation, why does doubling x always double y?",
+          "options": [
+            "y and x always increase by the same amount",
+            "k doubles whenever x doubles, and y follows k",
+            "y = kx, so replacing x by 2x gives k(2x) = 2(kx)"
+          ],
+          "answer": 2,
+          "why": "k is a fixed number, so multiplying x by 2 multiplies kx by 2. Direct variation is about equal ratios, not equal increases."
+        },
+        {
+          "q": "Find the error: y varies inversely with x, and y = 20 when x = 8. So k = 20/8 = 2.5 and y = 2.5/x.",
+          "options": [
+            "For inverse variation k = xy = 160, so y = 160/x",
+            "k is right, but the equation should be y = 2.5x",
+            "k should be 8/20 = 0.4, so y = 0.4/x",
+            "No error; y = 2.5/x fits the given pair"
+          ],
+          "answer": 0,
+          "why": "From y = k/x, 20 = k/8 gives k = 160. The equation y = 2.5/x fails the given pair: at x = 8 it gives about 0.31, not 20."
+        },
+        {
+          "q": "Fuel consumption in mpg varies inversely with a car's weight. A 3100-pound car gets 26 mpg. What does a 4030-pound car get?",
+          "options": [
+            "33.8 mpg",
+            "20 mpg",
+            "26 mpg"
+          ],
+          "answer": 1,
+          "why": "k = 3100 * 26 = 80,600, and 80,600/4030 = 20. The answer 33.8 treats it as direct variation; a heavier car must get fewer miles per gallon."
+        }
+      ]
+    }
+  }
+}

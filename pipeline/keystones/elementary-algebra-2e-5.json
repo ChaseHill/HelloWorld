@@ -1,0 +1,261 @@
+{
+  "chapter": {
+    "core": "A system asks for values that satisfy every condition at once. Graphing, substitution and elimination are three ways of finding the same shared point, and each works by turning two equations in two variables into one equation in one variable.",
+    "builds_on": "Graphs of linear equations and inequalities from Chapter 4, together with solving linear equations in one variable.",
+    "unlocks": "Applications with two unknowns stop needing a clever single variable, and larger systems later use these same moves."
+  },
+  "sections": {
+    "m82490": {
+      "core": "A solution of a system is an ordered pair that makes every equation true at once. On a graph it is the point the lines share, so two lines give exactly one solution, none, or infinitely many.",
+      "unlocks": "Checking a pair, solving by graphing, and predicting the number of solutions from slopes and y-intercepts without graphing.",
+      "keySkill": "m82490.0",
+      "traps": [
+        "Accepting a pair that satisfies only one of the equations; a solution of the system must satisfy both.",
+        "Declaring no solution whenever slopes are equal; if the y-intercepts are also equal the lines coincide and there are infinitely many solutions.",
+        "Trusting a point read from a hand-drawn graph without checking it in both equations."
+      ],
+      "checks": [
+        {
+          "q": "For the system x - y = -1 and 2x - y = -5, a student checks (-2, -1) in the first equation, finds it true, and calls it a solution. What is the error?",
+          "options": [
+            "Nothing: satisfying one equation is enough for a system",
+            "It fails the second equation: 2(-2) - (-1) = -3, not -5",
+            "It fails the first equation: -2 - (-1) = -3, not -1"
+          ],
+          "answer": 1,
+          "why": "(-2, -1) is on the first line but not the second. The pair that satisfies both is (-4, -3): -4 + 3 = -1 and -8 + 3 = -5."
+        },
+        {
+          "q": "How many solutions does the system y = 3x - 1 and 6x - 2y = 12 have?",
+          "options": [
+            "None: both have slope 3 but different y-intercepts, so they are parallel",
+            "Infinitely many: equal slopes mean the two are the same line",
+            "One: the y-intercepts differ, so the lines must cross"
+          ],
+          "answer": 0,
+          "why": "The second equation is y = 3x - 6. Same slope with intercepts -1 and -6 means parallel lines that never meet. Coincident lines need the same slope and the same intercept."
+        },
+        {
+          "q": "Why is the point where two graphed lines intersect the solution of the system?",
+          "options": [
+            "It is the point where both lines cross the y-axis",
+            "It is the only point at which x and y are equal",
+            "It lies on both lines, so its coordinates satisfy both equations"
+          ],
+          "answer": 2,
+          "why": "Each line is the set of solutions of its own equation. A point on both lines is a solution of both equations, which is the definition of a solution of the system."
+        }
+      ]
+    },
+    "m82494": {
+      "core": "At the solution both equations are true, so a variable equals the expression the other equation gives for it. Replacing the variable with that expression leaves one equation in one variable.",
+      "unlocks": "Solving any system exactly without a graph, and reading a result like 0 = 0 or 0 = 5 as infinitely many or no solutions.",
+      "keySkill": "m82494.0",
+      "traps": [
+        "Substituting the expression back into the equation it came from; this gives a true statement such as 7 = 7 and no information.",
+        "Dropping the parentheses, so that x - 2(7 - 2x) becomes x - 14 - 4x; the -2 multiplies both terms.",
+        "Stopping after finding one variable; the solution is an ordered pair, so the other value must be found too."
+      ],
+      "checks": [
+        {
+          "q": "One equation says y = 7 - 2x. Why is it legitimate to write 7 - 2x in place of y in the other equation?",
+          "options": [
+            "Any two expressions that contain x can be exchanged",
+            "The two equations of a system are equivalent to each other",
+            "At the solution, y and 7 - 2x are the same number"
+          ],
+          "answer": 2,
+          "why": "We are looking for the pair where both equations hold, and there y equals 7 - 2x, so one may replace the other. The two equations are different conditions, not equivalent ones."
+        },
+        {
+          "q": "For 2x + y = 7 and x - 2y = 6, a student uses y = 7 - 2x and writes x - 14 - 4x = 6. What is the error?",
+          "options": [
+            "-2 multiplies both terms: -2(-2x) = +4x, so x = 4 and y = -1",
+            "Nothing is wrong: x = -20/3 is the solution",
+            "The expression belongs back in 2x + y = 7, not in the second equation"
+          ],
+          "answer": 0,
+          "why": "x - 2(7 - 2x) = x - 14 + 4x, so 5x = 20, x = 4 and y = 7 - 8 = -1. Check: 8 - 1 = 7 and 4 + 2 = 6."
+        },
+        {
+          "q": "Solving y = 2x + 1 and 4x - 2y = -2 by substitution gives -2 = -2, with no variable left. What does that mean?",
+          "options": [
+            "No solution: the variable disappeared, so nothing works",
+            "Infinitely many solutions: both equations describe the same line",
+            "The solution is (0, 0), since the variables became zero"
+          ],
+          "answer": 1,
+          "why": "A statement that is true for every x means every point of y = 2x + 1 also satisfies the other equation; the lines coincide. A false statement such as 0 = 5 is what signals no solution."
+        }
+      ]
+    },
+    "m82495": {
+      "core": "Adding equal quantities to both sides of an equation keeps it true, so two equations can be added. If one variable has opposite coefficients, it drops out and one equation in one variable remains.",
+      "unlocks": "Solving systems in standard form quickly, and choosing between substitution and elimination by looking at the form of the equations.",
+      "keySkill": "m82495.0",
+      "traps": [
+        "Multiplying only the variable terms of an equation; every term on both sides must be multiplied.",
+        "Adding when the coefficients are equal rather than opposite; 2y + 2y is 4y and nothing is eliminated.",
+        "Multiplying by a number that makes the coefficients equal and then forgetting to subtract every term, including the constant."
+      ],
+      "checks": [
+        {
+          "q": "To eliminate y from 2x + y = 7 and x - 2y = 6, a student multiplies the first equation by 2 and writes 4x + 2y = 7. What is the error?",
+          "options": [
+            "Nothing: only the variable terms get multiplied",
+            "The right side must be doubled too: 4x + 2y = 14",
+            "The second equation is the one that should be doubled"
+          ],
+          "answer": 1,
+          "why": "Multiplying an equation means multiplying both sides. With 4x + 2y = 14, adding x - 2y = 6 gives 5x = 20, so x = 4 and y = -1."
+        },
+        {
+          "q": "For x + y = 10 and x - y = 12, why is it valid to add the equations to get 2x = 22?",
+          "options": [
+            "It is valid only because the y coefficients are opposites",
+            "Addition is commutative, so equations can be combined in any order",
+            "x - y and 12 are equal, so equal amounts are added to both sides"
+          ],
+          "answer": 2,
+          "why": "Adding x - y on the left and 12 on the right adds the same quantity to both sides of x + y = 10. Opposite coefficients make the addition useful; they are not what makes it valid."
+        },
+        {
+          "q": "What happens if 3x + 2y = 4 and 5x + 2y = 8 are added exactly as written?",
+          "options": [
+            "Nothing is eliminated: 2y and 2y are equal, not opposites",
+            "y is eliminated, since both equations contain 2y, leaving 8x = 12",
+            "Both variables are eliminated, which shows there is no solution"
+          ],
+          "answer": 0,
+          "why": "Adding gives 8x + 4y = 12, still two variables. Multiply one equation by -1 first; then 2x = 4, so x = 2 and y = -1."
+        }
+      ]
+    },
+    "m82497": {
+      "core": "Two unknowns need two independent facts. Give each unknown its own variable and turn each fact in the problem into its own equation.",
+      "unlocks": "Number, age, angle and uniform motion problems become direct translation followed by substitution or elimination.",
+      "keySkill": "m82497.0",
+      "traps": [
+        "Reversing a comparison: 'Devon is 26 years older than Cooper' is d = c + 26, not c = d + 26.",
+        "Using the boat's still-water speed in both directions; downstream the rate is b + c and upstream it is b - c.",
+        "Writing only one equation for two variables; one equation leaves infinitely many pairs."
+      ],
+      "checks": [
+        {
+          "q": "Why does a problem with two unknowns need two equations?",
+          "options": [
+            "Each equation solves for exactly one of the two variables",
+            "A second equation is needed only so that elimination can be used",
+            "One equation in two variables has infinitely many solutions; a second selects one"
+          ],
+          "answer": 2,
+          "why": "x + y = 50 alone is a whole line of pairs. A second independent fact is a second line, and the single shared point is the answer."
+        },
+        {
+          "q": "Devon is 26 years older than his son Cooper; their ages total 50. A student writes c = d + 26 and d + c = 50. What is the error?",
+          "options": [
+            "The second equation should be d - c = 50",
+            "The first makes Cooper older; it should be d = c + 26, giving 38 and 12",
+            "Nothing: either order produces the same age for each person"
+          ],
+          "answer": 1,
+          "why": "The older person's age is the younger's plus 26, so d = c + 26. Then 2c + 26 = 50, c = 12 and d = 38. The student's system makes the son 38 and the father 12."
+        },
+        {
+          "q": "A ship sails 60 miles downstream in 4 hours and takes 5 hours to return upstream. With s its still-water speed and c the current, which system fits?",
+          "options": [
+            "4(s + c) = 60 and 5(s - c) = 60",
+            "4(s - c) = 60 and 5(s + c) = 60",
+            "4s + c = 60 and 5s - c = 60"
+          ],
+          "answer": 0,
+          "why": "Downstream the current adds to the rate and the trip is shorter, so 4 hours goes with s + c. The current changes the rate, so it sits inside the parentheses. Result: s = 13.5, c = 1.5."
+        }
+      ]
+    },
+    "m82498": {
+      "core": "Every mixture problem supplies two totals: a total amount and a total value, where value = amount times rate. Each total is one equation, and the table produces both.",
+      "unlocks": "Tickets, coins, concentrations and interest across two accounts are all one table with columns amount, rate and value.",
+      "keySkill": "m82498.0",
+      "traps": [
+        "Adding or averaging the rates; prices and percents combine only after each is multiplied by its amount.",
+        "Setting the value column equal to a rate, such as 0.071, instead of to the total value in dollars or units.",
+        "Mixing cents and dollars in the value equation; every value must be in the same unit."
+      ],
+      "checks": [
+        {
+          "q": "A theater sells 147 tickets, some at $11 and some at $8, for $1,302 in total. Which split satisfies both totals?",
+          "options": [
+            "105 at $11 and 42 at $8",
+            "42 at $11 and 105 at $8",
+            "73 at $11 and 74 at $8"
+          ],
+          "answer": 1,
+          "why": "a + c = 147 and 11a + 8c = 1,302 give a = 42, c = 105: 462 + 840 = 1,302. The other splits also total 147 tickets but fail the value equation."
+        },
+        {
+          "q": "Adnan invests $40,000, part s at 8% and part b at 3%, wanting 7.1% overall. He writes s + b = 40,000 and 0.08s + 0.03b = 0.071. What is the error?",
+          "options": [
+            "The right side must be dollars of interest: 0.071(40,000) = 2,840",
+            "The rates should be added: 0.11(s + b) = 0.071",
+            "Nothing: rates on the left must equal the rate on the right"
+          ],
+          "answer": 0,
+          "why": "0.08s + 0.03b is interest in dollars, so it must equal the total interest, 2,840 dollars. That gives s = 32,800 and b = 7,200."
+        },
+        {
+          "q": "10 liters of 20% acid is mixed with 30 liters of 40% acid. What is the concentration of the mixture, and why?",
+          "options": [
+            "60%: the two percents are added together",
+            "30%: the average of 20% and 40%",
+            "35%: 2 + 12 = 14 liters of acid in 40 liters"
+          ],
+          "answer": 2,
+          "why": "Concentration is acid divided by total liquid: 14/40 = 0.35. Averaging the percents ignores that there is three times as much of the stronger solution."
+        }
+      ]
+    },
+    "m82499": {
+      "core": "The solution of a system of linear inequalities is the region where every inequality is true at once: the overlap of the shaded half-planes.",
+      "unlocks": "Checking a point against a system, graphing the solution region, and reading real constraints such as budgets and minimums as that region.",
+      "keySkill": "m82499.1",
+      "traps": [
+        "Accepting a point that makes only one inequality true; it must make all of them true.",
+        "Counting a point on a dashed boundary as a solution; a strict inequality excludes its boundary line.",
+        "Assuming the shaded regions always overlap; with parallel boundaries shaded away from each other there is no solution."
+      ],
+      "checks": [
+        {
+          "q": "Why is the solution of a system of inequalities only the region where the shadings overlap?",
+          "options": [
+            "A solution must satisfy both, so it must lie in both shaded regions",
+            "All shaded points are solutions; the overlap marks the best ones",
+            "The overlap holds the points satisfying at least one inequality"
+          ],
+          "answer": 0,
+          "why": "Each shading is the solution set of one inequality. A point of the system must be in every one of those sets, which is exactly the overlap."
+        },
+        {
+          "q": "For x + 4y >= 10 and 3x - 2y < 12, a student tests (3, 1): 3(3) - 2(1) = 7 < 12 is true, so the point is called a solution. What is the error?",
+          "options": [
+            "Nothing: one true inequality puts it in the shaded region",
+            "It fails the second inequality: 7 < 12 is false",
+            "It fails the first inequality: 3 + 4(1) = 7 is not >= 10"
+          ],
+          "answer": 2,
+          "why": "(3, 1) satisfies the second inequality but not the first, so it is outside the overlap. A point such as (-2, 4) works in both: 14 >= 10 and -14 < 12."
+        },
+        {
+          "q": "For y >= 2x - 1 and y < x + 1, the boundary lines cross at (2, 3). Is (2, 3) a solution of the system?",
+          "options": [
+            "Yes: it is on both boundary lines, so it satisfies both",
+            "No: it is on the dashed line y = x + 1, where 3 < 3 is false",
+            "Yes: the corner of the region always belongs to the solution"
+          ],
+          "answer": 1,
+          "why": "3 >= 2(2) - 1 is true, but 3 < 2 + 1 is false. A point on a dashed boundary fails that strict inequality, so it is not in the solution."
+        }
+      ]
+    }
+  }
+}

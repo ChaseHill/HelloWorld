@@ -1,0 +1,272 @@
+{
+  "chapter": {
+    "core": "Factoring is multiplication run backwards: a sum is rewritten as a product, and every factorization can be checked by multiplying it back out.",
+    "builds_on": "Multiplying polynomials with the Distributive Property, FOIL and the special product patterns.",
+    "unlocks": "Solving quadratic equations with the Zero Product Property and simplifying rational expressions, both of which need products rather than sums."
+  },
+  "sections": {
+    "m82564": {
+      "core": "Factoring out the GCF is the Distributive Property read right to left: ab + ac = a(b + c). Each term is rewritten as the GCF times something, and that something stays inside the parentheses.",
+      "unlocks": "Every factoring problem starts here, and factoring by grouping is the same move done twice, the second time with a binomial as the common factor.",
+      "keySkill": "m82564.1",
+      "traps": [
+        "Writing 5a + 5 = 5(a): when a term equals the GCF, dividing it out leaves 1, so the result is 5(a + 1).",
+        "Using the larger exponent in a GCF, such as x^4 for x^3 and x^4: a common factor must divide every term, so it takes the smallest exponent.",
+        "Writing -2x - 6 = -2(x - 3) while grouping: factoring out a negative changes the sign of every term left inside, giving -2(x + 3)."
+      ],
+      "checks": [
+        {
+          "q": "Why does the GCF of 27x^3 and 18x^4 contain x^3 and not x^4?",
+          "options": [
+            "The GCF always takes the exponent of the term listed first",
+            "A common factor must divide both terms, and x^4 does not divide x^3",
+            "Exponents are subtracted to find a GCF, and 4 - 1 = 3"
+          ],
+          "answer": 1,
+          "why": "x^3 has only three factors of x, so nothing with four can divide it. The GCF is 9x^3: the largest number and the most x's that both terms contain."
+        },
+        {
+          "q": "Find the error: 5a + 5 = 5(a).",
+          "options": [
+            "It should be 5(a + 1)",
+            "It should be 5(a + 5)",
+            "It should be a(5 + 5)",
+            "It should be 5(a + 0)"
+          ],
+          "answer": 0,
+          "why": "5 = 5 * 1, so a 1 is left when the 5 is factored out. Multiplying back shows it: 5(a) is only 5a, while 5(a + 1) is 5a + 5."
+        },
+        {
+          "q": "Factoring x^2 + 3x - 2x - 6 by grouping gives x(x + 3) - 2( ? ). What goes in the second parentheses?",
+          "options": [
+            "x - 3",
+            "x - 6",
+            "x + 3",
+            "-x + 3"
+          ],
+          "answer": 2,
+          "why": "-2(x + 3) = -2x - 6, which matches the last two terms. Writing x - 3 forgets that taking out -2 flips the sign of the 6; the result is (x + 3)(x - 2)."
+        }
+      ]
+    },
+    "m82566": {
+      "core": "Because (x + m)(x + n) = x^2 + (m + n)x + mn, factoring x^2 + bx + c means finding two numbers that multiply to c and add to b. The signs of c and b fix the signs of the two numbers.",
+      "unlocks": "The whole section is this search, and trinomials with a leading coefficient other than 1 are later reduced to the same search.",
+      "keySkill": "m82566.0",
+      "traps": [
+        "Looking for numbers that add to c and multiply to b: it is the reverse, product c and sum b, as multiplying the binomials back shows.",
+        "Ignoring signs when c is negative: the two numbers must have opposite signs, and the one larger in absolute value takes the sign of b.",
+        "Accepting a pair that fits only the product: a pair that multiplies to c but does not add to b gives the wrong middle term."
+      ],
+      "checks": [
+        {
+          "q": "Why must the two numbers multiply to c and add to b?",
+          "options": [
+            "In a trinomial that factors, c is always larger than b",
+            "The number b is split in half and c is its square",
+            "Multiplying (x + m)(x + n) gives x^2 + (m + n)x + mn"
+          ],
+          "answer": 2,
+          "why": "FOIL puts the product mn in the constant term and the sum m + n in the middle coefficient. The rule is that multiplication read backwards, not a separate fact."
+        },
+        {
+          "q": "Find the error: u^2 + 11u + 24 = (u + 4)(u + 6).",
+          "options": [
+            "4 and 6 multiply to 24 but add to 10; use 3 and 8",
+            "4 and 6 add to 24, so the last term is wrong",
+            "Both signs should be negative, as 24 is positive",
+            "No error; 4 times 6 is 24"
+          ],
+          "answer": 0,
+          "why": "Multiplying back gives u^2 + 10u + 24, not 11u. The pair must satisfy both conditions: 3 * 8 = 24 and 3 + 8 = 11, so (u + 3)(u + 8)."
+        },
+        {
+          "q": "Which is the factored form of r^2 - 8rs - 9s^2?",
+          "options": [
+            "(r + 9s)(r - s)",
+            "(r - 9s)(r - s)",
+            "(r - 3s)(r + 3s)",
+            "(r - 9s)(r + s)"
+          ],
+          "answer": 3,
+          "why": "The numbers must multiply to -9 and add to -8: -9 and 1. (r + 9s)(r - s) has the right product but its middle term is +8rs."
+        }
+      ]
+    },
+    "m82527": {
+      "core": "Factor out any GCF first. Then for ax^2 + bx + c find two numbers that multiply to ac and add to b; splitting the middle term with them gives four terms that factor by grouping.",
+      "unlocks": "Trial and error and the ac method are two routes to the same pair of binomials, and the answer is always checked by multiplying.",
+      "keySkill": "m82527.3",
+      "traps": [
+        "Looking for numbers that multiply to c when a is not 1: the product needed is ac, because the leading coefficient is shared between the two binomials.",
+        "Dropping the GCF from the answer: 2n^2 - 8n - 42 is 2(n - 7)(n + 3), and without the 2 the product is a different polynomial.",
+        "In trial and error, checking only the first and last products: the outer and inner products must also add to the middle term."
+      ],
+      "checks": [
+        {
+          "q": "Why does the ac method look for two numbers whose product is ac?",
+          "options": [
+            "In (px + q)(rx + s), the middle pieces ps and qr multiply to pr times qs",
+            "Multiplying a by c removes the leading coefficient, so it can be ignored",
+            "In any trinomial that factors, a times c equals b squared"
+          ],
+          "answer": 0,
+          "why": "The middle term is ps + qr, and (ps)(qr) = (pr)(qs) = ac. So the two pieces of the middle term always add to b and multiply to ac."
+        },
+        {
+          "q": "Find the error: 2n^2 - 8n - 42 = (n - 7)(n + 3).",
+          "options": [
+            "The signs are reversed; it should be (n + 7)(n - 3)",
+            "The GCF 2 was dropped; it must stay as a factor",
+            "-7 and 3 do not multiply to -21",
+            "No error; the factorization is complete"
+          ],
+          "answer": 1,
+          "why": "(n - 7)(n + 3) multiplies to n^2 - 4n - 21, which is only half the original. The complete factorization is 2(n - 7)(n + 3)."
+        },
+        {
+          "q": "To factor 6x^2 + 7x + 2 by the ac method, which two numbers split the middle term?",
+          "options": [
+            "1 and 2",
+            "6 and 1",
+            "3 and 4",
+            "2 and 6"
+          ],
+          "answer": 2,
+          "why": "ac = 12 and b = 7, and 3 * 4 = 12 with 3 + 4 = 7. The pair 1 and 2 multiplies to c only, and 6 and 1 adds to 7 but multiplies to 6."
+        }
+      ]
+    },
+    "m82528": {
+      "core": "A special product is factored by recognizing it as the result of a known multiplication: a^2 - b^2 = (a - b)(a + b) and a^2 + 2ab + b^2 = (a + b)^2. A pattern applies only when every term fits it.",
+      "unlocks": "Perfect square trinomials, differences of squares and sums or differences of cubes are factored on sight instead of by search.",
+      "keySkill": "m82528.1",
+      "traps": [
+        "Factoring a sum of squares such as x^2 + 4 as (x + 2)^2 or (x + 2)(x - 2): neither multiplies back to it, and a sum of squares is prime.",
+        "Calling a trinomial a perfect square because its first and last terms are squares: the middle term must also equal 2ab.",
+        "Writing x^3 + 64 = (x + 4)^3 or giving the trinomial factor the wrong sign: the pattern is (a + b)(a^2 - ab + b^2), with the middle sign opposite to the binomial's."
+      ],
+      "checks": [
+        {
+          "q": "Why does x^2 - 4 factor as (x - 2)(x + 2)?",
+          "options": [
+            "The square root of a difference is the difference of the square roots",
+            "Multiplying back, the products 2x and -2x cancel, leaving x^2 - 4",
+            "x^2 - 4 is (x - 2)^2 with its middle term simplified away"
+          ],
+          "answer": 1,
+          "why": "The factorization is right because the multiplication returns the original. (x - 2)^2 is x^2 - 4x + 4, a different polynomial."
+        },
+        {
+          "q": "Find the error: x^3 + 64 = (x + 4)(x^2 + 4x + 16).",
+          "options": [
+            "The last term of the trinomial should be 8, not 16",
+            "The binomial should be x - 4, not x + 4",
+            "No error; the factorization is correct",
+            "The middle term of the trinomial should be -4x"
+          ],
+          "answer": 3,
+          "why": "For a sum of cubes the trinomial is a^2 - ab + b^2. Multiplying (x + 4)(x^2 - 4x + 16) makes the x^2 and x terms cancel and leaves x^3 + 64."
+        },
+        {
+          "q": "Which of these is a perfect square trinomial?",
+          "options": [
+            "9x^2 + 12x + 4",
+            "9x^2 + 6x + 4",
+            "9x^2 + 12x - 4",
+            "9x^2 + 13x + 4"
+          ],
+          "answer": 0,
+          "why": "With a = 3x and b = 2, the middle term must be 2ab = 12x and the last term must be +4. Only 9x^2 + 12x + 4 = (3x + 2)^2 meets both."
+        }
+      ]
+    },
+    "m82529": {
+      "core": "Factoring completely is a fixed order of questions: take out the GCF first, then let the number of terms choose the method (two, three, or four or more), then ask whether any factor can be factored again.",
+      "unlocks": "Any polynomial in the chapter can be attacked without guessing, and the result is ready for solving equations.",
+      "keySkill": "m82529.0",
+      "traps": [
+        "Stopping after one step: 3x^2 - 75 = 3(x^2 - 25) is not complete, because x^2 - 25 is still a difference of squares.",
+        "Skipping the GCF: 2x^2 - 50 does not look like a difference of squares until the 2 is removed.",
+        "Forcing a sum of squares to factor: after the GCF is removed, a binomial such as x^2 + 9 is prime."
+      ],
+      "checks": [
+        {
+          "q": "Why is the GCF factored out before any other method is tried?",
+          "options": [
+            "Once other factoring is done, a GCF can no longer be found",
+            "A polynomial that has a GCF has no other factors",
+            "It leaves smaller numbers and can expose a pattern the common factor hid"
+          ],
+          "answer": 2,
+          "why": "Removing the GCF from 2x^2 - 50 leaves x^2 - 25, which is visibly a difference of squares. A polynomial with a GCF very often has more factors."
+        },
+        {
+          "q": "Find the error: 3x^2 - 75 = 3(x^2 - 25), factored completely.",
+          "options": [
+            "The GCF should have been 75, not 3",
+            "x^2 - 25 still factors, giving 3(x - 5)(x + 5)",
+            "x^2 - 25 should be written as (x - 5)^2",
+            "No error; a binomial cannot be factored further"
+          ],
+          "answer": 1,
+          "why": "Completely means no factor can be factored again, and x^2 - 25 is a difference of squares. (x - 5)^2 would be x^2 - 10x + 25."
+        },
+        {
+          "q": "Which method applies to p^2 + 5p + pq + 5q?",
+          "options": [
+            "The ac method, since the first term is a square",
+            "Difference of squares, since p^2 is a perfect square",
+            "Factor out the GCF p from all four terms",
+            "Grouping, since there are four terms and no GCF"
+          ],
+          "answer": 3,
+          "why": "Four terms with no factor common to all of them calls for grouping: p(p + 5) + q(p + 5) = (p + 5)(p + q). The term 5q has no p, so p is not a GCF."
+        }
+      ]
+    },
+    "m82530": {
+      "core": "The Zero Product Property: a product is 0 only if one of its factors is 0. No other number has this property, so the equation must have 0 alone on one side and a factored product on the other.",
+      "unlocks": "Every quadratic equation that factors is solved by setting each factor to zero, and the applications reduce to that once the equation is written.",
+      "keySkill": "m82530.1",
+      "traps": [
+        "Setting each factor equal to a non-zero number, as in x(x + 2) = 8 so x = 8: a product of 8 says nothing about either factor alone.",
+        "Dividing both sides of x^2 = 5x by x: this loses the solution x = 0; move everything to one side and factor.",
+        "Reporting every solution of the equation as an answer to the application: a negative length solves the equation but not the problem."
+      ],
+      "checks": [
+        {
+          "q": "Why must one side of the equation be 0 before the factors are set equal to anything?",
+          "options": [
+            "Only for 0 does a product force one of its factors to equal it",
+            "Moving all terms to one side makes the leading coefficient 1",
+            "A polynomial cannot be factored unless it is set equal to 0"
+          ],
+          "answer": 0,
+          "why": "If ab = 0 then a or b is 0, but ab = 8 allows 2 * 4, 1 * 8, 16 * 1/2 and endlessly more. Factoring does not depend on the other side at all."
+        },
+        {
+          "q": "Find the error: x^2 + 2x = 8, so x(x + 2) = 8, so x = 8 or x + 2 = 8.",
+          "options": [
+            "x(x + 2) is not a correct factoring of x^2 + 2x",
+            "Only the larger of the two answers should be kept",
+            "Factors were set equal to 8; first write x^2 + 2x - 8 = 0",
+            "No error; the solutions are 8 and 6"
+          ],
+          "answer": 2,
+          "why": "The factoring is fine, but a product of 8 does not make a factor 8. In standard form, (x + 4)(x - 2) = 0 gives x = -4 or x = 2."
+        },
+        {
+          "q": "A garden has area 15 square feet and length 2 feet more than its width w. Solving w(w + 2) = 15 gives w = 3 or w = -5. What is the width?",
+          "options": [
+            "3 feet or -5 feet, since both solve the equation",
+            "3 feet; -5 solves the equation but a width cannot be negative",
+            "5 feet, taking -5 without its sign"
+          ],
+          "answer": 1,
+          "why": "w^2 + 2w - 15 = (w + 5)(w - 3) = 0 has two solutions, and only the positive one is a width. A width of 5 does not fit: 5 * 7 is 35, not 15."
+        }
+      ]
+    }
+  }
+}
