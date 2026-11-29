@@ -2,50 +2,43 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Geist+Mono:wght@400;500;700&family=Lexend:wght@400;600&display=swap">
 <style>
-/* Layout: a specimen sheet. The app's own ivory-and-indigo page, unchanged, with Soft Focus objects placed where they would live. One deliberate look, light only, to match the app. */
+/* Layout: an audition sheet. Four Soft Focus directions shown on the app's own unchanged ivory-and-indigo page, at the size they would really be. Light only, to match the app. */
 :root {
-  /* the app, as it is today */
-  --bg: #FFFCF1; --ink: #1F269F; --muted: rgba(31,38,159,.7); --line: rgba(31,38,159,.2); --soft: rgba(31,38,159,.07);
+  --bg: #FFFCF1; --ink: #1F269F; --muted: rgba(31,38,159,.7); --line: rgba(31,38,159,.2);
   --display: "Averia Serif Libre", Georgia, serif; --body: "Geist Mono", ui-monospace, Menlo, monospace;
-  /* Soft Focus tokens (Cream theme), with paper set to the app's ivory so veils blend into the page */
   --paper: #FFFCF1; --paper-raised: #fdfbf3; --frost: #ece8da; --frost-line: #dcd6c4; --sf-ink: #3b3823; --ink-black: #161616; --sparkle: #ffffff;
   --cobalt: #3f86f4; --cobalt-haze: #b7d1fa; --tangerine: #fb7e1c; --tangerine-haze: #ffd2a8; --lemon: #ffd43b; --lemon-haze: #fff0b3;
   --chartreuse: #c4e43c; --chartreuse-haze: #e8f5b4; --tomato: #ee4a2e; --tomato-haze: #f9c3b5; --violet: #7e2bd0; --violet-haze: #d9c1f2;
   --aqua: #72cde3; --aqua-haze: #cfeef6; --bottle-green: #0b7a3b; --espresso: #3b2417;
-  --radius-glass: 14px; --radius-round: 9999px; --veil-frost: 0.45; --glow-sparkle: 0 0 6px #ffffff;
+  --radius-glass: 14px; --radius-round: 9999px; --veil-frost: 0.45; --glow-sparkle: 0 0 6px #ffffff; --blur-soft: 6px; --blur-haze: 56px;
   color-scheme: light;
 }
+@property --sf-level { syntax: "<percentage>"; inherits: true; initial-value: 0% }
 * { box-sizing: border-box }
 body { background: var(--bg); color: var(--ink); font: 400 15px/1.6 var(--body) }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
 .wrap { max-width: 720px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 64px; display: flex; flex-direction: column; gap: 30px }
 h1 { font: 700 2.3rem/1.08 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance }
 h2 { font: 700 1.5rem/1.15 var(--display); letter-spacing: -.02em; margin: 0; text-wrap: balance }
-h3 { font: 700 1.2rem/1.2 var(--display); letter-spacing: -.02em; margin: 0 }
-p { margin: 0; max-width: 62ch } ul { margin: 0; padding-left: 1.2em; max-width: 62ch } li + li { margin-top: 6px }
+h3 { font: 700 1.15rem/1.2 var(--display); letter-spacing: -.02em; margin: 0 }
+p { margin: 0; max-width: 62ch }
 .lbl { font: 500 .7rem/1.4 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
-.muted { color: var(--muted) } .small { font-size: .86rem }
+.muted { color: var(--muted) } .small { font-size: .86rem } .why { font-size: .9rem; color: var(--muted) }
 section { display: flex; flex-direction: column; gap: 14px; border-top: 1px solid var(--line); padding-top: 26px; min-width: 0 }
-.why { font-size: .9rem; color: var(--muted) }
-/* a specimen: a piece of the real app, framed */
-.spec { border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 12px; padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow: hidden; position: relative }
+.spec { border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 12px; padding: 14px 16px; display: flex; flex-direction: column; min-width: 0; overflow: hidden; position: relative }
 .row { display: flex; align-items: center; gap: 12px; min-width: 0 } .grow { flex: 1; min-width: 0 }
-.rrow { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); min-width: 0 } .rrow:first-child { border-top: 0; padding-top: 2px }
-.rrow .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px }
-.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 16px 14px }
-.legend > div { display: flex; align-items: center; gap: 12px; min-width: 0 }
-.legend b { display: block; font-weight: 700 } .legend span { font-size: .82rem; color: var(--muted); display: block; line-height: 1.35 }
-.btn { border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 8px; background: var(--bg); color: var(--ink); font: 500 .86rem/1 var(--body); padding: 9px 12px; white-space: nowrap }
-.meal { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line) } .meal:first-of-type { border-top: 0 }
-.glasses { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px }
-.glassrow { display: flex; align-items: flex-end; gap: 16px; min-width: 0 }
-.week { display: flex; gap: 6px; align-items: center; flex-wrap: wrap } .week > span { display: grid; justify-items: center; gap: 4px; width: 38px }
-.moments { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px }
-.moments .spec { align-items: flex-start; gap: 10px }
-.hero { min-height: 300px; padding: 18px }
-.hero h2 { font-size: 1.9rem; max-width: 58% } .hero .lbl { max-width: 58% } .hero .obj { position: absolute; right: -52px; bottom: -34px }
-.hero .burst { position: absolute; right: 16px; top: 44px }
-.never { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 24px }
+.rrow { display: flex; align-items: center; gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); min-width: 0 } .rrow:first-child { border-top: 0 }
+.rrow .t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px } .rrow .m { width: 44px; height: 40px; display: grid; place-items: center; flex: none }
+.head { min-height: 132px; padding-right: 128px; gap: 8px } .head h2 { font-size: 1.7rem } .head .art { position: absolute; right: 0; top: 0; bottom: 0; width: 128px }
+.close { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; padding: 4px 0 }
+.close > span { display: grid; justify-items: center; gap: 6px }
+.tag { display: inline-block; align-self: flex-start; font: 700 .72rem/1 var(--body); letter-spacing: .08em; border: 1px solid var(--ink); border-radius: 99px; padding: 5px 9px }
+.cmp { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 46px); gap: 0 8px; align-items: center }
+.cmp > * { padding: 10px 0; border-top: 1px solid var(--line) } .cmp > .h { border-top: 0; padding: 0 0 6px; text-align: center } .cmp > .c { display: grid; place-items: center; height: 56px }
+.meal { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line) } .meal:first-of-type { border-top: 0 }
+.glassrow { display: flex; align-items: flex-end; gap: 14px }
+.weekl { display: flex; gap: 2px } .weekl > span { display: grid; justify-items: center; gap: 2px; width: 34px } .weekl .off { width: 30px; height: 30px; display: grid; place-items: center }
+.pick { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px }
 
 /* ---------- Soft Focus techniques, from the system's own stylesheet ---------- */
 .sf-stage { --sf-rim: 0%; --sf-level: var(--sf-rim); --sf-shape: inset(var(--sf-rim) 0 0 0 round var(--radius-glass) var(--radius-glass) 4px 4px); position: relative; display: block; flex: none }
@@ -80,130 +73,146 @@ section { display: flex; flex-direction: column; gap: 14px; border-top: 1px soli
   clip-path: polygon(50% 0%, 62% 36%, 100% 37%, 69% 59%, 80% 96%, 50% 73%, 20% 96%, 31% 59%, 0% 37%, 38% 36%) }
 .sf-pearl { width: var(--sf-size, 12px); aspect-ratio: 1; border-radius: var(--radius-round); display: block; flex: none; background: radial-gradient(circle at 34% 30%, var(--sparkle) 0 16%, var(--paper-raised) 30%, var(--frost) 62%, var(--frost-line) 100%) }
 .sf-bubble { width: var(--sf-size, 9px); aspect-ratio: 1; border-radius: var(--radius-round); background: var(--frost-line); display: block; flex: none }
+
+/* more of the system's techniques */
+.sf-jelly { --sf-c: var(--chartreuse); --sf-h: var(--aqua-haze); position: relative; display: block; flex: none;
+  background: radial-gradient(circle at 50% 62%, var(--sf-h) 0 20%, color-mix(in oklab, var(--sf-c) 55%, var(--sf-h)) 46%, var(--sf-c) 80%);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--sf-c) 55%, var(--sparkle)), inset 0 10px 16px -8px var(--sparkle) }
+.sf-jelly.sm { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--sf-c) 55%, var(--sparkle)), inset 0 4px 6px -3px var(--sparkle) }
+.sf-haze { position: relative; overflow: hidden; background: var(--paper); display: block; flex: none }
+.sf-haze__plane { position: absolute; display: block; background: linear-gradient(var(--sf-dir, 180deg), var(--sf-a, var(--tomato-haze)), var(--sf-b, var(--paper))) }
+.sf-haze__shape { position: absolute; display: block; background: linear-gradient(var(--sf-dir, 180deg), var(--sf-a), var(--sf-b)); filter: blur(var(--sf-blur, var(--blur-soft))); mix-blend-mode: multiply }
+.sf-haze__bloom { position: absolute; display: block; aspect-ratio: 1; border-radius: var(--radius-round); background: var(--sf-a); filter: blur(var(--sf-blur, var(--blur-haze))) }
+.sf-blob--cube { border-radius: 22%; transform: rotate(var(--sf-turn, 12deg)) }
+.straw { position: absolute; top: 0; width: 7%; height: 70%; transform: rotate(var(--r, 9deg)); transform-origin: top; z-index: 1; background: var(--ink-black); display: block }
+.pstar { display: block; flex: none; overflow: visible }
+.abs { position: absolute }
+
+/* ---------- motion: slow and small; all of it stops under reduced-motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .breathe { animation: breathe 5.5s ease-in-out infinite; animation-delay: var(--d, 0s) }
+  @keyframes breathe { 50% { transform: scale(1.09) } }
+  .twinkle { animation: twinkle 3.4s ease-in-out infinite; animation-delay: var(--d, 0s) }
+  @keyframes twinkle { 0%, 100% { opacity: .3; transform: scale(.75) } 50% { opacity: 1; transform: scale(1.1) } }
+  .rise { animation: rise 4.2s linear infinite; animation-delay: var(--d, 0s) }
+  @keyframes rise { 0% { transform: translate(0, 0); opacity: 0 } 15% { opacity: 1 } 100% { transform: translate(var(--x, 3px), -34px) scale(.5); opacity: 0 } }
+  .fill { animation: fill 2.2s cubic-bezier(.2, .7, .2, 1) both; animation-delay: .3s }
+  @keyframes fill { from { --sf-level: 94% } }
+  .bob { animation: bob 4.6s ease-in-out infinite; animation-delay: var(--d, 0s); transform-origin: 50% 90% }
+  @keyframes bob { 0%, 100% { transform: rotate(-3deg) } 50% { transform: rotate(3deg) translateY(-1px) } }
+  .wob:hover, .wob:active { animation: wob .6s ease-in-out }
+  @keyframes wob { 30% { transform: scale(1.12, .9) } 60% { transform: scale(.94, 1.08) } }
+  .turn { animation: turn 70s linear infinite } @keyframes turn { to { transform: rotate(360deg) } }
+  .drift { animation: drift 11s ease-in-out infinite alternate; animation-delay: var(--d, 0s) } @keyframes drift { to { transform: translate(var(--dx, 10px), var(--dy, 6px)) } }
+  .pop { animation: pop .5s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: var(--d, 0s) } @keyframes pop { from { transform: scale(0) } }
+}
 </style>
 
 <div class="wrap">
   <header style="display:flex;flex-direction:column;gap:14px">
-    <span class="lbl">Design direction · nothing here is in the app yet</span>
+    <span class="lbl">Auditions, round two · nothing here changes the app</span>
     <h1>Whole Table Flair</h1>
-    <p>The app stays exactly as it is: ivory page, indigo ink, serif titles, typewriter text. Soft Focus comes in only as <b>small illustrated objects</b>, the way a cookbook has plain pages and a few colour plates.</p>
-    <p class="why">Each object follows your system's one idea: a crisp outline with soft, glowing colour inside. Colour appears nowhere else in the app, so every bit of it means something.</p>
+    <p>You liked Today and found the rest too big. So this round keeps Today, shrinks every mark to about a third of the size, and auditions <b>four different Soft Focus looks</b> for recipes, each drawn from a different part of your design system. Everything on this page moves, slowly.</p>
+    <p class="why">The marks below are shown at the size they would be in the app. Each look also has a row of the same marks enlarged, so you can see how it's made.</p>
   </header>
 
   <section>
-    <h2>1. Colour means the food</h2>
-    <p class="why">A recipe takes its hue from what's in it, using the meanings your system already gives each colour. Nothing is coloured at random.</p>
-    <div class="legend" id="hues"></div>
+    <h2>Side by side</h2>
+    <p class="why">The same six recipes of yours in all four looks.</p>
+    <div class="spec"><div class="cmp" id="cmp"></div></div>
   </section>
 
-  <section>
-    <h2>2. The shape means the kind of dish</h2>
-    <p class="why">Four vessels, all from your system's own shapes. You can tell a soup from a bake before reading a word.</p>
-    <div class="legend" id="shapes"></div>
-  </section>
+  <section><span class="tag">A</span><h2>Lights</h2>
+    <p class="why">From GlowOrb, the same family as the meal lights you liked on Today. A recipe is one glowing dot in its food's colour; a favorite carries the star. It is the quietest of the four. On the recipe page, three lights at three sizes on a loose diagonal, which is how your system says to scatter them.</p>
+    <div id="A"></div></section>
+
+  <section><span class="tag">B</span><h2>Jellies</h2>
+    <p class="why">From Jelly, the sticker-sheet objects. A meal is a jelly dome, a side is a capsule, a treat is a puffy star, each glowing from the middle. This is the most playful look. They wobble when you touch them, and fizz rises on the recipe page.</p>
+    <div id="B"></div></section>
+
+  <section><span class="tag">C</span><h2>Soft photos</h2>
+    <p class="why">From HazeScene. Each recipe gets a tiny out-of-focus still life: a wall, a table and the dish, like a blurred photo. It is the closest to a real cookbook, and the only look where a recipe carries two colours. The light drifts slowly across it.</p>
+    <div id="C"></div></section>
+
+  <section><span class="tag">D</span><h2>Small glasses</h2>
+    <p class="why">From FrostedVessel and LiquidVariants: what is in the app now, redrawn at a third of the size with the details your system describes (layers, ice, a straw, a garnish crossing the liquid line). On the recipe page the glass fills as the page opens and a few bubbles rise.</p>
+    <div id="D"></div></section>
 
   <section>
-    <h2>3. Your cookbook</h2>
-    <p class="why">Each recipe gets its object at the right of the row. These are your real recipes; the object is worked out from the title and ingredients, so new recipes get one automatically.</p>
-    <div class="spec" id="cook"></div>
-  </section>
-
-  <section>
-    <h2>4. A recipe page</h2>
-    <p class="why">The same object, large, cropped off the bottom-right corner with the title at top-left, which is your system's poster layout. A recipe that fits your rules earns the one loud badge.</p>
-    <div class="spec hero" id="hero"></div>
-  </section>
-
-  <section>
-    <h2>5. Today</h2>
-    <p class="why">Meals get a small mark for the time of day. Calories become a glass that fills toward each person's target, so the liquid line is the number.</p>
+    <h2>Today, with motion</h2>
+    <p class="why">The part you liked, unchanged in size, now alive: the meal lights breathe out of step, the glass fills to today's level with a berry on the liquid line, the week's lights twinkle, and the day badge turns very slowly.</p>
     <div class="spec" id="today"></div>
-    <div class="spec"><span class="lbl">Today so far</span><div class="glasses" id="glasses" style="margin-top:10px"></div></div>
+    <div class="spec" id="track" style="margin-top:2px"></div>
   </section>
 
   <section>
-    <h2>6. Movement</h2>
-    <p class="why">A week of lights. A day you met your goal glows; a streak of three or more earns the star.</p>
-    <div class="spec" id="move"></div>
-  </section>
-
-  <section>
-    <h2>7. Small moments</h2>
-    <p class="why">The places where a little reward or a friendly empty state helps.</p>
-    <div class="moments" id="moments"></div>
-  </section>
-
-  <section>
-    <h2>Where it never goes</h2>
-    <div class="never">
-      <p class="small"><b>Not on type.</b> Titles, labels and numbers stay indigo. No coloured text.</p>
-      <p class="small"><b>Not on controls.</b> Buttons, tick boxes and tabs stay as they are.</p>
-      <p class="small"><b>Not as backgrounds.</b> No glows or washes behind the page.</p>
-      <p class="small"><b>One object per thing.</b> A row gets one vessel, never a cluster.</p>
+    <h2>Pick and mix</h2>
+    <div class="pick">
+      <p class="small"><b>Which look</b> for recipes: A, B, C or D? Two can be combined, for example lights in the list and a soft photo on the recipe page.</p>
+      <p class="small"><b>How much motion:</b> none, only on Today, or everywhere as shown here?</p>
+      <p class="small"><b>Size:</b> these are 30 to 40 pixels in a row. Smaller still, or about right?</p>
+      <p class="small"><b>The "Fits!" badge</b> and pearls from last round are not in this sheet. Say if you want them kept.</p>
     </div>
-    <p class="why">One departure from your system: it asks for film grain over a whole piece. Here the objects are small and sit on a plain page, so grain would show as a grey square around each one. I've left it off.</p>
+    <p class="why">Motion follows your phone's Reduce Motion setting: with it on, everything on this sheet holds still.</p>
   </section>
 </div>
 
 <script>
 "use strict";
-/* The same small generator the app would use: a dish's vessel and hue come from its words. */
-const HUES = [
-  ["tomato", /tomato|paprika|goulash|pepper|cherry|strawber|raspber|jam|salsa|chili/, "Tomato", "tomato, paprika, jam"],
-  ["cobalt", /blueberr|blackberr/, "Cobalt", "blueberry, cold drinks"],
-  ["chartreuse", /lime|matcha|spinach|kale|pea\b|peas|avocado|herb|pesto|zucchini|broccoli/, "Chartreuse", "lime, greens, herbs"],
-  ["lemon", /lemon|banana|honey|shortbread|madeleine|butter|egg|corn|baguette|bread/, "Lemon", "lemon, honey, butter, bread"],
-  ["tangerine", /orange|carrot|pumpkin|sweet potato|apple|cider|peach|toffee|caramel|granola|onion|squash/, "Tangerine", "citrus, cider, toffee, onion"],
-  ["violet", /grape|beet|eggplant|plum|fig|berry/, "Violet", "grape, berry, beet"],
-  ["aqua", /fish|cod|salmon|mint|coconut|cucumber|water|yogurt/, "Aqua", "fish, mint, water"]
+const NEXT = { tomato: "tangerine", tangerine: "lemon", lemon: "chartreuse", chartreuse: "aqua", aqua: "cobalt", cobalt: "violet", violet: "tomato", espresso: "tangerine" };
+const R = [
+  { t: "My Tomato Soup", sub: "favorite · cooked 3 times", hue: "tomato", kind: "meal", shape: "bowl", fav: 1 },
+  { t: "Creamy Tuscan White Bean Lemon Soup", sub: "4 swaps to fit", hue: "lemon", kind: "meal", shape: "bowl" },
+  { t: "One Pan Chicken with Cherry Tomato Sauce", sub: "3 swaps to fit", hue: "tangerine", kind: "meal", shape: "pan" },
+  { t: "Perfect Blueberry Muffins", sub: "our exception", hue: "cobalt", kind: "treat", shape: "jar" },
+  { t: "Key Lime Pie Cookies", sub: "our exception", hue: "chartreuse", kind: "treat", shape: "jar" },
+  { t: "Chocolate Chunk Shortbread", sub: "our exception", hue: "espresso", kind: "treat", shape: "jar" }
 ];
-const SHAPES = [
-  ["bowl", /soup|stew|goulash|chili|curry|salad|bowl|porridge/, "Bowl", "soups, stews, salads"],
-  ["tumbler", /smoothie|juice|drink|latte|tea\b|lemonade|shake/, "Glass", "drinks and smoothies"],
-  ["jar", /cookie|bars?\b|shortbread|muffin|cake|donut|madeleine|granola|bread|baguette|jam|pickle/, "Jar", "bakes, snacks, things you keep"],
-  ["pan", /./, "Pan", "mains: chicken, fish, roasts"]
-];
-const SIZE = { bowl: [1.5, 1], tumbler: [.72, 1], jar: [.8, 1], pan: [1.7, 1] };
 const hash = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
-const hueOf = text => { const t = text.toLowerCase(); return /chocolate|cocoa|coffee|espresso|cola/.test(t) ? "espresso" : (HUES.find(h => h[1].test(t)) || ["tangerine"])[0]; };
-const shapeOf = text => SHAPES.find(s => s[1].test(text.toLowerCase()))[0];
-function vessel(shape, hue, h, opts) {
-  opts = opts || {}; const [rw] = SIZE[shape], w = Math.round(h * rw), seed = hash((opts.seed || "") + shape + hue), r = n => ((seed >> (n * 3)) % 100) / 100;
-  const rim = shape === "jar" ? 0 : shape === "bowl" ? 14 : shape === "pan" ? 26 : 10, level = opts.level != null ? opts.level : rim + (shape === "jar" ? 30 : 4);
-  const dark = hue === "espresso", base = dark ? "linear-gradient(180deg, var(--espresso) 0 45%, var(--lemon-haze) 70%)" : `var(--${hue}-haze)`, c = dark ? "var(--espresso)" : `var(--${hue})`;
-  const blobs = opts.empty ? "" : [0, 1, 2].map(i => `<i class="sf-blob" style="left:${Math.round(-10 + r(i) * 60 + i * 12)}%;top:${Math.round(level + 8 + r(i + 3) * 34)}%;width:${Math.round(46 + r(i + 5) * 34)}%;--sf-c:${c}"></i>`).join("");
-  const g = opts.garnish, gx = shape === "bowl" ? 56 : 50, gy = level - (g === "leaf" ? 9 : 14), gw = g === "berry" ? 26 : 34;
-  const gs = g === "berry" ? `class="sf-breakout" style="left:${gx}%;top:${gy}%;width:${gw}%;--sf-c:var(--${hue})"` : g === "leaf" ? `class="sf-breakout sf-breakout--leaf" style="left:${gx}%;top:${gy}%;width:${gw}%;--sf-c:var(--bottle-green)"` : g === "wedge" ? `class="sf-breakout sf-breakout--wedge" style="left:${gx}%;top:${gy + 4}%;width:${gw}%;--sf-c:var(--${hue});--sf-rind:${Math.max(2, Math.round(h / 22))}px;--sf-turn:-14deg"` : "";
-  const cap = shape === "jar" && !opts.empty ? `<i style="position:absolute;left:26%;top:-3%;width:48%;height:9%;border-radius:2px;background:var(--ink-black);z-index:3;display:block"></i>` : "";
-  return `<span class="sf-stage sf-stage--${shape}" role="img" aria-label="${opts.alt || shape}" style="width:${w}px;height:${h}px;--sf-rim:${rim}%;--sf-level:${level}%;--sf-blur:${Math.max(2, Math.round(w * .09))}px"><span class="sf-glass"></span>${gs ? `<i ${gs}></i>` : ""}${opts.empty ? "" : `<span class="sf-liquid" style="--sf-base:${base}">${gs ? `<i ${gs}></i>` : ""}${blobs}${h >= 70 && !opts.noSpark ? `<i class="sf-sparkle" style="left:${22 + Math.round(r(7) * 40)}%;top:${Math.min(84, level + 30)}%;--sf-size:${Math.round(h / 7)}px"></i>` : ""}</span>`}${cap}</span>`;
+const C = h => h === "espresso" ? "var(--espresso)" : `var(--${h})`, Hz = h => h === "espresso" ? "var(--tangerine-haze)" : `var(--${h}-haze)`;
+let gid = 0;
+/* A: lights */
+const light = (r, s, cls) => `<i class="sf-orb ${r.fav ? "sf-orb--mark" : ""} ${cls || ""}" style="width:${s}px;--sf-c:${C(r.hue)};--sf-h:${Hz(r.hue)};--d:-${hash(r.t) % 5}s"></i>`;
+const lightArt = r => `<i class="sf-orb sf-orb--mark breathe abs" style="width:78px;right:14px;top:10px;--sf-c:${C(r.hue)};--sf-h:${Hz(r.hue)}"></i><i class="sf-orb breathe abs" style="width:46px;right:66px;top:66px;--d:-2s;--sf-c:${C(r.hue)};--sf-h:${Hz(r.hue)}"></i><i class="sf-orb breathe abs" style="width:26px;right:28px;top:96px;--d:-3.5s;--sf-c:${C(NEXT[r.hue])};--sf-h:${Hz(NEXT[r.hue])}"></i>`;
+/* B: jellies */
+const pstar = (s, a, b, c, cls) => { const id = "g" + gid++; return `<svg class="pstar ${cls || ""}" width="${s}" height="${s}" viewBox="-40 -40 80 80" aria-hidden="true"><defs><radialGradient id="${id}"><stop offset="0" style="stop-color:${a}"/><stop offset=".55" style="stop-color:${b}"/><stop offset="1" style="stop-color:${c}"/></radialGradient></defs><path d="M0 -30 L8.8 -12.1 L28.5 -9.3 L14.3 4.6 L17.6 24.3 L0 15 L-17.6 24.3 L-14.3 4.6 L-28.5 -9.3 L-8.8 -12.1 Z" fill="url(#${id})" stroke="url(#${id})" stroke-width="14" stroke-linejoin="round"/></svg>`; };
+const jelly = (r, s, cls) => r.kind === "treat" ? pstar(s, Hz(r.hue), "var(--paper-raised)", C(r.hue), "wob " + (cls || ""))
+  : `<i class="sf-jelly ${s < 60 ? "sm" : ""} wob ${cls || ""}" style="width:${s}px;height:${Math.round(s * (r.shape === "pan" ? .52 : .7))}px;border-radius:${r.shape === "pan" ? "999px" : "50% 50% 44% 44% / 62% 62% 38% 38%"};--sf-c:${C(r.hue)};--sf-h:${Hz(NEXT[r.hue])}"></i>`;
+const bubbles = (x, y, n) => Array.from({ length: n }, (_, i) => `<i class="sf-bubble rise abs" style="left:${x + (i % 2 ? 7 : 0) + i * 2}px;top:${y - i * 3}px;--sf-size:${9 - i}px;--d:-${i * .8}s;--x:${i % 2 ? -4 : 4}px"></i>`).join("");
+const jellyArt = r => `<span class="abs bob" style="right:22px;top:40px">${jelly(r, 74)}</span><span class="abs bob" style="right:74px;top:84px;--d:-2s">${pstar(40, Hz(NEXT[r.hue]), "var(--paper-raised)", C(NEXT[r.hue]))}</span>${bubbles(70, 40, 5)}<i class="sf-pearl abs pop" style="right:12px;top:98px;--sf-size:13px;--d:.4s"></i><i class="sf-pearl abs pop" style="right:30px;top:112px;--sf-size:10px;--d:.6s"></i>`;
+/* C: soft photos */
+function haze(r, w, h, big) {
+  const a = Hz(r.hue), b = Hz(NEXT[r.hue]), bl = Math.max(1.2, w * .03), sh = { bowl: "left:24%;top:46%;width:52%;height:34%;border-radius:8% 8% 50% 50% / 10% 10% 90% 90%", pan: "left:16%;top:56%;width:64%;height:22%;border-radius:20% 20% 46% 46% / 30% 30% 70% 70%", jar: "left:34%;top:30%;width:32%;height:52%;border-radius:34% 34% 12% 12% / 22% 22% 8% 8%" }[r.shape];
+  return `<span class="sf-haze" style="width:${w}px;height:${h}px;border-radius:${big ? 10 : 7}px">
+    <i class="sf-haze__plane" style="left:0;top:0;width:54%;height:72%;--sf-a:${a};--sf-b:${b};--sf-dir:200deg"></i><i class="sf-haze__plane" style="left:54%;top:0;width:46%;height:72%;--sf-a:var(--frost);--sf-b:${b}"></i><i class="sf-haze__plane" style="left:0;top:72%;width:100%;height:28%;--sf-a:var(--paper-raised);--sf-b:var(--frost)"></i>
+    <i class="sf-haze__bloom drift" style="left:52%;top:2%;width:${big ? 34 : 46}%;--sf-a:${b};--sf-blur:${Math.round(w * .12)}px;--dx:${big ? -40 : -8}px;--dy:${big ? 8 : 3}px"></i>
+    <i class="sf-haze__shape" style="${sh};--sf-a:${C(r.hue)};--sf-b:${a};--sf-blur:${bl}px"></i>
+    <i class="sf-haze__shape" style="left:${r.shape === "jar" ? 70 : 74}%;top:${big ? 30 : 34}%;width:${big ? 6 : 12}%;height:46%;border-radius:30% 30% 10% 10%;--sf-a:${C(NEXT[r.hue])};--sf-b:${b};--sf-blur:${bl}px"></i>
+    ${big ? `<i class="sf-haze__shape" style="left:8%;top:50%;width:14%;height:30%;border-radius:50%;--sf-a:${C(NEXT[r.hue])};--sf-b:${a};--sf-blur:${bl}px"></i><i class="sf-haze__bloom drift" style="left:10%;top:24%;width:12%;--sf-a:${C(r.hue)};--sf-blur:10px;--d:-4s"></i>` : ""}</span>`;
 }
-const garnishOf = t => /blueberr/.test(t) ? "berry" : /lemon|lime/.test(t) ? "wedge" : /soup|goulash|chicken|salad/.test(t) ? "leaf" : null;
-const obj = (title, extra, h, o) => { const t = (title + " " + (extra || "")).toLowerCase(), key = title.toLowerCase(); return vessel(shapeOf(key), hueOf(key + " " + (hueOf(key) === "tangerine" && !HUES[4][1].test(key) ? t : "")), h, { seed: title, garnish: garnishOf(key), alt: title, ...(o || {}) }); };
-const orb = (hue, size, mark) => `<i class="sf-orb ${mark ? "sf-orb--mark" : ""}" style="width:${size}px;--sf-c:var(--${hue});--sf-h:var(--${hue}-haze)"></i>`;
+/* D: small glasses */
+function glass(r, h, o) {
+  o = o || {}; const shape = r.shape === "bowl" ? "bowl" : r.shape === "pan" ? "pan" : "tumbler", w = Math.round(h * { bowl: 1.4, pan: 1.6, tumbler: .72 }[shape]), rim = shape === "bowl" ? 14 : shape === "pan" ? 24 : 12, level = o.level != null ? o.level : rim + 3, seed = hash(r.t), q = n => ((seed >> (n * 3)) % 100) / 100, dark = r.hue === "espresso";
+  const base = dark ? "linear-gradient(180deg, var(--espresso) 0 46%, var(--lemon-haze) 68%)" : shape === "tumbler" ? `linear-gradient(180deg, ${Hz(r.hue)}, ${C(r.hue)})` : Hz(r.hue);
+  const g = r.hue === "cobalt" ? `class="sf-breakout" style="left:54%;top:${level - 16}%;width:28%;--sf-c:var(--cobalt)"` : r.hue === "lemon" || r.hue === "chartreuse" ? `class="sf-breakout sf-breakout--wedge" style="left:${shape === "tumbler" ? -4 : 52}%;top:${level - 12}%;width:${shape === "tumbler" ? 54 : 34}%;--sf-c:${C(r.hue)};--sf-rind:${Math.max(1.5, h / 26)}px;--sf-turn:-16deg"` : shape !== "tumbler" ? `class="sf-breakout sf-breakout--leaf" style="left:56%;top:${level - 9}%;width:32%;--sf-c:var(--bottle-green)"` : "";
+  const straw = shape === "tumbler" ? `<i class="straw" style="left:66%"></i>` : "";
+  const blobs = shape === "tumbler" && !dark ? [0, 1, 2].map(i => `<i class="sf-blob sf-blob--cube" style="left:${10 + i * 22}%;top:${level + 10 + q(i) * 34}%;width:${34 + q(i + 3) * 10}%;--sf-turn:${Math.round(q(i + 5) * 40 - 20)}deg;--sf-c:${Hz(NEXT[r.hue])}"></i>`).join("") : [0, 1].map(i => `<i class="sf-blob" style="left:${-6 + q(i) * 50 + i * 16}%;top:${level + 10 + q(i + 3) * 30}%;width:${50 + q(i + 5) * 26}%;--sf-c:${dark ? "var(--tangerine)" : C(r.hue)}"></i>`).join("");
+  return `<span class="sf-stage sf-stage--${shape} ${o.cls || ""}" style="width:${w}px;height:${h}px;--sf-rim:${rim}%;--sf-level:${level}%;--sf-blur:${Math.max(1.5, w * .08)}px"><span class="sf-glass"></span>${g ? `<i ${g}></i>` : ""}${straw}<span class="sf-liquid" style="--sf-base:${base}">${g ? `<i ${g}></i>` : ""}${straw}${blobs}${h >= 60 ? `<i class="sf-sparkle twinkle" style="left:${24 + q(7) * 36}%;top:${Math.min(82, level + 34)}%;--sf-size:${Math.round(h / 7)}px"></i>` : ""}</span></span>`;
+}
+const glassArt = r => `<span class="abs" style="right:${r.shape === "bowl" ? 12 : 26}px;bottom:14px">${glass(r, r.shape === "bowl" ? 70 : 96, { cls: "fill" })}</span>${bubbles(84, 60, 4)}`;
 
-document.getElementById("hues").innerHTML = HUES.map(h => `<div>${orb(h[0], 46)}<span><b>${h[2]}</b><span>${h[3]}</span></span></div>`).join("") + `<div>${vessel("tumbler", "espresso", 44, { seed: "e" })}<span><b>Espresso</b><span>chocolate, coffee</span></span></div>`;
-document.getElementById("shapes").innerHTML = SHAPES.map(s => `<div><span style="width:70px;display:grid;place-items:center">${vessel(s[0], "tangerine", 46, { seed: s[0] })}</span><span><b>${s[2]}</b><span>${s[3]}</span></span></div>`).join("");
+const LOOKS = { A: [light, lightArt, 30, "breathe"], B: [jelly, jellyArt, 32, ""], C: [(r, s) => haze(r, s, s), r => `<span class="abs" style="right:14px;top:16px">${haze(r, 112, 100, true)}</span>`, 38, ""], D: [(r, s) => glass(r, r.shape === "jar" ? s : Math.round(s * .78)), glassArt, 36, ""] };
+for (const [k, [mark, art, s, cls]] of Object.entries(LOOKS)) {
+  const hero = k === "D" ? R[3] : R[0];
+  document.getElementById(k).innerHTML = `<div class="spec">${R.slice(0, 5).map(r => `<div class="rrow"><span class="t"><h3>${r.t}</h3><span class="small muted">${r.sub}</span></span><span class="m">${mark(r, s, cls)}</span></div>`).join("")}</div>
+    <div class="spec head" style="margin-top:10px"><span class="lbl">${k === "D" ? "Treat · blueberries" : "Soup · garlic · basil"}</span><h2>${hero.t}</h2><span class="lbl">Source · Noods Cookbook</span><span class="art">${art(hero)}</span></div>
+    <div class="close" style="margin-top:12px"><span class="lbl" style="width:100%">A closer look, three times the size</span>${[R[0], R[2], R[3], R[5]].map(r => `<span>${mark(r, s * 3, cls)}<span class="lbl">${r.kind}</span></span>`).join("")}</div>`;
+}
+document.getElementById("cmp").innerHTML = `<span class="h"></span>` + "ABCD".split("").map(k => `<span class="h lbl">${k}</span>`).join("") + R.map(r => `<span><b style="font:700 1rem/1.25 var(--display)">${r.t}</b></span>` + Object.values(LOOKS).map(([mark, , s, cls]) => `<span class="c">${mark(r, s, cls)}</span>`).join("")).join("");
 
-const MINE = [["My Tomato Soup", "garlic · basil · 12 m", "♥ favorite · cooked 3 times"], ["Creamy Tuscan White Bean Lemon Soup", "white beans · lemon · 45 m", "4 swaps to fit"], ["Vegan Goulash with Mushrooms and Potatoes", "paprika · mushrooms · 50 m", "Whole30* version ready"], ["One Pan Chicken with Garlicky Cherry Tomato Sauce", "chicken · cherry tomatoes · 40 m", "3 swaps to fit"], ["Perfect Blueberry Muffins", "blueberries · 30 m", "our exception"], ["Key Lime Pie Cookies", "lime · graham · 1 h", "our exception"], ["Salted Butter and Chocolate Chunk Shortbread", "chocolate · 2 h 15 m", "our exception"], ["Back to School Granola Bars", "oats · honey · 47 m", "2 swaps to fit"]];
-document.getElementById("cook").innerHTML = MINE.map(([t, tags, line]) => `<div class="rrow"><span class="t"><span class="lbl">${tags}</span><h3>${t}</h3><span class="small muted">${line}</span></span><span style="width:78px;display:grid;place-items:center;flex:none">${obj(t, tags, 50)}</span></div>`).join("");
-
-document.getElementById("hero").innerHTML = `<span class="lbl">Hungarian · one pot · mushrooms · dinner</span><h2 style="margin-top:8px">Vegan Goulash with Mushrooms and Potatoes</h2><span class="lbl" style="margin-top:10px">Source · Noods Cookbook · cooked 2 times</span>
-  <span class="obj">${obj("Vegan Goulash with Mushrooms and Potatoes", "", 132)}</span><span class="sf-burst burst" style="--sf-size:74px;--sf-font:14px;transform:rotate(-10deg)"><b>Fits!</b></span>`;
-
-const MEALS = [["Breakfast", "tangerine", "Eggs with spinach", "morning"], ["Lunch", "chartreuse", "Leftover goulash", "midday"], ["Dinner", "violet", "My Tomato Soup", "evening"], ["Snack", "lemon", "An apple and almonds", "any time"]];
-document.getElementById("today").innerHTML = `<span class="lbl" style="margin-bottom:4px">Today's meals</span>` + MEALS.map(m => `<div class="meal">${orb(m[1], 40)}<span class="grow"><span class="lbl">${m[0]}</span><br><b>${m[2]}</b></span></div>`).join("");
-const glass = (name, eaten, target) => { const pct = Math.min(1, eaten / target), over = eaten > target; return `<div class="glassrow">${vessel("tumbler", over ? "tomato" : "tangerine", 96, { seed: name, level: Math.round(10 + (1 - pct) * 82), garnish: over ? null : "berry", alt: name + " calories" })}<span class="grow"><b>${name}</b><br><span class="small muted">${eaten.toLocaleString()} of ${target.toLocaleString()} kcal</span><br><span class="small">${over ? (eaten - target) + " over" : (target - eaten).toLocaleString() + " left"}</span></span></div>`; };
-document.getElementById("glasses").innerHTML = glass("Chase", 1420, 2260) + glass("Partner", 1710, 1600);
-
-const days = ["M", "T", "W", "T", "F", "S", "S"], met = [1, 1, 1, 0, 1, 1, 0];
-document.getElementById("move").innerHTML = `<div class="row"><b class="grow">Chase</b><span class="small muted">20 of 30 min · 2-day streak</span></div><div class="week" style="margin-top:8px">${days.map((d, i) => `<span>${met[i] ? orb("chartreuse", 36, i === 2) : `<span style="width:36px;height:36px;display:grid;place-items:center"><i class="sf-bubble" style="--sf-size:11px"></i></span>`}<span class="lbl">${d}</span></span>`).join("")}</div>`;
-
-document.getElementById("moments").innerHTML = [
-  [`<div class="row"><i class="sf-star" style="--sf-size:30px"></i><h3>A favorite</h3></div>`, "A jelly star replaces the heart on recipes you love."],
-  [`<div class="row" style="gap:5px">${[1, 2, 3, 4, 5].map(() => `<i class="sf-pearl" style="--sf-size:15px"></i>`).join("")}<h3 style="margin-left:8px">Cooked 5 times</h3></div>`, "One pearl for each time you've made it."],
-  [`<div class="row">${vessel("jar", "tangerine", 62, { empty: true, alt: "empty jar" })}<span><h3>Your cookbook is empty</h3><span class="small muted">Add a recipe to fill the jar.</span></span></div>`, "Empty states get an empty vessel, with no colour until there's food."],
-  [`<div class="row" style="gap:8px">${["tomato", "lemon", "aqua", "chartreuse", "tomato", "tangerine", "violet"].map(h => orb(h, 26)).join("")}</div><span class="lbl">Mon to Sun</span>`, "On the plan, each day carries a dot in its dinner's hue, so a varied week looks varied."],
-  [`<div class="row">${vessel("bowl", "tomato", 58, { seed: "done", garnish: "leaf", alt: "finished bowl" })}<span><h3>Done cooking</h3><span class="small muted">Enjoy. Cooked 3 times.</span></span></div>`, "The recipe's own bowl appears, full, when you finish the last step."],
-  [`<div class="row"><span class="sf-burst" style="--sf-size:62px;--sf-font:12px;--sf-c:var(--lemon);transform:rotate(8deg)"><b>Day 12</b></span><h3>Whole30*</h3></div>`, "The day count, on the one badge shape. Ink on lemon is the only text allowed on colour."]
-].map(([html, why]) => `<div class="spec">${html}<span class="why">${why}</span></div>`).join("");
+const M = [["Breakfast", "tangerine", "Eggs with spinach"], ["Lunch", "chartreuse", "Leftover goulash"], ["Dinner", "violet", "My Tomato Soup"]];
+document.getElementById("today").innerHTML = `<div class="row" style="justify-content:space-between;margin-bottom:6px"><h2>Sunday, Nov 29</h2><span class="sf-burst turn" style="--sf-size:58px;--sf-font:11px"><b>Day 12</b></span></div>` + M.map((m, i) => `<div class="meal"><i class="sf-orb breathe" style="width:32px;--sf-c:var(--${m[1]});--sf-h:var(--${m[1]}-haze);--d:-${i * 1.8}s"></i><span><span class="lbl">${m[0]}</span><br><b>${m[2]}</b></span></div>`).join("");
+const cal = (name, e, t) => { const lv = Math.round(12 + (1 - Math.min(1, e / t)) * 80), over = e > t; return `<div class="glassrow"><span style="position:relative">${glass({ t: name, hue: over ? "tomato" : "tangerine", shape: "jar" }, 84, { level: lv, cls: "fill" })}${over ? "" : `<i class="sf-breakout abs breathe" style="left:52%;top:${lv - 9}%;width:15px;z-index:3;--sf-c:var(--tangerine)"></i>`}${bubbles(22, 62, 4)}</span><span class="grow"><b>${name}</b><br><span class="small muted">${e.toLocaleString()} of ${t.toLocaleString()} kcal</span><br><span class="small">${over ? e - t + " over" : (t - e).toLocaleString() + " left"}</span></span></div>`; };
+document.getElementById("track").innerHTML = `<span class="lbl" style="margin-bottom:10px">Today so far</span><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px">${cal("Chase", 1420, 2260)}${cal("Kami", 1710, 1600)}</div>
+  <span class="lbl" style="margin:18px 0 6px">Movement this week</span><div class="weekl">${"MTWTFSS".split("").map((d, i) => `<span>${[1, 1, 1, 0, 1, 1, 0][i] ? `<i class="sf-orb ${i === 5 ? "sf-orb--mark" : ""} twinkle" style="width:30px;--sf-c:var(--chartreuse);--sf-h:var(--chartreuse-haze);--d:-${i * .5}s"></i>` : `<span class="off"><i class="sf-bubble"></i></span>`}<span class="lbl">${d}</span></span>`).join("")}</div>`;
 </script>
