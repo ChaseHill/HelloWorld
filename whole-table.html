@@ -544,6 +544,12 @@ input[type=checkbox]:checked { background: var(--ink) !important; -webkit-mask: 
 @media (prefers-reduced-motion: no-preference) { input[type=checkbox]:checked, .wdot.just { animation: hd-pop .45s cubic-bezier(.2, 1.5, .4, 1) both } @keyframes hd-pop { from { transform: scale(.55) rotate(-18deg) } } }
 .burst b { display: grid; justify-items: center; gap: 2px; font-size: 9px } .burst b span { display: flex; gap: 1px } .burst .hd { font-size: 20px } .burst { width: 68px }
 .btn .hd { font-size: .95em }
+/* the page they draw on together */
+.padwrap { display: grid; gap: 4px }
+.pad { position: relative; aspect-ratio: 1000 / 560; border: 1.5px solid var(--line); border-radius: 16px 22px 14px 24px / 20px 14px 22px 16px; overflow: hidden }
+.pad canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; position: relative }
+.pad.empty::before { content: ""; position: absolute; inset: 18% 22%; background: var(--line); -webkit-mask: var(--loveurl) center / contain no-repeat; mask: var(--loveurl) center / contain no-repeat }
+.padfoot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-height: 22px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1671,6 +1677,30 @@ function diaryHTML(k) {
       ${sl ? `<div class="drow planned"><span>planned: ${esc(slotTitle(sl) || "a meal")}</span><span class="kc">${pn ? "~" + pn.n.calories : ""}</span><button class="btn sm" data-act="ateplan" data-sk="${sk}" data-who="${k}">ate this</button></div>` : ""}
       ${l.length && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}</div>`;
 }
+/* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
+   drawing at once never overwrite each other) and both are shown together, each in their own colour. */
+const DRAW = { cur: null }, DW = 1000, DH = 560, DCOL = { partner: "#E8553D" };
+const strokesOf = k => { const d = S.household["doodle_" + k]; return d && Array.isArray(d.s) ? d.s.filter(Array.isArray) : []; };
+function doodleHTML() {
+  const me = UI.me, you = other(me), mine = strokesOf(me), theirs = strokesOf(you), td = S.household["doodle_" + you];
+  return `<div class="padwrap"><div class="pad ${mine.length || theirs.length ? "" : "empty"}"><canvas id="doodle" role="img" aria-label="A page you and ${esc(pname(you))} draw on together. ${theirs.length ? esc(pname(you)) + " has drawn on it." : ""}"></canvas></div>
+    <div class="padfoot"><span class="small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : `draw something for ${esc(pname(you))}`}</span>${mine.length ? `<span><button class="act" data-act="doodleundo">undo</button> <button class="act" data-act="doodleclear">clear mine</button></span>` : ""}</div></div>`;
+}
+function paintDoodle(c) {
+  const x = c.getContext("2d"), w = c.width, h = c.height, ink = getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#1F269F";
+  x.clearRect(0, 0, w, h); x.lineCap = "round"; x.lineJoin = "round"; x.lineWidth = Math.max(2, w / 150);
+  const line = (p, col) => { if (p.length < 2) return; x.strokeStyle = x.fillStyle = col; x.beginPath(); if (p.length === 2) { x.arc(p[0] * w / DW, p[1] * h / DH, x.lineWidth * .7, 0, 7); x.fill(); return; } x.moveTo(p[0] * w / DW, p[1] * h / DH); for (let i = 2; i < p.length; i += 2) x.lineTo(p[i] * w / DW, p[i + 1] * h / DH); x.stroke(); };
+  PEOPLE.forEach(k => strokesOf(k).forEach(p => line(p, DCOL[k] || ink))); if (DRAW.cur) line(DRAW.cur, DCOL[UI.me] || ink);
+}
+function saveDoodle(list) { let n = 0; const keep = []; for (let i = list.length - 1; i >= 0; i--) { n += list[i].length; if (n > 7000) break; keep.unshift(list[i]); } put("household", "doodle_" + UI.me, { s: keep, d: TODAY(), at: new Date().toISOString() }); }
+function setupDoodle() {
+  const c = document.getElementById("doodle"); if (!c) return; const r = c.getBoundingClientRect(), dpr = Math.min(3, window.devicePixelRatio || 1);
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); paintDoodle(c);
+  const at = e => { const b = c.getBoundingClientRect(); return [Math.round(Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) * DW), Math.round(Math.max(0, Math.min(1, (e.clientY - b.top) / b.height)) * DH)]; };
+  c.onpointerdown = e => { if (!ready("household")) { toast(WAIT); return; } e.preventDefault(); try { c.setPointerCapture(e.pointerId); } catch (_) {} DRAW.cur = at(e); c.parentNode.classList.remove("empty"); paintDoodle(c); };
+  c.onpointermove = e => { const p = DRAW.cur; if (!p) return; const [px, py] = at(e), dx = px - p[p.length - 2], dy = py - p[p.length - 1]; if (dx * dx + dy * dy < 30) return; p.push(px, py); paintDoodle(c); };
+  c.onpointerup = c.onpointercancel = () => { const p = DRAW.cur; if (!p) return; DRAW.cur = null; saveDoodle([...strokesOf(UI.me), p]); render(true); };
+}
 /* a little note for the other person: they find it at the top the next time they open the app */
 const other = k => k === "chase" ? "partner" : "chase";
 function loveHTML(part) {
@@ -1738,7 +1768,7 @@ function viewToday() {
   ${logHTML()}
   ${morningHTML()}
   ${setupHTML()}
-  <i class="doodle love center" role="img" aria-label="A drawing of C and K with a heart between them, and the words I love you"></i>
+  ${doodleHTML()}
   ${loveHTML("write")}`;
 }
 /* everything about both of you over the week: the read on the day, the last seven days, logging with your own numbers */
@@ -1995,6 +2025,7 @@ const TABS = [["today", "Today", "sun"], ["recipes", "Cookbook", "book"], ["plan
 function render(force) {
   const v = $("#view"), a = document.activeElement;
   if (!force && a && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") { dirty = true; return; }
+  if (DRAW.cur) { dirty = true; return; }
   dirty = false; const y = window.scrollY, form = $("#rf-title") ? Object.fromEntries([...v.querySelectorAll('[id^="rf-"]')].map(e => [e.id, e.value])) : null;
   /* remember which control had focus, so a keyboard or screen-reader user isn't thrown back to the top after every press */
   const fk = a && a !== document.body && (v.contains(a) || $("#tabs").contains(a)) ? (a.id ? "#" + CSS.escape(a.id) : a.dataset.act ? "[data-act=\"" + a.dataset.act + "\"]" + ["id", "i", "n", "who", "key", "v", "sk", "tab", "where", "min", "kind", "mode", "name"].filter(k => a.dataset[k] != null).map(k => "[data-" + k + "=\"" + CSS.escape(a.dataset[k]) + "\"]").join("") : null) : null;
@@ -2160,7 +2191,7 @@ function wakeUp() {
   mealIdeas(meal, true).then(() => render());
 }
 function afterRender() {
-  healLog(); setTimeout(wakeUp, 900);
+  healLog(); setupDoodle(); setTimeout(wakeUp, 900);
   if (document.getElementById("pop") && !document.querySelector('.term[aria-expanded="true"]')) closePop();
   watchPrints(); greetNote();
   /* bars glide from where they were */
@@ -2212,6 +2243,8 @@ const ACT = {
   roundadd: el => { const r = UI.round; if (!r) return; const pp = r.people.find(x => x.who === el.dataset.who), a = pp && pp.adds[+el.dataset.i]; if (!a) return; const doc = clone(S.eaten[r.date]) || { date: r.date, entries: [] };
     doc.entries.push({ id: uid(), who: pp.who, meal: MEALKEY[r.sk], what: a.what, n: clone(a.n), est: true }); put("eaten", r.date, doc); pp.adds.splice(+el.dataset.i, 1); toast(`Added for ${pname(pp.who)}.`); },
   roundclose: () => { UI.round = null; },
+  doodleundo: () => saveDoodle(strokesOf(UI.me).slice(0, -1)),
+  doodleclear: () => saveDoodle([]),
   morningagain: () => mealIdeas(mealDue(), false),
   ideaplan: el => { const meal = mealDue(), x = ideasFor(meal)?.ideas[+el.dataset.i]; if (!x) return; setSlot(TODAY(), SKOF[meal], { title: x.title, idea: x.how, said: x.how, n: x.n, uses: x.uses }); toast(`${meal[0].toUpperCase() + meal.slice(1)} is planned.`); },
   ideaate: el => { const meal = mealDue(), x = ideasFor(meal)?.ideas[+el.dataset.i]; if (!x) return; const t = TODAY(); if (!slotOf(t, SKOF[meal], UI.me)) setSlot(t, SKOF[meal], { title: x.title, idea: x.how, said: x.how, n: x.n, uses: x.uses }, slotSplit(t, SKOF[meal]) ? UI.me : "both"); const doc = clone(S.eaten[t]) || { date: t, entries: [] }; doc.entries.push({ id: uid(), who: UI.me, meal, what: x.title, n: clone(x.n), est: true, hint: x.how }); put("eaten", t, doc); toast(`Logged for ${pname(UI.me)}.`); },
