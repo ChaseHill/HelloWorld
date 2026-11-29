@@ -692,7 +692,7 @@ function plate(r, k, plain) {
     if (p.protein && p.protein / 3 - sumWith(auto).protein > 8) pick(a => a.protein >= 9);
     if (p.fiber && p.fiber / 3 - sumWith(auto).fiber > 3) pick(a => a.fiber >= 3);
     if (tgt - sumWith(auto).calories > 150) pick(a => a.calories >= 100); }
-  const chosen = UI.addons[key], sel = kind !== "meal" || plain ? [] : chosen || [], isAuto = !chosen;
+  const chosen = null, sel = [], isAuto = true;
   Object.assign(tot, sumWith(sel));
   const tips = [];
   if (tgt) { const gap = Math.round(tgt - tot.calories); if (gap > 120) tips.push(`About ${gap} kcal under a third of the day.`); else if (gap < -120) tips.push(`About ${-gap} kcal over a third of the day.`); }
@@ -700,7 +700,7 @@ function plate(r, k, plain) {
   if (p.heart && kind === "meal" && tot.fiber < 8) tips.push("Light on fiber; add vegetables" + (allow("beans") ? " or lentils." : "."));
   if (tot.sodium > (p.sodium ? p.sodium / 3 : 600)) tips.push(`Sodium is high for one meal${p.sodium ? `: ${Math.round(tot.sodium / p.sodium * 100)}% of ${pname(k)}'s limit for the whole day` : ""}. Use unsalted stock and skip added salt.`);
   if (p.heart && tot.satFat > 5) tips.push("Saturated fat is high for one meal.");
-  return { k, serv, tot, opts: kind === "meal" ? opts : [], sel, suggest: kind === "meal" ? auto.filter(x => !sel.includes(x)) : [], isAuto, key, tips, kind, hasTarget: !!tgt, mealTarget: tgt ? Math.round(tgt / 10) * 10 : null, dayTarget: p.calories || null };
+  return { k, serv, tot, opts: [], sel, suggest: [], isAuto, key, tips, kind, hasTarget: !!tgt, mealTarget: tgt ? Math.round(tgt / 10) * 10 : null, dayTarget: p.calories || null };
 }
 function platesHTML(r) {
   if (batchLike(r)) return `<p><b>These numbers look like the whole recipe, not one serving.</b></p><p class="small muted">The recipe says it serves ${r.servings}, which works out to ${Math.round(r.nutrition.calories).toLocaleString()} kcal each. How many does it really make?</p>
@@ -1445,7 +1445,7 @@ function viewToday() {
     <div>${SLOTS.map(([k, n]) => { const s = slotOf(t, k), lo = isLeftover(s), rid = slotRid(s), r = rid && S.recipes[rid];
       return `<div class="meal"><h4>${n}</h4><div class="stack" style="gap:2px">${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(rid)}">${esc(lo ? s.title : r.title)}</button>${lo ? `<span class="small muted">The rest of ${esc(r.title)}. Nothing new to cook.</span>` : ""}` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}${s.n && !lo ? `<span class="small muted num">~${Math.round(s.n.calories)} kcal · ${Math.round(s.n.protein)} g protein</span>` : ""}`) : `<span class="muted">Nothing planned. <button class="act" data-act="slot" data-key="${t}_${k}">Add a meal</button></span>`}
       ${s && PEOPLE.some(p => !entriesFor(t, p).some(e => e.meal === MEALKEY[k])) ? `<span class="row">${entriesFor(t, UI.me).some(e => e.meal === MEALKEY[k]) ? "" : `<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="me">${esc(pname(UI.me))} ate this</button>`}<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="both">We both did</button></span>` : ""}
-      ${ate(k)}${r ? (rr => `<span class="small muted">${[batchLike(rr) ? "serving count needs fixing; open it" : rr.nutrition && (PEOPLE.every(p => targets(p).calories) && kindOf(rr) === "meal" ? PEOPLE.map(p => `${pname(p)} ~${Math.round(plate({ ...rr, id: rid }, p).tot.calories)}`).join(", ") + " kcal\u0001" : (rr.nutritionFrom === "source" ? "" : "~") + Math.round(rr.nutrition.calories) + " kcal a serving"), r.asIs ? "our exception" : r.fit ? "Whole30* version" : !fits(r) && (kindOf(r) === "treat" ? "a treat" : house(r).n + (house(r).n === 1 ? " swap" : " swaps") + " for a Whole30* version")].filter(Boolean).map(esc).join(" · ").replace("\u0001", " " + term("a plate", "Each plate is sized to about a third of that person's day. Extras are only counted if you added them on the recipe."))}</span>`)(tonight(r, r.asIs ? r : fitOf(r))) : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal"><h4>Snacks</h4><div class="stack" style="gap:2px">${ate("s")}</div></div>` : ""}</div></section>
+      ${ate(k)}${r ? (rr => `<span class="small muted">${[batchLike(rr) ? "serving count needs fixing; open it" : rr.nutrition && (PEOPLE.every(p => targets(p).calories) && kindOf(rr) === "meal" ? PEOPLE.map(p => `${pname(p)} ~${Math.round(plate({ ...rr, id: rid }, p).tot.calories)}`).join(", ") + " kcal\u0001" : (rr.nutritionFrom === "source" ? "" : "~") + Math.round(rr.nutrition.calories) + " kcal a serving"), r.asIs ? "our exception" : r.fit ? "Whole30* version" : !fits(r) && (kindOf(r) === "treat" ? "a treat" : house(r).n + (house(r).n === 1 ? " swap" : " swaps") + " for a Whole30* version")].filter(Boolean).map(esc).join(" · ").replace("\u0001", " " + term("a plate", "Each plate is the recipe at a serving size that suits that person: about a third of their day's calories, between half a serving and one and a half."))}</span>`)(tonight(r, r.asIs ? r : fitOf(r))) : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal"><h4>Snacks</h4><div class="stack" style="gap:2px">${ate("s")}</div></div>` : ""}</div></section>
   <section class="card"><h3>Today so far</h3>${trackHTML()}</section>
   <section class="card"><h3>Ask Claude</h3>${askBox("today", "Ask for a meal idea, or paste a recipe or an ingredient list", "auto", "Ask")}</section>
   <section class="card"><div class="between"><h3>This week's shopping</h3><button class="btn quiet sm" data-act="tab" data-tab="shop">Open list</button></div>
@@ -1790,13 +1790,24 @@ function greetNote() {
     UI.noteFresh = cur.at; const r = e.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + 10, 14); haptic("done"); put("household", "note_" + UI.me, { ...cur, seen: true, seenOn: TODAY() }); render(); }, 1400);
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) greetNote(); });
+/* older log entries carried an extra (such as salmon) that the app had added by itself: restore them to the recipe alone */
+let healed = false;
+function healLog() {
+  if (healed || !allReady() || UI.mode === "loading") return; healed = true;
+  const names = Object.values(ADDONS).map(a => a.n.toLowerCase());
+  Object.keys(S.eaten).forEach(date => { const doc = clone(S.eaten[date]); let changed = false;
+    (doc.entries || []).forEach(e => { const r0 = e.rid && S.recipes[e.rid]; if (!r0 || !PEOPLE.includes(e.who) || !/\s\+\s/.test(e.what || "") || !names.some(n => e.what.toLowerCase().includes(n))) return;
+      const r = r0.asIs ? r0 : fitOf(r0); if (!r.nutrition || batchLike(r)) return; const pl = plate({ ...r, id: e.rid }, e.who), n = {}; NUT.forEach(([k]) => n[k] = Math.round(pl.tot[k]));
+      const title = e.what.replace(/\s*\([^()]*\)\s*$/, ""); e.what = `${title} (${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"})`.slice(0, 200); e.n0 = n; e.n = scaleN(n, e.x || 1); e.serv0 = pl.serv; e.serv = pl.serv * (e.x || 1); e.est = r.nutritionFrom !== "source"; changed = true; });
+    if (changed) put("eaten", date, doc); });
+}
 function wakeUp() {
   const t = TODAY(), h = new Date().getHours(); if (UI.tab !== "today" || UI.morningTried === t || h < 4 || h >= 11 || !sample || UI.busy || !allReady() || UI.mode === "loading" || pantryItems().length < 3 || morning() || document.hidden) return;
   if (PEOPLE.some(p => entriesFor(t, p).some(e => e.meal === "breakfast")) || slotOf(t, "b")) { UI.morningTried = t; return; }
   UI.morningTried = t; morningIdeas(true).then(() => render());
 }
 function afterRender() {
-  setTimeout(wakeUp, 900);
+  healLog(); setTimeout(wakeUp, 900);
   if (document.getElementById("pop") && !document.querySelector('.term[aria-expanded="true"]')) closePop();
   watchPrints(); greetNote();
   /* bars glide from where they were */
