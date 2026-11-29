@@ -550,6 +550,26 @@ input[type=checkbox]:checked { background: var(--ink) !important; -webkit-mask: 
 .pad canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; position: relative }
 .pad.empty::before { content: ""; position: absolute; inset: 18% 22%; background: var(--line); -webkit-mask: var(--loveurl) center / contain no-repeat; mask: var(--loveurl) center / contain no-repeat }
 .padfoot { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; min-height: 22px }
+/* Today: mostly quiet paper, one hand-written number */
+.today { display: grid; gap: 14px }
+.hero2 { position: relative; display: grid; justify-items: center; gap: 2px; padding: 2px 0 4px }
+.hdate { justify-self: stretch; display: flex; flex-direction: column; gap: 3px; font-size: .78rem; color: var(--muted); text-transform: lowercase; letter-spacing: .04em; min-height: 40px }
+.hero2 .who2 { display: flex; gap: 12px; margin: 0; justify-content: flex-start }
+.wholink { background: none; border: 0; padding: 2px 0; font: 600 .8rem/1.2 var(--body); color: var(--muted); cursor: pointer; text-transform: lowercase }
+.wholink[aria-pressed="true"] { color: var(--ink); background: linear-gradient(var(--ink), var(--ink)) no-repeat 0 100% / 100% 2px; border-radius: 0 }
+.hero2 .burst { position: absolute; right: 0; top: -6px; width: 58px } .hero2 .burst .hd { font-size: 17px }
+.hnum { background: none; border: 0; padding: 0; margin: 4px 0 0; color: var(--ink); cursor: pointer; display: grid; justify-items: center; transform: rotate(-2deg) }
+.hnum b { font: 400 4.6rem/.95 "Gochi Hand", var(--body); letter-spacing: .01em } .hnum.neg b { color: #C2391F }
+.hnum span { font: 400 1.15rem/1.1 "Gochi Hand", var(--body); color: var(--muted) }
+.wob { width: min(78%, 300px); height: 16px; margin-top: 4px; overflow: visible } .wob path { fill: none; stroke: var(--line); stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke } .wob path.on { stroke: var(--ink) }
+.hsub { font-size: .76rem; color: var(--muted); text-align: center; max-width: none; margin: 2px 0 0 }
+.more2 { background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 4px }
+.hmore { justify-self: stretch; display: grid; gap: 8px; padding-top: 10px } .hmore .sumrow b { font-size: 1.05rem } .hmore .sumrow .big b { font-size: 1.25rem }
+.today .diary .mhead { padding: 8px 0 5px } .today .diary .mhead .addrow { text-decoration: none; padding-left: 12px; font-size: 1rem }
+.today .diary .drow { padding: 1px 0 6px; font-size: .82rem }
+.waterline { display: flex; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--line) } .waterline .wrow { flex: 1; padding: 0; flex-wrap: wrap } .waterline .btn.sm { min-height: 32px; padding: 4px 10px }
+.idealine { margin: 0; font-size: .84rem; text-transform: lowercase }
+main { gap: 18px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1643,12 +1663,24 @@ const noteHTML = date => { const n = S.eaten[date]?.note; return n ? `<div class
 const waterOf = (date, k) => S.water[date + "_" + k]?.n ?? (S.water[date] || {})[k] ?? 0;
 const mealNow = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 10.5 ? "breakfast" : h < 15 ? "lunch" : h < 21 ? "dinner" : "snack"; };
 function logHTML() {
-  const t = TODAY(), k = diaryWho();
-  return `<section class="card" style="background:none;padding-top:4px">${whoChips()}${sumHTML(k)}${factsHTML(k)}
-    ${diaryHTML(k)}
-    <div class="row" style="flex-wrap:nowrap"><input type="text" id="ql-what" data-draft="ql-what" style="flex:1;width:auto;min-width:0" value="${esc(UI.drafts["ql-what"] || "")}" placeholder="what did you eat?" aria-label="What did you eat or drink?"><button class="btn pri" data-act="quicklog">Log it</button><button class="plusbtn" data-act="logopen" aria-label="More ways to add: photo, pantry, recipes"><i class="hd plus" aria-hidden="true"></i></button></div>
+  const t = TODAY(), k = diaryWho(), n = waterOf(t, k), TT = targets(k), goal = TT.water;
+  return `<section class="today">${heroHTML(k)}
+    <div class="row addline" style="flex-wrap:nowrap"><input type="text" id="ql-what" data-draft="ql-what" style="flex:1;width:auto;min-width:0" value="${esc(UI.drafts["ql-what"] || "")}" placeholder="what did you eat?" aria-label="What did you eat or drink?"><button class="btn pri" data-act="quicklog">Log it</button><button class="plusbtn" data-act="logopen" aria-label="More ways to add: photo, pantry, recipes"><i class="hd plus" aria-hidden="true"></i></button></div>
     ${resultHTML("track")}
-    <div>${PEOPLE.map(p => { const n = waterOf(t, p), TT = targets(p), goal = TT.water; return `<div class="alsorow">${gl("drop", 22)}<span class="small"><b>${esc(pname(p))}</b> <span class="muted num">${n} of ${goal > TT.waterBase ? term(goal + " glasses", "Two more than usual today. A salty day holds water, and drinking more helps it pass.") : goal + " glasses"}</span><span class="wrow" role="img" aria-label="${n} of ${goal} glasses" style="padding:4px 0 0">${Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="wdot ${i < n ? "on" : ""} ${UI.fx === "water" + p + i ? "just" : ""}" style="width:11px;height:14px"></i>`).join("")}</span></span><span class="row" style="flex-wrap:nowrap;gap:6px">${n ? `<button class="btn sm" data-act="water" data-who="${p}" data-n="-1" aria-label="Remove a glass for ${esc(pname(p))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}<button class="btn sm ${p === k ? "pri" : ""}" data-act="water" data-who="${p}" data-n="1"><i class="hd plus" aria-hidden="true"></i> glass</button></span></div>`; }).join("")}</div></section>`;
+    ${diaryHTML(k)}
+    <div class="waterline">${gl("drop", 18)}<span class="wrow" role="img" aria-label="${esc(pname(k))}: ${n} of ${goal} glasses of water">${Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="wdot ${i < n ? "on" : ""} ${UI.fx === "water" + k + i ? "just" : ""}"></i>`).join("")}</span><span class="small muted num">${n}/${goal > TT.waterBase ? term(String(goal), "Two more glasses than usual today. A salty day holds water, and drinking more helps it pass.") : goal}</span>${n ? `<button class="btn sm" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}<button class="btn sm" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}"><i class="hd plus" aria-hidden="true"></i></button></div></section>`;
+}
+/* the top of Today: one hand-written number and a wobbly line. The sums behind it open on a tap. */
+function heroHTML(k) {
+  const t = TODAY(), T = targets(k), c = Math.round(sumN(entriesFor(t, k)).calories), N = v => Math.round(v).toLocaleString(), left = T.calories ? T.calories - c : 0, pct = T.calories ? Math.max(0, Math.min(100, c / T.calories * 100)) : 0, d = dayStatus(k);
+  const W = "M3 8c22-5 48 3 76 0s52-5 82-1 58 3 84 0 38-2 52 0";
+  return `<div class="hero2"><div class="hdate"><span>${esc(dayName(t, true))}, ${esc(dayNice(t))}</span><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span></div>
+    ${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day<span>${String(w30day()).split("").map(x => `<i class="hd d${x}"></i>`).join("")}</span></b></span>` : ""}
+    <button class="hnum ${left < 0 ? "neg" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}. Show the numbers."><b>${N(T.calories ? Math.abs(left) : c)}</b><span>${T.calories ? (left < 0 ? "over today" : "left to eat today") : "eaten today"}</span></button>
+    <svg class="wob" viewBox="0 0 300 16" preserveAspectRatio="none" aria-hidden="true"><path d="${W}"/>${pct ? `<path class="on" pathLength="100" stroke-dasharray="${pct.toFixed(1)} 100" d="${W}"/>` : ""}</svg>
+    <p class="hsub num">${T.calories ? `${N(c)} eaten · ${N(d.got.protein)}${T.protein ? " of " + N(T.protein) : ""} g protein · ` : ""}<button class="more2" data-act="factsopen" aria-expanded="${!!UI.factsOpen}">${UI.factsOpen ? "hide the numbers" : "the numbers"}</button></p>
+    ${!T.calories ? `<p class="small muted" style="text-align:center">${esc(pname(k))} has no calorie goal yet. <button class="act" data-act="ivopen" data-who="${k}">Get started</button></p>` : ""}
+    ${UI.factsOpen ? `<div class="hmore">${T.calories ? sumHTML(k) : ""}${factsHTML(k)}</div>` : ""}</div>`;
 }
 /* whose diary is on screen: your own by default, your partner's with one tap */
 const diaryWho = () => PEOPLE.includes(UI.diaryWho) ? UI.diaryWho : UI.me;
@@ -1660,7 +1692,7 @@ function sumHTML(k) { const T = targets(k), c = Math.round(sumN(entriesFor(TODAY
 /* that person's bar and the four figures that matter most, under the sum */
 function factsHTML(k) { const d = dayStatus(k), T = d.T, N = v => Math.round(v).toLocaleString(), c = Math.round(d.got.calories), W = n => whyTarget(k, n);
   const f = [["protein", d.got.protein, T.protein, " g", false, W("Protein")], ["fiber", d.got.fiber, T.fiber, " g", false, W("Fiber")], ["sodium", d.got.sodium, T.sodium, " mg", true, W("Sodium")], ["sat fat", d.got.satFat, T.satFat, " g", true, W("Saturated fat")]];
-  return `${T.calories ? `<div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${T.calories}" aria-valuenow="${Math.min(c, T.calories)}" aria-label="${esc(pname(k))} calories so far"><i style="width:${Math.min(100, c / T.calories * 100)}%"></i></div>` : ""}
+  return `${false ? `<div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${T.calories}" aria-valuenow="${Math.min(c, T.calories)}" aria-label="${esc(pname(k))} calories so far"><i style="width:${Math.min(100, c / T.calories * 100)}%"></i></div>` : ""}
     <div class="facts num" style="grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px 8px">${f.map(([l, v, t, u, cap, why]) => `<div class="${cap && t && v > t ? "over" : ""}"><span class="lbl">${why ? term(l, why) : l}</span><b>${N(v)}${t ? "" : u}</b>${t ? `<i>of ${N(t)}${u}</i>` : ""}</div>`).join("")}</div>
     ${d.coming && T.calories ? `<p class="small muted num" style="text-align:center">with what's still planned: about ${N(c + d.coming)} kcal, ${N(Math.abs(T.calories - c - d.coming))} ${c + d.coming <= T.calories ? "under" : "over"}.</p>` : ""}`; }
 /* the diary itself: each meal with what was eaten, what's planned and not yet eaten, and a way to add */
@@ -1672,10 +1704,10 @@ function diaryHTML(k) {
     <div class="row" style="margin-top:10px"><button class="btn quiet sm" data-act="delate" data-date="${t}" data-id="${esc(e.id)}">Remove from the log</button></div></div>`;
   return `<div class="diary">
     ${MEALS.map(m => { const l = list.filter(e => e.meal === m), sub = Math.round(sumN(l).calories), sk = Object.keys(MEALKEY).find(x => MEALKEY[x] === m), sl = sk !== "s" && !l.length ? slotOf(t, sk, k) : null, pn = sl ? slotNutrition(t, sk, k) : null;
-      return `<div class="mhead"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? sub.toLocaleString() + " kcal" : ""}</span><button class="addrow" data-act="logopen" data-meal="${m}" data-who="${k}" aria-label="Add ${m === "snack" ? "a snack" : "to " + m}"><i class="hd plus" aria-hidden="true"></i> add</button></div>
+      return `<div class="mhead"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? sub.toLocaleString() + " kcal" : ""}</span><button class="addrow" data-act="logopen" data-meal="${m}" data-who="${k}" aria-label="Add ${m === "snack" ? "a snack" : "to " + m}"><i class="hd plus" aria-hidden="true"></i></button></div>
       ${l.map(e => `<div class="drow"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}"><span class="nm">${esc(e.what)}</span>${e.x && e.x !== 1 ? ` <span class="muted num">× ${frac(e.x)}</span>` : ""}${e.who === "both" ? ` <span class="muted small">both</span>` : ""}${e.parts ? `<span class="parts">${esc(e.parts.map(p => `${p.what} ${Math.round(p.calories * (e.x || 1))}`).join(" · "))}</span>` : ""}</button><span class="kc">${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories).toLocaleString() : e.pend ? "…" : "–"}</span><button class="x" data-act="delate" data-date="${t}" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
       ${sl ? `<div class="drow planned"><span>planned: ${esc(slotTitle(sl) || "a meal")}</span><span class="kc">${pn ? "~" + pn.n.calories : ""}</span><button class="btn sm" data-act="ateplan" data-sk="${sk}" data-who="${k}">ate this</button></div>` : ""}
-      ${l.length && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}</div>`;
+      ${l.some(e => e.id === UI.editLog) && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}</div>`;
 }
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
    drawing at once never overwrite each other) and both are shown together, each in their own colour. */
@@ -1731,6 +1763,7 @@ function morningHTML() {
   const t = TODAY(), meal = mealDue(); if (!meal) return ""; const m = ideasFor(meal), busy = UI.busy && UI.busy.where === "ideas", mine = entriesFor(t, UI.me).some(e => e.meal === meal);
   if (mine || (!m && !busy && (!sample || !pantryItems().length))) return "";
   const s = slotOf(t, SKOF[meal], UI.me);
+  if (!m && !busy) return `<p class="idealine"><button class="link" data-act="morningagain">${meal} ideas from your kitchen</button></p>`;
   return `<section class="card"><div class="between"><h3>${meal === "breakfast" ? "Good morning" : meal === "lunch" ? "Lunch ideas" : "Dinner ideas"}</h3>${m && !busy ? `<button class="btn quiet sm" data-act="morningagain">Other ideas</button>` : ""}</div>
     ${busy ? resultHTML("ideas") : m ? `<p class="small muted">${term(`${meal[0].toUpperCase() + meal.slice(1)} from what you have`, "Made once for each meal from your fridge, freezer and cupboard, your goals, what each of you likes and your rules. Numbers are for one person's portion and use your scanned labels where there are any.")}${s ? `. Planned already: ${esc(slotTitle(s))}.` : "."}</p>
       <div>${m.ideas.map((x, i) => `<div class="idea"><b>${esc(x.title)}</b><span class="small">${esc(x.how)}</span><span class="small muted num">${[x.minutes ? x.minutes + " min" : "", `~${Math.round(x.n.calories)} kcal`, `${Math.round(x.n.protein)} g protein`, x.why].filter(Boolean).map(esc).join(" · ")}</span><div class="row"><button class="btn sm pri" data-act="ideaate" data-i="${i}">I'm having this</button><button class="btn sm" data-act="ideaplan" data-i="${i}">Plan it for us</button></div></div>`).join("")}</div>`
@@ -1764,7 +1797,6 @@ function viewToday() {
   const t = TODAY();
   return `${banner()}
   ${loveHTML("got")}
-  <div class="between" style="align-items:center;flex-wrap:nowrap"><h2>${esc(dayName(t, true))}, ${esc(dayNice(t))}</h2>${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day<span>${String(w30day()).split("").map(d => `<i class="hd d${d}"></i>`).join("")}</span></b></span>` : ""}</div>
   ${logHTML()}
   ${morningHTML()}
   ${setupHTML()}
@@ -2233,6 +2265,7 @@ const ACT = {
   logset: el => { const d = el.dataset; patchEntry(d.date, d.id, e => { if (d.f === "x") { const x = +d.v; if (!(x > 0)) return; if (e.n) { e.n0 = e.n0 || e.n; e.n = scaleN(e.n0, x); } e.serv0 = e.serv0 ?? e.serv ?? 1; e.serv = e.serv0 * x; e.x = x; } else if (d.f === "who" && ["chase", "partner", "both"].includes(d.v)) e.who = d.v; else if (d.f === "meal" && MEALS.includes(d.v)) e.meal = d.v; }); },
   logday: el => { UI.logDay = el.dataset.d === TODAY() ? null : el.dataset.d; UI.editLog = null; },
   dayclose: () => closeDay(),
+  factsopen: () => { UI.factsOpen = !UI.factsOpen; },
   diarywho: el => { UI.diaryWho = el.dataset.v; UI.editLog = null; },
   taste: el => { const k = el.dataset.who, q = el.dataset.q, v = el.dataset.v, p = S.profiles[k] || {}, t = { ...(p.taste || {}) }, cur = t[q] || [], no = t[q + "No"] || [];
     if (el.dataset.tri) { /* nothing, then like, then won't eat, then nothing */ if (cur.includes(v)) { t[q] = cur.filter(x => x !== v); t[q + "No"] = no.concat(v); } else if (no.includes(v)) t[q + "No"] = no.filter(x => x !== v); else t[q] = cur.concat(v); }
