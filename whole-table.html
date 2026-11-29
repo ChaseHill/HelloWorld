@@ -460,10 +460,13 @@ function weightHTML(k) {
 const KINDS = [["meal", "Meal"], ["side", "Side or snack"], ["treat", "Treat"]];
 const kindOf = r => r.kind || (/chicken|beef|steak|fish|salmon|\bcod\b|shrimp|turkey|soup|stew|curry|chili|goulash|salad|\bbowl\b|tacos?|stir[- ]fry/i.test(r.title || "") ? "meal" : /cookie|brownie|\bbars?\b|shortbread|muffin|cake|donut|doughnut|madeleine|toffee|\bpie\b|candy|fudge|ice cream|pudding/i.test(r.title || "") ? "treat" : /bread|baguette|granola|hummus|smoothie|snack|(?:sauce|dressing|dip|salsa)$/i.test(r.title || "") ? "side" : "meal");
 
+/* Numbers this large for "one serving" mean the recipe's serving count is wrong (a whole cake or pot listed as serving 1). */
+const batchLike = r => !!r.nutrition && r.nutrition.calories > (kindOf(r) === "meal" ? 1300 : 900);
+
 /* ---------- plates ---------- */
 function plate(r, k, plain) {
   const p = targets(k), n = r.nutrition, kind = kindOf(r), tgt = p.calories && kind === "meal" ? p.calories / 3 : null;
-  let serv = 1; if (tgt && n.calories > 0) serv = Math.min(1.5, Math.max(.75, Math.round(tgt / n.calories * 4) / 4));
+  let serv = 1; if (tgt && n.calories > 0) serv = Math.min(1.5, Math.max(.5, Math.round(tgt / n.calories * 4) / 4));
   const key = (r.id || "x") + k, opts = ADDON_FOR[k].filter(id => !lineNote(ADDONS[id].n)), tot = {};
   const sumWith = ids => { const o = {}; NUT.forEach(([f]) => o[f] = (Number(n[f]) || 0) * serv + ids.reduce((a, id) => a + (ADDONS[id]?.[f] || 0), 0)); return o; };
   /* the app picks the add-ons: protein first, then fiber, then calories, never past the meal's calorie share or the salt limit */
@@ -484,6 +487,9 @@ function plate(r, k, plain) {
   return { k, serv, tot, opts: kind === "meal" ? opts : [], sel, isAuto, key, tips, kind, hasTarget: !!tgt, mealTarget: tgt ? Math.round(tgt / 10) * 10 : null, dayTarget: p.calories || null };
 }
 function platesHTML(r) {
+  if (batchLike(r)) return `<p><b>These numbers look like the whole recipe, not one serving.</b></p><p class="small muted">The recipe says it serves ${r.servings}, which works out to ${Math.round(r.nutrition.calories).toLocaleString()} kcal each. How many does it really make?</p>
+    <div class="row"><input type="number" id="fixserv" data-draft="fixserv" min="2" max="60" value="${esc(UI.drafts.fixserv || "")}" placeholder="Servings, for example 8" aria-label="Real number of servings" style="flex:1;width:auto"><button class="btn pri" data-act="fixserv" data-id="${esc(r.id)}">Fix it</button></div>
+    <p class="small muted">The numbers are divided by what you enter. Plates, tracking and the plan ignore this recipe until then.</p>`;
   if (!r.nutrition) return `<p class="note">Nutrition isn't confirmed for this recipe, so the plates can't be sized. Add the numbers with Edit${sample && r.id && S.recipes[r.id] ? ", or ask Claude for an estimate" : ""}.</p>${sample && r.id && S.recipes[r.id] ? `<div><button class="btn sm" data-act="estimate" data-id="${esc(r.id)}">Estimate with Claude</button></div>${resultHTML("plates")}` : ""}`;
   const src = { source: "Nutrition is from the source.", estimate: "Nutrition is Claude's estimate and isn't confirmed.", manual: "Nutrition was entered by hand." }[r.nutritionFrom] || "";
   return `<div class="row"><span class="lbl">This is a</span>${KINDS.map(([v, n]) => `<button class="chip" aria-pressed="${kindOf(r) === v}" data-act="kind" data-id="${esc(r.id)}" data-v="${v}">${n}</button>`).join("")}</div>
@@ -645,8 +651,8 @@ function productHTML(p) {
     <p class="note ${p.from === "memory" || p.from === "unknown" ? "warn" : ""}">${from}</p>
     ${p.ingredients.length ? `<p class="lbl">${esc(fitLine(p, true))}</p><p class="small"><b>Ingredients:</b> ${esc(p.ingredients.join(", "))}</p>${house(p, true).list.map(x => `<p class="swapnote">↳ ${esc(x.text)}: ${esc(x.why)}. Look for one without it.</p>`).join("")}` : ""}
     ${p.alternatives.length ? `<div class="stack"><h4>Cleaner options to look for</h4><ul class="small">${p.alternatives.map(a => `<li><b>${esc(a.name)}</b>${a.why ? ": " + esc(a.why) : ""}</li>`).join("")}</ul><p class="small muted">Suggested from Claude's memory, not a live catalog. Check each label.</p></div>` : ""}
-    <div class="stack"><h4>Look for it at</h4><div class="row">${Object.keys(STORES).map(s => `<a class="btn sm" target="_blank" rel="noopener" href="${esc(storeURL(s, q))}">${esc(s)}</a>`).join("")}</div>
-    <p class="small muted">Each button opens that store's search for "${esc(q)}". Whether a store near ${st.zip ? esc(st.zip) : "you"} has it in stock isn't confirmed here; set your store on its site to see.</p></div>
+    <div class="stack"><h4>Open a store's website</h4><div class="row">${Object.keys(STORES).map(s => `<a class="btn sm" target="_blank" rel="noopener" href="${esc(storeURL(s, q))}">${esc(s)} ↗</a>`).join("")}</div>
+    <p class="small muted">These leave Whole Table: each opens that store's own site, searching for "${esc(q)}". A page like this one can't show another website inside itself. Whether a store near ${st.zip ? esc(st.zip) : "you"} has it in stock isn't confirmed here; set your store on its site to see.</p></div>
     ${httpsOnly(p.source) ? `<p class="small"><a target="_blank" rel="noopener" href="${esc(p.source)}">Product link</a></p>` : ""}`;
 }
 function askBox(where, placeholder, mode, btn) {
@@ -833,7 +839,7 @@ const entriesFor = (date, k) => (S.eaten[date]?.entries || []).filter(e => e.who
 const sumN = list => { const t = {}; NUT.forEach(([f]) => t[f] = 0); list.forEach(e => { if (e.n) NUT.forEach(([f]) => t[f] += e.n[f] || 0); }); return t; };
 function slotNutrition(date, sk, k) {
   const s = slotOf(date, sk), r0 = s?.rid && S.recipes[s.rid]; if (!r0) return null;
-  const r = r0.asIs ? r0 : fitOf(r0); if (!r.nutrition) return null;
+  const r = r0.asIs ? r0 : fitOf(r0); if (!r.nutrition || batchLike(r)) return null;
   const t = plate({ ...r, id: s.rid }, k, true).tot, n = {}; NUT.forEach(([f]) => n[f] = Math.round(t[f])); return { n, est: r.nutritionFrom !== "source" };
 }
 function dayStatus(k) {
@@ -935,7 +941,7 @@ function scaleLine(line, f) {
   return head.replace(/\((\d+(?:\.\d+)?)(\s?(?:g|kg|ml|l|oz|lb)\b)([^)]*\))(\s*(?:cans?|jars?|packages?|pkgs?|bottles?|bags?|box(?:es)?|tins?|cartons?|containers?)\b)?/gi, (all, n, u, rest, pack) => pack ? all : "(" + fmtQty(n * f) + u + rest);
 }
 /* how much to cook tonight: both plates added up, rounded up to a half serving */
-function neededServ(id, r) { if (!r.nutrition || kindOf(r) !== "meal") return null; const T = PEOPLE.map(k => targets(k)); if (!T.every(t => t.calories)) return null; return Math.ceil(PEOPLE.reduce((a, k) => a + plate({ ...r, id }, k, true).serv, 0) * 2) / 2; }
+function neededServ(id, r) { if (!r.nutrition || kindOf(r) !== "meal" || batchLike(r)) return null; const T = PEOPLE.map(k => targets(k)); if (!T.every(t => t.calories)) return null; return Math.ceil(PEOPLE.reduce((a, k) => a + plate({ ...r, id }, k, true).serv, 0) * 2) / 2; }
 const servOf = (id, r) => UI.serv[id] || neededServ(id, r) || r.servings || 4;
 /* pantry check: does a pantry item cover this ingredient line? */
 const STOP = new Set("cup cups tbsp tsp tablespoon tablespoons teaspoon teaspoons oz ounce ounces lb lbs pound pounds gram grams kg ml liter liters pint quart pt qt can cans jar jars clove cloves slice slices stick sticks pinch dash large medium small fresh dried ground chopped diced minced sliced grated cubed peeled halved whole finely roughly optional plus more for and the with from into about room temperature cold divided packed serving garnish taste unsalted salted boneless skinless extra virgin light dark raw organic white yellow sweet baby ripe leaves leaf bunch head stalk stalks sprig sprigs piece pieces".split(" "));
@@ -1001,6 +1007,7 @@ function viewRecipe(id) {
   ${(twoViews ? h.nut : h0.nut).map(t => `<p class="swapnote" style="padding-left:0">${esc(t)}.</p>`).join("")}
   <div class="stats"><div><span class="lbl">Prep time</span><b>${mins(r.prepMinutes)}</b></div><div><span class="lbl">Cook time</span><b>${mins(r.cookMinutes)}</b></div><div><span class="lbl">Total time</span><b>${mins(r.timeMinutes)}</b></div></div>
   ${r.notes ? `<div class="stack"><span class="lbl">Notes</span><p class="read">${esc(r.notes)}</p></div>` : ""}
+  ${o.servingsAsWritten && o.servingsAsWritten !== o.servings ? `<p class="small muted">Your recipe said it serves ${o.servingsAsWritten}. That was the whole batch, so it's set to ${o.servings} servings here. Change it with Edit if that's off.</p>` : ""}
   <div class="sechead"><h3>Ingredients</h3><span class="stepper"><span class="lbl">Servings</span><button class="btn sm" data-act="serv" data-id="${esc(id)}" data-n="-1" aria-label="Fewer servings" ${serv <= 1 ? "disabled" : ""}>−</button><b>${serv}</b><button class="btn sm" data-act="serv" data-id="${esc(id)}" data-n="1" aria-label="More servings">+</button></span></div>
   <div>${r.ingredients.map((x, i) => isHead(x) ? `<h4 class="subhead">${esc(headText(x))}</h4>` : `<button class="tick ${UI.fx === "ing" + i ? "just" : ""}" aria-pressed="${tk.ing.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="ing" data-i="${i}"><span class="tx">${ing(x)}${pantryItems().length && inPantry(x) ? ` <span class="lbl">have</span>` : ""}</span></button>${swapNote(h.ing[i])}`).join("")}</div>
   ${f !== 1 ? `<p class="small muted">${!UI.serv[id] && neededServ(id, r) ? `Scaled to ${frac(serv)} servings, what the two of you need for this meal (${PEOPLE.map(k => `${esc(pname(k))} ${frac(plate(r, k, true).serv)}`).join(", ")}). ` : `Scaled from ${r.servings} servings. `}Amounts written inside the steps are not scaled. <button class="link" data-act="servfull" data-id="${esc(id)}">Cook the full ${r.servings}</button></p>` : ""}
@@ -1036,11 +1043,11 @@ function viewShop() {
   <div class="row"><button class="btn pri" data-act="buildshop">${items.length ? "Rebuild from the plan" : "Build from the plan"}</button>${items.length ? `<button class="btn" data-act="copyshop">Copy list</button>` : ""}${items.some(i => i.done) ? `<button class="btn" data-act="cleardone">Remove ticked</button>` : ""}<label class="f" style="flex-direction:row;align-items:center;gap:6px">Store<select id="f-store" data-bind="household/settings/store" style="width:auto">${Object.keys(STORES).map(s => `<option ${st.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div>
   ${resultHTML("shop")}
   ${items.length ? `<p class="small num">${priced ? `Rough total: about $${total.toFixed(0)}${st.budget ? ` of your $${esc(st.budget)} weekly budget` : ""}${priced < items.length ? ` (${items.length - priced} items unpriced)` : ""}.` : "No cost estimates on this list."}</p>` : ""}
-  ${SECTIONS.map(sec => { const list = items.filter(i => i.section === sec); return list.length ? `<section class="card"><h4>${esc(sec)}</h4><div>${list.map(i => `<div class="item ${i.done ? "done" : ""}"><input type="checkbox" id="it-${esc(i.id)}" data-item="${esc(i.id)}" ${i.done ? "checked" : ""} aria-label="${esc(i.name)}"><label for="it-${esc(i.id)}" class="nm">${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}</label><span class="row small num" style="gap:10px;flex-wrap:nowrap">${i.est != null ? `<span class="muted">~$${Number(i.est).toFixed(2)}</span>` : ""}<a target="_blank" rel="noopener" href="${esc(storeURL(st.store, i.name.replace(/\(.*?\)/g, "").trim()))}">Find</a><button class="btn quiet sm danger" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">✕</button></span></div>`).join("")}</div></section>` : ""; }).join("")}
+  ${SECTIONS.map(sec => { const list = items.filter(i => i.section === sec); return list.length ? `<section class="card"><h4>${esc(sec)}</h4><div>${list.map(i => `<div class="item ${i.done ? "done" : ""}"><input type="checkbox" id="it-${esc(i.id)}" data-item="${esc(i.id)}" ${i.done ? "checked" : ""} aria-label="${esc(i.name)}"><label for="it-${esc(i.id)}" class="nm">${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}</label><span class="row small num" style="gap:10px;flex-wrap:nowrap">${i.est != null ? `<span class="muted">~$${Number(i.est).toFixed(2)}</span>` : ""}<button class="link small" data-act="finditem" data-name="${esc(i.name.replace(/\(.*?\)/g, "").trim())}">Find</button><button class="btn quiet sm danger" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">✕</button></span></div>`).join("")}</div></section>` : ""; }).join("")}
   ${!items.length && !UI.busy ? `<p class="note">Nothing on the list. Plan some saved recipes for this week, then build the list. Quantities are merged across recipes.</p>` : ""}
   ${doc?.skipped?.length ? `<p class="note warn">Not included, because these are ideas without a saved recipe yet: ${esc(doc.skipped.join(", "))}.</p>` : ""}
   <section class="card"><h3>Add an item</h3><div class="row"><input type="text" id="new-item" class="grow" data-draft="new-item" value="${esc(UI.drafts["new-item"] || "")}" placeholder="Coconut aminos" aria-label="Item name" style="flex:1;width:auto"><button class="btn" data-act="additem">Add</button></div></section>
-  <p class="small muted">${doc && doc.merged ? "Costs are rough estimates from Claude, not store prices. " : ""}"Find" opens a search at ${esc(st.store)}${st.zip ? " (set your store near " + esc(st.zip) + " on its site)" : ""}. Stock and price near you aren't confirmed here.</p>`;
+  <p class="small muted">${doc && doc.merged ? "Costs are rough estimates from Claude, not store prices. " : ""}"Find" checks the item against our rules here in the app and suggests options; from there you can open a store's site. Stock and price near you aren't confirmed here.</p>`;
 }
 function viewFind() {
   const list = Object.entries(S.products).map(([id, p]) => ({ id, ...p })).sort((a, b) => a.name.localeCompare(b.name));
@@ -1191,9 +1198,9 @@ const ACT = {
   fits: el => { UI.filter = el.dataset.v; },
   estall: async () => {
     const miss = Object.entries(S.recipes).filter(([, r]) => !r.nutrition).slice(0, 30); if (!miss.length) return;
-    const prompt = `Estimate nutrition PER SERVING for each recipe below. If a recipe says it serves 1 but is clearly a whole batch (a cake, a tray of bars or cookies), still divide by the servings given. Reply with only a JSON array, one object per recipe in the same order: {"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (grams; sodium in mg).\n\n` + miss.map(([, r], i) => `${i + 1}. ${r.title} (serves ${r.servings})\n${r.ingredients.filter(l => !isHead(l)).join("\n")}`).join("\n\n");
+    const prompt = `Estimate nutrition PER SERVING for each recipe below. First check the serving count: if it is clearly wrong for the amounts (a whole cake, tray of bars, batch of cookies or pot of soup listed as serving 1 or 2), choose a realistic number of servings and use that; otherwise keep the stated number. Reply with only a JSON array, one object per recipe in the same order: {"servings":number (the count you used),"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (per serving; grams; sodium in mg).\n\n` + miss.map(([, r], i) => `${i + 1}. ${r.title} (serves ${r.servings})\n${r.ingredients.filter(l => !isHead(l)).join("\n")}`).join("\n\n");
     const out = await callClaude("cook", `Estimating ${miss.length} recipes`, prompt); if (!Array.isArray(out)) return;
-    let n = 0; miss.forEach(([id], i) => { const v = normN(out[i]), cur = S.recipes[id]; if (v && cur && !cur.nutrition) { put("recipes", id, { ...cur, nutrition: v, nutritionFrom: "estimate" }); n++; } });
+    let n = 0; miss.forEach(([id], i) => { const v = normN(out[i]), cur = S.recipes[id]; const sv = Math.round(num(out[i]?.servings) || 0), fix = sv >= 2 && sv <= 60 && sv !== cur?.servings ? { servings: sv, servingsAsWritten: cur.servingsAsWritten ?? cur.servings } : {}; if (v && cur && !cur.nutrition) { put("recipes", id, { ...cur, ...fix, nutrition: v, nutritionFrom: "estimate" }); n++; } });
     toast(`Added estimates to ${n} recipe${n === 1 ? "" : "s"}.`);
   },
   openrecipe: el => { go("recipes"); UI.recipeId = el.dataset.id; },
@@ -1226,9 +1233,10 @@ const ACT = {
   addon: el => { const k = el.dataset.key, cur = UI.addons[k] || []; UI.addons[k] = cur.includes(el.dataset.id) ? cur.filter(x => x !== el.dataset.id) : cur.concat(el.dataset.id); },
   estimate: async el => {
     const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const useFit = UI.ver[id] === "fit" && !!r0.fit, r = useFit ? fitOf(r0) : r0;
-    const out = await callClaude("plates", "Estimating", `Estimate nutrition PER SERVING for this recipe (serves ${r.servings}). Reply with only JSON: {"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (grams; sodium in mg).\n\n${r.ingredients.filter(l => !isHead(l)).join("\n")}`);
+    const out = await callClaude("plates", "Estimating", `Estimate nutrition PER SERVING for this recipe (it says it serves ${r.servings}). If that count is clearly wrong for the amounts (a whole cake, tray or pot listed as serving 1 or 2), choose a realistic number and use it. Reply with only JSON: {"servings":number (the count you used),"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (per serving; grams; sodium in mg).\n\n${r.ingredients.filter(l => !isHead(l)).join("\n")}`);
     const nut = normN(out), cur = S.recipes[id]; if (!nut || !cur) return;
-    put("recipes", id, useFit && cur.fit ? { ...cur, fit: { ...cur.fit, nutrition: nut } } : { ...cur, nutrition: nut, nutritionFrom: "estimate" });
+    const sv = Math.round(num(out?.servings) || 0), fix = sv >= 2 && sv <= 60 && sv !== cur.servings ? { servings: sv, servingsAsWritten: cur.servingsAsWritten ?? cur.servings } : {};
+    put("recipes", id, useFit && cur.fit ? { ...cur, fit: { ...cur.fit, nutrition: nut } } : { ...cur, ...fix, nutrition: nut, nutritionFrom: "estimate" });
   },
 
   addplan: el => { const d = $("#add-day").value, k = $("#add-slot").value; setSlot(d, k, { rid: el.dataset.id }); toast(`Added to ${dayName(d, true)}.`); },
@@ -1248,6 +1256,7 @@ const ACT = {
   rmphoto: el => { const x = UI.rfiles[+el.dataset.i]; if (!x) return; try { URL.revokeObjectURL(x.url); } catch (e) { } UI.rfiles = UI.rfiles.filter((_, i) => i !== +el.dataset.i); },
   usedup: el => savePantry(pantryItems().filter(i => i.id !== el.dataset.id)),
   addpantry: () => { const name = (UI.drafts["new-pantry"] || "").trim(); if (!name) return; savePantry((clone(pantryItems()) || []).concat({ id: uid(), name: name.slice(0, 80), qty: "", section: guessSection(name), added: TODAY() })); UI.drafts["new-pantry"] = ""; },
+  finditem: el => { const name = el.dataset.name || ""; go("find"); UI.drafts["ask-find"] = `A ${name} that fits our rules`; return sample ? askClaude("find", "product") : undefined; },
   buildshop: () => buildShopping(),
   copyshop: () => { const items = (S.shopping[UI.week]?.items || []).filter(i => !i.done), text = SECTIONS.map(sec => { const l = items.filter(i => i.section === sec); return l.length ? sec + "\n" + l.map(i => "- " + i.name + (i.qty ? " (" + i.qty + ")" : "")).join("\n") : ""; }).filter(Boolean).join("\n\n");
     try { navigator.clipboard.writeText(text).then(() => toast("List copied. Paste it into Notes or a message."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); } },
@@ -1267,6 +1276,7 @@ const ACT = {
   ivback: () => { const v = UI.iv; if (!v) return; v.step = Math.max(0, v.step - 1); ivRender(); },
   ivclose: () => { UI.iv = null; $("#dlg").close(); },
   ivdone: () => { const v = UI.iv; if (!v) return; const p = S.profiles[v.k] || {}, a = v.a; put("profiles", v.k, { ...p, ...a, weightLb: Math.round(a.weightLb * 10) / 10, goal: null, manual: {} }); UI.iv = null; $("#dlg").close(); toast("Done. The app takes it from here."); },
+  fixserv: el => { const id = el.dataset.id, r = S.recipes[id], n = Math.round(num(UI.drafts.fixserv) || 0); if (!r || !r.nutrition) return; if (n < 2 || n > 60) return toast("Enter how many servings it makes, from 2 to 60."); const f = (r.servings || 1) / n, nut = {}; NUT.forEach(([k]) => nut[k] = Math.round((r.nutrition[k] || 0) * f * 10) / 10); put("recipes", id, { ...r, servings: n, servingsAsWritten: r.servingsAsWritten ?? r.servings, nutrition: nut }); UI.drafts.fixserv = ""; delete UI.serv[id]; toast(`Set to ${n} servings.`); },
   kind: el => { const r = S.recipes[el.dataset.id]; if (r) put("recipes", el.dataset.id, { ...r, kind: el.dataset.v }); },
   like: el => { const r = S.recipes[el.dataset.id]; if (r) put("recipes", el.dataset.id, { ...r, liked: !r.liked }); },
   ver: el => { UI.ver[el.dataset.id] = el.dataset.v; delete UI.ticks[el.dataset.id]; },
