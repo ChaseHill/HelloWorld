@@ -175,6 +175,8 @@ dialog { background: var(--bg); border-bottom-width: 3px }
 .tray > span { position: relative; flex: none; display: grid; justify-items: center; gap: 3px }
 .tray img { width: 62px; height: 84px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); display: block }
 .tray .btn { position: absolute; top: -8px; right: -8px; min-height: 26px; width: 26px; padding: 0; border-radius: 99px }
+.wrow { display: flex; gap: 5px; flex-wrap: wrap; align-items: flex-end; padding: 2px 0 6px }
+.wdot { width: 16px; height: 20px; border: 1.5px solid var(--line); border-radius: 3px 3px 6px 6px; display: block } .wdot.on { background: var(--ink); border-color: var(--ink) }
 .swapnote { font-size: .86rem; color: var(--muted); padding: 0 0 6px 34px; margin: 0 }
 .tick.step + .swapnote, li .swapnote { padding-left: 0 }
 
@@ -266,7 +268,7 @@ function ls(k, v) { try { if (v === undefined) return localStorage.getItem("wt-"
 let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 4200); }
 
 /* ---------- state ---------- */
-const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, pantry: {}, loaded: false };
+const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, pantry: {}, water: {}, loaded: false };
 const UI = { shopView: "list", rfiles: [], receipt: null, me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, files: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
 let db = null, sample = null, dict = null, imgLimits = null, dirty = false, abortCtl = null;
 
@@ -488,6 +490,7 @@ function subscribe() {
   ["recipes", "profiles", "household", "plans", "shopping", "products", "pantry"].forEach(c => sub(c));
   sub("activity", db.collection("activity").where("date", ">=", addDays(TODAY(), -120)));
   sub("eaten", db.collection("eaten").where("date", ">=", addDays(TODAY(), -14)));
+  sub("water", db.collection("water").where("date", ">=", addDays(TODAY(), -14)));
 }
 async function boot() {
   render();
@@ -496,7 +499,7 @@ async function boot() {
   c.use("sample").then(async s => { sample = s; if (s) { try { imgLimits = (await s.limits()).images || null; } catch (e) { } } render(); });
   c.use("dictation").then(d => {
     dict = d; if (!d) return;
-    d.onFinal(({ text }) => { if (!UI.listen) return; const k = "ask-" + UI.listen, cur = UI.drafts[k] || ""; UI.drafts[k] = cur ? cur + text : String(text).trimStart(); const el = $("#" + k); if (el) el.value = UI.drafts[k]; const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = ""; });
+    d.onFinal(({ text }) => { if (!UI.listen) return; const k = UI.listen === "ql" ? "ql-what" : "ask-" + UI.listen, cur = UI.drafts[k] || ""; UI.drafts[k] = cur ? cur + text : String(text).trimStart(); const el = $("#" + k); if (el) el.value = UI.drafts[k]; const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = ""; });
     d.onPartial(({ text }) => { const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = text; });
     d.onState(({ state, reason }) => { UI.dstate = state; if (state === "idle" && (reason === "not_granted" || reason === "unavailable")) dict = null; render(true); });
     render();
@@ -821,7 +824,8 @@ function dayStatus(k) {
 function trackHTML() {
   const N = v => Math.round(v).toLocaleString(), missing = (S.eaten[TODAY()]?.entries || []).some(e => !e.n);
   return PEOPLE.map(k => { const d = dayStatus(k), tgt = d.p.calories, c = Math.round(d.got.calories), end = c + d.coming;
-    const bits = [d.p.protein ? `protein ${N(d.got.protein)} of ${d.p.protein} g` : `protein ${N(d.got.protein)} g`, `fiber ${N(d.got.fiber)} g`, d.p.sodium ? `sodium ${N(d.got.sodium)} of ${N(d.p.sodium)} mg` : `sodium ${N(d.got.sodium)} mg`, `sat fat ${N(d.got.satFat)} g`];
+    const wn = waterOf(TODAY(), k), wg = d.p.waterGoal || 8;
+    const bits = [`water ${wn} of ${wg}`, d.p.protein ? `protein ${N(d.got.protein)} of ${d.p.protein} g` : `protein ${N(d.got.protein)} g`, `fiber ${N(d.got.fiber)} g`, d.p.sodium ? `sodium ${N(d.got.sodium)} of ${N(d.p.sodium)} mg` : `sodium ${N(d.got.sodium)} mg`, `sat fat ${N(d.got.satFat)} g`];
     const pace = d.pace == null ? "" : Math.abs(d.pace) < 0.1 ? ", about holding steady" : `, about ${Math.abs(d.pace).toFixed(1)} lb a week ${d.pace > 0 ? "down" : "up"} at this pace`;
     const glass = flair() && tgt ? vessel("tumbler", c > tgt ? "tomato" : "tangerine", 84, { seed: k, level: Math.round(10 + (1 - Math.min(1, c / tgt)) * 82), garnish: c > tgt || !c ? null : "berry" }) : "";
     return `<div class="stack"><div class="${glass ? "glassrow" : ""}">${glass}<div class="stack grow" style="gap:6px"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${N(c)}${tgt ? " of " + N(tgt) : ""} kcal</span></div>
@@ -832,7 +836,7 @@ function trackHTML() {
     ${d.avg ? `<p class="small muted num">Your last ${d.days} logged day${d.days === 1 ? "" : "s"} averaged ${N(d.avg)} kcal${pace}.</p>` : ""}
     ${d.unknown ? `<p class="small muted">${d.unknown} thing${d.unknown === 1 ? "" : "s"} you logged ${d.unknown === 1 ? "has" : "have"} no numbers and ${d.unknown === 1 ? "isn't" : "aren't"} counted.</p>` : ""}</div>`; }).join("")
     + (missing && sample ? `<div><button class="btn sm" data-act="estate">Estimate what's missing numbers</button></div>` : "") + resultHTML("track")
-    + `<details class="fold" ${UI.fold === "addfood" ? "open" : ""} data-fold="addfood" style="border-top:0;padding:4px 0"><summary style="font:500 .92rem/1.4 var(--body);text-decoration:underline dotted;text-underline-offset:4px;letter-spacing:0">Add food by hand</summary><div class="stack">
+    + `<details class="fold" ${UI.fold === "addfood" ? "open" : ""} data-fold="addfood" style="border-top:0;padding:4px 0"><summary style="font:500 .92rem/1.4 var(--body);text-decoration:underline dotted;text-underline-offset:4px;letter-spacing:0">Log with your own numbers, or for yesterday</summary><div class="stack">
       <label class="f">What<input type="text" id="af-what" data-draft="af-what" value="${esc(UI.drafts["af-what"] || "")}" placeholder="Greek salad with chicken"></label>
       <div class="grid2"><label class="f">Calories<input type="number" id="af-kcal" data-draft="af-kcal" min="0" value="${esc(UI.drafts["af-kcal"] || "")}" placeholder="leave blank to estimate"></label><label class="f">Protein (g)<input type="number" id="af-pro" data-draft="af-pro" min="0" value="${esc(UI.drafts["af-pro"] || "")}"></label></div>
       <div class="grid2"><label class="f">Meal<select id="af-meal">${["breakfast", "lunch", "dinner", "snack"].map(m => `<option ${UI.drafts["af-meal"] === m ? "selected" : ""}>${m}</option>`).join("")}</select></label><label class="f">Who<select id="af-who">${[[UI.me, pname(UI.me)], [UI.me === "chase" ? "partner" : "chase", pname(UI.me === "chase" ? "partner" : "chase")], ["both", "Both of us"]].map(([v, n]) => `<option value="${v}" ${UI.drafts["af-who"] === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><label class="f">Day<select id="af-day"><option value="0">Today</option><option value="1" ${UI.drafts["af-day"] === "1" ? "selected" : ""}>Yesterday</option></select></label></div>
@@ -848,19 +852,34 @@ async function estimateMissing(date) {
   miss.forEach((m, i) => { const e = cur.entries.find(x => x.id === m.id), n = normN(out[i]); if (e && n) { e.n = n; e.est = true; } });
   put("eaten", t, cur);
 }
+/* ---------- logging, up front: water by the glass and food in one line ---------- */
+const waterOf = (date, k) => (S.water[date] || {})[k] || 0;
+const mealNow = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 10.5 ? "breakfast" : h < 15 ? "lunch" : h < 21 ? "dinner" : "snack"; };
+function logHTML() {
+  const t = TODAY(), meal = UI.drafts["ql-meal"] || mealNow(), who = UI.drafts["ql-who"] || UI.me;
+  return `<section class="card"><h3>Log</h3>
+    <div class="stack"><span class="lbl">Food</span>
+      <div class="row"><input type="text" id="ql-what" data-draft="ql-what" class="grow" style="flex:1;width:auto;min-width:0" value="${esc(UI.drafts["ql-what"] || "")}" placeholder="What did you eat or drink?" aria-label="What did you eat or drink?">${dict ? `<button class="btn" data-act="mic" data-where="ql" aria-pressed="${UI.listen === "ql" && UI.dstate !== "idle"}">${UI.listen === "ql" && UI.dstate !== "idle" ? "Stop" : "Speak"}</button>` : ""}</div>
+      <div class="row"><select id="ql-meal" aria-label="Meal" style="width:auto;flex:1">${["breakfast", "lunch", "dinner", "snack"].map(m => `<option ${meal === m ? "selected" : ""}>${m}</option>`).join("")}</select><select id="ql-who" aria-label="Who" style="width:auto;flex:1">${[[UI.me, pname(UI.me)], [UI.me === "chase" ? "partner" : "chase", pname(UI.me === "chase" ? "partner" : "chase")], ["both", "Both of us"]].map(([v, n]) => `<option value="${v}" ${who === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><button class="btn pri" data-act="quicklog">Log it</button></div>
+      <p class="small muted">${sample ? "Calories are estimated for you. " : ""}A planned meal can be logged with one tap below.</p></div>
+    <div class="stack"><span class="lbl">Water</span>
+      ${PEOPLE.map(k => { const n = waterOf(t, k), goal = prof(k).waterGoal || 8; return `<div class="row"><b style="min-width:4.5em">${esc(pname(k))}</b><span class="grow small muted num">${n} of ${goal} glasses</span>${n ? `<button class="btn sm" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}">−</button>` : ""}<button class="btn ${k === UI.me ? "pri" : ""}" data-act="water" data-who="${k}" data-n="1">+ glass</button></div>
+      <div class="wrow" role="img" aria-label="${n} of ${goal} glasses">${Array.from({ length: Math.max(goal, n) }, (_, i) => flair() ? vessel("tumbler", "aqua", 26, { seed: k + i, empty: i >= n, noSpark: true }) : `<i class="wdot ${i < n ? "on" : ""}"></i>`).join("")}</div>`; }).join("")}</div></section>`;
+}
 function viewToday() {
   const eatenToday = S.eaten[TODAY()]?.entries || [], MEAL = MEALKEY;
   const ate = k => eatenToday.filter(e => e.meal === MEAL[k]).map(e => `<span class="row" style="gap:6px"><span class="grow">${esc(whoName(e.who))} had ${esc(e.what)}<span class="muted num"> · ${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories) + " kcal" : "no numbers"}</span></span><button class="btn quiet sm" data-act="delate" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></span>`).join("");
   const t = TODAY(), st = settings(), w = monday(t), items = S.shopping[w]?.items || [], open = items.filter(i => !i.done);
   return `${banner()}
   <div class="between" style="align-items:center"><h2>${esc(dayName(t, true))}, ${esc(dayNice(t))}</h2>${(d => flair() && d >= 1 && d <= 30 ? `<span class="sf-burst" style="--sf-size:60px;--sf-font:11px;transform:rotate(8deg)" role="img" aria-label="Whole30 day ${d}"><b>Day ${d}</b></span>` : "")(st.whole30Start ? Math.round((pd(t) - pd(st.whole30Start)) / 864e5) + 1 : 0)}</div>
+  ${logHTML()}
   <section class="card"><div class="between"><h3>Today's meals</h3><button class="btn quiet sm" data-act="tab" data-tab="plan">Week plan</button></div>
     <div>${SLOTS.map(([k, n]) => { const s = slotOf(t, k), r = s?.rid && S.recipes[s.rid];
       return `<div class="meal ${flair() ? "fl" : ""}">${flair() ? orb(MEALHUE[k], 32) : ""}<div class="stack" style="gap:2px"><h4>${n}</h4>${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(s.rid)}">${esc(r.title)}</button>` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}`) : `<button class="link muted" style="font-weight:500" data-act="slot" data-key="${t}_${k}">Nothing planned. Add a meal</button>`}
       ${s && PEOPLE.some(p => !entriesFor(t, p).some(e => e.meal === MEALKEY[k])) ? `<span class="row">${entriesFor(t, UI.me).some(e => e.meal === MEALKEY[k]) ? "" : `<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="me">${esc(pname(UI.me))} ate this</button>`}<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="both">We both did</button></span>` : ""}
       ${ate(k)}${r ? (rr => `<span class="small muted">${[rr.nutrition && (rr.nutritionFrom === "source" ? "" : "~") + Math.round(rr.nutrition.calories) + " kcal a serving", r.asIs ? "our exception" : r.fit ? "Whole30* version" : !fits(r) && house(r).n + (house(r).n === 1 ? " swap" : " swaps") + " to fit"].filter(Boolean).map(esc).join(" · ")}</span>`)(r.asIs ? r : fitOf(r)) : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal ${flair() ? "fl" : ""}">${flair() ? orb(MEALHUE.s, 32) : ""}<div class="stack" style="gap:2px"><h4>Snacks</h4>${ate("s")}</div></div>` : ""}</div></section>
   <section class="card"><h3>Today so far</h3>${trackHTML()}</section>
-  <section class="card"><h3>Quick ask</h3>${askBox("today", "Say or type what you ate, ask for a food, or paste a recipe or ingredient list", "auto", "Ask")}</section>
+  <section class="card"><h3>Ask Claude</h3>${askBox("today", "Ask for a meal idea, or paste a recipe or an ingredient list", "auto", "Ask")}</section>
   <section class="card"><div class="between"><h3>This week's shopping</h3><button class="btn quiet sm" data-act="tab" data-tab="shop">Open list</button></div>
     ${sample && imgLimits ? `<div class="row"><label class="btn" for="rcam">Scan a receipt</label><input type="file" id="rcam" data-rphoto accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden><span class="small muted">${pantryItems().length} in the pantry</span></div>` : ""}
     ${items.length ? `<p class="small muted num">${open.length} of ${items.length} left to buy</p><ul class="small">${open.slice(0, 6).map(i => `<li>${esc(i.name)}${i.qty ? ` <span class="muted">${esc(i.qty)}</span>` : ""}</li>`).join("")}</ul>${open.length > 6 ? `<p class="small muted">and ${open.length - 6} more</p>` : ""}` : `<p class="muted small">No list yet. Plan a few meals, then build the list from the plan.</p>`}</section>
@@ -1009,7 +1028,7 @@ function viewUs() {
     <label class="f">Also allowed, separated by commas${b("household/settings/alsoAllowed", st.alsoAllowed, "text", 'placeholder="feta, sourdough, dark chocolate"')}</label>
     <label class="f">Start date, for the day count (optional)${b("household/settings/whole30Start", st.whole30Start, "date")}</label></section>
   ${PEOPLE.map(k => { const p = prof(k); return `<section class="card"><h3 class="who ${k}">${esc(pname(k))}</h3><p class="small muted">${GOAL[k]}</p>
-    <div class="grid2"><label class="f">Name${b(`profiles/${k}/name`, p.name)}</label><label class="f">Calories per day${b(`profiles/${k}/calories`, p.calories, "number", 'data-num min="0" placeholder="none"')}</label><label class="f">Protein per day (g)${b(`profiles/${k}/protein`, p.protein, "number", 'data-num min="0" placeholder="none"')}</label>${k === "chase" ? `<label class="f">Sodium limit per day (mg)${b(`profiles/${k}/sodium`, p.sodium, "number", 'data-num min="0" placeholder="ask your doctor"')}</label>` : ""}<label class="f">Movement goal (min/day)${b(`profiles/${k}/walkGoal`, p.walkGoal, "number", 'data-num min="5"')}</label></div>${tdeeHTML(k)}${weightHTML(k)}</section>`; }).join("")}
+    <div class="grid2"><label class="f">Name${b(`profiles/${k}/name`, p.name)}</label><label class="f">Calories per day${b(`profiles/${k}/calories`, p.calories, "number", 'data-num min="0" placeholder="none"')}</label><label class="f">Protein per day (g)${b(`profiles/${k}/protein`, p.protein, "number", 'data-num min="0" placeholder="none"')}</label>${k === "chase" ? `<label class="f">Sodium limit per day (mg)${b(`profiles/${k}/sodium`, p.sodium, "number", 'data-num min="0" placeholder="ask your doctor"')}</label>` : ""}<label class="f">Water goal (glasses/day)${b(`profiles/${k}/waterGoal`, p.waterGoal, "number", 'data-num min="1" max="20" placeholder="8"')}</label><label class="f">Movement goal (min/day)${b(`profiles/${k}/walkGoal`, p.walkGoal, "number", 'data-num min="5"')}</label></div>${tdeeHTML(k)}${weightHTML(k)}</section>`; }).join("")}
   <section class="card"><h3>Shared</h3>
     <label class="f">Likes${b("household/settings/likes", st.likes)}</label><label class="f">Dislikes${b("household/settings/dislikes", st.dislikes)}</label><label class="f">Allergies and hard no's${b("household/settings/allergies", st.allergies)}</label><label class="f">Favorite cuisines${b("household/settings/cuisines", st.cuisines)}</label>
     <div class="grid2"><label class="f">Cooking time limit (min)${b("household/settings/timeLimit", st.timeLimit, "number", 'data-num min="0"')}</label><label class="f">Weekly budget ($)${b("household/settings/budget", st.budget, "number", 'data-num min="0"')}</label><label class="f">Zip code${b("household/settings/zip", st.zip, "text", 'inputmode="numeric" maxlength="10"')}</label></div></section>
@@ -1057,6 +1076,14 @@ const ACT = {
     dict.start().catch(e => { const c = e?.code; if (c === "not_granted") toast("Microphone access is off for this page. You can still type."); else if (c === "unavailable") toast("Speaking isn't available here. Use the microphone key on your keyboard."); else if (c !== "stopped" && c !== "dismissed") toast("Couldn't start listening. Try again."); });
   },
   estate: () => estimateMissing(),
+  water: el => { const t = TODAY(), k = el.dataset.who, cur = { date: t, ...(S.water[t] || {}) }; cur[k] = Math.max(0, (cur[k] || 0) + +el.dataset.n); put("water", t, cur); },
+  quicklog: () => {
+    const what = (UI.drafts["ql-what"] || "").trim(); if (!what) return toast("Type what it was first.");
+    const t = TODAY(), doc = clone(S.eaten[t]) || { date: t, entries: [] };
+    doc.entries.push({ id: uid(), who: $("#ql-who").value, meal: $("#ql-meal").value, what: what.slice(0, 200), n: null, est: false });
+    put("eaten", t, doc); UI.drafts["ql-what"] = ""; toast("Logged.");
+    if (sample) return estimateMissing(t);
+  },
   addfood: () => {
     const what = (UI.drafts["af-what"] || "").trim(); if (!what) return toast("Say what it was first.");
     const kcal = num(UI.drafts["af-kcal"]), pro = num(UI.drafts["af-pro"]), date = addDays(TODAY(), -(+$("#af-day").value || 0));
@@ -1183,7 +1210,7 @@ document.addEventListener("change", e => {
   else if (el.dataset.ritem) { const it = receiptItems().find(i => i.id === el.dataset.ritem); if (it) { it.keep = el.checked; render(true); } }
   else if (el.dataset.item) { const w = UI.week, doc = clone(S.shopping[w]); const it = doc?.items.find(i => i.id === el.dataset.item); if (it) { it.done = el.checked; put("shopping", w, doc); render(true); } }
   else if ("photo" in el.dataset) { const f = el.files?.[0]; if (f && imgLimits && f.size > imgLimits.maxInputBytes) toast("That photo is too large. Try a smaller one."); else if (f) UI.files[el.dataset.photo] = f; render(true); }
-  else if (el.id && (el.id.startsWith("kind-") || el.id.startsWith("af-"))) UI.drafts[el.id] = el.value;
+  else if (el.id && (el.id.startsWith("kind-") || el.id.startsWith("af-") || el.id === "ql-meal" || el.id === "ql-who")) UI.drafts[el.id] = el.value;
 });
 document.addEventListener("toggle", e => { const k = e.target.dataset?.fold; if (!k) return; if (e.target.open) { UI.fold = k; document.querySelectorAll("details.fold[open]").forEach(d => { if (d !== e.target) d.open = false; }); } else if (UI.fold === k) UI.fold = null; }, true);
 document.addEventListener("focusout", () => setTimeout(() => { if (dirty) render(); }, 0));
