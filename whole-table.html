@@ -296,7 +296,7 @@ h2 { margin-bottom: 4px }
 .meal { padding: 16px 0 }
 /* a photo is kept like a print: paper edge, soft shadow, a written caption. It arrives grey and comes into colour when it is on screen. */
 .prints { display: flex; flex-wrap: wrap; gap: 12px 10px; padding: 8px 0 4px }
-.print { margin: 0; flex: 0 1 auto; max-width: calc(50% - 5px); display: flex; flex-direction: column; gap: 6px; padding: 7px 7px 6px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--line) 45%, transparent); box-shadow: 0 1px 10px rgba(13, 15, 46, .12); position: relative }
+.print { margin: 0; flex: 0 1 auto; max-width: calc(50% - 5px); display: flex; flex-direction: column; padding: 7px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--line) 45%, transparent); box-shadow: 0 1px 10px rgba(13, 15, 46, .12); position: relative }
 .print:nth-child(odd) { transform: rotate(-.5deg) } .print:nth-child(even) { transform: rotate(.6deg) }
 .print img { display: block; max-width: 100%; max-height: 210px; width: auto; height: auto; min-width: 96px; min-height: 72px; object-fit: cover; background: var(--sunk); filter: grayscale(1); opacity: .18; transition: filter 1.1s ease, opacity 1.1s ease }
 .print.seen img { filter: none; opacity: 1 }
@@ -1063,7 +1063,7 @@ async function logPhoto(date, id, file, said) {
     if (!n && said) return estimateMissing(date);
   } else if (sample && said) return estimateMissing(date);
 }
-const printsHTML = list => { const l = list.filter(e => imgSrc(e)); return l.length ? `<div class="prints">${l.map(e => `<figure class="print ${UI.seenImg[e.id] ? "seen" : ""}" data-print="${esc(e.id)}"><img src="${esc(imgSrc(e))}" alt="${esc(e.what)}" loading="lazy"><figcaption>${esc(e.what.replace(/\s*\(.*\)\s*$/, "").slice(0, 44))}</figcaption></figure>`).join("")}</div>` : ""; };
+const printsHTML = list => { const l = list.filter(e => imgSrc(e)); return l.length ? `<div class="prints">${l.map(e => `<figure class="print ${UI.seenImg[e.id] ? "seen" : ""}" data-print="${esc(e.id)}"><img src="${esc(imgSrc(e))}" alt="${esc(e.what)}" loading="lazy"></figure>`).join("")}</div>` : ""; };
 /* the day's log as a ruled form */
 function ledgerHTML(date) {
   const list = (S.eaten[date]?.entries || []).slice().sort((a, b) => ["breakfast", "lunch", "dinner", "snack"].indexOf(a.meal) - ["breakfast", "lunch", "dinner", "snack"].indexOf(b.meal)); if (!list.length) return "";
