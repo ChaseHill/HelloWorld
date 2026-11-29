@@ -1,6 +1,6 @@
 <title>Whole Table</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@400;500;700&family=Lexend:wght@600&display=swap">
 <style>
 /* Layout: one quiet column on ivory in a single ink. Serif titles, mono text, hairline rules instead of cards, five-tab bar fixed at the bottom. */
 :root {
@@ -351,6 +351,16 @@ h2 { margin-bottom: 4px }
 .stamp.go { background: #BFE3C2; color: #12391A; box-shadow: inset 0 0 0 1px rgba(18, 57, 26, .22), 0 1px 0 rgba(18, 57, 26, .16); transform: rotate(2deg) }
 .stamp.hot { background: #F6B8A8; color: #4A1408; box-shadow: inset 0 0 0 1px rgba(74, 20, 8, .22), 0 1px 0 rgba(74, 20, 8, .16); transform: rotate(-2deg) }
 .stamp.sky { background: #BCD9F2; color: #0E2E4A; box-shadow: inset 0 0 0 1px rgba(14, 46, 74, .22), 0 1px 0 rgba(14, 46, 74, .16); transform: rotate(2deg) }
+/* two small pieces of colour: a lemon seal for the day count, and a warm star on favourites */
+.burst { position: relative; display: grid; place-items: center; width: 60px; aspect-ratio: 1; flex: none; color: #3B3823; text-align: center; transform: rotate(8deg) }
+.burst::before { content: ""; position: absolute; inset: 0; background: #FFD43B;
+  clip-path: polygon(50.0% 0.0%, 56.9% 10.6%, 67.1% 3.0%, 70.0% 15.4%, 82.1% 11.7%, 80.6% 24.3%, 93.3% 25.0%, 87.6% 36.3%, 99.2% 41.3%, 90.0% 50.0%, 99.2% 58.7%, 87.6% 63.7%, 93.3% 75.0%, 80.6% 75.7%, 82.1% 88.3%, 70.0% 84.6%, 67.1% 97.0%, 56.9% 89.4%, 50.0% 100.0%, 43.1% 89.4%, 32.9% 97.0%, 30.0% 84.6%, 17.9% 88.3%, 19.4% 75.7%, 6.7% 75.0%, 12.4% 63.7%, 0.8% 58.7%, 10.0% 50.0%, 0.8% 41.3%, 12.4% 36.3%, 6.7% 25.0%, 19.4% 24.3%, 17.9% 11.7%, 30.0% 15.4%, 32.9% 3.0%, 43.1% 10.6%) }
+.burst b { position: relative; font: 600 11px/1 "Lexend", system-ui, sans-serif; letter-spacing: 0 }
+.fstar { --c: #EE4A2E; --h: #F9C3B5; display: inline-block; width: 1.15em; aspect-ratio: 1; vertical-align: -.18em; margin-right: .3em; flex: none;
+  background: radial-gradient(circle at 50% 62%, var(--h) 0 16%, color-mix(in oklab, var(--c) 55%, var(--h)) 44%, var(--c) 78%);
+  clip-path: polygon(50% 0%, 62% 36%, 100% 37%, 69% 59%, 80% 96%, 50% 73%, 20% 96%, 31% 59%, 0% 37%, 38% 36%) }
+.btn.icon .fstar { width: 20px; margin: 0; vertical-align: middle }
+@media (prefers-reduced-motion: no-preference) { .burst { animation: wt-sway 7s ease-in-out infinite } @keyframes wt-sway { 0%, 100% { transform: rotate(8deg) } 50% { transform: rotate(-4deg) } } }
 </style>
 
 <header class="top"><div class="wrap">
@@ -660,9 +670,33 @@ const queues = {};
 const COLLS = ["recipes", "profiles", "household", "plans", "shopping", "products", "pantry", "activity", "eaten", "water"];
 const ready = coll => UI.mode === "local" || (UI.mode === "db" && !!S.ready[coll]), allReady = () => COLLS.every(ready);
 const WAIT = "Still loading your saved data. Try again in a moment.";
+/* Lists that two phones change at once (the day's food log, the pantry, the shopping list) are saved one row per record,
+   so adding or changing a row never overwrites someone else's. In memory they are still one list per day or week.
+   Saved as: "<parent>" holds everything but the list; "<parent>__<row id>" holds { p: parent, it: row }. Older data kept the whole list in the parent. */
+const SPLIT = { eaten: "entries", pantry: "items", shopping: "items" }, legacy = { eaten: new Set(), pantry: new Set(), shopping: new Set() }, parents = { eaten: new Set(), pantry: new Set(), shopping: new Set() };
+const enqueue = (coll, id, fn) => { const p = coll + "/" + id; queues[p] = (queues[p] || Promise.resolve()).then(() => fn(db.collection(coll).doc(id))).catch(writeErr); };
+function assemble(coll, docs) {
+  const L = SPLIT[coll], o = {}, rows = {}, old = {}; legacy[coll].clear(); parents[coll].clear();
+  docs.forEach(d => { const x = d.data() || {};
+    if (x.it && x.p != null && d.id.includes("__")) { (rows[x.p] = rows[x.p] || []).push(x.it); return; }
+    parents[coll].add(d.id); const meta = { ...x }; delete meta[L]; delete meta.split; o[d.id] = meta;
+    if (Array.isArray(x[L])) { legacy[coll].add(d.id); old[d.id] = x[L].map((r, i) => ({ ...r, at: r.at ?? i })); } });
+  new Set([...Object.keys(rows), ...Object.keys(old), ...Object.keys(o)]).forEach(p => { const seen = new Set((rows[p] || []).map(r => r.id)), list = (rows[p] || []).concat((old[p] || []).filter(r => !seen.has(r.id))).sort((a, b) => (a.at || 0) - (b.at || 0));
+    o[p] = { ...(coll === "eaten" ? { date: p } : {}), ...(o[p] || {}), [L]: list }; });
+  return o;
+}
+function putSplit(coll, id, data) {
+  const L = SPLIT[coll], prev = S[coll][id], now = Date.now(), list = (data[L] || []).map((x, i) => ({ ...x, id: x.id ?? uid(), at: x.at ?? now + i }));
+  data = { ...data, [L]: list }; S[coll] = { ...S[coll], [id]: data }; if (!db) return;
+  const was = new Map(((prev && prev[L]) || []).map(x => [String(x.id), x])), leg = legacy[coll].has(id), meta = m => { const r = { ...(m || {}) }; delete r[L]; return JSON.stringify(r); };
+  list.forEach(x => { const o = was.get(String(x.id)); was.delete(String(x.id)); if (leg || !o || JSON.stringify(o) !== JSON.stringify(x)) enqueue(coll, id + "__" + x.id, c => c.set({ p: id, ...(coll === "eaten" ? { date: id } : {}), it: x })); });
+  was.forEach((o, xid) => enqueue(coll, id + "__" + xid, c => c.delete()));
+  if (leg || !parents[coll].has(id) || meta(prev) !== meta(data)) { const m = JSON.parse(meta(data)); enqueue(coll, id, c => c.set({ ...(coll === "eaten" ? { date: id } : {}), ...m, split: true })); parents[coll].add(id); legacy[coll].delete(id); }
+}
 function put(coll, id, data) {
   if (!ready(coll)) { toast(WAIT); return; }
-  data = clone(data); S[coll] = { ...S[coll], [id]: data };
+  data = clone(data); if (SPLIT[coll]) return putSplit(coll, id, data);
+  S[coll] = { ...S[coll], [id]: data };
   if (db) { const p = coll + "/" + id; queues[p] = (queues[p] || Promise.resolve()).then(() => db.collection(coll).doc(id).set(data)).catch(writeErr); }
 }
 function del(coll, id) { const o = { ...S[coll] }; delete o[id]; S[coll] = o; if (db) db.collection(coll).doc(id).delete().catch(writeErr); }
@@ -670,7 +704,7 @@ function writeErr(e) { if (e && e.code === "invalid_argument") { UI.readOnly = t
 function subscribe() {
   const slowT = setTimeout(() => { if (!S.loaded) { UI.slow = true; render(); } }, 10000);
   const tries = {}, sub = (coll, q) => (q || db.collection(coll)).onSnapshot(s => {
-    const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S[coll] = o;
+    if (SPLIT[coll]) S[coll] = assemble(coll, s.docs); else { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S[coll] = o; }
     /* a first answer from the device's own cache may be stale: wait for the server, or a few seconds if it stays offline */
     if (!S.ready[coll]) { if (!s.metadata?.fromCache) { S.ready[coll] = true; if (allReady()) UI.slow = false; } else setTimeout(() => { if (!S.ready[coll]) { S.ready[coll] = true; render(); } }, 4000); }
     if (coll === "recipes") { S.loaded = true; if (!s.metadata.fromCache) { clearTimeout(slowT); UI.slow = false; } }
@@ -1083,6 +1117,7 @@ function banner() {
   if (UI.readOnly) out.push(`<p class="note warn">You have view-only access, so your changes aren't being saved.</p>`);
   return out.join("");
 }
+const w30day = () => { const st = settings(); if (!st.whole30Start) return 0; const d = Math.round((pd(TODAY()) - pd(st.whole30Start)) / 864e5) + 1; return d >= 1 && d <= 30 ? d : 0; };
 function phaseChip() {
   const st = settings();
   if (!st.whole30Start) return "Whole30*";
@@ -1127,7 +1162,7 @@ function trackHTML() {
     ${d.unknown ? `<p class="small muted">${d.unknown} thing${d.unknown === 1 ? "" : "s"} you logged ${d.unknown === 1 ? "has" : "have"} no numbers and ${d.unknown === 1 ? "isn't" : "aren't"} counted.</p>` : ""}</div>`; }).join("")
     + ledgerHTML(TODAY()) + noteHTML(TODAY())
     + (sample && (S.eaten[TODAY()]?.entries || []).length >= 2 && (S.eaten[TODAY()].note?.at !== S.eaten[TODAY()].entries.length) ? `<div><button class="btn sm" data-act="dayclose">${S.eaten[TODAY()].note ? "Read the day again" : "How did today go?"}</button></div>` : "")
-    + weekHTML() + (UI.logDay && UI.logDay !== TODAY() ? ledgerHTML(UI.logDay) + printsHTML(S.eaten[UI.logDay]?.entries || []) + noteHTML(UI.logDay) + ((S.eaten[UI.logDay]?.entries || []).length ? "" : `<p class="small muted">Nothing was logged on ${esc(dayName(UI.logDay, true))}.</p>`) : "")
+    + (wk => wk ? `<details class="fold" ${UI.fold === "week" ? "open" : ""} data-fold="week" style="border-top:0;padding:4px 0"><summary style="font:500 .92rem/1.4 var(--body);text-decoration:underline dotted;text-underline-offset:4px;letter-spacing:0">The last seven days</summary><div class="stack">${wk}` : "")(weekHTML()) + (UI.logDay && UI.logDay !== TODAY() ? ledgerHTML(UI.logDay) + printsHTML(S.eaten[UI.logDay]?.entries || []) + noteHTML(UI.logDay) + ((S.eaten[UI.logDay]?.entries || []).length ? "" : `<p class="small muted">Nothing was logged on ${esc(dayName(UI.logDay, true))}.</p>`) : "") + (weekHTML() ? "</div></details>" : "")
     + (missing && sample ? `<div><button class="btn sm" data-act="estate">Estimate what's missing numbers</button></div>` : "") + resultHTML("track")
     + `<details class="fold" ${UI.fold === "addfood" ? "open" : ""} data-fold="addfood" style="border-top:0;padding:4px 0"><summary style="font:500 .92rem/1.4 var(--body);text-decoration:underline dotted;text-underline-offset:4px;letter-spacing:0">Log with your own numbers, or for yesterday</summary><div class="stack">
       <label class="f">What<input type="text" id="af-what" data-draft="af-what" value="${esc(UI.drafts["af-what"] || "")}" placeholder="Greek salad with chicken"></label>
@@ -1224,12 +1259,24 @@ function logHTML() {
       ${PEOPLE.map(k => { const n = waterOf(t, k), TT = targets(k), goal = TT.water; return `<div class="row"><b style="min-width:4.5em">${esc(pname(k))}</b><span class="grow small muted num">${n} of ${goal} glasses${goal > TT.waterBase ? " (2 extra: salty day)" : ""}</span>${n ? `<button class="btn sm" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}">−</button>` : ""}<button class="btn ${k === UI.me ? "pri" : ""}" data-act="water" data-who="${k}" data-n="1">+ glass</button></div>
       <div class="wrow" role="img" aria-label="${n} of ${goal} glasses">${Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="wdot ${i < n ? "on" : ""} ${UI.fx === "water" + k + i ? "just" : ""}"></i>`).join("")}</div>`; }).join("")}</div></section>`;
 }
+/* a short list of what makes the app useful, shown until it is done or put away */
+function setupHTML() {
+  if (ls("setup") === "done" || (UI.mode === "db" && !allReady())) return "";
+  const steps = [...PEOPLE.map(k => [targets(k).auto, `${pname(k)}'s details and goal`, "About a minute. Everything else is worked out from it.", `data-act="ivopen" data-who="${k}"`, "Start"]),
+    [Object.keys(S.recipes).length >= 3, "A few of your recipes", "Paste them in, or build one. The planner learns your taste from these.", `data-act="setupgo" data-v="recipes"`, "Add"],
+    [pantryItems().length >= 5, "What's in the kitchen", "Snap the fridge, scan a receipt, or just say it.", `data-act="setupgo" data-v="pantry"`, "Stock it"],
+    [Object.keys(S.plans[monday(TODAY())]?.slots || {}).length > 0, "This week's plan", "Built from your taste, your goals and what you have.", `data-act="setupgo" data-v="plan"`, "Plan"]];
+  const left = steps.filter(x => !x[0]).length; if (!left) return "";
+  return `<section class="card"><div class="between"><h3>Getting set up</h3><button class="btn quiet sm" data-act="setupdone">Hide this</button></div>
+    <div>${steps.map(([ok, n, why, attr, btn]) => `<div class="item" style="grid-template-columns:1fr auto"><span><b>${esc(n)}</b>${ok ? ` <span class="stamp go">Done</span>` : ""}<br><span class="small muted">${esc(why)}</span></span>${ok ? "" : `<button class="btn sm" ${attr}>${btn}</button>`}</div>`).join("")}</div></section>`;
+}
 function viewToday() {
   const eatenToday = S.eaten[TODAY()]?.entries || [], MEAL = MEALKEY;
   const ate = k => (l => (l.length ? `<span class="small muted">${esc([...new Set(l.map(e => whoName(e.who)))].join(" and "))} logged this${l.some(e => !e.n) ? "; numbers still to come" : ""}.</span>` : "") + printsHTML(l))(eatenToday.filter(e => e.meal === MEAL[k]));
   const t = TODAY(), st = settings(), w = monday(t), items = S.shopping[w]?.items || [], open = items.filter(i => !i.done);
   return `${banner()}
-  <div class="between"><h2>${esc(dayName(t, true))}, ${esc(dayNice(t))}</h2></div>
+  <div class="between" style="align-items:center;flex-wrap:nowrap"><h2>${esc(dayName(t, true))}, ${esc(dayNice(t))}</h2>${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day ${w30day()}</b></span>` : ""}</div>
+  ${setupHTML()}
   ${logHTML()}
   <section class="card"><div class="between"><h3>Today's meals</h3><button class="btn quiet sm" data-act="tab" data-tab="plan">Week plan</button></div>
     <div>${SLOTS.map(([k, n]) => { const s = slotOf(t, k), lo = isLeftover(s), rid = slotRid(s), r = rid && S.recipes[rid];
@@ -1342,8 +1389,8 @@ function recipeListHTML() {
   const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => (!!b.liked - !!a.liked) || a.title.localeCompare(b.title));
   let list = UI.filter === "fits" ? all.filter(r => fits(r) || r.fit) : UI.filter === "fav" ? all.filter(r => r.liked) : all;
   if (q) list = list.filter(r => [r.title, r.cuisine, ...(r.tags || []), ...(r.ingredients || [])].join(" \n ").toLowerCase().includes(q));
-  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${r.liked ? "♥ favorite · " : ""}${cookedLine(r)}${r.asIs ? " · our exception" : r.fit ? " · Whole30* version ready" : fits(r) ? "" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} to fit`}</span></button>`).join("")
-    || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : UI.filter === "fav" && all.length ? "No favorites yet. Tap the heart on a recipe you love." : all.length ? "No saved recipes fit our rules without a swap." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
+  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}</h3><span class="small muted">${r.liked ? `<i class="fstar" aria-hidden="true"></i>favorite · ` : ""}${cookedLine(r)}${r.asIs ? " · our exception" : r.fit ? " · Whole30* version ready" : fits(r) ? "" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} to fit`}</span></button>`).join("")
+    || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : UI.filter === "fav" && all.length ? "No favorites yet. Tap the star on a recipe you love." : all.length ? "No saved recipes fit our rules without a swap." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
 }
 function viewRecipes() {
   if (UI.editId || UI.recMode === "hand") return recipeForm(UI.editId ? S.recipes[UI.editId] : null, UI.editId);
@@ -1367,7 +1414,7 @@ function viewRecipe(id) {
   const h = showFit ? house(r) : { ing: {}, step: {}, nut: [], n: 0 };
   const aj = UI.adj[id] ? adjOf(id, r, f) : { on: false, q: {} }, changes = adjChanges(id, r, f), ac = o.asCooked && o.asCooked.d === TODAY() ? o.asCooked : null, rp = tonight(o, r);
   const ing = (x, i) => { const t0 = scaleLine(x, f), t = i != null && aj.q[i] != null && lineQty(t0) != null ? withQty(t0, aj.q[i]) : t0, m = /^\s*(?:\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch(?:es)?|cloves?|cans?)\b)?/i.exec(t); return m ? `<b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}` : esc(t); };
-  return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="like" data-id="${esc(id)}" aria-pressed="${!!o.liked}" aria-label="${o.liked ? "Remove from favorites" : "Mark as a favorite"}" title="${o.liked ? "A favorite" : "Mark as a favorite"}">${o.liked ? "♥" : "♡"}</button><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
+  return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="like" data-id="${esc(id)}" aria-pressed="${!!o.liked}" aria-label="${o.liked ? "Remove from favorites" : "Mark as a favorite"}" title="${o.liked ? "A favorite" : "Mark as a favorite"}">${o.liked ? `<i class="fstar" aria-hidden="true"></i>` : "☆"}</button><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
   ${tags.length ? `<p class="lbl">${tags.map(esc).join(" · ")}</p>` : ""}
   <h2 class="rtitle">${esc(r.title)}</h2>
   <p class="lbl">Source · ${src ? `<a target="_blank" rel="noopener" href="${esc(src)}">${esc(r.sourceName || host)}</a>` : r.origin === "built" ? "Built by Claude" : "None saved"} · ${cookedLine(r)}</p>
@@ -1454,7 +1501,7 @@ function viewUs() {
   <section class="card"><h3>Shared</h3>
     <label class="f">Likes${b("household/settings/likes", st.likes)}</label><label class="f">Dislikes${b("household/settings/dislikes", st.dislikes)}</label><label class="f">Allergies and hard no's${b("household/settings/allergies", st.allergies)}</label><label class="f">Favorite cuisines${b("household/settings/cuisines", st.cuisines)}</label>
     <div class="grid2"><label class="f">Cooking time limit (min)${b("household/settings/timeLimit", st.timeLimit, "number", 'data-num min="0"')}</label><label class="f">Weekly budget ($)${b("household/settings/budget", st.budget, "number", 'data-num min="0"')}</label><label class="f">Zip code${b("household/settings/zip", st.zip, "text", 'inputmode="numeric" maxlength="10"')}</label></div></section>
-  <div><button class="btn sm" data-act="backup">Copy a backup of our recipes</button></div>
+  <div><button class="btn sm" data-act="backup">Copy a backup of everything</button></div>
   <p class="note">Both of you see the same recipes, plan, list and activity. For your partner to save changes, share this page with them as an editor from the Share menu.</p>
   <p class="small muted">Whole Table gives general wellness guidance, not medical advice. Ask your doctor about specific sodium, saturated fat and calorie targets.</p>`;
 }
@@ -1515,7 +1562,7 @@ function haptic(kind) {
 const HAPTIC_DONE = new Set(["quicklog", "water", "ateplan", "cooked", "addreceipt", "slotate", "again", "pantrysay", "usedup", "useddone", "adjsave", "prodpantry", "prodate", "saveres", "ivdone", "weigh", "log", "addfood", "saveform", "addplan", "additem", "addpantry", "slotsave"]);
 const HAPTIC_NONE = new Set(["stop", "mic"]);
 /* taps that only move around the app or change the view; everything else waits until the saved data has arrived */
-const NAV = new Set(["tab", "back", "openrecipe", "recmode", "fits", "shopview", "week", "ver", "slot", "slotclose", "slotopen", "ivclose", "stop", "mic", "clearres", "edit", "serv", "servfull", "tick", "addon", "adjmode", "adj", "actkind", "logedit", "logday", "pedit", "flavor", "nophoto", "rmphoto", "copy", "copyshop", "dropreceipt"]);
+const NAV = new Set(["tab", "back", "openrecipe", "recmode", "fits", "shopview", "week", "ver", "slot", "slotclose", "slotopen", "ivclose", "stop", "mic", "clearres", "edit", "serv", "servfull", "tick", "addon", "adjmode", "adj", "actkind", "logedit", "logday", "pedit", "setupdone", "setupgo", "ivopen", "flavor", "nophoto", "rmphoto", "copy", "copyshop", "dropreceipt"]);
 
 /* ---------- small effects ---------- */
 const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
@@ -1584,6 +1631,8 @@ const ACT = {
   logset: el => { const d = el.dataset; patchEntry(d.date, d.id, e => { if (d.f === "x") { const x = +d.v; if (!(x > 0)) return; if (e.n) { e.n0 = e.n0 || e.n; e.n = scaleN(e.n0, x); } e.serv0 = e.serv0 ?? e.serv ?? 1; e.serv = e.serv0 * x; e.x = x; } else if (d.f === "who" && ["chase", "partner", "both"].includes(d.v)) e.who = d.v; else if (d.f === "meal" && MEALS.includes(d.v)) e.meal = d.v; }); },
   logday: el => { UI.logDay = el.dataset.d === TODAY() ? null : el.dataset.d; UI.editLog = null; },
   dayclose: () => closeDay(),
+  setupdone: () => { ls("setup", "done"); },
+  setupgo: el => { const v = el.dataset.v; if (v === "pantry") { go("shop"); UI.shopView = "pantry"; } else if (v === "recipes") { go("recipes"); UI.recMode = "import"; } else go("plan"); },
   addfood: () => {
     const what = (UI.drafts["af-what"] || "").trim(); if (!what) return toast("Say what it was first.");
     const kcal = num(UI.drafts["af-kcal"]), pro = num(UI.drafts["af-pro"]), date = addDays(TODAY(), -(+$("#af-day").value || 0));
@@ -1700,7 +1749,7 @@ const ACT = {
   actkind: el => { UI.drafts["kind-" + el.dataset.who] = el.dataset.v; },
   weigh: el => { const k = el.dataset.who, v = num(UI.drafts["wt-" + k]); if (!v || v < 60 || v > 600) return toast("Enter a weight in pounds."); const p = S.profiles[k] || {}, ws = (p.weights || []).filter(w => w.d !== TODAY()).concat({ d: TODAY(), lb: Math.round(v * 10) / 10 }).sort((a, b) => a.d.localeCompare(b.d)).slice(-60); put("profiles", k, { ...p, weights: ws, weightLb: Math.round(v * 10) / 10 }); UI.drafts["wt-" + k] = ""; toast("Weight saved."); },
   unweigh: el => { const k = el.dataset.who, p = S.profiles[k] || {}, all = (p.weights || []).slice().sort((a, b) => a.d.localeCompare(b.d)), ws = all.filter(w => w.d !== el.dataset.d), wasLast = all.length && all[all.length - 1].d === el.dataset.d; put("profiles", k, { ...p, weights: ws, ...(wasLast && ws.length ? { weightLb: ws[ws.length - 1].lb } : {}) }); },
-  backup: () => { try { navigator.clipboard.writeText(JSON.stringify({ savedOn: TODAY(), recipes: S.recipes }, null, 1)).then(() => toast("Backup copied. Paste it somewhere safe."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); } },
+  backup: () => { try { navigator.clipboard.writeText(JSON.stringify({ app: "Whole Table", savedOn: TODAY(), recipes: S.recipes, profiles: S.profiles, household: S.household, plans: S.plans, shopping: S.shopping, pantry: S.pantry, eaten: S.eaten, water: S.water, activity: S.activity, products: S.products }, null, 1)).then(() => toast("Everything copied. Paste it into a note or a file to keep it."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); } },
   ivopen: el => { const k = el.dataset.who, p = S.profiles[k] || {}; UI.iv = { k, step: 0, a: { sex: p.sex || "", age: p.age ?? null, weightLb: p.weightLb ?? null, heightFt: p.heightFt ?? null, heightIn: p.heightIn ?? null, activity: p.activity || "", goalWeight: p.goalWeight ?? null, heart: p.heart ?? (k === "chase" ? true : null), strength: p.strength ?? null } }; ivRender(); $("#dlg").showModal(); },
   ivread: () => { const v = UI.iv; if (!v || v.step !== 0) return; ["age", "weightLb", "heightFt", "heightIn"].forEach(f => { const e = $("#iv-" + f); if (e) v.a[f] = num(e.value); }); },
   ivpick: el => { const v = UI.iv; if (!v) return; ACT.ivread(); const raw = el.dataset.v; v.a[el.dataset.f] = raw === "true" ? true : raw === "false" ? false : raw; if (!el.dataset.stay) v.step++; ivRender(); },
