@@ -729,6 +729,9 @@ function subscribe() {
   sub("eaten", db.collection("eaten").where("date", ">=", addDays(TODAY(), -14)));
   sub("water", db.collection("water").where("date", ">=", addDays(TODAY(), -14)));
 }
+/* which text box each Speak button fills */
+const MICFIELD = { ql: "ql-what", note: "note-text", slot: "slot-text" };
+const micBtn = (where, small) => dict ? `<button class="btn ${small ? "sm" : ""}" data-act="mic" data-where="${where}" aria-pressed="${UI.listen === where && UI.dstate !== "idle"}">${UI.listen === where && UI.dstate !== "idle" ? "Stop" : "Speak"}</button>` : "";
 async function boot() {
   render();
   const c = window.claude;
@@ -737,9 +740,9 @@ async function boot() {
   c.use("assets").then(a => { assets = a; render(); });
   c.use("dictation").then(d => {
     dict = d; if (!d) return;
-    d.onFinal(({ text }) => { if (!UI.listen) return; const k = UI.listen === "ql" ? "ql-what" : "ask-" + UI.listen, cur = UI.drafts[k] || ""; UI.drafts[k] = cur ? cur + text : String(text).trimStart(); const el = $("#" + k); if (el) el.value = UI.drafts[k]; const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = ""; });
+    d.onFinal(({ text }) => { if (!UI.listen) return; const k = MICFIELD[UI.listen] || "ask-" + UI.listen, el = $("#" + k), cur = el ? el.value : UI.drafts[k] || "", next = cur ? cur.replace(/\s*$/, " ") + String(text).trimStart() : String(text).trimStart(); if (k !== "slot-text") UI.drafts[k] = next; if (el) el.value = next; const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = ""; });
     d.onPartial(({ text }) => { const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = text; });
-    d.onState(({ state, reason }) => { UI.dstate = state; if (state === "idle" && (reason === "not_granted" || reason === "unavailable")) dict = null; render(true); });
+    d.onState(({ state, reason }) => { UI.dstate = state; document.querySelectorAll("#dlg [data-act=mic]").forEach(b => { const on = UI.listen === b.dataset.where && state !== "idle"; b.setAttribute("aria-pressed", on); b.textContent = on ? "Stop" : "Speak"; }); if (state === "idle" && (reason === "not_granted" || reason === "unavailable")) dict = null; render(true); });
     render();
   });
   db = await c.use("db");
@@ -1268,6 +1271,7 @@ function logHTML() {
       <div class="row"><input type="text" id="ql-what" data-draft="ql-what" class="grow" style="flex:1;width:auto;min-width:0" value="${esc(UI.drafts["ql-what"] || "")}" placeholder="What did you eat or drink?" aria-label="What did you eat or drink?">${dict ? `<button class="btn" data-act="mic" data-where="ql" aria-pressed="${UI.listen === "ql" && UI.dstate !== "idle"}">${UI.listen === "ql" && UI.dstate !== "idle" ? "Stop" : "Speak"}</button>` : ""}</div>
       <div class="row"><select id="ql-meal" aria-label="Meal" style="width:auto;flex:1">${["breakfast", "lunch", "dinner", "snack"].map(m => `<option ${meal === m ? "selected" : ""}>${m}</option>`).join("")}</select><select id="ql-who" aria-label="Who" style="width:auto;flex:1">${[[UI.me, pname(UI.me)], [UI.me === "chase" ? "partner" : "chase", pname(UI.me === "chase" ? "partner" : "chase")], ["both", "Both of us"]].map(([v, n]) => `<option value="${v}" ${who === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><button class="btn pri" data-act="quicklog">Log it</button></div>
       <div class="row"><label class="btn sm" tabindex="0" role="button" for="ql-photo">${UI.files.ql ? "Change photo" : "Add a photo"}</label><input type="file" id="ql-photo" data-qphoto accept="image/*" hidden>${UI.files.ql ? `<span class="qlphoto"><img src="${esc(UI.qlURL || "")}" alt=""><button class="btn quiet sm" data-act="nophoto" data-where="ql">Remove</button></span>` : `<span class="small muted grow">${sample && imgLimits ? "A photo is enough: Claude names it and counts it." : assets ? "Kept with the log." : "Shown with the log until you close the page."}</span>`}</div>
+      ${dict ? "" : `<p class="small muted">To speak it, tap the microphone key on your keyboard: this app can't switch the microphone on itself in this browser.</p>`}
       <p class="small muted">${sample ? "Say the whole thing at once: \u201ctwo eggs and toast, " + esc(pname(UI.me === "chase" ? "partner" : "chase")) + " had muesli\u201d. Each thing is logged for the right person, with numbers." : "A planned meal can be logged with one tap below."}</p>
       ${(a => a.length ? `<span class="lbl">Again</span><div class="again">${a.map((x, i) => `<button class="chip" data-act="again" data-i="${i}" title="${esc(x.what)}">${esc(x.what.length > 26 ? x.what.slice(0, 25) + "…" : x.what)} <span class="muted num">${Math.round(x.n.calories)}</span></button>`).join("")}</div>` : "")(againList())}</div>
     <div class="stack"><span class="lbl">Water</span>
@@ -1280,7 +1284,7 @@ function loveHTML() {
   const me = UI.me, you = other(me), inb = S.household["note_" + me], out = S.household["note_" + you];
   const got = inb && inb.text && !inb.away ? `<div class="lnote ${inb.seen && UI.noteFresh !== inb.at ? "" : "fresh"}" data-lnote="${esc(inb.at || "")}"><p>${esc(inb.text)}</p><i class="heart" aria-hidden="true"></i><span class="from">from ${esc(pname(you))}${inb.seen && UI.noteFresh !== inb.at ? "" : ` <span class="stamp">New</span>`}</span><span class="foot"><span>${esc(inb.d ? dayName(inb.d, true) + ", " + dayNice(inb.d) : "")}</span><button class="link" style="font-weight:500" data-act="noteaway">Put it away</button></span></div>` : "";
   const writing = UI.noteOpen || !(out && out.text);
-  const mine = writing ? `<div class="lwrite"><input type="text" id="note-text" data-draft="note-text" maxlength="280" value="${esc(UI.drafts["note-text"] || "")}" placeholder="Leave ${esc(pname(you))} a little note" aria-label="A note for ${esc(pname(you))}"><button class="btn" data-act="notesend">Leave it</button></div>`
+  const mine = writing ? `<div class="lwrite"><input type="text" id="note-text" data-draft="note-text" maxlength="280" value="${esc(UI.drafts["note-text"] || "")}" placeholder="Leave ${esc(pname(you))} a little note" aria-label="A note for ${esc(pname(you))}">${micBtn("note")}<button class="btn" data-act="notesend">Leave it</button></div>`
     : `<p class="small muted" style="text-align:center;max-width:none">Your note for ${esc(pname(you))}: \u201c${esc(out.text.length > 60 ? out.text.slice(0, 58) + "\u2026" : out.text)}\u201d · ${out.seen ? `${esc(pname(you))} has seen it` : `waiting for ${esc(pname(you))} to open the app`}. <button class="link" data-act="notenew">Write another</button></p>`;
   return got + mine;
 }
@@ -1579,7 +1583,7 @@ function openSlot(key) {
       ${done.length < PEOPLE.length ? `<div class="row">${PEOPLE.filter(p => !done.includes(p)).map(p => `<button class="btn sm" data-act="slotate" data-who="${p}">${esc(pname(p))} ate this</button>`).join("")}${done.length ? "" : `<button class="btn sm pri" data-act="slotate" data-who="both">We both did</button>`}</div>` : `<p class="small muted">Logged for both of you.</p>`}</div>`; })() : ""}
     <label class="f">Saved recipe<select id="slot-rid"><option value="">Choose one</option>${recs.map(([id, x]) => `<option value="${esc(id)}" ${s?.rid === id ? "selected" : ""}>${esc(x.title)}</option>`).join("")}</select></label>
     <label class="f">Or describe the meal<textarea id="slot-text" style="min-height:74px" placeholder="2 scrambled eggs with bell pepper, 2 slices Ezekiel raisin bread with a little butter, 1 kiwi">${esc(!r && (s?.said || s?.title) || "")}</textarea></label>
-    <p class="small muted">${sample ? "Say what's in it, with amounts. The app names it and works out the calories and macros." : "Type what it is."}</p>
+    <div class="row">${micBtn("slot", true)}<span class="small muted grow">${sample ? "Say what's in it, with amounts. The app names it and works out the calories and macros." : "Type what it is."}${dict ? "" : " To speak it, tap the microphone on your keyboard."}</span></div>
     ${s && !r && s.n ? `<div class="stack" style="gap:2px"><p class="small num"><b>About ${Math.round(s.n.calories)} kcal</b> · ${Math.round(s.n.protein)} g protein · ${Math.round(s.n.fiber)} g fiber · ${Math.round(s.n.sodium)} mg sodium · ${Math.round(s.n.satFat)} g sat fat</p>${(s.parts || []).length ? `<p class="small muted num">${esc(s.parts.map(p => `${p.what} ${p.calories}`).join(" · "))}</p>` : ""}</div>` : ""}
     <div class="row"><button class="btn pri" data-act="slotsave">Save</button>${canLog(date) && !(s && ateWho(date, k).includes(UI.me)) ? `<button class="btn" data-act="slotsave" data-log="1">Save and log it for ${esc(pname(UI.me))}</button>` : ""}${r || from ? `<button class="btn" data-act="slotopen">${from ? "Open the recipe it came from" : "Open recipe"}</button>` : ""}${s && !r && !lo && !s.said && s.title && sample ? `<button class="btn" data-act="slotbuild">Build this recipe</button>` : ""}${s ? `<button class="btn quiet danger" data-act="slotclear">Clear</button>` : ""}<button class="btn quiet" data-act="slotclose">Close</button></div></div>`;
   if (!$("#dlg").open) $("#dlg").showModal();
@@ -1764,7 +1768,7 @@ const ACT = {
   fillplan: () => fillPlan(), fillsaved: () => fillFromSaved(),
   clearweek: () => { if (UI.confirm !== "week") { UI.confirm = "week"; return; } UI.confirm = null; put("plans", UI.week, { slots: {}, tips: [] }); },
   slot: el => openSlot(el.dataset.key),
-  slotclose: () => $("#dlg").close(),
+  slotclose: () => { if (dict && UI.listen === "slot" && UI.dstate !== "idle") dict.stop().catch(() => { }); $("#dlg").close(); },
   slotate: el => { const [d, k] = UI.slot.split("_"), p = ACT.ateplan({ dataset: { date: d, sk: k, who: el.dataset.who } }); openSlot(UI.slot); dlgFocus(); if (p && p.then) return p.then(() => { if ($("#dlg").open && UI.slot === d + "_" + k) { openSlot(UI.slot); dlgFocus(); } }); },
   slotunate: el => { ACT.delate(el); openSlot(UI.slot); dlgFocus(); },
   slotsave: el => { const [d, k] = UI.slot.split("_"), rid = $("#slot-rid").value, text = $("#slot-text").value.trim().replace(/\s+/g, " "), cur = slotOf(d, k), who = el.dataset.log && canLog(d) ? UI.me : null; $("#dlg").close();
