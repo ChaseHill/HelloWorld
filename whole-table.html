@@ -1,6 +1,6 @@
 <title>Whole Table</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=Geist+Mono:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:ital,wght@0,400;0,700;1,400&family=Geist+Mono:wght@400;500;700&display=swap">
 <style>
 /* Layout: one quiet column on ivory in a single ink. Serif titles, mono text, hairline rules instead of cards, five-tab bar fixed at the bottom. */
 :root {
@@ -282,6 +282,44 @@ dialog::backdrop { background: rgba(13, 15, 46, .38); -webkit-backdrop-filter: b
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) input[type=checkbox]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%230D0F2E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") } }
 :root[data-theme="dark"] input[type=checkbox]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%230D0F2E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") }
+
+/* ---------- journal: text with room around it, photos kept as prints, the day's log as a ruled ledger ---------- */
+:root { --paper: #FFFEF8; --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .12 0 0 0 0 .15 0 0 0 0 .62 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E") }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper: #171A44 } }
+:root[data-theme="dark"] { --paper: #171A44 }
+main { gap: 40px; padding-top: 22px }
+.card { padding-top: 34px; gap: 14px }
+body { line-height: 1.65 }
+p, li { max-width: 62ch }
+h2 { margin-bottom: 4px }
+.card > h3:first-child, .card > .between:first-child { margin-bottom: 6px }
+.meal { padding: 16px 0 }
+/* a photo is kept like a print: paper edge, soft shadow, a written caption. It arrives grey and comes into colour when it is on screen. */
+.prints { display: flex; flex-wrap: wrap; gap: 12px 10px; padding: 8px 0 4px }
+.print { margin: 0; flex: 0 1 auto; max-width: calc(50% - 5px); display: flex; flex-direction: column; gap: 6px; padding: 7px 7px 6px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--line) 45%, transparent); box-shadow: 0 1px 10px rgba(13, 15, 46, .12); position: relative }
+.print:nth-child(odd) { transform: rotate(-.5deg) } .print:nth-child(even) { transform: rotate(.6deg) }
+.print img { display: block; max-width: 100%; max-height: 210px; width: auto; height: auto; min-width: 96px; min-height: 72px; object-fit: cover; background: var(--sunk); filter: grayscale(1); opacity: .18; transition: filter 1.1s ease, opacity 1.1s ease }
+.print.seen img { filter: none; opacity: 1 }
+.print figcaption { font: italic 400 1rem/1.25 var(--display); color: var(--muted); text-align: center; letter-spacing: .02em; overflow-wrap: anywhere; max-width: 22ch; margin: 0 auto }
+.print.gone img { display: none } .print.gone::before { content: "photo not available here"; font-size: .74rem; color: var(--muted); padding: 22px 10px; text-align: center }
+.print .btn { position: absolute; top: -9px; right: -9px; min-height: 26px; width: 26px; padding: 0; border-radius: 99px; background: var(--bg) }
+@media (prefers-reduced-motion: reduce) { .print img { transition: none } .print { transform: none !important } }
+/* the ledger: a printed form, ruled in the one ink */
+.ledger { background: var(--accent-soft) var(--grain); border-radius: 6px; padding: 16px 14px 12px; box-shadow: 0 0 10px rgba(13, 15, 46, .08); min-width: 0 }
+.ledger .lhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px }
+.ledger .lhead svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round }
+.ledger .lhead b { display: block; font: 500 1.15rem/1.15 var(--body); letter-spacing: .12em; text-transform: uppercase }
+.ledger .lhead span { font-size: .74rem; color: var(--muted); letter-spacing: .04em }
+.ledger table { width: 100%; border-collapse: collapse; table-layout: fixed }
+.ledger th { font: 700 .62rem/1.3 var(--body); letter-spacing: .22em; text-transform: uppercase; text-align: left; padding: 8px 9px; border-bottom: 1px solid var(--muted); border-right: 1px solid var(--muted) }
+.ledger td { padding: 9px; font-size: .86rem; line-height: 1.4; vertical-align: top; border-bottom: 1px solid var(--line); border-right: 1px solid var(--muted); overflow-wrap: anywhere }
+.ledger th:last-child, .ledger td:last-child { border-right: 0 } .ledger tr:last-child td { border-bottom: 0 }
+.ledger th:first-child, .ledger td:first-child { width: 6.9em; padding-left: 2px; white-space: nowrap } .ledger th:last-child, .ledger td:last-child { width: 6.4em; text-align: right; padding-right: 2px; white-space: nowrap }
+.ledger td .who { display: block; font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 500 }
+.ledger tfoot td { border-top: 1px solid var(--muted); border-bottom: 0; font-weight: 700 }
+.ledger .x { background: none; border: 0; padding: 0 0 0 6px; color: var(--muted); cursor: pointer; font-size: .9rem }
+.qlphoto { display: flex; align-items: center; gap: 10px }
+.qlphoto img { width: 46px; height: 46px; object-fit: cover; padding: 3px; background: var(--paper); box-shadow: 0 0 8px rgba(13, 15, 46, .15) }
 </style>
 
 <header class="top"><div class="wrap">
@@ -316,8 +354,8 @@ let toastT; function toast(m) { const t = $("#toast"); t.textContent = m; t.hidd
 
 /* ---------- state ---------- */
 const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, pantry: {}, water: {}, ready: {}, loaded: false };
-const UI = { adj: {}, barPrev: {}, goalSeen: {}, goalReady: false, fx: null, viewKey: "", shopView: "list", rfiles: [], receipt: null, me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, files: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
-let db = null, sample = null, dict = null, imgLimits = null, dirty = false, abortCtl = null;
+const UI = { localImg: {}, seenImg: {}, adj: {}, barPrev: {}, goalSeen: {}, goalReady: false, fx: null, viewKey: "", shopView: "list", rfiles: [], receipt: null, me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, files: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
+let db = null, sample = null, dict = null, assets = null, imgLimits = null, dirty = false, abortCtl = null;
 
 const PEOPLE = ["chase", "partner"];
 const DEF_PROFILE = { chase: { name: "Chase", walkGoal: 30 }, partner: { name: "Partner", walkGoal: 30 } };
@@ -618,6 +656,7 @@ async function boot() {
   const c = window.claude;
   if (!c || !c.use) { UI.mode = "local"; S.recipes = clone(LOCAL_SEED); S.loaded = true; render(); return; }
   c.use("sample").then(async s => { sample = s; if (s) { try { imgLimits = (await s.limits()).images || null; } catch (e) { } } render(); });
+  c.use("assets").then(a => { assets = a; render(); });
   c.use("dictation").then(d => {
     dict = d; if (!d) return;
     d.onFinal(({ text }) => { if (!UI.listen) return; const k = UI.listen === "ql" ? "ql-what" : "ask-" + UI.listen, cur = UI.drafts[k] || ""; UI.drafts[k] = cur ? cur + text : String(text).trimStart(); const el = $("#" + k); if (el) el.value = UI.drafts[k]; const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = ""; });
@@ -991,13 +1030,13 @@ function trackHTML() {
     ${d.comingUnknown ? `<p class="small muted">${d.comingUnknown} planned meal${d.comingUnknown === 1 ? " has" : "s have"} no nutrition numbers, so ${d.comingUnknown === 1 ? "it isn't" : "they aren't"} in the forecast.</p>` : ""}
     ${d.avg ? `<p class="small muted num">Your last ${d.days} logged day${d.days === 1 ? "" : "s"} averaged ${N(d.avg)} kcal${pace}.</p>` : ""}
     ${d.unknown ? `<p class="small muted">${d.unknown} thing${d.unknown === 1 ? "" : "s"} you logged ${d.unknown === 1 ? "has" : "have"} no numbers and ${d.unknown === 1 ? "isn't" : "aren't"} counted.</p>` : ""}</div>`; }).join("")
-    + (missing && sample ? `<div><button class="btn sm" data-act="estate">Estimate what's missing numbers</button></div>` : "") + resultHTML("track")
+    + ledgerHTML(TODAY()) + (missing && sample ? `<div><button class="btn sm" data-act="estate">Estimate what's missing numbers</button></div>` : "") + resultHTML("track")
     + `<details class="fold" ${UI.fold === "addfood" ? "open" : ""} data-fold="addfood" style="border-top:0;padding:4px 0"><summary style="font:500 .92rem/1.4 var(--body);text-decoration:underline dotted;text-underline-offset:4px;letter-spacing:0">Log with your own numbers, or for yesterday</summary><div class="stack">
       <label class="f">What<input type="text" id="af-what" data-draft="af-what" value="${esc(UI.drafts["af-what"] || "")}" placeholder="Greek salad with chicken"></label>
       <div class="grid2"><label class="f">Calories<input type="number" id="af-kcal" data-draft="af-kcal" min="0" value="${esc(UI.drafts["af-kcal"] || "")}" placeholder="leave blank to estimate"></label><label class="f">Protein (g)<input type="number" id="af-pro" data-draft="af-pro" min="0" value="${esc(UI.drafts["af-pro"] || "")}"></label></div>
       <div class="grid2"><label class="f">Meal<select id="af-meal">${["breakfast", "lunch", "dinner", "snack"].map(m => `<option ${UI.drafts["af-meal"] === m ? "selected" : ""}>${m}</option>`).join("")}</select></label><label class="f">Who<select id="af-who">${[[UI.me, pname(UI.me)], [UI.me === "chase" ? "partner" : "chase", pname(UI.me === "chase" ? "partner" : "chase")], ["both", "Both of us"]].map(([v, n]) => `<option value="${v}" ${UI.drafts["af-who"] === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select></label><label class="f">Day<select id="af-day"><option value="0">Today</option><option value="1" ${UI.drafts["af-day"] === "1" ? "selected" : ""}>Yesterday</option></select></label></div>
       <div><button class="btn" data-act="addfood">Add to the log</button></div></div></details>`
-    + ((y => y.length ? `<details class="fold" ${UI.fold === "yday" ? "open" : ""} data-fold="yday" style="border-top:0;padding:4px 0"><summary style="font:500 .92rem/1.4 var(--body);text-decoration:underline dotted;text-underline-offset:4px;letter-spacing:0">Yesterday's log (${y.length})</summary><div class="stack" style="gap:2px">${y.map(e => `<span class="row" style="gap:6px"><span class="grow">${esc(whoName(e.who))}, ${esc(e.meal)}: ${esc(e.what)}<span class="muted num"> · ${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories) + " kcal" : "no numbers"}</span></span><button class="btn quiet sm" data-act="delate" data-date="${addDays(TODAY(), -1)}" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></span>`).join("")}</div></details>` : "")(S.eaten[addDays(TODAY(), -1)]?.entries || []))
+    + ((y => y.length ? `<details class="fold" ${UI.fold === "yday" ? "open" : ""} data-fold="yday" style="border-top:0;padding:4px 0"><summary style="font:500 .92rem/1.4 var(--body);text-decoration:underline dotted;text-underline-offset:4px;letter-spacing:0">Yesterday's log (${y.length})</summary><div class="stack">${ledgerHTML(addDays(TODAY(), -1))}${printsHTML(y)}</div></details>` : "")(S.eaten[addDays(TODAY(), -1)]?.entries || []))
     + `<p class="small muted">A ~ marks Claude's estimate. Totals are only as complete as the log.</p>`;
 }
 async function estimateMissing(date) {
@@ -1008,6 +1047,31 @@ async function estimateMissing(date) {
   miss.forEach((m, i) => { const e = cur.entries.find(x => x.id === m.id), n = normN(out[i]); if (e && n) { e.n = n; e.est = true; } });
   put("eaten", t, cur);
 }
+/* ---------- a photo of what you ate: kept as a print, and read by Claude for the numbers ---------- */
+async function shrink(file, max) {
+  try { const bmp = await createImageBitmap(file), k = Math.min(1, (max || 1100) / Math.max(bmp.width, bmp.height)), c = document.createElement("canvas"); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, "image/jpeg", .82)); return b || file; } catch (e) { return file; }
+}
+const patchEntry = (date, id, fn) => { const doc = clone(S.eaten[date]), e = doc?.entries.find(x => x.id === id); if (!e) return false; fn(e); put("eaten", date, doc); return true; };
+const imgSrc = e => UI.localImg[e.id] || (typeof e.img === "string" && /^(?:\/|https:\/\/)/.test(e.img) ? e.img : "");
+async function logPhoto(date, id, file, said) {
+  const blob = await shrink(file);
+  if (assets) { try { const a = await assets.upload(blob); if (a && a.url) patchEntry(date, id, e => { e.img = a.url; e.imgId = a.id || null; }); } catch (e) { toast("The photo couldn't be kept, but it is still used for the numbers."); } }
+  if (sample && imgLimits) {
+    const out = await callClaude("track", "Looking at your photo", `This photo shows what one adult ate or drank${said ? `. They described it as: "${said}"` : ""}. Work out what it is and estimate the nutrition of the portion shown. Reply with only JSON: {"what":string (a short plain name, such as "Greek salad with chicken"),"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (grams; sodium in mg). If the photo does not show food or drink, reply {"what":"","calories":0}.`, { images: blob });
+    const n = normN(out); patchEntry(date, id, e => { if (!said && out && out.what) e.what = String(out.what).slice(0, 200); if (n) { e.n = n; e.est = true; } });
+    if (!n && said) return estimateMissing(date);
+  } else if (sample && said) return estimateMissing(date);
+}
+const printsHTML = list => { const l = list.filter(e => imgSrc(e)); return l.length ? `<div class="prints">${l.map(e => `<figure class="print ${UI.seenImg[e.id] ? "seen" : ""}" data-print="${esc(e.id)}"><img src="${esc(imgSrc(e))}" alt="${esc(e.what)}" loading="lazy"><figcaption>${esc(e.what.replace(/\s*\(.*\)\s*$/, "").slice(0, 44))}</figcaption></figure>`).join("")}</div>` : ""; };
+/* the day's log as a ruled form */
+function ledgerHTML(date) {
+  const list = (S.eaten[date]?.entries || []).slice().sort((a, b) => ["breakfast", "lunch", "dinner", "snack"].indexOf(a.meal) - ["breakfast", "lunch", "dinner", "snack"].indexOf(b.meal)); if (!list.length) return "";
+  const tot = PEOPLE.map(k => [pname(k), Math.round(sumN(entriesFor(date, k)).calories)]);
+  return `<div class="ledger"><div class="lhead"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 13h22a11 11 0 0 1-22 0z"/><path d="M9 9c0-2 2-2 2-4M14 9c0-2 2-2 2-4M19 9c0-2 2-2 2-4"/></svg><div><b>Food log</b><span>Whole Table · ${esc(dayName(date, true))}, ${esc(dayNice(date))}</span></div></div>
+    <table><thead><tr><th scope="col">Meal</th><th scope="col">What</th><th scope="col">Kcal</th></tr></thead><tbody>${list.map(e => `<tr><td>${esc(e.meal)}</td><td>${esc(e.what)}<span class="who">${esc(whoName(e.who))}</span></td><td class="num">${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories).toLocaleString() : "–"}<button class="x" data-act="delate" data-date="${date}" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></td></tr>`).join("")}</tbody>
+    <tfoot><tr><td>Total</td><td>${tot.map(([n, v]) => `${esc(n)} ${v.toLocaleString()}`).join(" · ")}</td><td></td></tr></tfoot></table></div>`;
+}
 /* ---------- logging, up front: water by the glass and food in one line ---------- */
 const waterOf = (date, k) => S.water[date + "_" + k]?.n ?? (S.water[date] || {})[k] ?? 0;
 const mealNow = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 10.5 ? "breakfast" : h < 15 ? "lunch" : h < 21 ? "dinner" : "snack"; };
@@ -1017,6 +1081,7 @@ function logHTML() {
     <div class="stack"><span class="lbl">Food</span>
       <div class="row"><input type="text" id="ql-what" data-draft="ql-what" class="grow" style="flex:1;width:auto;min-width:0" value="${esc(UI.drafts["ql-what"] || "")}" placeholder="What did you eat or drink?" aria-label="What did you eat or drink?">${dict ? `<button class="btn" data-act="mic" data-where="ql" aria-pressed="${UI.listen === "ql" && UI.dstate !== "idle"}">${UI.listen === "ql" && UI.dstate !== "idle" ? "Stop" : "Speak"}</button>` : ""}</div>
       <div class="row"><select id="ql-meal" aria-label="Meal" style="width:auto;flex:1">${["breakfast", "lunch", "dinner", "snack"].map(m => `<option ${meal === m ? "selected" : ""}>${m}</option>`).join("")}</select><select id="ql-who" aria-label="Who" style="width:auto;flex:1">${[[UI.me, pname(UI.me)], [UI.me === "chase" ? "partner" : "chase", pname(UI.me === "chase" ? "partner" : "chase")], ["both", "Both of us"]].map(([v, n]) => `<option value="${v}" ${who === v ? "selected" : ""}>${esc(n)}</option>`).join("")}</select><button class="btn pri" data-act="quicklog">Log it</button></div>
+      <div class="row"><label class="btn sm" tabindex="0" role="button" for="ql-photo">${UI.files.ql ? "Change photo" : "Add a photo"}</label><input type="file" id="ql-photo" data-qphoto accept="image/*" hidden>${UI.files.ql ? `<span class="qlphoto"><img src="${esc(UI.qlURL || "")}" alt=""><button class="btn quiet sm" data-act="nophoto" data-where="ql">Remove</button></span>` : `<span class="small muted grow">${sample && imgLimits ? "A photo is enough: Claude names it and counts it." : "Kept with the log."}</span>`}</div>
       <p class="small muted">${sample ? "Calories are estimated for you. " : ""}A planned meal can be logged with one tap below.</p></div>
     <div class="stack"><span class="lbl">Water</span>
       ${PEOPLE.map(k => { const n = waterOf(t, k), TT = targets(k), goal = TT.water; return `<div class="row"><b style="min-width:4.5em">${esc(pname(k))}</b><span class="grow small muted num">${n} of ${goal} glasses${goal > TT.waterBase ? " (2 extra: salty day)" : ""}</span>${n ? `<button class="btn sm" data-act="water" data-who="${k}" data-n="-1" aria-label="Remove a glass for ${esc(pname(k))}">−</button>` : ""}<button class="btn ${k === UI.me ? "pri" : ""}" data-act="water" data-who="${k}" data-n="1">+ glass</button></div>
@@ -1024,7 +1089,7 @@ function logHTML() {
 }
 function viewToday() {
   const eatenToday = S.eaten[TODAY()]?.entries || [], MEAL = MEALKEY;
-  const ate = k => eatenToday.filter(e => e.meal === MEAL[k]).map(e => `<span class="row" style="gap:6px"><span class="grow">${esc(whoName(e.who))} had ${esc(e.what)}<span class="muted num"> · ${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories) + " kcal" : "no numbers"}</span></span><button class="btn quiet sm" data-act="delate" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></span>`).join("");
+  const ate = k => (l => (l.length ? `<span class="small muted">${esc([...new Set(l.map(e => whoName(e.who)))].join(" and "))} logged this${l.some(e => !e.n) ? "; numbers still to come" : ""}.</span>` : "") + printsHTML(l))(eatenToday.filter(e => e.meal === MEAL[k]));
   const t = TODAY(), st = settings(), w = monday(t), items = S.shopping[w]?.items || [], open = items.filter(i => !i.done);
   return `${banner()}
   <div class="between"><h2>${esc(dayName(t, true))}, ${esc(dayNice(t))}</h2></div>
@@ -1316,7 +1381,16 @@ function goalsFor(k) {
 }
 const mine = () => Date.now() - (UI.acted || 0) < 8000;
 const goalsHTML = k => `<div class="goals">${goalsFor(k).map(([id, n, done]) => { const key = TODAY() + k + id, seen = UI.goalSeen[key], fresh = done && UI.goalReady && mine() && (!seen || Date.now() - seen < 700); return `<span class="goal ${done ? "done" : ""} ${fresh ? "just" : ""}" data-goal="${key}" data-done="${done ? 1 : ""}"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7"/><path d="M4.6 8.4l2.3 2.3 4.5-5"/></svg>${n}${done ? `<span class="lbl" style="position:absolute;left:-999px">done</span>` : ""}</span>`; }).join("")}</div>`;
+let printIO = null;
+function watchPrints() {
+  const els = document.querySelectorAll(".print:not(.seen)"); if (!els.length) return;
+  if (!("IntersectionObserver" in window) || calm()) { els.forEach(e => { e.classList.add("seen"); UI.seenImg[e.dataset.print] = 1; }); return; }
+  if (!printIO) printIO = new IntersectionObserver(list => list.forEach(x => { if (!x.isIntersecting) return; x.target.classList.add("seen"); UI.seenImg[x.target.dataset.print] = 1; printIO.unobserve(x.target); }), { threshold: .45 });
+  els.forEach(e => printIO.observe(e));
+}
+document.addEventListener("error", e => { const f = e.target && e.target.tagName === "IMG" && e.target.closest && e.target.closest(".print"); if (f) f.classList.add("gone", "seen"); }, true);
 function afterRender() {
+  watchPrints();
   /* bars glide from where they were */
   document.querySelectorAll(".bar").forEach(b => { const i = b.firstElementChild, key = b.getAttribute("aria-label"); if (!i || !key) return; const to = i.style.width, from = UI.barPrev[key]; UI.barPrev[key] = to; if (from != null && from !== to && !calm() && i.animate) i.animate([{ width: from }, { width: to }], { duration: 520, easing: "cubic-bezier(.2,.7,.2,1)" }); });
   /* goals: the first render just records what is already done; after that a newly met goal celebrates once */
@@ -1342,10 +1416,12 @@ const ACT = {
   estate: () => estimateMissing(),
   water: el => { const t = TODAY(), k = el.dataset.who, n = Math.max(0, waterOf(t, k) + +el.dataset.n); if (+el.dataset.n > 0) UI.fx = "water" + k + (n - 1); put("water", t + "_" + k, { date: t, who: k, n }); },
   quicklog: () => {
-    const what = (UI.drafts["ql-what"] || "").trim(); if (!what) return toast("Type what it was first.");
-    const t = TODAY(), doc = clone(S.eaten[t]) || { date: t, entries: [] };
-    doc.entries.push({ id: uid(), who: $("#ql-who").value, meal: $("#ql-meal").value, what: what.slice(0, 200), n: null, est: false });
+    const what = (UI.drafts["ql-what"] || "").trim(), file = UI.files.ql || null; if (!what && !file) return toast("Type what it was, or add a photo.");
+    if (!what && file && !(sample && imgLimits)) return toast("Type what it was too. Photos can't be read in this view.");
+    const t = TODAY(), doc = clone(S.eaten[t]) || { date: t, entries: [] }, id = uid();
+    doc.entries.push({ id, who: $("#ql-who").value, meal: $("#ql-meal").value, what: (what || "Photo").slice(0, 200), n: null, est: false });
     put("eaten", t, doc); UI.drafts["ql-what"] = ""; delete UI.drafts["ql-meal"]; toast("Logged.");
+    if (file) { UI.localImg[id] = UI.qlURL || ""; UI.qlURL = ""; delete UI.files.ql; return logPhoto(t, id, file, what); }
     if (sample) return estimateMissing(t);
   },
   addfood: () => {
@@ -1364,8 +1440,8 @@ const ACT = {
     put("eaten", t, doc);
     if (doc.entries.some(e => !e.n) && sample) return estimateMissing(t);
   },
-  delate: el => { const date = el.dataset.date || TODAY(), doc = clone(S.eaten[date]); if (!doc) return; doc.entries = doc.entries.filter(e => e.id !== el.dataset.id); put("eaten", date, doc); },
-  nophoto: el => { delete UI.files[el.dataset.where]; },
+  delate: el => { const date = el.dataset.date || TODAY(), doc = clone(S.eaten[date]); if (!doc) return; const gone = doc.entries.find(e => e.id === el.dataset.id); doc.entries = doc.entries.filter(e => e.id !== el.dataset.id); put("eaten", date, doc); if (gone && gone.imgId && assets) assets.delete(gone.imgId).catch(() => { }); },
+  nophoto: el => { delete UI.files[el.dataset.where]; if (el.dataset.where === "ql") { try { if (UI.qlURL) URL.revokeObjectURL(UI.qlURL); } catch (e) { } UI.qlURL = ""; } },
   flavor: el => { const v = el.dataset.v, cur = (UI.drafts["ask-build"] || "").trim(); if (cur.toLowerCase().includes(v)) UI.drafts["ask-build"] = cur.replace(new RegExp(",? ?(?:with )?" + v, "i"), "").trim().replace(/^,\s*/, "").replace(/^with /, "With "); else UI.drafts["ask-build"] = cur ? cur + ", with " + v : "With " + v; },
   clearres: el => { delete UI.res[el.dataset.where]; if (el.dataset.where === "build") UI.attach = null; },
   fixbuild: el => fixBuild(el.dataset.where),
@@ -1516,6 +1592,7 @@ document.addEventListener("change", e => {
   else if ("rphoto" in el.dataset) { const fs = [...(el.files || [])]; if (!fs.length) return; UI.rfiles = UI.rfiles.concat(fs.map(file => ({ file, url: URL.createObjectURL(file) }))).slice(0, 12); if (UI.tab !== "shop") go("shop"); UI.shopView = "pantry"; render(true); const b = document.querySelector('[data-act="readreceipt"]'); if (b) b.scrollIntoView({ block: "center" }); }
   else if (el.dataset.ritem) { const it = receiptItems().find(i => i.id === el.dataset.ritem); if (it) { it.keep = el.checked; render(true); } }
   else if (el.dataset.item) { const w = UI.week, doc = clone(S.shopping[w]); const it = doc?.items.find(i => i.id === el.dataset.item); if (it) { it.done = el.checked; put("shopping", w, doc); render(true); } }
+  else if ("qphoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); try { if (UI.qlURL) URL.revokeObjectURL(UI.qlURL); UI.qlURL = URL.createObjectURL(f); } catch (e) { UI.qlURL = ""; } UI.files.ql = f; render(true); }
   else if ("scan" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (imgLimits && f.size > imgLimits.maxInputBytes) return toast("That photo is too large. Try a smaller one."); go("find"); UI.files.find = f; UI.drafts["ask-find"] = ""; UI.acted = Date.now(); const p = askClaude("find", "product"); render(true); if (p && p.then) p.then(() => render(true)); }
   else if ("photo" in el.dataset) { const f = el.files?.[0]; if (f && imgLimits && f.size > imgLimits.maxInputBytes) toast("That photo is too large. Try a smaller one."); else if (f) UI.files[el.dataset.photo] = f; render(true); }
   else if (el.id && (el.id.startsWith("kind-") || el.id.startsWith("af-") || el.id === "add-day" || el.id === "add-slot" || el.id === "ql-meal" || el.id === "ql-who")) UI.drafts[el.id] = el.value;
