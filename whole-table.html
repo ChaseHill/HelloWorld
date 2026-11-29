@@ -95,7 +95,7 @@ nav.tabs button { background: none; border: 0; padding: 8px 2px; border-radius: 
 nav.tabs button[aria-current=page] { background: var(--accent-soft); color: var(--accent) }
 dialog { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); padding: 16px; width: min(440px, calc(100vw - 32px)) }
 dialog::backdrop { background: rgba(0,0,0,.45) }
-#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: .9rem; font-weight: 600; z-index: 20; max-width: calc(100vw - 32px) }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 9px 14px; border-radius: 10px; font-size: .9rem; font-weight: 600; z-index: 20; width: max-content; max-width: calc(100vw - 32px) }
 .thinking { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--muted) }
 .thinking::before { content: ""; box-sizing: border-box; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--accent); animation: spin .9s linear infinite }
 @keyframes spin { to { transform: rotate(360deg) } }
@@ -211,6 +211,76 @@ dialog { background: var(--bg); border-bottom-width: 3px }
 /* type scale: everything about an eighth smaller, same faces and proportions */
 html { font-size: 87.5% }
 body { font-size: 13px }
+
+/* ---------- finish: the same page, with the small things attended to. Hairlines, focus, presses, aligned figures. ---------- */
+html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent; scrollbar-width: thin; scrollbar-color: var(--line) transparent }
+body { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-variant-numeric: tabular-nums }
+::selection { background: var(--ink); color: var(--bg) }
+p, li { text-wrap: pretty }
+h2, h3, .brand, details.fold > summary { font-feature-settings: "kern", "liga" }
+/* bars that float: translucent, and the hairline only appears once the page has moved under them */
+header.top, nav.tabs { background: color-mix(in srgb, var(--bg) 86%, transparent); -webkit-backdrop-filter: saturate(1.4) blur(14px); backdrop-filter: saturate(1.4) blur(14px) }
+header.top { border-bottom: 1px solid transparent; transition: border-color .25s ease }
+header.top.scrolled { border-bottom-color: var(--line) }
+nav.tabs button { position: relative; text-decoration: none !important; letter-spacing: .08em }
+nav.tabs button::after { content: ""; position: absolute; left: 50%; bottom: 7px; width: 14px; height: 2px; margin-left: -7px; border-radius: 2px; background: var(--ink); transform: scaleX(0); transition: transform .25s cubic-bezier(.2, .8, .2, 1) }
+nav.tabs button[aria-current=page]::after { transform: scaleX(1) }
+/* buttons are keys: they sit on a thicker lower edge and go down when pressed */
+.btn { transition: transform .08s ease, border-color .15s ease, background-color .15s ease, box-shadow .15s ease; letter-spacing: .01em }
+.btn:hover { border-color: var(--muted) }
+.btn:not(.quiet):not(:disabled):active { transform: translateY(2px) scale(1); border-bottom-width: 1px; margin-bottom: 2px }
+.btn.pri { border-color: var(--ink) }
+.btn:disabled { opacity: .4 }
+.chip { transition: background-color .15s ease, color .15s ease, border-color .15s ease, transform .08s ease; min-height: 32px }
+.chip:hover { border-color: var(--muted) }
+/* fields: a quiet halo on focus instead of a hard outline, and one chevron for every select */
+input[type=text], input[type=number], input[type=date], input[type=url], select, textarea { transition: border-color .15s ease, box-shadow .15s ease; caret-color: var(--ink) }
+input[type=text]:hover, input[type=number]:hover, input[type=url]:hover, select:hover, textarea:hover { border-color: var(--muted) }
+input[type=text]:focus, input[type=number]:focus, input[type=date]:focus, input[type=url]:focus, select:focus, textarea:focus { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 3px var(--accent-soft) }
+::placeholder { color: var(--muted); opacity: .75 }
+select { -webkit-appearance: none; appearance: none; padding-right: 30px; text-overflow: ellipsis; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1.5 1.5L6 6l4.5-4.5' fill='none' stroke='%237479C9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-size: 11px 8px; background-position: calc(100% - 11px) 52%; background-repeat: no-repeat }
+input[type=number] { -moz-appearance: textfield } input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0 }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 4px }
+/* checkboxes match the ticks in a recipe */
+input[type=checkbox] { -webkit-appearance: none; appearance: none; flex: none; width: 20px !important; height: 20px !important; min-height: 0; margin: 0; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 6px; background: transparent center / 100% no-repeat; cursor: pointer; transition: background-color .15s ease, border-color .15s ease }
+input[type=checkbox]:checked { background-color: var(--ink); border-color: var(--ink); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%23FFFCF1' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") }
+/* folds: a thin chevron that turns, in place of the browser's triangle */
+details.fold > summary { list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 12px }
+details.fold > summary::-webkit-details-marker { display: none }
+details.fold > summary::after { content: ""; flex: none; width: 7px; height: 7px; border-right: 1.5px solid var(--muted); border-bottom: 1.5px solid var(--muted); transform: translateY(-3px) rotate(45deg); transition: transform .2s ease; margin-left: auto }
+details.fold[open] > summary::after { transform: translateY(1px) rotate(-135deg) }
+details.fold > summary .lbl { margin-left: 2px; flex: 1 }
+/* figures line up */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; padding: 6px 0 2px }
+.facts > div { display: flex; flex-direction: column; gap: 1px; min-width: 0; border-top: 1px solid var(--line); padding-top: 7px }
+.facts .lbl { font-size: .64rem }
+.facts b { font: 700 1.02rem/1.25 var(--body); white-space: nowrap }
+.facts i { font-style: normal; font-size: .78rem; color: var(--muted); white-space: nowrap }
+.facts .over b { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px }
+.between > .num b { font-weight: 700; font-size: 1.02rem; color: var(--ink) }
+.bar { height: 4px; background: var(--line); border-radius: 2px } .bar i { border-radius: 2px }
+.lbl { letter-spacing: .1em }
+h2 { letter-spacing: -.025em }
+.card { padding-top: 24px }
+.card > h3:first-child, .card > .between:first-child { margin-bottom: 2px }
+.wdot { transition: border-color .2s ease }
+.goal { transition: color .2s ease }
+.meal { padding: 12px 0 }
+.slot { transition: background-color .15s ease }
+.item { padding: 9px 0 }
+/* things that appear over the page */
+dialog { border-radius: 12px; padding: 20px; box-shadow: 0 24px 60px -20px rgba(13, 15, 46, .45) }
+dialog::backdrop { background: rgba(13, 15, 46, .38); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px) }
+#toast { border-radius: 8px; padding: 10px 16px; font-weight: 500; letter-spacing: .01em; box-shadow: 0 10px 30px -12px rgba(13, 15, 46, .55); text-align: center }
+.finish { box-shadow: 0 10px 30px -18px rgba(13, 15, 46, .5); background: color-mix(in srgb, var(--bg) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px) }
+.tray img { box-shadow: 0 6px 14px -8px rgba(13, 15, 46, .5) }
+@media (prefers-reduced-motion: no-preference) {
+  .btn:active { transform: none } .chip:active { transform: scale(.97) }
+  dialog[open] { animation: wt-dialog .24s cubic-bezier(.2, .8, .2, 1) } @keyframes wt-dialog { from { opacity: 0; transform: translateY(10px) scale(.985) } }
+  dialog[open]::backdrop { animation: wt-fade .24s ease-out } @keyframes wt-fade { from { opacity: 0 } }
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) input[type=checkbox]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%230D0F2E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") } }
+:root[data-theme="dark"] input[type=checkbox]:checked { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%230D0F2E' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") }
 </style>
 
 <header class="top"><div class="wrap">
@@ -311,12 +381,13 @@ const HOUSE = [
   { re: RE_PROCMEAT, why: "processed meat", swap: "fresh chicken, fish, or mushrooms with smoked paprika" },
   { re: /\b(bouillon|stock cubes?|seasoning (?:packet|mix)|margarine|shortening|cooking spray|processed cheese|ketchup)\b/, why: "ultra-processed", swap: m => /spray|margarine|shortening/.test(m) ? "olive oil" : /ketchup/.test(m) ? "tomato paste with a splash of vinegar" : "homemade stock, tomato paste, herbs and spices" },
   { re: /\b(bread|toast|buns?|rolls?|pita|baguette|breadcrumbs?|croutons?|sourdough|panko|bagels?|naan|english muffins?)\b/, skip: t => allow("sprouted") && /ezekiel|sprouted/.test(t), why: "bread", swap: () => allow("sprouted") ? "Ezekiel sprouted bread" : "potatoes, or extra vegetables" },
-  { re: /\b(oats?|oatmeal|muesli|granola|porridge)\b/, on: "oats", why: "grain", swap: "chia pudding, or eggs and fruit" },
+  { re: /\b(oats?|oatmeal|muesli|granola|porridge)\b/, raw: 1, on: "oats", why: "grain", swap: "chia pudding, or eggs and fruit" },
   { re: /\b(wheat|flour|pasta|noodles?|spaghetti|macaroni|penne|fusilli|lasagn[ae]|linguine|fettuccine|rigatoni|gnocchi|couscous|rice|quinoa|barley|rye|corn|cornstarch|cornmeal|polenta|tortillas?|bulgur|farro|millet|buckwheat|sorghum|crackers?|cereal|orzo|semolina)\b/, on: "grains", why: "grain", swap: m => /pasta|noodle|spaghetti|macaroni|penne|fusilli|orzo|lasagn|linguine|fettuccine|rigatoni|gnocchi/.test(m) ? "zucchini noodles or spaghetti squash" : /flour|cornstarch|semolina/.test(m) ? "arrowroot or almond flour" : /tortilla/.test(m) ? "lettuce wraps" : /polenta|cornmeal/.test(m) ? "mashed potatoes or cauliflower" : /cracker|cereal/.test(m) ? "nuts and fruit" : "cauliflower rice or potatoes" },
   { re: /\b(peanuts?|peanut butter)\b/, raw: 1, on: "peanuts", why: "peanuts", swap: "almonds, cashews or their butters" },
-  { re: /\b(soy|soya|soybeans?|tamari|tofu|tempeh|edamame|miso)\b/, on: "soy", why: "soy", swap: m => /tofu|tempeh|edamame/.test(m) ? (allow("beans") ? "beans, eggs or chicken" : "eggs or chicken") : "coconut aminos" },
+  { re: /\b(rice milk)\b/, raw: 1, on: "grains", why: "grain", swap: "unsweetened almond milk" },
+  { re: /\b(soy|soya|soybeans?|tamari|tofu|tempeh|edamame|miso)\b/, raw: 1, on: "soy", why: "soy", swap: m => /tofu|tempeh|edamame/.test(m) ? (allow("beans") ? "beans, eggs or chicken" : "eggs or chicken") : "coconut aminos" },
   { re: /\b(beans?|lentils?|chickpeas?|garbanzos?|hummus|black-eyed peas)\b/, on: "beans", why: "legume", swap: "extra vegetables, potatoes or mushrooms" },
-  { re: /\b(milk|cream|cheese|butter|yogurt|yoghurt|parmesan|feta|mozzarella|cheddar|ricotta|mascarpone|pecorino|gruy[eè]re|gouda|halloumi|cr[eè]me fra[iî]che|whey|casein|kefir|half[- ]and[- ]half|buttermilk)\b/, on: "dairy", why: "dairy", swap: m => /butter(?!milk)/.test(m) ? "olive oil" : /cream|milk|half/.test(m) ? "coconut milk or unsweetened almond milk" : /yog|kefir/.test(m) ? "unsweetened coconut yogurt" : "nutritional yeast, or leave it off" },
+  { re: /\b(milk|cream|cheese|butter(?! ?beans?\b)|yogurt|yoghurt|parmesan|feta|mozzarella|cheddar|ricotta|mascarpone|pecorino|gruy[eè]re|gouda|halloumi|cr[eè]me fra[iî]che|whey|casein|kefir|half[- ]and[- ]half|buttermilk)\b/, on: "dairy", why: "dairy", swap: m => /butter(?!milk)/.test(m) ? "olive oil" : /cream|milk|half/.test(m) ? "coconut milk or unsweetened almond milk" : /yog|kefir/.test(m) ? "unsweetened coconut yogurt" : "nutritional yeast, or leave it off" },
   { re: /\b(ghee|lard|tallow|coconut oil|palm oil)\b/, why: "saturated fat", swap: "olive or avocado oil" },
   { re: /\b(wine|beer|vodka|rum|whiske?y|bourbon|brandy|sherry|mirin|sake|liqueur|vermouth|marsala)\b/, on: "wine", why: "alcohol", swap: "stock with a splash of vinegar" },
   { re: /\b(carrageenan|msg|monosodium glutamate|sul(?:f|ph)ites?|metabisul(?:f|ph)ite)\b/, why: "additive", swap: "a brand without it" }
@@ -347,6 +418,7 @@ function house(r, product) {
 }
 const isHead = l => /^##\s/.test(String(l)), headText = l => String(l).replace(/^##\s*/, "");
 const fits = r => house(r).n === 0;
+const verOf = id => UI.ver[id] || (S.recipes[id]?.fit && !S.recipes[id].asIs ? "fit" : "orig");
 const fitOf = r => r && r.fit ? { ...r, ingredients: r.fit.ingredients, steps: r.fit.steps, nutrition: r.fit.nutrition || null, nutritionFrom: r.fit.nutrition ? "estimate" : null, asIs: false } : r;
 const fitLine = (r, product) => { const h = house(r, product); return r.asIs ? "Whole30* · our exception" : h.n ? `Whole30* · ${h.n} ${product ? "ingredient" : "swap"}${h.n === 1 ? "" : "s"} ${product ? (h.n === 1 ? "doesn't" : "don't") + " fit" : "to fit"}` : "Whole30* · fits"; };
 const swapNote = n => n ? `<p class="swapnote">↳ ${esc(n.why)}. Swap: ${esc(n.swap)}</p>` : "";
@@ -438,7 +510,7 @@ function ivRender() {
     <div class="row"><button class="btn pri" data-act="ivgoal">Next</button><button class="btn" data-act="ivgoal" data-stay="1">Stay where I am</button>${back}</div>`;
   else if (v.step <= IVQ.length + 1) { const Q = IVQ[v.step - 2]; body = `<h3>${esc(Q.q)}</h3><div class="stack">${Q.o().map(([x, l]) => `<button class="btn ${String(a[Q.f]) === String(x) ? "pri" : ""}" style="text-align:left" data-act="ivpick" data-f="${Q.f}" data-v="${x}">${esc(l)}</button>`).join("")}</div><div class="row">${back}<button class="btn quiet" data-act="ivclose">Cancel</button></div>`; }
   else { const saved = S.profiles[k]; S.profiles = { ...S.profiles, [k]: { ...(saved || {}), ...a, goal: null } }; const T = targets(k); S.profiles = { ...S.profiles, [k]: saved }; if (!saved) { const o = { ...S.profiles }; delete o[k]; S.profiles = o; }
-    body = `<h3>Here's what that works out to</h3>${T.auto ? `<div>${[["Calories", T.calories.toLocaleString() + " a day"], ["Protein", T.protein + " g"], ["Sodium", "under " + T.sodium.toLocaleString() + " mg"], ["Fiber", "at least " + T.fiber + " g"], ["Saturated fat", "under " + T.satFat + " g"], ["Water", T.waterBase + " glasses"]].map(([x, y]) => `<div class="item" style="grid-template-columns:1fr auto"><span>${x}</span><b class="num">${y}</b></div>`).join("")}</div><p class="small"><b>${T.goalWeight && !T.reached ? `${T.toGo} lb to go, about ${T.weeks} week${T.weeks === 1 ? "" : "s"}, around ${esc(dayNice(T.eta))}.` : "Holding steady at your weight."}</b></p><p class="small muted">You burn about ${T.burn.toLocaleString()} kcal a day.${T.floored ? " Your calorie target is held at the lowest level this app will set." : ""} The app tracks against these and adjusts them as your weight changes. General guidance, not medical advice.</p>` : `<p class="small">Something's missing from the basics. Go back and fill in every field.</p>`}
+    body = `<h3>Here's what that works out to</h3>${T.auto ? `<div>${[["Calories", T.calories.toLocaleString() + " a day"], ["Protein", T.protein + " g"], ["Sodium", "under " + T.sodium.toLocaleString() + " mg"], ["Fiber", "at least " + T.fiber + " g"], ["Saturated fat", "under " + T.satFat + " g"], ["Water", T.waterBase + " glasses"]].map(([x, y]) => `<div class="item" style="grid-template-columns:1fr auto"><span>${x}</span><b class="num">${y}</b></div>`).join("")}</div><p class="small"><b>${T.goalWeight && !T.reached ? (T.stuck ? `${T.toGo} lb to go. At the lowest calorie level this app will set, eating less won't get you there; more movement will.` : `${T.toGo} lb to go, about ${T.weeks} week${T.weeks === 1 ? "" : "s"}${T.weeks <= 156 ? ", around " + esc(dayNice(T.eta)) : ""}.`) : "Holding steady at your weight."}</b></p><p class="small muted">You burn about ${T.burn.toLocaleString()} kcal a day.${T.floored ? " Your calorie target is held at the lowest level this app will set." : ""} The app tracks against these and adjusts them as your weight changes. General guidance, not medical advice.</p>` : `<p class="small">Something's missing from the basics. Go back and fill in every field.</p>`}
     <div class="row">${T.auto ? `<button class="btn pri" data-act="ivdone">Use these</button>` : ""}${back}<button class="btn quiet" data-act="ivclose">Cancel</button></div>`; }
   $("#dlg").innerHTML = `<div class="stack">${head}${body}</div>`;
 }
@@ -466,7 +538,7 @@ function weightHTML(k) {
 
 /* A recipe is a meal, a side or snack, or a treat. Only meals are sized toward a third of the day. */
 const KINDS = [["meal", "Meal"], ["side", "Side or snack"], ["treat", "Treat"]];
-const kindOf = r => r.kind || (/chicken|beef|steak|fish|salmon|\bcod\b|shrimp|turkey|soup|stew|curry|chili|goulash|salad|\bbowl\b|tacos?|stir[- ]fry/i.test(r.title || "") ? "meal" : /cookie|brownie|\bbars?\b|shortbread|muffin|cake|donut|doughnut|madeleine|toffee|\bpie\b|candy|fudge|ice cream|pudding/i.test(r.title || "") ? "treat" : /bread|baguette|granola|hummus|smoothie|snack|(?:sauce|dressing|dip|salsa)$/i.test(r.title || "") ? "side" : "meal");
+const kindOf = r => r.kind || (/shepherd|cottage pie|pot pie|pancake|(?:crab|fish|potato|rice|corn) ?cakes?|quiche|frittata/i.test(r.title || "") ? "meal" : /chicken|beef|steak|fish|salmon|\bcod\b|shrimp|turkey|soup|stew|curry|chili|goulash|salad|\bbowl\b|tacos?|stir[- ]fry/i.test(r.title || "") ? "meal" : /cookie|brownie|\bbars?\b|shortbread|muffin|cake|donut|doughnut|madeleine|toffee|\bpie\b|candy|fudge|ice cream|pudding/i.test(r.title || "") ? "treat" : /bread|baguette|granola|hummus|smoothie|snack|(?:sauce|dressing|dip|salsa)$/i.test(r.title || "") ? "side" : "meal");
 
 /* Numbers this large for "one serving" mean the recipe's serving count is wrong (a whole cake or pot listed as serving 1). */
 const bigN = (r, n) => !!n && n.calories > (kindOf(r) === "meal" ? 1300 : 900);
@@ -486,7 +558,7 @@ function plate(r, k, plain) {
     if (p.protein && p.protein / 3 - sumWith(auto).protein > 8) pick(a => a.protein >= 9);
     if (p.fiber && p.fiber / 3 - sumWith(auto).fiber > 3) pick(a => a.fiber >= 3);
     if (tgt - sumWith(auto).calories > 150) pick(a => a.calories >= 100); }
-  const chosen = UI.addons[key], sel = plain ? auto : chosen || auto, isAuto = !chosen;
+  const chosen = UI.addons[key], sel = kind !== "meal" ? [] : plain ? auto : chosen || auto, isAuto = !chosen;
   Object.assign(tot, sumWith(sel));
   const tips = [];
   if (tgt) { const gap = Math.round(tgt - tot.calories); if (gap > 120) tips.push(`About ${gap} kcal under a third of the day.`); else if (gap < -120) tips.push(`About ${-gap} kcal over a third of the day.`); }
@@ -516,7 +588,7 @@ function platesHTML(r) {
 /* ---------- data layer ---------- */
 const queues = {};
 const COLLS = ["recipes", "profiles", "household", "plans", "shopping", "products", "pantry", "activity", "eaten", "water"];
-const ready = coll => UI.mode !== "db" || !!S.ready[coll], allReady = () => COLLS.every(ready);
+const ready = coll => UI.mode === "local" || (UI.mode === "db" && !!S.ready[coll]), allReady = () => COLLS.every(ready);
 const WAIT = "Still loading your saved data. Try again in a moment.";
 function put(coll, id, data) {
   if (!ready(coll)) { toast(WAIT); return; }
@@ -527,13 +599,14 @@ function del(coll, id) { const o = { ...S[coll] }; delete o[id]; S[coll] = o; if
 function writeErr(e) { if (e && e.code === "invalid_argument") { UI.readOnly = true; toast("Couldn't save. You may have view-only access; ask the owner to share this page with you as an editor."); } else toast("Couldn't save just now. Check your connection and try again."); }
 function subscribe() {
   const slowT = setTimeout(() => { if (!S.loaded) { UI.slow = true; render(); } }, 10000);
-  const sub = (coll, q) => (q || db.collection(coll)).onSnapshot(s => {
+  const tries = {}, sub = (coll, q) => (q || db.collection(coll)).onSnapshot(s => {
     const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S[coll] = o;
     /* a first answer from the device's own cache may be stale: wait for the server, or a few seconds if it stays offline */
-    if (!S.ready[coll]) { if (!s.metadata?.fromCache) S.ready[coll] = true; else setTimeout(() => { if (!S.ready[coll]) { S.ready[coll] = true; render(); } }, 4000); }
+    if (!S.ready[coll]) { if (!s.metadata?.fromCache) { S.ready[coll] = true; if (allReady()) UI.slow = false; } else setTimeout(() => { if (!S.ready[coll]) { S.ready[coll] = true; render(); } }, 4000); }
     if (coll === "recipes") { S.loaded = true; if (!s.metadata.fromCache) { clearTimeout(slowT); UI.slow = false; } }
     render();
-  }, e => { S.ready[coll] = true; if (coll === "recipes") { clearTimeout(slowT); S.loaded = true; UI.slow = true; } render(); });
+  }, e => { /* nothing may be written over data that never arrived: stay closed, say so, and try again */
+    UI.slow = true; if (coll === "recipes") { clearTimeout(slowT); S.loaded = true; } tries[coll] = (tries[coll] || 0) + 1; if (tries[coll] <= 6) setTimeout(() => sub(coll, q), 5000 * tries[coll]); render(); });
   ["recipes", "profiles", "household", "plans", "shopping", "products", "pantry"].forEach(c => sub(c));
   sub("activity", db.collection("activity").where("date", ">=", addDays(TODAY(), -120)));
   sub("eaten", db.collection("eaten").where("date", ">=", addDays(TODAY(), -14)));
@@ -583,7 +656,7 @@ function normRecipe(o) {
 }
 function normProduct(o) {
   o = o || {};
-  return { name: String(o.name || "Product").slice(0, 140), upc: /^\d{8,14}$/.test(String(o.upc || "").replace(/\s/g, "")) ? String(o.upc).replace(/\s/g, "") : "", nutrition: normN(o.nutrition), servingSize: o.servingSize ? String(o.servingSize).slice(0, 60) : "", brand: o.brand ? String(o.brand) : "", ingredients: (Array.isArray(o.ingredients) ? o.ingredients : []).map(String).filter(Boolean), from: ["label", "pasted", "memory"].includes(o.from) ? o.from : "unknown", summary: String(o.summary || ""), alternatives: (Array.isArray(o.alternatives) ? o.alternatives : []).slice(0, 3).map(a => ({ name: String(a?.name || ""), why: String(a?.why || "") })).filter(a => a.name), search: String(o.search || o.name || "").slice(0, 80) };
+  return { name: String(o.name || "Product").slice(0, 140), upc: /^\d{8,14}$/.test(String(o.upc || "").replace(/\s/g, "")) ? String(o.upc).replace(/\s/g, "") : "", nutrition: ["label", "pasted"].includes(o.from) || (Array.isArray(o.ingredients) && o.ingredients.length && o.from !== "memory") ? normN(o.nutrition) : null, servingSize: o.servingSize ? String(o.servingSize).slice(0, 60) : "", brand: o.brand ? String(o.brand) : "", ingredients: (Array.isArray(o.ingredients) ? o.ingredients : []).map(String).filter(Boolean), from: ["label", "pasted", "memory"].includes(o.from) ? o.from : "unknown", summary: String(o.summary || ""), alternatives: (Array.isArray(o.alternatives) ? o.alternatives : []).slice(0, 3).map(a => ({ name: String(a?.name || ""), why: String(a?.why || "") })).filter(a => a.name), search: String(o.search || o.name || "").slice(0, 80) };
 }
 async function callClaude(where, label, prompt, opts) {
   if (!sample) { toast("Claude isn't available in this view, so this needs to be done by hand."); return null; }
@@ -631,7 +704,7 @@ async function askClaude(where, mode) {
     if (made === "built" && failsBuild(r)) { UI.res[where] = { type: "recipe", recipe: r }; await fixBuild(where); return finishAsk(where); }
     UI.res[where] = { type: "recipe", recipe: r }; if (made === "imported") UI.source = "";
   } else if (out.type === "product" && out.product) {
-    const p = normProduct(out.product); if (file && p.from === "unknown") p.from = "label";
+    const p = normProduct(out.product); if (file && p.from === "unknown" && p.ingredients.length) p.from = "label";
     p.source = inText || UI.source || ""; UI.source = ""; UI.res[where] = { type: "product", product: p };
   } else UI.res[where] = { type: "answer", text: String(out.text || "No answer came back.") };
   finishAsk(where);
@@ -681,7 +754,7 @@ function askBox(where, placeholder, mode, btn) {
     ${dict && listening ? `<p class="small muted" id="partial-${where}" aria-live="polite"></p>` : ""}
     <div class="row"><button class="btn pri" data-act="ask" data-where="${where}" data-mode="${mode}" ${sample ? "" : "disabled"}>${esc(btn)}</button>
     ${dict ? `<button class="btn" data-act="mic" data-where="${where}" aria-pressed="${listening}">${listening ? "Stop listening" : "Speak"}</button>` : ""}
-    ${canImg ? `<label class="btn" for="photo-${where}">${UI.files[where] ? "Photo added" : where === "find" ? "Add label photo" : "Add a photo"}</label><input type="file" id="photo-${where}" data-photo="${where}" accept="${esc(imgLimits.mediaTypes.join(","))}" hidden>${UI.files[where] ? `<button class="btn quiet sm" data-act="nophoto" data-where="${where}">Remove</button>` : ""}` : ""}</div>
+    ${canImg ? `<label class="btn" tabindex="0" role="button" for="photo-${where}">${UI.files[where] ? "Photo added" : where === "find" ? "Add label photo" : "Add a photo"}</label><input type="file" id="photo-${where}" data-photo="${where}" accept="${esc(imgLimits.mediaTypes.join(","))}" hidden>${UI.files[where] ? `<button class="btn quiet sm" data-act="nophoto" data-where="${where}">Remove</button>` : ""}` : ""}</div>
     ${sample ? "" : `<p class="small muted">Asking Claude isn't available in this view. You can still add recipes by hand and check them against the rules.</p>`}
     ${sample && !dict && UI.mode === "db" && (where === "today" || where === "tweak") ? `<p class="small muted">Speaking isn't offered in this browser or app. Tap the microphone key on your keyboard to dictate into the box instead.</p>` : ""}
     ${resultHTML(where)}`;
@@ -755,7 +828,7 @@ function addReceiptToPantry() {
   UI.receipt = null; toast(`Added ${keep.length} item${keep.length === 1 ? "" : "s"} to the pantry${ticked ? ` and ticked ${ticked} off this week's list` : ""}.`);
 }
 const receiptButtons = (camLabel, libLabel, pri) => { const ok = sample && imgLimits, acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*"), off = ok ? "" : 'aria-disabled="true" style="opacity:.5;pointer-events:none"';
-  return `<label class="btn ${pri ? "pri" : ""}" for="rcam" ${off}>${camLabel}</label><input type="file" id="rcam" data-rphoto accept="${acc}" capture="environment" hidden><label class="btn" for="rphoto" ${off}>${libLabel}</label><input type="file" id="rphoto" data-rphoto accept="${acc}" multiple hidden>`; };
+  return `<label class="btn ${pri ? "pri" : ""}" for="rcam" ${off}>${camLabel}</label><input type="file" id="rcam" data-rphoto accept="${acc}" capture="environment" hidden><label class="btn" tabindex="0" role="button" for="rphoto" ${off}>${libLabel}</label><input type="file" id="rphoto" data-rphoto accept="${acc}" multiple hidden>`; };
 function viewPantry() {
   const items = pantryItems(), r = UI.receipt;
   const tray = UI.rfiles, kept = receiptItems().filter(i => i.keep).length, busy = UI.busy && UI.busy.where === "receipt";
@@ -789,11 +862,17 @@ function logAct(k, min, kind) {
   if (min < 0) { const last = cur.log.pop(); if (!last) return; cur.minutes = Math.max(0, cur.minutes - last.min); } else { cur.log.push({ kind, min }); cur.minutes += min; }
   put("activity", id, cur);
 }
+/* rough effort of each kind of movement, in METs, for an "about N kcal" figure */
+const MET = { Walk: 3.5, Stretch: 2.3, Yoga: 2.5, Bike: 6.8, Strength: 3.5 };
 function activityHTML() {
-  return PEOPLE.map(k => { const g = prof(k).walkGoal || 30, m = actMin(TODAY(), k), s = streak(k), log = S.activity[TODAY() + "_" + k]?.log || [];
-    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${m} of ${g} min${s ? ` · ${s}-day streak` : ""}${log.length ? " · " + esc([...new Set(log.map(l => l.kind.toLowerCase()))].join(", ")) : ""}</span></div>
+  return `<p class="small muted">Minutes of exercise today. Pick what you did, then add the time. Reaching your daily goal ticks off Movement above and keeps your streak going.</p>` + PEOPLE.map(k => { const g = prof(k).walkGoal || 30, m = actMin(TODAY(), k), s = streak(k), log = S.activity[TODAY() + "_" + k]?.log || [], kind = UI.drafts["kind-" + k] || "Walk", kg = (prof(k).weightLb || 0) * 0.45359237;
+    const by = {}; log.forEach(l => { by[l.kind] = (by[l.kind] || 0) + l.min; }); const burned = kg ? Math.round(log.reduce((a, l) => a + (MET[l.kind] || 3) * kg * l.min / 60, 0) / 5) * 5 : 0, left = Math.max(0, g - m);
+    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num"><b>${m}</b> of ${g} min</span></div>
     <div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${g}" aria-valuenow="${Math.min(m, g)}" aria-label="${esc(pname(k))} activity today"><i style="width:${Math.min(100, m / g * 100)}%"></i></div>
-    <div class="row"><select id="kind-${k}" aria-label="Activity type" class="small" style="width:auto;min-height:34px;padding:3px 8px">${["Walk", "Stretch", "Yoga", "Bike", "Strength"].map(x => `<option ${UI.drafts["kind-" + k] === x ? "selected" : ""}>${x}</option>`).join("")}</select>${[10, 20, 30].map(n => `<button class="btn sm" data-act="log" data-who="${k}" data-min="${n}">+${n}</button>`).join("")}${log.length ? `<button class="btn quiet sm" data-act="log" data-who="${k}" data-min="-1">Undo</button>` : ""}</div></div>`; }).join("");
+    <p class="small muted num">${m >= g ? "Goal met" : m ? `${left} min to go` : `Goal: ${g} min a day`}${s ? ` · ${s}-day streak` : ""}${log.length ? " · " + esc(Object.entries(by).map(([n, v]) => `${n.toLowerCase()} ${v} min`).join(", ")) : ""}${burned ? ` · about ${burned} kcal` : ""}</p>
+    <div class="row" role="group" aria-label="What ${esc(pname(k))} did">${Object.keys(MET).map(x => `<button class="chip" aria-pressed="${kind === x}" data-act="actkind" data-who="${k}" data-v="${x}">${x}</button>`).join("")}</div>
+    <div class="row">${[10, 20, 30].map(n => `<button class="btn sm" data-act="log" data-who="${k}" data-min="${n}" aria-label="Add ${n} minutes of ${kind.toLowerCase()} for ${esc(pname(k))}">+ ${n} min</button>`).join("")}${log.length ? `<button class="btn quiet sm" data-act="log" data-who="${k}" data-min="-1">Undo last</button>` : ""}</div></div>`; }).join("")
+    + (PEOPLE.some(k => (S.activity[TODAY() + "_" + k]?.log || []).length && prof(k).weightLb) ? `<p class="small muted">The calorie figure is a rough guide. Your food target already allows for your usual activity, so it doesn't change.</p>` : "");
 }
 function guessSection(l) { l = l.toLowerCase(); if (/chicken|beef|salmon|fish|shrimp|\bcod\b|turkey|steak|pork|lamb|sausage|bacon/.test(l)) return "Meat & Fish"; if (/\bground (?:cinnamon|cumin|ginger|coriander|pepper|nutmeg|cloves|turmeric|cardamom|allspice)|\bdried (?:oregano|thyme|basil|herbs|parsley|dill|rosemary|sage|chil)|black pepper|bay lea|paprika|cumin|oregano|cinnamon|\bsalt\b|chili powder|turmeric|coriander|thyme|seasoning/.test(l)) return "Spices"; if (/onion|garlic|carrot|pepper|mushroom|potato|lemon|lime|parsley|cilantro|basil|spinach|kale|broccoli|zucchini|celery|ginger|avocado|apple|banana|berr|lettuce|cabbage|cauliflower|squash|cucumber|fresh/.test(l)) return "Produce"; if (/egg|ghee|milk|yogurt|cheese|butter/.test(l)) return "Refrigerated"; if (/frozen/.test(l)) return "Frozen"; return "Pantry"; }
 function plannedMeals(w) { const sl = S.plans[w]?.slots || {}, withR = [], ideas = []; Object.keys(sl).sort().forEach(key => { const s = sl[key], r = s.rid && S.recipes[s.rid]; if (r) withR.push({ ...(r.asIs ? r : fitOf(r)), id: s.rid }); else if (s.title && !/leftover/i.test(s.title)) ideas.push(s.title); }); return { withR, ideas }; }
@@ -812,7 +891,7 @@ async function buildShopping() {
   if (sample && !items) return;
   const usedClaude = !!items;
   if (!items) { const seen = {}; cooks.forEach(c => c.lines.filter(l => !(pantryItems().length && inPantry(l))).forEach(l => { const key = l.toLowerCase(); if (seen[key]) seen[key].n++; else seen[key] = { l, n: 1 }; })); items = Object.values(seen).map(x => ({ id: uid(), name: x.l, qty: x.n > 1 ? "×" + x.n : "", section: guessSection(x.l), est: null, done: false })); }
-  put("shopping", w, { items: items.concat(old), builtAt: TODAY(), merged: usedClaude, skipped: ideas });
+  put("shopping", w, { items: items.concat((S.shopping[w]?.items || []).filter(i => i.manual)), builtAt: TODAY(), merged: usedClaude, skipped: ideas });
 }
 /* What the household seems to like: every cookbook recipe with its ingredients, how often it was cooked, and whether it is marked as a favorite, plus what they logged eating lately. */
 function tasteNotes() {
@@ -822,11 +901,12 @@ function tasteNotes() {
   return { recs, eaten };
 }
 async function fillPlan() {
-  const w = UI.week, d = planDoc(w), dates = weekDates(w), taste = tasteNotes();
+  const w = UI.week, dates = weekDates(w), taste = tasteNotes(); let d = planDoc(w);
   const taken = dates.flatMap(dt => SLOTS.filter(([k]) => d.slots[dt + "_" + k]).map(([k, n]) => `${dt} ${n}: ${slotTitle(d.slots[dt + "_" + k])}`));
   const prompt = `Plan meals for the week of ${dates[0]} to ${dates[6]} for this household.\n\n${ctx()}\n\nFirst, study their cookbook below and work out what they enjoy: flavors, ingredients, cuisines, textures, how much effort they put in, and the kinds of dishes they keep. Recipes marked "liked" or cooked more often count most. Then plan a week they would actually look forward to, built on those tastes. A new idea should echo something specific they like (for example the garlicky tomato sauce from one recipe, or the lemon and white beans from another) while still fitting the house rules.\n\nEach person's goals are in the profile lines above (calories, protein, fiber, sodium, saturated fat). Plan each day so that, with portions adjusted per person, both of them can land near their own numbers: the same dish can be plated larger with extra protein for one and lighter for the other. Keep each day's sodium inside the lower of their two limits.\n\nTheir pantry is listed above. Build the week around it: prefer meals that use what they already have, so little needs to be bought, and use up fresh items early in the week. For every new idea, list in "uses" the pantry items it uses, named exactly as in the pantry list.\n\nRules: every meal must comply with the house rules above. Rotate proteins, cuisines and vegetables. Never repeat a dinner within the week. Some lunches should be leftovers of the previous night's dinner, titled "Leftover <dinner>". Keep breakfasts simple. Use a saved recipe (its id in "recipeId") when it suits that meal and either fits the rules or is marked as their exception; only schedule recipes whose "kind" is "meal" (treats and sides teach you their tastes but are not meals). Otherwise give a new idea with "recipeId":null. Include 2 or 3 short batch-cooking tips in "tips", such as a weekend homemade stock.\n\nTheir cookbook: ${JSON.stringify(taste.recs)}\n${taste.eaten.length ? "Things they logged eating recently: " + taste.eaten.join("; ") + "\n" : ""}Already planned (leave these out of your reply): ${taken.length ? taken.join("; ") : "nothing"}\n\nReply with only JSON: {"taste":string,"days":[{"date":"YYYY-MM-DD","breakfast":{"recipeId":string|null,"title":string,"idea":string,"because":string,"uses":[string],"portions":string},"lunch":{...},"dinner":{...}}],"tips":[string]}. "portions" is one short line on how to plate it for each person by name so each hits their goals, or "" when the same plate suits both. "taste" is one or two plain sentences on what you learned they like, naming recipes. "idea" is one short line describing the dish. "because" is a few words tying a new idea to their taste, such as "like your tomato soup", or "" for a saved recipe or a leftover.`;
   const out = await callClaude("plan", `Reading both of your goals, ${pantryItems().length ? "the pantry" : "your rules"} and your cookbook, then planning the week`, prompt);
   if (!out || !Array.isArray(out.days)) return;
+  d = planDoc(w); /* anything either of you set while Claude was thinking stays */
   const map = { b: "breakfast", l: "lunch", d: "dinner" };
   out.days.forEach(day => { if (!dates.includes(day?.date)) return; SLOTS.forEach(([k]) => { const key = day.date + "_" + k, m = day[map[k]]; if (d.slots[key] || !m || !m.title) return; const rid = m.recipeId && S.recipes[m.recipeId] ? m.recipeId : null; d.slots[key] = rid ? { rid } : { title: String(m.title).slice(0, 120), idea: String(m.idea || "").slice(0, 200), because: String(m.because || "").slice(0, 120), portions: String(m.portions || "").slice(0, 200), uses: (Array.isArray(m.uses) ? m.uses : []).map(String).filter(u => pantryItems().some(i => i.name.toLowerCase() === u.toLowerCase())).slice(0, 8) }; }); });
   d.tips = (Array.isArray(out.tips) ? out.tips : []).slice(0, 4).map(String);
@@ -845,7 +925,7 @@ function fillFromSaved() {
 function banner() {
   const out = [];
   if (UI.mode === "local") out.push(`<p class="note warn">Saved data isn't available in this view, so changes won't be kept. Open the page signed in to claude.ai to save. </p>`);
-  if (UI.mode === "loading" || (UI.mode === "db" && !S.loaded)) out.push(`<p class="note thinking" style="font-weight:400">${UI.slow ? "Saved data can't be reached yet. Still trying." : "Loading your saved data…"}</p>`);
+  if (UI.mode === "loading" || (UI.mode === "db" && (!S.loaded || (UI.slow && !allReady())))) out.push(`<p class="note thinking" style="font-weight:400">${UI.slow ? "Saved data can't be reached yet. Still trying." : "Loading your saved data…"}</p>`);
   else if (UI.slow) out.push(`<p class="note warn">Saved data may be out of date; the connection is slow.</p>`);
   if (UI.readOnly) out.push(`<p class="note warn">You have view-only access, so your changes aren't being saved.</p>`);
   return out.join("");
@@ -879,13 +959,14 @@ function trackHTML() {
   const N = v => Math.round(v).toLocaleString(), missing = (S.eaten[TODAY()]?.entries || []).some(e => !e.n);
   return PEOPLE.map(k => { const d = dayStatus(k), T = d.T, tgt = T.calories, c = Math.round(d.got.calories), end = c + d.coming, sodEnd = d.got.sodium + d.comingSodium;
     const wn = waterOf(TODAY(), k), of = (v, t, u) => t ? `${N(v)} of ${N(t)}${u}` : `${N(v)}${u}`;
-    const bits = [`water ${wn} of ${T.water}`, `protein ${of(d.got.protein, T.protein, " g")}`, `fiber ${of(d.got.fiber, T.fiber, " g")}`, `sodium ${of(d.got.sodium, T.sodium, " mg")}`, `sat fat ${of(d.got.satFat, T.satFat, " g")}`];
+    /* [label, so far, target, unit, true when the target is a ceiling, true when already over] */
+    const facts = [[tgt && tgt - c < 0 ? "Over" : "Left", tgt ? Math.abs(tgt - c) : null, null, " kcal", false, tgt && c > tgt], ["Protein", d.got.protein, T.protein, " g"], ["Fiber", d.got.fiber, T.fiber, " g"], ["Sodium", d.got.sodium, T.sodium, " mg", true], ["Sat fat", d.got.satFat, T.satFat, " g", true], ["Water", wn, T.water, ""]].filter(x => x[1] != null);
     const salt = [T.saltYesterday ? `Yesterday's sodium was about ${N(T.saltYesterday)} mg, well over your limit. Salt holds water, so the scale can read a pound or two higher for a day or two. That is water, not fat. Today's water goal is up by two glasses.` : "", T.saltToday ? `Sodium is over your limit for today. Keep the rest of the day low in salt and drink the extra water.` : T.sodium && d.comingSodium && sodEnd > T.sodium ? `What's still planned would bring sodium to about ${N(sodEnd)} mg, over your ${N(T.sodium)} mg limit. A lower-salt swap for one of them would fix it.` : ""].filter(Boolean);
     const pace = d.pace == null ? "" : Math.abs(d.pace) < 0.1 ? ", about holding steady" : `, about ${Math.abs(d.pace).toFixed(1)} lb a week ${d.pace > 0 ? "down" : "up"} at this pace`;
-    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num">${N(c)}${tgt ? " of " + N(tgt) : ""} kcal</span></div>
+    return `<div class="stack"><div class="between"><b>${esc(pname(k))}</b><span class="small muted num"><b>${N(c)}</b>${tgt ? " of " + N(tgt) : ""} kcal</span></div>
     ${tgt ? `<div class="bar ${k}" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(c, tgt)}" aria-label="${esc(pname(k))} calories today"><i style="width:${Math.min(100, c / tgt * 100)}%"></i></div>` : `<p class="small muted">The app needs ${esc(pname(k))}'s height, weight and age once. <button class="link" data-act="ivopen" data-who="${k}">Get started</button></p>`}
     ${goalsHTML(k)}
-    <p class="small muted num">${tgt ? (tgt - c >= 0 ? `${N(tgt - c)} left` : `${N(c - tgt)} over`) + " · " : ""}${bits.join(" · ")}</p>
+    <div class="facts num">${facts.map(([l, v, t, u, cap, over]) => `<div class="${over || (cap && t && v > t) ? "over" : ""}"><span class="lbl">${l}</span><b>${N(v)}${t ? "" : u}</b>${t ? `<i>of ${N(t)}${u}</i>` : ""}</div>`).join("")}</div>
     ${salt.map(x => `<p class="small">${esc(x)}</p>`).join("")}
     ${d.coming ? `<p class="small num">With what's still planned today you'd finish near ${N(end)} kcal${tgt ? `, ${N(Math.abs(tgt - end))} ${end <= tgt ? "under" : "over"} your target` : ""}.</p>` : ""}
     ${d.comingUnknown ? `<p class="small muted">${d.comingUnknown} planned meal${d.comingUnknown === 1 ? " has" : "s have"} no nutrition numbers, so ${d.comingUnknown === 1 ? "it isn't" : "they aren't"} in the forecast.</p>` : ""}
@@ -909,7 +990,7 @@ async function estimateMissing(date) {
   put("eaten", t, cur);
 }
 /* ---------- logging, up front: water by the glass and food in one line ---------- */
-const waterOf = (date, k) => (S.water[date] || {})[k] || 0;
+const waterOf = (date, k) => S.water[date + "_" + k]?.n ?? (S.water[date] || {})[k] ?? 0;
 const mealNow = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 10.5 ? "breakfast" : h < 15 ? "lunch" : h < 21 ? "dinner" : "snack"; };
 function logHTML() {
   const t = TODAY(), meal = UI.drafts["ql-meal"] || mealNow(), who = UI.drafts["ql-who"] || UI.me;
@@ -933,13 +1014,13 @@ function viewToday() {
     <div>${SLOTS.map(([k, n]) => { const s = slotOf(t, k), r = s?.rid && S.recipes[s.rid];
       return `<div class="meal"><h4>${n}</h4><div class="stack" style="gap:2px">${s ? (r ? `<button class="link" data-act="openrecipe" data-id="${esc(s.rid)}">${esc(r.title)}</button>` : `<b>${esc(slotTitle(s))}</b>${s.idea ? `<span class="small muted">${esc(s.idea)}</span>` : ""}`) : `<button class="link muted" style="font-weight:500" data-act="slot" data-key="${t}_${k}">Nothing planned. Add a meal</button>`}
       ${s && PEOPLE.some(p => !entriesFor(t, p).some(e => e.meal === MEALKEY[k])) ? `<span class="row">${entriesFor(t, UI.me).some(e => e.meal === MEALKEY[k]) ? "" : `<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="me">${esc(pname(UI.me))} ate this</button>`}<button class="btn sm" data-act="ateplan" data-sk="${k}" data-who="both">We both did</button></span>` : ""}
-      ${ate(k)}${r ? (rr => `<span class="small muted">${[batchLike(rr) ? "serving count needs fixing; open it" : rr.nutrition && (PEOPLE.every(p => targets(p).calories) && kindOf(rr) === "meal" ? PEOPLE.map(p => `${pname(p)} ~${Math.round(plate({ ...rr, id: s.rid }, p).tot.calories)}`).join(", ") + " kcal with add-ons" : (rr.nutritionFrom === "source" ? "" : "~") + Math.round(rr.nutrition.calories) + " kcal a serving"), r.asIs ? "our exception" : r.fit ? "Whole30* version" : !fits(r) && house(r).n + (house(r).n === 1 ? " swap" : " swaps") + " to fit"].filter(Boolean).map(esc).join(" · ")}</span>`)(r.asIs ? r : fitOf(r)) : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal"><h4>Snacks</h4><div class="stack" style="gap:2px">${ate("s")}</div></div>` : ""}</div></section>
+      ${ate(k)}${r ? (rr => `<span class="small muted">${[batchLike(rr) ? "serving count needs fixing; open it" : rr.nutrition && (PEOPLE.every(p => targets(p).calories) && kindOf(rr) === "meal" ? PEOPLE.map(p => `${pname(p)} ~${Math.round(plate({ ...rr, id: s.rid }, p).tot.calories)}`).join(", ") + " kcal with add-ons" : (rr.nutritionFrom === "source" ? "" : "~") + Math.round(rr.nutrition.calories) + " kcal a serving"), r.asIs ? "our exception" : r.fit ? "Whole30* version" : !fits(r) && house(r).n + (house(r).n === 1 ? " swap" : " swaps") + " to fit"].filter(Boolean).map(esc).join(" · ")}</span>`)(tonight(r, r.asIs ? r : fitOf(r))) : ""}</div></div>`; }).join("")}${eatenToday.some(e => e.meal === "snack") ? `<div class="meal"><h4>Snacks</h4><div class="stack" style="gap:2px">${ate("s")}</div></div>` : ""}</div></section>
   <section class="card"><h3>Today so far</h3>${trackHTML()}</section>
   <section class="card"><h3>Ask Claude</h3>${askBox("today", "Ask for a meal idea, or paste a recipe or an ingredient list", "auto", "Ask")}</section>
   <section class="card"><div class="between"><h3>This week's shopping</h3><button class="btn quiet sm" data-act="tab" data-tab="shop">Open list</button></div>
-    ${sample && imgLimits ? `<div class="row"><label class="btn" for="rcam">Scan a receipt</label><label class="btn" for="scan-today">Scan a package</label><input type="file" id="scan-today" data-scan accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden><input type="file" id="rcam" data-rphoto accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden><span class="small muted">${pantryItems().length} in the pantry</span></div>` : ""}
+    ${sample && imgLimits ? `<div class="row"><label class="btn" tabindex="0" role="button" for="rcam">Scan a receipt</label><label class="btn" tabindex="0" role="button" for="scan-today">Scan a package</label><input type="file" id="scan-today" data-scan accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden><input type="file" id="rcam" data-rphoto accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden><span class="small muted">${pantryItems().length} in the pantry</span></div>` : ""}
     ${items.length ? `<p class="small muted num">${open.length} of ${items.length} left to buy</p><ul class="small">${open.slice(0, 6).map(i => `<li>${esc(i.name)}${i.qty ? ` <span class="muted">${esc(i.qty)}</span>` : ""}</li>`).join("")}</ul>${open.length > 6 ? `<p class="small muted">and ${open.length - 6} more</p>` : ""}` : `<p class="muted small">No list yet. Plan a few meals, then build the list from the plan.</p>`}</section>
-  <section class="card"><h3>Movement today</h3>${activityHTML()}</section>`;
+  <section class="card"><h3>Movement</h3>${activityHTML()}</section>`;
 }
 /* ---------- scaling ---------- */
 const UF = { "¼": .25, "½": .5, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3, "⅛": .125 };
@@ -959,43 +1040,51 @@ function qval(s) {
   return parseFloat(s);
 }
 const QRE = /^(\s*)(\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)/;
+const QTY = "\\d+\\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\\d+\\s+\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?", RANGE = new RegExp("^(\\s*)(" + QTY + ")(\\s*(?:-|–|to)\\s*)(" + QTY + ")(?![\\d/])");
 function scaleLine(line, f) {
+  line = String(line).replace(/^(\s*)(\d+)-(\d+\/\d+)/, "$1$2 $3");
   if (f === 1) return line;
-  const RANGE = /^(\s*)(\d+(?:\.\d+)?)(\s*(?:-|–|to)\s*)(\d+(?:\.\d+)?)/;
-  line = line.replace(/^(\s*)(\d+)-(\d+\/\d+)/, "$1$2 $3");
-  const head = RANGE.test(line) ? line.replace(RANGE, (all, sp, a, mid, b) => sp + fmtQty(a * f) + mid + fmtQty(b * f)) : line.replace(QRE, (all, sp, q) => { const v = qval(q); return Number.isFinite(v) ? sp + fmtQty(v * f) : all; });
+  const head = RANGE.test(line) ? line.replace(RANGE, (all, sp, a, mid, b) => { const x = qval(a), y = qval(b); return Number.isFinite(x) && Number.isFinite(y) ? sp + fmtQty(x * f) + mid + fmtQty(y * f) : all; }) : line.replace(QRE, (all, sp, q) => { const v = qval(q); return Number.isFinite(v) ? sp + fmtQty(v * f) : all; });
   return head.replace(/\((\d+(?:\.\d+)?)(\s?(?:g|kg|ml|l|oz|lb)\b)([^)]*\))(\s*(?:cans?|jars?|packages?|pkgs?|bottles?|bags?|box(?:es)?|tins?|cartons?|containers?)\b)?/gi, (all, n, u, rest, pack, at) => pack || /each|per\b/i.test(rest) || /^[\s\d¼½¾⅓⅔⅛\/.]+$/.test(head.slice(0, at)) ? all : "(" + fmtQty(n * f) + u + rest);
 }
 /* ---------- as cooked: change what actually went in, and today's numbers follow ---------- */
-const lineQty = t => { if (/^(\s*)(\d+(?:\.\d+)?)(\s*(?:-|–|to)\s*)(\d+(?:\.\d+)?)/.test(t)) return null; const m = QRE.exec(t); if (!m) return null; const v = qval(m[2]); return Number.isFinite(v) ? v : null; };
+const lineQty = t => { if (RANGE.test(t)) return null; const m = QRE.exec(t); if (!m) return null; const v = qval(m[2]); return Number.isFinite(v) ? v : null; };
 const withQty = (t, v) => t.replace(QRE, (all, sp) => sp + (v ? fmtQty(v) : "0"));
-const adjStep = v => v <= 1 ? .25 : v <= 4 ? .5 : 1;
-const adjOf = id => UI.adj[id] || (UI.adj[id] = { on: false, q: {} });
+/* the next sensible amount up or down: quarters to 1, halves to 4, ones to 20, then 5s, 10s and 25s for grams and millilitres */
+const adjGrid = v => v < 1 ? .25 : v < 4 ? .5 : v < 20 ? 1 : v < 50 ? 5 : v < 200 ? 10 : 25;
+const adjNext = (v, dir) => { if (dir > 0) { const st = adjGrid(v); return Math.round((Math.floor(v / st + 1e-6) * st + st) * 1000) / 1000; } const st = adjGrid(v - 1e-6), d = Math.round((Math.ceil(v / st - 1e-6) * st - st) * 1000) / 1000; return d > 0 ? d : Math.min(v, .125); };
+/* amounts are remembered for one ingredient list at one batch size; a different version, an edit or a new serving count starts again */
+const adjOf = (id, r, f) => { const sig = f + "|" + r.ingredients.join("\n"), a = UI.adj[id] || (UI.adj[id] = { on: false, q: {}, sig }); if (a.sig !== sig) { a.q = {}; a.sig = sig; } return a; };
+const chSig = ch => JSON.stringify(ch.map(c => [c.i, c.now]));
 /* the lines that differ from the recipe, as { i, was, now } in the amounts shown on the page */
-function adjChanges(id, r, f) { const a = UI.adj[id]; if (!a) return []; return Object.entries(a.q).map(([i, v]) => { const x = r.ingredients[+i]; if (x == null || isHead(x)) return null; const was = scaleLine(x, f), q0 = lineQty(was); return q0 == null || Math.abs(q0 - v) < 1e-6 ? null : { i: +i, was, now: v ? withQty(was, v) : "", ratio: v / q0 }; }).filter(Boolean); }
+function adjChanges(id, r, f) { if (!UI.adj[id]) return []; const a = adjOf(id, r, f); return Object.entries(a.q).map(([i, v]) => { const x = r.ingredients[+i]; if (x == null || isHead(x)) return null; const was = scaleLine(x, f), q0 = lineQty(was); return q0 == null || Math.abs(q0 - v) < 1e-6 ? null : { i: +i, was, now: v ? withQty(was, v) : "", ratio: v / q0 }; }).filter(Boolean); }
 /* today's numbers for a recipe that was cooked differently today */
-const tonight = (r0, r) => { const ac = r0 && r0.asCooked; return ac && ac.d === TODAY() && ac.nutrition && r ? { ...r, nutrition: ac.nutrition, nutritionFrom: "estimate", servingsOk: true } : r; };
+const tonight = (r0, r) => { const ac = r0 && r0.asCooked; return ac && ac.d === TODAY() && ac.nutrition && r ? { ...r, nutrition: ac.nutrition, nutritionFrom: "estimate" } : r; };
+/* what was logged from a recipe today follows its current numbers */
+function relog(id) { const t = TODAY(), doc = clone(S.eaten[t]), r0 = S.recipes[id]; if (!doc || !r0 || !doc.entries.some(e => e.rid === id)) return; const rr = tonight(r0, r0.asIs ? r0 : fitOf(r0)); if (!rr.nutrition || batchLike(rr)) return;
+  doc.entries.forEach(e => { if (e.rid !== id || !PEOPLE.includes(e.who)) return; const tot = plate({ ...rr, id }, e.who).tot, n = {}; NUT.forEach(([k]) => n[k] = Math.round(tot[k])); e.n = n; e.est = rr.nutritionFrom !== "source"; }); put("eaten", t, doc); }
 async function saveAsCooked(id) {
-  const r0 = S.recipes[id]; if (!r0) return; const useFit = UI.ver[id] === "fit" && !!r0.fit && !r0.asIs, r = useFit ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), ch = adjChanges(id, r, f);
+  const r0 = S.recipes[id]; if (!r0) return; const useFit = verOf(id) === "fit" && !!r0.fit && !r0.asIs, r = useFit ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), ch = adjChanges(id, r, f);
   if (!ch.length) return toast("Change an amount first.");
+  if (batchLike(r)) return toast("Fix the serving count under Two plates first.");
   const lines = r.ingredients.map((x, i) => isHead(x) ? null : (c => c ? c.now : scaleLine(x, f))(ch.find(c => c.i === i))).filter(x => x !== null && x !== "");
   const prompt = `A household cooked this recipe but used different amounts of some ingredients. Work out the nutrition PER SERVING of what was actually cooked. The batch made ${frac(serv)} servings.${r.nutrition ? ` The recipe as written is ${JSON.stringify(r.nutrition)} per serving; start from that and change it only by the difference the amounts below make.` : ""}\n\nChanged:\n${ch.map(c => `- was "${c.was}", used ${c.now ? `"${c.now}"` : "none (left out)"}`).join("\n")}\n\nEverything that went in, for the whole batch:\n${lines.join("\n")}\n\nReply with only JSON: {"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (per serving; grams; sodium in mg).`;
   const out = await callClaude("ascooked", "Working out what you actually ate", prompt), nut = normN(out), cur = S.recipes[id]; if (!nut || !cur) return;
-  put("recipes", id, { ...cur, asCooked: { d: TODAY(), nutrition: nut, changes: ch.map(c => c.now ? `${plainName(c.was)}: ${c.now.trim().split(/\s+/).slice(0, 2).join(" ")} instead of ${c.was.trim().split(/\s+/).slice(0, 2).join(" ")}` : `${plainName(c.was)}: left out`) } });
+  put("recipes", id, { ...cur, asCooked: { d: TODAY(), nutrition: nut, fit: useFit, sig: chSig(ch), changes: ch.map(c => c.now ? `${plainName(c.was)}: ${c.now.trim().split(/\s+/).slice(0, 2).join(" ")} instead of ${c.was.trim().split(/\s+/).slice(0, 2).join(" ")}` : `${plainName(c.was)}: left out`) } });
   /* anything already logged from this recipe today follows the new numbers */
-  const t = TODAY(), doc = clone(S.eaten[t]); if (doc && doc.entries.some(e => e.rid === id)) { const rr = tonight(S.recipes[id], r); doc.entries.forEach(e => { if (e.rid !== id || !PEOPLE.includes(e.who) || batchLike(rr)) return; const tot = plate({ ...rr, id }, e.who).tot, n = {}; NUT.forEach(([k]) => n[k] = Math.round(tot[k])); e.n = n; e.est = true; }); put("eaten", t, doc); }
+  relog(id);
   toast("Today's numbers now match what you used.");
 }
 /* how much to cook tonight: both plates added up, rounded up to a half serving */
 function neededServ(id, r) { if (!r.nutrition || kindOf(r) !== "meal" || batchLike(r)) return null; const T = PEOPLE.map(k => targets(k)); if (!T.every(t => t.calories)) return null; return Math.ceil(PEOPLE.reduce((a, k) => a + plate({ ...r, id }, k, true).serv, 0) * 2) / 2; }
 const servOf = (id, r) => UI.serv[id] || neededServ(id, r) || r.servings || 4;
 /* pantry check: does a pantry item cover this ingredient line? */
-const STOP = new Set("cup cups tbsp tsp tablespoon tablespoons teaspoon teaspoons oz ounce ounces lb lbs pound pounds gram grams kg ml liter liters pint quart pt qt can cans jar jars clove cloves slice slices stick sticks pinch dash large medium small fresh dried ground chopped diced minced sliced grated cubed peeled halved whole finely roughly optional plus more for and the with from into about room temperature cold divided packed serving garnish taste unsalted salted boneless skinless extra virgin light dark raw organic white yellow sweet baby ripe leaves leaf bunch head stalk stalks sprig sprigs piece pieces".split(" "));
+const STOP = new Set("cup cups tbsp tsp tablespoon tablespoons teaspoon teaspoons oz ounce ounces lb lbs pound pounds gram grams kg ml liter liters pint quart pt qt can cans jar jars clove cloves slice slices stick sticks pinch dash large medium small fresh dried ground chopped diced minced sliced grated cubed peeled halved whole finely roughly optional plus more for and the with from into about room temperature cold divided packed serving garnish taste unsalted salted boneless skinless extra virgin light dark raw organic white yellow baby ripe leaves leaf bunch head stalk stalks sprig sprigs piece pieces".split(" "));
 const coreWords = l => String(l).toLowerCase().replace(/\(.*?\)/g, " ").split(/[^a-z]+/).filter(x => x.length > 2 && !STOP.has(x)).map(x => /(?:ss|us|is)$/.test(x) ? x : x.replace(/oes$/, "o").replace(/ies$/, "y").replace(/s$/, ""));
 /* words that turn one food into a different product: garlic is not garlic powder, rice is not rice vinegar */
 const MOD = new Set("vinegar powder paste juice stock broth milk butter sauce oil flour sugar syrup extract seed chip cracker bread noodle pasta soup cream cheese zest water wine jam jelly puree concentrate flake salt cake mix bar cereal yogurt".split(" "));
 const plainName = l => String(l).replace(QRE, "").replace(/\([^)]*\)/g, " ").replace(/^\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch(?:es)?|cloves?|cans?|pt|qt|slices?|large|medium|small|sticks?)\b\.?\s*(?:of\s+)?/i, "").split(",")[0].replace(/\s+/g, " ").trim().toLowerCase();
-function inPantry(line) { const need = coreWords(line); if (!need.length || /^water$/.test(need.join(" "))) return true; return pantryItems().some(i => { const have = coreWords(i.name); if (!have.length) return false; const a = have.every(x => need.includes(x)), b = need.every(x => have.includes(x)); if (a && b) return true;
+function inPantry(line) { const need = coreWords(line); if (!need.length || /^water$/.test(need.join(" "))) return true; return pantryItems().some(i => { const have = coreWords(i.name); if (!have.length) return false; const a = have.every(x => need.includes(x)), b = need.every(x => have.includes(x)); if (a && b) return true; if (have.every(x => MOD.has(x)) || need.every(x => MOD.has(x))) return false;
   /* one may be more specific than the other (onion covers red onion), unless the extra word makes it a different product */
   const extra = a ? need.filter(x => !have.includes(x)) : b ? have.filter(x => !need.includes(x)) : null; return !!extra && !extra.some(x => MOD.has(x)); }); }
 function pantryCheck(r) { const lines = (r.ingredients || []).filter(l => !isHead(l)), missing = lines.filter(l => !inPantry(l)); return { total: lines.length, missing }; }
@@ -1038,13 +1127,13 @@ function viewRecipes() {
   <div id="rlist">${recipeListHTML()}</div>`;
 }
 function viewRecipe(id) {
-  const o = { ...S.recipes[id], id }, h0 = house(o), hasFit = !!o.fit, twoViews = !o.asIs && (h0.n > 0 || hasFit), showFit = twoViews && UI.ver[id] === "fit";
+  const o = { ...S.recipes[id], id }, h0 = house(o), hasFit = !!o.fit, twoViews = !o.asIs && (h0.n > 0 || hasFit), showFit = twoViews && (UI.ver[id] ? UI.ver[id] === "fit" : hasFit);
   const r = showFit && hasFit ? fitOf(o) : o, src = httpsOnly(r.source), dates = weekDates(UI.week), serv = servOf(id, r), f = serv / (r.servings || serv);
   const tk = UI.ticks[id] || { ing: [], step: [] }, left = r.steps.filter(l => !isHead(l)).length - tk.step.length; let stepNo = 0;
   let host = ""; try { host = src ? new URL(src).hostname.replace(/^www\./, "") : ""; } catch (e) { }
   const tags = r.tags?.length ? r.tags : [r.cuisine].filter(Boolean);
   const h = showFit ? house(r) : { ing: {}, step: {}, nut: [], n: 0 };
-  const aj = UI.adj[id] || { on: false, q: {} }, changes = adjChanges(id, r, f), ac = o.asCooked && o.asCooked.d === TODAY() ? o.asCooked : null, rp = tonight(o, r);
+  const aj = UI.adj[id] ? adjOf(id, r, f) : { on: false, q: {} }, changes = adjChanges(id, r, f), ac = o.asCooked && o.asCooked.d === TODAY() ? o.asCooked : null, rp = tonight(o, r);
   const ing = (x, i) => { const t0 = scaleLine(x, f), t = i != null && aj.q[i] != null && lineQty(t0) != null ? withQty(t0, aj.q[i]) : t0, m = /^\s*(?:\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch(?:es)?|cloves?|cans?)\b)?/i.exec(t); return m ? `<b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}` : esc(t); };
   return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="like" data-id="${esc(id)}" aria-pressed="${!!o.liked}" aria-label="${o.liked ? "Remove from favorites" : "Mark as a favorite"}" title="${o.liked ? "A favorite" : "Mark as a favorite"}">${o.liked ? "♥" : "♡"}</button><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
   ${tags.length ? `<p class="lbl">${tags.map(esc).join(" · ")}</p>` : ""}
@@ -1077,7 +1166,7 @@ function viewRecipe(id) {
   <div>
   <details class="fold" ${UI.fold === "tweak" ? "open" : ""} data-fold="tweak"><summary>Change this recipe</summary><div class="stack"><p class="small muted">Say or type what you both want from it. You'll see the rewritten recipe before anything is saved.</p>${askBox("tweak", "Less potato, add chicken, make it a bit spicier", "tweak", "Rewrite recipe")}</div></details>
   <details class="fold" ${UI.fold === "plates" ? "open" : ""} data-fold="plates"><summary>Two plates</summary><div class="stack">${platesHTML(rp)}</div></details>
-  <details class="fold" ${UI.fold === "plan" ? "open" : ""} data-fold="plan"><summary>Add to the plan</summary><div class="stack"><div class="grid2"><label class="f">Day<select id="add-day">${dates.map(d => `<option value="${d}" ${d === TODAY() ? "selected" : ""}>${esc(dayName(d))} ${esc(dayNice(d))}</option>`).join("")}</select></label><label class="f">Meal<select id="add-slot">${SLOTS.map(([k, n]) => `<option value="${k}" ${k === "d" ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div><button class="btn pri" data-act="addplan" data-id="${esc(id)}">Add to plan</button></div></div></details>
+  <details class="fold" ${UI.fold === "plan" ? "open" : ""} data-fold="plan"><summary>Add to the plan</summary><div class="stack"><div class="grid2"><label class="f">Day<select id="add-day">${dates.map(d => `<option value="${d}" ${d === (dates.includes(UI.drafts["add-day"]) ? UI.drafts["add-day"] : TODAY()) ? "selected" : ""}>${esc(dayName(d))} ${esc(dayNice(d))}</option>`).join("")}</select></label><label class="f">Meal<select id="add-slot">${SLOTS.map(([k, n]) => `<option value="${k}" ${k === (UI.drafts["add-slot"] || "d") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div><button class="btn pri" data-act="addplan" data-id="${esc(id)}">Add to plan</button></div></div></details>
   </div>
   <div><button class="btn quiet danger" data-act="delrecipe" data-id="${esc(id)}">${UI.confirm === id ? "Tap again to delete" : "Delete recipe"}</button></div>`;
 }
@@ -1111,7 +1200,7 @@ function viewShop() {
 function viewFind() {
   const list = Object.entries(S.products).map(([id, p]) => ({ id, ...p })).sort((a, b) => a.name.localeCompare(b.name));
   return `${banner()}<h2>Find a product</h2>
-  <section class="card">${sample && imgLimits ? `<div class="row"><label class="btn pri" for="scan-find">Scan a package</label><input type="file" id="scan-find" data-scan accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden></div><p class="small muted">Take a photo of the package: the side with the barcode and ingredient list is best. Claude reads what is printed. A barcode number alone can't be looked up from this page, so get the label in the shot.</p>` : ""}<p class="small muted">Paste an ingredient list${imgLimits ? ", add a photo of the label," : ""} or ask for a kind of product. Any ingredient that breaks our rules is pointed out.</p>${askBox("find", "A Whole30 chicken broth. Or paste: Chicken stock, sea salt, onion, carrot…", "product", "Check product")}</section>
+  <section class="card">${sample && imgLimits ? `<div class="row"><label class="btn pri" tabindex="0" role="button" for="scan-find">Scan a package</label><input type="file" id="scan-find" data-scan accept="${esc(imgLimits.mediaTypes.join(","))}" capture="environment" hidden></div><p class="small muted">Take a photo of the package: the side with the barcode and ingredient list is best. Claude reads what is printed. A barcode number alone can't be looked up from this page, so get the label in the shot.</p>` : ""}<p class="small muted">Paste an ingredient list${imgLimits ? ", add a photo of the label," : ""} or ask for a kind of product. Any ingredient that breaks our rules is pointed out.</p>${askBox("find", "A Whole30 chicken broth. Or paste: Chicken stock, sea salt, onion, carrot…", "product", "Check product")}</section>
   ${list.length ? `<h3>Saved products</h3>` : ""}
   ${list.map(p => `<section class="card">${productHTML({ ...normProduct(p), source: p.source })}<div><button class="btn quiet sm danger" data-act="delproduct" data-id="${esc(p.id)}">Remove</button></div></section>`).join("")}`;
 }
@@ -1141,6 +1230,8 @@ function render(force) {
   const v = $("#view"), a = document.activeElement;
   if (!force && a && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") { dirty = true; return; }
   dirty = false; const y = window.scrollY, form = $("#rf-title") ? Object.fromEntries([...v.querySelectorAll('[id^="rf-"]')].map(e => [e.id, e.value])) : null;
+  /* remember which control had focus, so a keyboard or screen-reader user isn't thrown back to the top after every press */
+  const fk = a && a !== document.body && (v.contains(a) || $("#tabs").contains(a)) ? (a.id ? "#" + CSS.escape(a.id) : a.dataset.act ? "[data-act=\"" + a.dataset.act + "\"]" + ["id", "i", "n", "who", "key", "v", "sk", "tab", "where", "min", "kind", "mode", "name"].filter(k => a.dataset[k] != null).map(k => "[data-" + k + "=\"" + CSS.escape(a.dataset[k]) + "\"]").join("") : null) : null;
   const vk = UI.tab + "|" + (UI.recipeId || "") + "|" + (UI.editId || "") + "|" + UI.shopView, moved = vk !== UI.viewKey; if (!moved) v.classList.remove("enter");
   v.innerHTML = (VIEWS[UI.tab] || viewToday)();
   $("#tabs").innerHTML = TABS.map(([k, n]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}>${n}</button>`).join("");
@@ -1148,6 +1239,7 @@ function render(force) {
   $("#btn-us").classList.toggle("pri", UI.tab === "us");
   if (moved) { UI.viewKey = vk; v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 600); }
   afterRender();
+  if (fk) { let e = null; try { e = document.querySelector(fk); } catch (x) { } if (e && e !== document.activeElement && !e.disabled) e.focus({ preventScroll: true }); }
   if (form && $("#rf-title")) Object.entries(form).forEach(([id, val]) => { const e = document.getElementById(id); if (e) e.value = val; });
   window.scrollTo(0, y);
 }
@@ -1171,13 +1263,15 @@ function haptic(kind) {
   try { if (navigator.vibrate) navigator.vibrate(kind === "done" ? [14, 40, 22] : kind === "warn" ? [30, 30, 30] : 9); } catch (e) { }
   try {
     if (!hapticEl) { hapticEl = document.createElement("label"); hapticEl.setAttribute("aria-hidden", "true"); hapticEl.style.cssText = "position:fixed;left:-99px;top:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none"; const i = document.createElement("input"); i.type = "checkbox"; i.setAttribute("switch", ""); i.tabIndex = -1; hapticEl.appendChild(i); document.body.appendChild(hapticEl); }
-    hapticEl.click(); if (kind === "done") setTimeout(() => { try { hapticEl.click(); } catch (e) { } }, 90);
+    /* the hidden switch must not keep the focus it takes when it is tapped */
+    const tap = () => { const af = document.activeElement; hapticEl.click(); if (af && af !== document.activeElement && af.focus) af.focus({ preventScroll: true }); };
+    tap(); if (kind === "done") setTimeout(() => { try { tap(); } catch (e) { } }, 90);
   } catch (e) { }
 }
 const HAPTIC_DONE = new Set(["quicklog", "water", "ateplan", "cooked", "addreceipt", "adjsave", "prodpantry", "prodate", "saveres", "ivdone", "weigh", "log", "addfood", "saveform", "addplan", "additem", "addpantry", "slotsave"]);
 const HAPTIC_NONE = new Set(["stop", "mic"]);
 /* taps that only move around the app or change the view; everything else waits until the saved data has arrived */
-const NAV = new Set(["tab", "back", "openrecipe", "recmode", "fits", "shopview", "week", "ver", "slot", "slotclose", "slotopen", "ivclose", "stop", "mic", "clearres", "edit", "serv", "servfull", "tick", "addon", "adjmode", "adj", "flavor", "nophoto", "rmphoto", "copy", "copyshop", "backup", "dropreceipt"]);
+const NAV = new Set(["tab", "back", "openrecipe", "recmode", "fits", "shopview", "week", "ver", "slot", "slotclose", "slotopen", "ivclose", "stop", "mic", "clearres", "edit", "serv", "servfull", "tick", "addon", "adjmode", "adj", "actkind", "flavor", "nophoto", "rmphoto", "copy", "copyshop", "backup", "dropreceipt"]);
 
 /* ---------- small effects ---------- */
 const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
@@ -1221,7 +1315,7 @@ const ACT = {
     dict.start().catch(e => { const c = e?.code; if (c === "not_granted") toast("Microphone access is off for this page. You can still type."); else if (c === "unavailable") toast("Speaking isn't available here. Use the microphone key on your keyboard."); else if (c !== "stopped" && c !== "dismissed") toast("Couldn't start listening. Try again."); });
   },
   estate: () => estimateMissing(),
-  water: el => { const t = TODAY(), k = el.dataset.who, cur = { date: t, ...(S.water[t] || {}) }; cur[k] = Math.max(0, (cur[k] || 0) + +el.dataset.n); if (+el.dataset.n > 0) UI.fx = "water" + k + (cur[k] - 1); put("water", t, cur); },
+  water: el => { const t = TODAY(), k = el.dataset.who, n = Math.max(0, waterOf(t, k) + +el.dataset.n); if (+el.dataset.n > 0) UI.fx = "water" + k + (n - 1); put("water", t + "_" + k, { date: t, who: k, n }); },
   quicklog: () => {
     const what = (UI.drafts["ql-what"] || "").trim(); if (!what) return toast("Type what it was first.");
     const t = TODAY(), doc = clone(S.eaten[t]) || { date: t, entries: [] };
@@ -1282,21 +1376,21 @@ const ACT = {
   },
   delrecipe: el => { if (UI.confirm !== el.dataset.id) { UI.confirm = el.dataset.id; return; } del("recipes", el.dataset.id); UI.confirm = null; UI.recipeId = null; toast("Recipe deleted."); },
   servfull: el => { const r = S.recipes[el.dataset.id]; if (r) UI.serv[el.dataset.id] = r.servings || 4; },
-  buymissing: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = UI.ver[id] === "fit" && r0.fit ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), w = monday(TODAY()), doc = clone(S.shopping[w]) || { items: [] };
+  buymissing: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = verOf(id) === "fit" && r0.fit ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), w = monday(TODAY()), doc = clone(S.shopping[w]) || { items: [] };
     const miss = pantryCheck(r).missing, have = new Set(doc.items.map(i => i.name.toLowerCase())); let n = 0;
     miss.forEach(l => { const name = scaleLine(l, f); if (have.has(name.toLowerCase())) return; doc.items.push({ id: uid(), name, qty: "", section: guessSection(l), est: null, done: false, manual: true }); n++; });
     put("shopping", w, doc); toast(n ? `Added ${n} to this week's list.` : "Those are already on the list."); },
-  serv: el => { const id = el.dataset.id, r0 = S.recipes[id], r = r0 && UI.ver[id] === "fit" && r0.fit ? fitOf(r0) : r0; if (r) UI.serv[id] = Math.max(1, servOf(id, r) + +el.dataset.n); },
+  serv: el => { const id = el.dataset.id, r0 = S.recipes[id], r = r0 && verOf(id) === "fit" && r0.fit ? fitOf(r0) : r0; if (r) UI.serv[id] = Math.max(1, servOf(id, r) + +el.dataset.n); },
   tick: el => { const id = el.dataset.id, t = UI.ticks[id] || (UI.ticks[id] = { ing: [], step: [] }), a = t[el.dataset.kind], i = +el.dataset.i; const on = !a.includes(i); t[el.dataset.kind] = on ? a.concat(i) : a.filter(x => x !== i); if (on) UI.fx = el.dataset.kind + i; },
   cooked: el => { const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const n = (r.cooked || 0) + 1; put("recipes", id, { ...r, cooked: n, lastCooked: TODAY() }); delete UI.ticks[id]; toast(`Enjoy. Cooked ${n} time${n === 1 ? "" : "s"}.`); const rc = el.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top + rc.height / 2, 16); },
   copy: el => {
-    const id = el.dataset.id, base = S.recipes[id]; if (!base) return; const useFit = UI.ver[id] === "fit" && base.fit, r = useFit ? fitOf(base) : base, serv = servOf(id, r), f = serv / (r.servings || serv);
+    const id = el.dataset.id, base = S.recipes[id]; if (!base) return; const useFit = verOf(id) === "fit" && base.fit, r = useFit ? fitOf(base) : base, serv = servOf(id, r), f = serv / (r.servings || serv);
     const text = [r.title + (useFit ? " (Whole30* version)" : ""), httpsOnly(r.source) ? "Source: " + r.source : "", `Serves ${serv}` + (r.timeMinutes ? `, ${r.timeMinutes} minutes` : ""), "", "Ingredients", ...r.ingredients.map(x => isHead(x) ? "\n" + headText(x) : "- " + scaleLine(x, f)), "", "Instructions", ...((n => r.steps.map(x => isHead(x) ? "\n" + headText(x) : `${++n}. ${x}`))(0)), r.notes ? "\nNotes: " + r.notes : ""].filter((x, i) => x !== "" || i > 2).join("\n");
     try { navigator.clipboard.writeText(text).then(() => toast("Recipe copied. Paste it into a message."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); }
   },
   addon: el => { const k = el.dataset.key, cur = UI.addons[k] || (el.dataset.sel ? el.dataset.sel.split(",") : []); UI.addons[k] = cur.includes(el.dataset.id) ? cur.filter(x => x !== el.dataset.id) : cur.concat(el.dataset.id); },
   estimate: async el => {
-    const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const useFit = UI.ver[id] === "fit" && !!r0.fit, r = useFit ? fitOf(r0) : r0;
+    const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const useFit = verOf(id) === "fit" && !!r0.fit, r = useFit ? fitOf(r0) : r0;
     const out = await callClaude("plates", "Estimating", `Estimate nutrition PER SERVING for this recipe (it says it serves ${r.servings}). If that count is clearly wrong for the amounts (a whole cake, tray or pot listed as serving 1 or 2), choose a realistic number and use it. Reply with only JSON: {"servings":number (the count you used),"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number} (per serving; grams; sodium in mg).\n\n${r.ingredients.filter(l => !isHead(l)).join("\n")}`);
     const nut = normN(out), cur = S.recipes[id]; if (!nut || !cur) return;
     const sv = Math.round(num(out?.servings) || 0), fix = sv >= 2 && sv <= 60 && sv !== cur.servings ? { servings: sv, servingsAsWritten: cur.servingsAsWritten ?? cur.servings } : {};
@@ -1330,9 +1424,10 @@ const ACT = {
   additem: () => { const name = (UI.drafts["new-item"] || "").trim(); if (!name) return; const w = UI.week, doc = clone(S.shopping[w]) || { items: [] }; doc.items.push({ id: uid(), name, qty: "", section: guessSection(name), est: null, done: false, manual: true }); put("shopping", w, doc); UI.drafts["new-item"] = ""; },
   delitem: el => { const w = UI.week, doc = clone(S.shopping[w]); if (!doc) return; doc.items = doc.items.filter(i => i.id !== el.dataset.id); put("shopping", w, doc); },
   delproduct: el => del("products", el.dataset.id),
-  log: el => { const k = el.dataset.who; logAct(k, +el.dataset.min, $("#kind-" + k)?.value || "Walk"); },
+  log: el => { const k = el.dataset.who; logAct(k, +el.dataset.min, UI.drafts["kind-" + k] || "Walk"); },
+  actkind: el => { UI.drafts["kind-" + el.dataset.who] = el.dataset.v; },
   weigh: el => { const k = el.dataset.who, v = num(UI.drafts["wt-" + k]); if (!v || v < 60 || v > 600) return toast("Enter a weight in pounds."); const p = S.profiles[k] || {}, ws = (p.weights || []).filter(w => w.d !== TODAY()).concat({ d: TODAY(), lb: Math.round(v * 10) / 10 }).sort((a, b) => a.d.localeCompare(b.d)).slice(-60); put("profiles", k, { ...p, weights: ws, weightLb: Math.round(v * 10) / 10 }); UI.drafts["wt-" + k] = ""; toast("Weight saved."); },
-  unweigh: el => { const k = el.dataset.who, p = S.profiles[k] || {}; put("profiles", k, { ...p, weights: (p.weights || []).filter(w => w.d !== el.dataset.d) }); },
+  unweigh: el => { const k = el.dataset.who, p = S.profiles[k] || {}, all = (p.weights || []).slice().sort((a, b) => a.d.localeCompare(b.d)), ws = all.filter(w => w.d !== el.dataset.d), wasLast = all.length && all[all.length - 1].d === el.dataset.d; put("profiles", k, { ...p, weights: ws, ...(wasLast && ws.length ? { weightLb: ws[ws.length - 1].lb } : {}) }); },
   backup: () => { try { navigator.clipboard.writeText(JSON.stringify({ savedOn: TODAY(), recipes: S.recipes }, null, 1)).then(() => toast("Backup copied. Paste it somewhere safe."), () => toast("Copying isn't allowed in this view.")); } catch (e) { toast("Copying isn't allowed in this view."); } },
   ivopen: el => { const k = el.dataset.who, p = S.profiles[k] || {}; UI.iv = { k, step: 0, a: { sex: p.sex || "", age: p.age ?? null, weightLb: p.weightLb ?? null, heightFt: p.heightFt ?? null, heightIn: p.heightIn ?? null, activity: p.activity || "", goalWeight: p.goalWeight ?? null, heart: p.heart ?? (k === "chase" ? true : null), strength: p.strength ?? null } }; ivRender(); $("#dlg").showModal(); },
   ivread: () => { const v = UI.iv; if (!v || v.step !== 0) return; ["age", "weightLb", "heightFt", "heightIn"].forEach(f => { const e = $("#iv-" + f); if (e) v.a[f] = num(e.value); }); },
@@ -1342,15 +1437,16 @@ const ACT = {
   ivback: () => { const v = UI.iv; if (!v) return; v.step = Math.max(0, v.step - 1); ivRender(); },
   ivclose: () => { UI.iv = null; $("#dlg").close(); },
   ivdone: () => { const v = UI.iv; if (!v) return; const p = S.profiles[v.k] || {}, a = v.a; put("profiles", v.k, { ...p, ...a, weightLb: Math.round(a.weightLb * 10) / 10, goal: null, manual: {}, goalSetOn: (a.goalWeight || null) !== (p.goalWeight || null) || !p.goalSetOn ? TODAY() : p.goalSetOn }); UI.iv = null; $("#dlg").close(); toast("Done. The app takes it from here."); },
-  fixserv: el => { const id = el.dataset.id, r = S.recipes[id], n = Math.round(num(UI.drafts.fixserv) || 0); if (!r || !(r.nutrition || r.fit?.nutrition)) return; if (n < 2 || n > 60) return toast("Enter how many servings it makes, from 2 to 60."); const f = (r.servings || 1) / n, fixN = N => bigN(r, N) ? scaleN(N, f) : N || null; put("recipes", id, { ...r, servings: n, servingsEst: false, servingsAsWritten: r.servingsAsWritten ?? r.servings, nutrition: fixN(r.nutrition), ...(r.fit ? { fit: { ...r.fit, nutrition: fixN(r.fit.nutrition) } } : {}) }); UI.drafts.fixserv = ""; delete UI.serv[id]; toast(`Set to ${n} servings.`); },
-  adjmode: el => { const a = adjOf(el.dataset.id); a.on = !a.on; },
-  adj: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = UI.ver[id] === "fit" && r0.fit && !r0.asIs ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), i = +el.dataset.i, q0 = lineQty(scaleLine(r.ingredients[i] || "", f)); if (q0 == null) return; const a = adjOf(id), cur = a.q[i] ?? q0, n = el.dataset.n;
-    if (n === "reset") delete a.q[i]; else if (n === "0") a.q[i] = 0; else { const st = adjStep(+n > 0 ? cur : cur - 1e-6), v = Math.max(0, Math.round((cur + +n * st) / st) * st); if (Math.abs(v - q0) < 1e-6) delete a.q[i]; else a.q[i] = v; } },
+  fixserv: el => { const id = el.dataset.id, r = S.recipes[id], n = Math.round(num(UI.drafts.fixserv) || 0); if (!r || !(r.nutrition || r.fit?.nutrition)) return; if (n < 2 || n > 60) return toast("Enter how many servings it makes, from 2 to 60."); const f = (r.servings || 1) / n, any = bigN(r, r.nutrition) || bigN(r, r.fit?.nutrition), fixN = N => any ? scaleN(N, f) : N || null; put("recipes", id, { ...r, servings: n, servingsEst: false, servingsAsWritten: r.servingsAsWritten ?? r.servings, nutrition: fixN(r.nutrition), ...(r.fit ? { fit: { ...r.fit, nutrition: fixN(r.fit.nutrition) } } : {}) }); UI.drafts.fixserv = ""; delete UI.serv[id]; toast(`Set to ${n} servings.`); },
+  adjmode: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = verOf(id) === "fit" && r0.fit && !r0.asIs ? fitOf(r0) : r0, serv = servOf(id, r), a = adjOf(id, r, serv / (r.servings || serv)); a.on = !a.on; },
+  adj: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = verOf(id) === "fit" && r0.fit && !r0.asIs ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), i = +el.dataset.i, q0 = lineQty(scaleLine(r.ingredients[i] || "", f)); if (q0 == null) return; const a = adjOf(id, r, f), cur = a.q[i] ?? q0, n = el.dataset.n;
+    if (n === "reset") delete a.q[i]; else if (n === "0") a.q[i] = 0; else { const v = adjNext(cur, +n); if (Math.abs(v - q0) < 1e-6) delete a.q[i]; else a.q[i] = v; } },
   adjsave: el => saveAsCooked(el.dataset.id),
-  adjundo: el => { const r = S.recipes[el.dataset.id]; if (!r) return; const x = { ...r }; delete x.asCooked; put("recipes", el.dataset.id, x); toast("Back to the recipe's own numbers."); },
-  adjkeep: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; if (UI.confirm !== "adjkeep") { UI.confirm = "adjkeep"; return toast("Tap again to change the saved recipe to these amounts."); } UI.confirm = null;
-    const useFit = UI.ver[id] === "fit" && !!r0.fit && !r0.asIs, r = useFit ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), ch = adjChanges(id, r, f); if (!ch.length) return;
-    const lines = r.ingredients.map((x, i) => { const c = ch.find(c => c.i === i); return !c ? x : c.now ? scaleLine(x, c.ratio) : null; }).filter(x => x !== null), ac = r0.asCooked && r0.asCooked.d === TODAY() ? r0.asCooked.nutrition : null;
+  adjundo: el => { const r = S.recipes[el.dataset.id]; if (!r) return; const x = { ...r }; delete x.asCooked; put("recipes", el.dataset.id, x); relog(el.dataset.id); toast("Back to the recipe's own numbers."); },
+  adjkeep: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const useFit = verOf(id) === "fit" && !!r0.fit && !r0.asIs;
+    if (UI.confirm !== "adjkeep") { UI.confirm = "adjkeep"; return toast(!useFit && r0.fit ? "Tap again to change the saved recipe. Its Whole30* version will be removed, because it was written from the old amounts." : "Tap again to change the saved recipe to these amounts."); } UI.confirm = null;
+    const r = useFit ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), ch = adjChanges(id, r, f); if (!ch.length) return;
+    const lines = r.ingredients.map((x, i) => { const c = ch.find(c => c.i === i); return !c ? x : c.now ? scaleLine(x, c.ratio) : null; }).filter(x => x !== null), ac = r0.asCooked && r0.asCooked.d === TODAY() && !!r0.asCooked.fit === useFit && r0.asCooked.sig === chSig(ch) ? r0.asCooked.nutrition : null;
     const x = useFit ? { ...r0, fit: { ...r0.fit, ingredients: lines, nutrition: ac || null } } : { ...r0, ingredients: lines, nutrition: ac || null, nutritionFrom: ac ? "estimate" : null }; delete x.asCooked; if (!useFit) delete x.fit;
     put("recipes", id, x); delete UI.adj[id]; delete UI.ticks[id]; toast(ac ? "Recipe changed to these amounts." : "Recipe changed. Its nutrition was cleared; ask for a new estimate under Two plates."); },
   prodpantry: el => { const name = (el.dataset.name || "").trim(); if (!name) return; if (pantryItems().some(i => i.name.toLowerCase() === name.toLowerCase())) return toast("That's already in the pantry."); savePantry((clone(pantryItems()) || []).concat({ id: uid(), name: name.slice(0, 80), qty: "", section: guessSection(name), added: TODAY() })); toast("Added to the pantry."); },
@@ -1377,6 +1473,7 @@ document.addEventListener("click", e => { const sm = e.target.closest("details.f
   if (!allReady() && !NAV.has(el.dataset.act)) { toast(WAIT); return; }
   UI.acted = Date.now();
   if (!HAPTIC_NONE.has(el.dataset.act)) haptic(HAPTIC_DONE.has(el.dataset.act) ? "done" : "tap"); const p = ACT[el.dataset.act]?.(el); render(true); if (p && p.then) p.then(() => { UI.acted = Date.now(); render(true); }); });
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("label.btn[for]")) { e.preventDefault(); document.getElementById(e.target.htmlFor)?.click(); } });
 document.addEventListener("input", e => { const k = e.target.dataset?.draft; if (k) UI.drafts[k] = e.target.value; if (k === "q" && $("#rlist")) $("#rlist").innerHTML = recipeListHTML(); });
 document.addEventListener("change", e => {
   const el = e.target; if (el.type === "checkbox" && el !== hapticEl?.firstChild) haptic("tap");
@@ -1394,9 +1491,10 @@ document.addEventListener("change", e => {
   else if (el.dataset.item) { const w = UI.week, doc = clone(S.shopping[w]); const it = doc?.items.find(i => i.id === el.dataset.item); if (it) { it.done = el.checked; put("shopping", w, doc); render(true); } }
   else if ("scan" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (imgLimits && f.size > imgLimits.maxInputBytes) return toast("That photo is too large. Try a smaller one."); go("find"); UI.files.find = f; UI.drafts["ask-find"] = ""; UI.acted = Date.now(); const p = askClaude("find", "product"); render(true); if (p && p.then) p.then(() => render(true)); }
   else if ("photo" in el.dataset) { const f = el.files?.[0]; if (f && imgLimits && f.size > imgLimits.maxInputBytes) toast("That photo is too large. Try a smaller one."); else if (f) UI.files[el.dataset.photo] = f; render(true); }
-  else if (el.id && (el.id.startsWith("kind-") || el.id.startsWith("af-") || el.id === "ql-meal" || el.id === "ql-who")) UI.drafts[el.id] = el.value;
+  else if (el.id && (el.id.startsWith("kind-") || el.id.startsWith("af-") || el.id === "add-day" || el.id === "add-slot" || el.id === "ql-meal" || el.id === "ql-who")) UI.drafts[el.id] = el.value;
 });
 document.addEventListener("toggle", e => { const k = e.target.dataset?.fold; if (!k) return; if (e.target.open) { UI.fold = k; e.target.classList.add("opening"); document.querySelectorAll("details.fold[open]").forEach(d => { if (d !== e.target) d.open = false; }); } else if (UI.fold === k) UI.fold = null; }, true);
+addEventListener("scroll", () => document.querySelector("header.top")?.classList.toggle("scrolled", scrollY > 4), { passive: true });
 document.addEventListener("focusout", () => setTimeout(() => { if (dirty) render(); }, 0));
 boot();
 </script>
