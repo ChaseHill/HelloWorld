@@ -1,0 +1,228 @@
+{
+  "chapter": {
+    "core": "The real numbers obey a short, fixed list of properties: commutative, associative, distributive, identity, inverse and zero. Every legal step in algebra is one of them.",
+    "builds_on": "Arithmetic with integers, fractions and decimals, where these properties were used without being named.",
+    "unlocks": "Simplifying expressions and solving equations, where each step must be justified by a property rather than by habit."
+  },
+  "sections": {
+    "m81315": {
+      "core": "A rational number can be written as a ratio of two integers, which happens exactly when its decimal stops or repeats. An irrational number's decimal neither stops nor repeats. Every real number is one or the other, never both.",
+      "unlocks": "Classifying any number as whole, integer, rational, irrational or real becomes a matter of testing it against these definitions.",
+      "keySkill": "m81315.0",
+      "traps": [
+        "Calling a repeating decimal irrational because it never ends; repeating decimals are ratios of integers, such as 0.333... = 1/3.",
+        "Calling every square root irrational; sqrt(36) is 6, an integer, and only roots of non-perfect squares are irrational.",
+        "Excluding integers from the rationals; -15 is -15/1, so every integer is rational."
+      ],
+      "checks": [
+        {
+          "q": "Why is 6.81 a rational number?",
+          "options": [
+            "Because it contains no square root sign",
+            "Because it equals 681/100, a ratio of two integers",
+            "Because it lies between the integers 6 and 7"
+          ],
+          "answer": 1,
+          "why": "Rational means expressible as a ratio of integers, and 6.81 = 681/100. Irrational numbers also lie between integers and need not show a root sign."
+        },
+        {
+          "q": "A student writes: 0.58333..., with the 3 repeating, is irrational because the decimal never ends. What is true?",
+          "options": [
+            "Wrong: a repeating decimal is rational; irrational decimals never repeat",
+            "Correct: any decimal that never ends is irrational",
+            "Wrong: it is rational only because it is less than 1",
+            "Correct: only decimals that stop can be rational"
+          ],
+          "answer": 0,
+          "why": "A decimal is irrational only if it neither stops nor repeats; this one repeats and equals 7/12. Never ending is not enough."
+        },
+        {
+          "q": "Which of these numbers is irrational?",
+          "options": [
+            "sqrt(36)",
+            "0.475",
+            "sqrt(44)",
+            "-3 6/7"
+          ],
+          "answer": 2,
+          "why": "44 is not a perfect square, so sqrt(44) has a decimal that never stops or repeats. sqrt(36) is exactly 6, which is rational."
+        }
+      ]
+    },
+    "m81316": {
+      "core": "In addition and in multiplication you may change the order (commutative) and the grouping (associative) without changing the result. Subtraction and division allow neither.",
+      "unlocks": "You may reorder and regroup to bring opposites, reciprocals and like terms together before computing.",
+      "keySkill": "m81316.2",
+      "traps": [
+        "Reordering or regrouping a subtraction or division; 7 - 3 is not 3 - 7, and (12 - 5) - 3 is not 12 - (5 - 3).",
+        "Naming a change of grouping commutative; commutative changes the order, associative keeps the order and moves the parentheses.",
+        "Moving a term and leaving its sign behind; in -84n + (-73n) + 84n the negative sign travels with its term."
+      ],
+      "checks": [
+        {
+          "q": "Simplify 7/15 x 8/23 x 15/7. Which result and reason are right?",
+          "options": [
+            "8/23, since reordering lets 7/15 x 15/7 = 1 be done first",
+            "1, since the two reciprocals cancel the whole product",
+            "56/345, since 7/15 x 8/23 must be computed first and kept"
+          ],
+          "answer": 0,
+          "why": "The commutative property of multiplication allows the reorder, and 1 x 8/23 = 8/23. The reciprocals cancel each other, not the 8/23."
+        },
+        {
+          "q": "A student writes: (12 - 5) - 3 = 12 - (5 - 3) by the associative property. What is true?",
+          "options": [
+            "Correct: the associative property allows any regrouping",
+            "Wrong: subtraction is not associative; the left is 4, the right is 10",
+            "Wrong: the numbers changed order, which is not allowed",
+            "Correct: both sides equal 4"
+          ],
+          "answer": 1,
+          "why": "(12 - 5) - 3 = 4 but 12 - (5 - 3) = 10. The associative property holds for addition and multiplication only."
+        },
+        {
+          "q": "Which property justifies (3 + 0.6) + 0.4 = 3 + (0.6 + 0.4)?",
+          "options": [
+            "Commutative: the numbers were put in a new order",
+            "Distributive: the parentheses were multiplied out",
+            "Associative: the order is the same, only the grouping moved"
+          ],
+          "answer": 2,
+          "why": "The numbers stay in the order 3, 0.6, 0.4; only the parentheses moved. A commutative step would change the order."
+        }
+      ]
+    },
+    "m81317": {
+      "core": "a(b + c) = ab + ac: the factor outside the parentheses multiplies every term inside, sign included. It is the one property that connects multiplication to addition.",
+      "unlocks": "Removing parentheses, handling a negative in front of a group, and later combining like terms and solving equations with parentheses.",
+      "keySkill": "m81317.0",
+      "traps": [
+        "Multiplying only the first term, such as 3(x + 4) = 3x + 4; the 4 must also be multiplied, giving 3x + 12.",
+        "Distributing a negative number to the first term only, such as -2(4y + 1) = -8y + 1; the correct result is -8y - 2.",
+        "Treating -(x + 5) as -x + 5; the negative sign is multiplication by -1 and applies to both terms."
+      ],
+      "checks": [
+        {
+          "q": "A student writes: 6(5y + 1) = 30y + 1. What is true?",
+          "options": [
+            "No error; the two sides agree for every y",
+            "It should be 11y + 7; the 6 is added to each term",
+            "It should be 36y; the terms combine after multiplying",
+            "It should be 30y + 6; the 6 multiplies both terms"
+          ],
+          "answer": 3,
+          "why": "At y = 10 the original is 6 x 51 = 306, and 30y + 6 gives 306 while 30y + 1 gives 301. The 1 was not multiplied."
+        },
+        {
+          "q": "Why does 3(x + 4) equal 3x + 12?",
+          "options": [
+            "Three copies of (x + 4) contain three x's and three 4's",
+            "Parentheses mean multiply the first term, then add the second",
+            "Multiplication is commutative, so the 3 can attach to either term"
+          ],
+          "answer": 0,
+          "why": "3(x + 4) is (x + 4) + (x + 4) + (x + 4), which is 3x + 12. Multiplying only the first term loses two of the 4's."
+        },
+        {
+          "q": "When y = 3, -2(4y + 1) equals -26. Which expanded form also gives -26?",
+          "options": [
+            "-8y + 1",
+            "-8y - 2",
+            "-8y + 2",
+            "8y - 2"
+          ],
+          "answer": 1,
+          "why": "-2 x 4y = -8y and -2 x 1 = -2; at y = 3 that is -24 - 2 = -26. The form -8y + 2 gives -22 because the sign on the second product was lost."
+        }
+      ]
+    },
+    "m81318": {
+      "core": "Adding 0 and multiplying by 1 change nothing. An inverse returns a number to that identity: a + (-a) = 0 and a x (1/a) = 1. Zero has no reciprocal, so division by 0 is undefined.",
+      "unlocks": "Cancelling opposite terms, clearing coefficients with reciprocals, and every undo step used to solve equations.",
+      "keySkill": "m81318.1",
+      "traps": [
+        "Giving the opposite when asked for the multiplicative inverse; the multiplicative inverse of 9 is 1/9, not -9.",
+        "Dropping the sign of a reciprocal; the reciprocal of -1/9 is -9, because the product must be positive 1.",
+        "Writing 5 / 0 = 0 by confusing it with 0 / 5; zero divided by a nonzero number is 0, but division by zero is undefined."
+      ],
+      "checks": [
+        {
+          "q": "What is the multiplicative inverse of -1/9?",
+          "options": [
+            "9",
+            "1/9",
+            "-9",
+            "-1/9"
+          ],
+          "answer": 2,
+          "why": "The multiplicative inverse must give a product of 1, and (-1/9)(-9) = 1. The answer 1/9 is the additive inverse, which gives a sum of 0."
+        },
+        {
+          "q": "A student writes: 0 / 5 = 0 and 5 / 0 = 0. What is true?",
+          "options": [
+            "The second is wrong: no number times 0 gives 5, so 5 / 0 is undefined",
+            "The first is wrong: 0 / 5 is undefined because 0 cannot be divided",
+            "Both lines are correct, since zero is involved in each",
+            "Both are wrong: each expression is undefined"
+          ],
+          "answer": 0,
+          "why": "0 / 5 = 0 because 0 x 5 = 0. 5 / 0 would need a number that times 0 gives 5, and none exists."
+        },
+        {
+          "q": "Why does 3x + 15 - 3x simplify to 15?",
+          "options": [
+            "3x and -3x are reciprocals, so their product is 1",
+            "3x and -3x are additive inverses summing to 0, and 0 + 15 = 15",
+            "Any number times 0 is 0, so the x terms disappear"
+          ],
+          "answer": 1,
+          "why": "The inverse property of addition gives 3x + (-3x) = 0 and the identity property gives 0 + 15 = 15. Nothing is being multiplied by 0 here."
+        }
+      ]
+    },
+    "m81330": {
+      "core": "A unit conversion is multiplication by 1, written as a fraction whose top and bottom are equal measurements, such as 1 foot / 12 inches. Choose the fraction so the unwanted unit cancels.",
+      "unlocks": "U.S., metric and cross-system conversions all become the same step, and mixed units are handled by converting to one unit first.",
+      "keySkill": "m81330.0",
+      "traps": [
+        "Multiplying when the units call for dividing, such as 66 inches x 12 = 792 feet; write the units and check that inches cancel.",
+        "Adding or subtracting measurements in different units, such as 1.6 m - 85 cm; convert to one unit first.",
+        "Multiplying a Fahrenheit temperature by 5/9 without first subtracting 32; C = 5/9 (F - 32)."
+      ],
+      "checks": [
+        {
+          "q": "Why is it legitimate to convert 66 inches by multiplying by (1 foot / 12 inches)?",
+          "options": [
+            "The fraction equals 1, so the length is unchanged and inches cancel",
+            "Multiplying by 1/12 makes the actual length 12 times shorter",
+            "Units are only labels and play no part in the arithmetic"
+          ],
+          "answer": 0,
+          "why": "1 foot and 12 inches are the same length, so the fraction is 1 and the result, 5.5 feet, is the same height. The length itself does not shrink."
+        },
+        {
+          "q": "Ryland is 1.6 m tall and his brother is 85 cm. A student writes: 1.6 - 0.085 = 1.515 m taller. What is true?",
+          "options": [
+            "No error; the difference is 1.515 m",
+            "85 cm is 8.5 m, so the brother is the taller one",
+            "The units need no conversion: 85 - 1.6 = 83.4 cm",
+            "85 cm is 0.85 m, so the difference is 0.75 m"
+          ],
+          "answer": 3,
+          "why": "100 cm = 1 m, so 85 cm = 0.85 m and 1.6 - 0.85 = 0.75 m. Dividing by 1000 used the wrong conversion factor."
+        },
+        {
+          "q": "Convert 50 degrees F to Celsius using C = 5/9 (F - 32).",
+          "options": [
+            "About 27.8 degrees C",
+            "About -4.2 degrees C",
+            "10 degrees C",
+            "122 degrees C"
+          ],
+          "answer": 2,
+          "why": "50 - 32 = 18 and 5/9 x 18 = 10. The 27.8 result skips the subtraction, and 122 uses the Celsius-to-Fahrenheit formula."
+        }
+      ]
+    }
+  }
+}

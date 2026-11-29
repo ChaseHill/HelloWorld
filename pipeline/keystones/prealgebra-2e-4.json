@@ -1,0 +1,312 @@
+{
+  "chapter": {
+    "core": "A fraction is one number: the numerator counts equal parts and the denominator names the size of those parts. Every fraction rule is either renaming the part size without changing the number, or counting parts that are the same size.",
+    "builds_on": "Whole-number multiplication and division, factors and multiples (prime factorization, least common multiple), and the sign rules for integers.",
+    "unlocks": "Decimals, ratios, rates, percents, proportions and every equation with a non-integer coefficient are fractions in other clothing."
+  },
+  "sections": {
+    "m81285": {
+      "core": "A fraction a/b is one number: a parts, each of size 1/b of the whole. Multiplying numerator and denominator by the same nonzero number cuts the parts finer and counts more of them; the name changes, the number does not.",
+      "unlocks": "Mixed numbers, improper fractions, number-line position, ordering and every later common-denominator step are this same renaming.",
+      "keySkill": "m81285.4",
+      "traps": [
+        "Reading 3/4 as two separate whole numbers instead of one number; then 3/8 looks bigger than 3/7 because 8 > 7, when eighths are smaller parts.",
+        "Making an 'equivalent' fraction by adding the same number to top and bottom; only multiplying both by c is multiplying by c/c = 1.",
+        "Converting 3 2/5 by multiplying the whole number by the numerator; the whole number 3 is 3 groups of 5 fifths, so it is 3*5 + 2 over 5."
+      ],
+      "checks": [
+        {
+          "q": "Why is 2/5 equal to 6/15?",
+          "options": [
+            "Adding the same amount to top and bottom never changes a fraction",
+            "Each fifth is cut into 3 pieces: three times as many parts, each a third the size",
+            "Multiplying any number by 3 twice brings it back to its original value"
+          ],
+          "answer": 1,
+          "why": "6/15 is (2*3)/(5*3), which is 2/5 times 3/3 = 1: more parts, each smaller, same amount. Adding to top and bottom is not multiplying by 1; 2/5 is not 3/6."
+        },
+        {
+          "q": "A student converts 3 2/5 like this: 3*2 + 5 = 11, so 3 2/5 = 11/5. What is the error?",
+          "options": [
+            "The whole number must be multiplied by the denominator: 3*5 + 2 = 17, giving 17/5",
+            "The denominator must also be multiplied by the whole number, giving 11/15",
+            "The sum belongs over the whole number, not the denominator, giving 17/3",
+            "Nothing is wrong; 3 2/5 does equal 11/5"
+          ],
+          "answer": 0,
+          "why": "Each whole is 5 fifths, so 3 wholes are 15 fifths, plus 2 more fifths is 17/5. 11/5 is only 2 1/5."
+        },
+        {
+          "q": "Which is greater, -3/7 or -3/8?",
+          "options": [
+            "-3/7, because 3/7 > 3/8 and a negative sign does not change the order",
+            "They are equal, because the numerators are the same",
+            "-3/8, because eighths are smaller parts, so -3/8 is closer to zero"
+          ],
+          "answer": 2,
+          "why": "3/8 < 3/7 because eighths are smaller than sevenths; on the negative side the order reverses, so -3/8 lies to the right of -3/7."
+        }
+      ]
+    },
+    "m81286": {
+      "core": "A factor common to numerator and denominator is a hidden c/c = 1 and can be removed; only factors, never added terms. Dividing by a number is multiplying by its reciprocal, the number whose product with it is 1.",
+      "unlocks": "Simplifying, multiplying, dividing, and later cancelling in algebraic fractions are all this one move of removing a factor of 1.",
+      "keySkill": "m81286.0",
+      "traps": [
+        "Cancelling a number that is added rather than multiplied, as in (3 + 6)/(3 + 9); a term is not a factor, so no c/c = 1 is being removed.",
+        "Confusing reciprocal with opposite; the reciprocal inverts the fraction and keeps the sign, because the product must be +1.",
+        "Inverting the first fraction, or both, when dividing; only the divisor (the second fraction) is replaced by its reciprocal."
+      ],
+      "checks": [
+        {
+          "q": "What is 2 ÷ 1/4, and why?",
+          "options": [
+            "1/2, because dividing makes a number smaller and 2/4 = 1/2",
+            "1/8, because you invert the 2 and multiply: 1/2 * 1/4",
+            "8, because it asks how many 1/4s fit in 2, and four fit in each whole"
+          ],
+          "answer": 2,
+          "why": "Division asks how many of the divisor fit: 4 quarters per whole, 8 in 2, which is 2 * 4/1. Dividing by a number less than 1 makes the result larger, not smaller."
+        },
+        {
+          "q": "A student writes (3 + 6)/(3 + 9) = 6/9 = 2/3 by cancelling the 3s. What is the error?",
+          "options": [
+            "Cancelled 3s leave 1s behind, so the result should be 7/10",
+            "3 is a term here, not a factor; the value is 9/12 = 3/4",
+            "Nothing is wrong; a number on top and bottom always cancels",
+            "The cancelling is fine, but 6/9 was simplified wrongly"
+          ],
+          "answer": 1,
+          "why": "Only a common factor is a hidden c/c = 1. Here 3 is added, so compute first: 9/12 = 3/4, which is not 2/3."
+        },
+        {
+          "q": "Which statement about -3/8 is true?",
+          "options": [
+            "Its reciprocal is -8/3, because (-3/8)(-8/3) = 1",
+            "Its reciprocal is 8/3, because a reciprocal changes the sign",
+            "Its reciprocal is 3/8, because the product must be positive",
+            "It has no reciprocal, because a negative cannot be inverted"
+          ],
+          "answer": 0,
+          "why": "A number times its reciprocal is 1, so the reciprocal has the same sign and the fraction inverted. 8/3 would give a product of -1; 3/8 is the opposite, not the reciprocal."
+        }
+      ]
+    },
+    "m81287": {
+      "core": "A fraction bar is a division sign that also groups: all of the numerator is one quantity, all of the denominator another. A mixed number is a sum, so convert it to an improper fraction before multiplying or dividing.",
+      "unlocks": "Complex fractions, expressions like (4 + 8)/(5 - 3), sign placement in fractions and later rational expressions all reduce to 'top divided by bottom'.",
+      "keySkill": "m81287.2",
+      "traps": [
+        "Multiplying mixed numbers part by part (wholes times wholes, fractions times fractions); a mixed number is a sum, so that drops the cross products.",
+        "In a complex fraction, multiplying the top fraction by the bottom one instead of by its reciprocal; the main bar means divide.",
+        "Counting the negative sign twice or thinking its position matters; (-a)/b, a/(-b) and -(a/b) are one number, while (-a)/(-b) is positive."
+      ],
+      "checks": [
+        {
+          "q": "A student computes 2 1/2 * 3 1/3 as 2*3 = 6 and 1/2 * 1/3 = 1/6, answer 6 1/6. What is the error?",
+          "options": [
+            "The fraction parts should have been added, giving 6 5/6",
+            "Nothing is wrong; wholes multiply wholes and fractions multiply fractions",
+            "A mixed number is a sum; convert first: 5/2 * 10/3 = 8 1/3"
+          ],
+          "answer": 2,
+          "why": "2 1/2 means 2 + 1/2, and multiplying two sums part by part loses 2 * 1/3 and 1/2 * 3. As improper fractions: 5/2 * 10/3 = 50/6 = 8 1/3."
+        },
+        {
+          "q": "Simplify the complex fraction (3/4)/(5/8). Which result and reasoning is right?",
+          "options": [
+            "15/32: multiply the top fraction by the bottom fraction",
+            "6/5: the bar means divide, and dividing by 5/8 is multiplying by 8/5",
+            "5/6: the bar means divide, so invert the top fraction and multiply"
+          ],
+          "answer": 1,
+          "why": "The main bar is division: 3/4 ÷ 5/8 = 3/4 * 8/5 = 24/20 = 6/5. Only the divisor, the bottom fraction, is inverted."
+        },
+        {
+          "q": "Which of these is NOT equal to -7/8?",
+          "options": [
+            "(-7)/8",
+            "7/(-8)",
+            "-(7/8)",
+            "(-7)/(-8)"
+          ],
+          "answer": 3,
+          "why": "One negative sign, wherever it sits, makes the quotient negative. Two negatives divide to a positive, so (-7)/(-8) = 7/8."
+        }
+      ]
+    },
+    "m81288": {
+      "core": "The denominator names the size of the part; the numerator counts the parts. Adding or subtracting same-size parts changes only the count: a/c + b/c = (a + b)/c. The denominator is a label, not a quantity to add.",
+      "unlocks": "Every fraction sum or difference, including unlike denominators and mixed numbers, is reduced to this case and finished by it.",
+      "keySkill": "m81288.1",
+      "traps": [
+        "Adding the denominators as well as the numerators (3/8 + 2/8 = 5/16); the parts are still eighths, and 5/16 is less than 3/8.",
+        "Subtracting the smaller numerator from the larger regardless of order; 5/9 - 7/9 is -2/9, not 2/9.",
+        "Applying the add-the-numerators rule when the denominators differ; the rule is only about parts of one size."
+      ],
+      "checks": [
+        {
+          "q": "Why is 3/8 + 2/8 equal to 5/8 and not 5/16?",
+          "options": [
+            "3 eighths and 2 eighths make 5 eighths; the size of the part did not change",
+            "5/16 is the true sum, and it simplifies to 5/8",
+            "Denominators are added only when the numerators are equal"
+          ],
+          "answer": 0,
+          "why": "The denominator names the unit, like 3 apples + 2 apples = 5 apples. 5/16 is smaller than 3/8 = 6/16, so it cannot be the sum."
+        },
+        {
+          "q": "A student writes 5/9 - 7/9 = 2/9. What is the error?",
+          "options": [
+            "Nothing is wrong; subtract the smaller numerator from the larger",
+            "The first fraction is smaller, so the subtraction has no answer",
+            "The denominators must be subtracted as well as the numerators",
+            "5 - 7 is -2, so the difference is -2/9"
+          ],
+          "answer": 3,
+          "why": "a/c - b/c = (a - b)/c, and 5 - 7 = -2. Taking a larger amount from a smaller one gives a negative result, not the reversed subtraction."
+        },
+        {
+          "q": "Which sum can be found by adding the numerators exactly as written?",
+          "options": [
+            "5/12 + 5/8",
+            "5/12 + 1/12",
+            "1/5 + 1/12"
+          ],
+          "answer": 1,
+          "why": "Counts can be combined only when the parts are the same size, which means equal denominators. Equal numerators (5/12 + 5/8) do not help; twelfths and eighths differ."
+        }
+      ]
+    },
+    "m81289": {
+      "core": "Parts of different sizes cannot be counted together. Rename both fractions with a common denominator, the LCD being the least common multiple of the denominators, then add or subtract the counts. Multiplying and dividing need no common denominator.",
+      "unlocks": "Adding and subtracting any fractions, mixed numbers with unlike denominators, complex fractions with sums inside, and clearing fractions from equations later.",
+      "keySkill": "m81289.2",
+      "traps": [
+        "Adding numerators and denominators straight across (1/2 + 1/3 = 2/5); the result is smaller than 1/2, which a sum of positives cannot be.",
+        "Changing the denominator to the LCD but leaving the numerator alone; that is not multiplying by c/c, so the fraction's value changes.",
+        "Carrying the addition rule into multiplication by keeping the common denominator (1/6 * 5/6 = 5/6); in a product the denominators multiply, giving 5/36."
+      ],
+      "checks": [
+        {
+          "q": "A student writes 1/2 + 1/3 = 2/5. What is the error?",
+          "options": [
+            "Numerators add but denominators multiply, so it should be 2/6 = 1/3",
+            "Nothing is wrong; 2/5 lies between 1/3 and 1/2, as it should",
+            "Halves and thirds are different sizes; rename as 3/6 + 2/6 = 5/6"
+          ],
+          "answer": 2,
+          "why": "Only same-size parts can be counted together: 1/2 = 3/6 and 1/3 = 2/6, sum 5/6. A sum of two positive numbers must exceed each of them; 2/5 is below 1/2."
+        },
+        {
+          "q": "What is the LCD of 7/12 and 5/18, and why?",
+          "options": [
+            "36: it is the smallest number that both 12 and 18 divide into",
+            "216: the LCD is always the product of the denominators",
+            "6: it is the largest number that divides both 12 and 18",
+            "18: the larger denominator is always a common denominator"
+          ],
+          "answer": 0,
+          "why": "12 = 2*2*3 and 18 = 2*3*3, so the least common multiple is 2*2*3*3 = 36. 6 is the greatest common factor, a different thing; 216 is common but not least."
+        },
+        {
+          "q": "Which of these requires a common denominator before you compute?",
+          "options": [
+            "-1/4 * 1/6",
+            "-1/4 ÷ 1/6",
+            "-1/4 + 1/6",
+            "All three of them"
+          ],
+          "answer": 2,
+          "why": "Only addition and subtraction count parts, so only they need parts of one size. Multiplication goes straight across; division multiplies by the reciprocal."
+        }
+      ]
+    },
+    "m81290": {
+      "core": "A mixed number is a sum, whole plus fraction, so wholes combine with wholes and fractions with fractions. When the fraction being subtracted is the larger one, trade one whole for c/c first, or convert both to improper fractions.",
+      "unlocks": "All mixed-number addition and subtraction, with like or unlike denominators, and regrouping a fraction sum of 1 or more into the whole part.",
+      "keySkill": "m81290.3",
+      "traps": [
+        "Subtracting the smaller fraction from the larger whichever way round they are (5 3/5 - 2 4/5 = 3 1/5); the order of a subtraction cannot be swapped.",
+        "Borrowing 10 as in whole-number subtraction; one whole traded into fifths is 5/5, not 10/5.",
+        "Leaving a sum like 14 12/9 unfinished; 12/9 is more than 1, so one whole must move across: 15 3/9 = 15 1/3."
+      ],
+      "checks": [
+        {
+          "q": "A student writes 5 3/5 - 2 4/5 = 3 1/5. What is the error?",
+          "options": [
+            "Nothing is wrong; subtract the smaller fraction from the larger",
+            "3/5 < 4/5, so trade a whole first: 4 8/5 - 2 4/5 = 2 4/5",
+            "Borrowing was needed: 4 13/5 - 2 4/5 = 2 9/5",
+            "The whole parts were wrong; the answer is 2 1/5"
+          ],
+          "answer": 1,
+          "why": "As improper fractions, 28/5 - 14/5 = 14/5 = 2 4/5. One whole is 5/5, so 5 3/5 becomes 4 8/5; borrowing 10 fifths would add an extra whole."
+        },
+        {
+          "q": "Why can 2 1/3 + 1 2/3 be found by adding 2 + 1 and 1/3 + 2/3 separately?",
+          "options": [
+            "Any operation on mixed numbers can be done part by part",
+            "It only works here because the fractions happen to total 1",
+            "Each mixed number is a sum, and a sum can be regrouped in any order"
+          ],
+          "answer": 2,
+          "why": "2 1/3 + 1 2/3 = 2 + 1/3 + 1 + 2/3 = 3 + 1 = 4; regrouping addition is always legal. It fails for multiplication, so 'any operation' is false."
+        },
+        {
+          "q": "For 4 3/4 - 2 7/8, what has to happen, and what is the result?",
+          "options": [
+            "Rename 3/4 as 6/8, then trade a whole since 6/8 < 7/8: answer 1 7/8",
+            "Rename 3/4 as 6/8, then take 7/8 - 6/8 = 1/8: answer 2 1/8",
+            "Subtract wholes, then tops and bottoms: 2 and 4/4, answer 3"
+          ],
+          "answer": 0,
+          "why": "4 6/8 = 3 14/8, and 3 14/8 - 2 7/8 = 1 7/8 (check: 38/8 - 23/8 = 15/8). Reversing the fraction subtraction gives a result larger than it should be."
+        }
+      ]
+    },
+    "m81291": {
+      "core": "An equation stays true when the same operation is done to both sides. Undo what is done to the variable: undo adding by subtracting, dividing by multiplying, and a fractional coefficient by multiplying by its reciprocal.",
+      "unlocks": "Every one-step equation with fractions, checking a proposed solution by substitution, and all multi-step equation solving that follows.",
+      "keySkill": "m81291.2",
+      "traps": [
+        "Repeating the operation instead of undoing it: for y + 9/16 = 5/16, adding 9/16 to the right side rather than subtracting it from both.",
+        "Treating x/7 = -9 as needing division; x is already divided by 7, so the undoing step is multiplying both sides by 7.",
+        "Dropping or inventing a sign when multiplying both sides by a negative; p/(-8) = -40 gives p = (-8)(-40) = 320, positive."
+      ],
+      "checks": [
+        {
+          "q": "Why does multiplying both sides of x/7 = -9 by 7 solve the equation?",
+          "options": [
+            "The 7 moves across and becomes a divisor there: x = -9/7",
+            "Multiplying by 7 cancels both the 7 and the negative sign: x = 63",
+            "Multiplying by 7 undoes dividing by 7, and equal sides stay equal: x = -63"
+          ],
+          "answer": 2,
+          "why": "7 * (x/7) = x and 7 * (-9) = -63; the Multiplication Property of Equality keeps the statement true. Check: -63/7 = -9."
+        },
+        {
+          "q": "A student solves y + 9/16 = 5/16 by writing y = 5/16 + 9/16 = 14/16. What is the error?",
+          "options": [
+            "Nothing is wrong, except 14/16 should be simplified to 7/8",
+            "9/16 must be subtracted from both sides: y = -4/16 = -1/4",
+            "9/16 must be subtracted, and 5/16 - 9/16 = 4/16 = 1/4"
+          ],
+          "answer": 1,
+          "why": "Adding 9/16 is undone by subtracting 9/16 from both sides: 5/16 - 9/16 = -4/16 = -1/4. Check: -4/16 + 9/16 = 5/16."
+        },
+        {
+          "q": "Which single step isolates x in (2/3)x = 10?",
+          "options": [
+            "Multiply both sides by 3/2, giving x = 15",
+            "Multiply both sides by 2/3, giving x = 20/3",
+            "Subtract 2/3 from both sides, giving x = 28/3",
+            "Multiply both sides by 3, giving x = 30"
+          ],
+          "answer": 0,
+          "why": "(3/2)(2/3) = 1, so multiplying by the reciprocal leaves 1x. Check: (2/3)(15) = 10. Subtracting would undo an addition, and 2/3 is multiplied, not added."
+        }
+      ]
+    }
+  }
+}

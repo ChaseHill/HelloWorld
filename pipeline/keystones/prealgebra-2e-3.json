@@ -1,0 +1,229 @@
+{
+  "chapter": {
+    "core": "An integer is a position on the number line: a sign for the side of zero and an absolute value for the distance. A number and its opposite add to zero, and every rule for signed arithmetic follows from that.",
+    "builds_on": "Whole-number arithmetic from Chapter 1 and expressions and equations from Chapter 2.",
+    "unlocks": "Solving equations whose solutions or coefficients are negative, and all signed work with fractions, decimals and polynomials."
+  },
+  "sections": {
+    "m81275": {
+      "core": "An integer is a position on the number line: the sign says which side of zero, the absolute value says how far. Less than means farther left, and -a means the opposite of a, not 'a negative number'.",
+      "unlocks": "Ordering negatives, opposites, absolute value and reading the three meanings of the - symbol; later, every sign rule.",
+      "keySkill": "m81275.3",
+      "traps": [
+        "Ordering negatives by their digits, so -4 is called greater than -1; -4 is farther left, so it is less.",
+        "Assuming -x is negative; if x is negative, -x is positive.",
+        "Treating absolute value bars as parentheses, so -|-14| becomes 14; the bars give 14 first, then the outside sign gives -14."
+      ],
+      "checks": [
+        {
+          "q": "Why is -1 > -4?",
+          "options": [
+            "A smaller absolute value always means the greater number",
+            "1 is less than 4, and the negative signs do not affect order",
+            "-1 lies to the right of -4 on the number line"
+          ],
+          "answer": 2,
+          "why": "Greater means farther right, and -1 is right of -4. The absolute value rule fails for positives: 2 has the smaller absolute value but 2 < 5."
+        },
+        {
+          "q": "A student evaluates -|p| for p = -14 and writes -|-14| = 14. What is the error?",
+          "options": [
+            "None; two negative signs always cancel to give a positive",
+            "|-14| is 14, and the sign outside the bars then gives -14",
+            "|-14| is -14, and its opposite is 14, so the work is right",
+            "The bars remove every sign in the expression, so the answer is 14"
+          ],
+          "answer": 1,
+          "why": "Absolute value is a distance, so |-14| = 14. The - outside the bars is applied afterward: -14. The bars only act on what is inside them."
+        },
+        {
+          "q": "Is -x always a negative number?",
+          "options": [
+            "No: if x = -6, then -x = 6",
+            "Yes: a negative sign makes any number negative",
+            "Yes, except when x = 0",
+            "No: -x is positive for every value of x"
+          ],
+          "answer": 0,
+          "why": "-x means the opposite of x. The opposite of -6 is 6, so -x can be positive; for x = 6 it is -6, so it is not always positive either."
+        }
+      ]
+    },
+    "m81276": {
+      "core": "A positive and a negative of the same size cancel to zero. So with the same signs, add the absolute values and keep the sign; with different signs, subtract them and keep the sign of the larger absolute value.",
+      "unlocks": "Adding any integers without a model, evaluating expressions at negative values, and gain/loss and temperature problems.",
+      "keySkill": "m81276.1",
+      "traps": [
+        "Applying 'two negatives make a positive' to addition, so -14 + (-36) becomes 50; adding negatives gives a more negative sum, -50.",
+        "Taking the sign of the first number rather than of the number with the larger absolute value, so -32 + 40 becomes -8 instead of 8.",
+        "Evaluating -n + 1 for n = -5 as -5 + 1; -n is the opposite of -5, which is 5, so the value is 6."
+      ],
+      "checks": [
+        {
+          "q": "Why does -5 + 3 equal -2?",
+          "options": [
+            "Three positives cancel three of the negatives, leaving two negatives",
+            "5 - 3 = 2, and a sum always takes the sign of its first number",
+            "Adding a positive to a negative always gives a negative sum",
+            "The signs differ, and different signs always give a negative"
+          ],
+          "answer": 0,
+          "why": "Each positive counter pairs with a negative to make zero; 2 negatives remain. The 'first number' rule fails on -3 + 5 = 2."
+        },
+        {
+          "q": "A student writes: '-14 + (-36): subtract 36 - 14 = 22, keep the negative, so -22.' What is the error?",
+          "options": [
+            "Two negatives make a positive, so the sum is 50",
+            "The subtraction is right but the sign should be positive: 22",
+            "The signs are the same, so the absolute values are added: -50"
+          ],
+          "answer": 2,
+          "why": "Nothing cancels when both numbers are negative: 14 negatives and 36 negatives are 50 negatives. Subtracting is only for different signs."
+        },
+        {
+          "q": "The temperature is 7 degrees below zero and then warms up 12 degrees. What is it now?",
+          "options": [
+            "-19 degrees",
+            "19 degrees",
+            "-5 degrees",
+            "5 degrees"
+          ],
+          "answer": 3,
+          "why": "-7 + 12: the signs differ, 12 - 7 = 5, and 12 has the larger absolute value, so the sum is positive 5. -5 keeps the sign of the first number by mistake."
+        }
+      ]
+    },
+    "m81277": {
+      "core": "Subtracting a number is the same as adding its opposite: a - b = a + (-b), so a - (-b) = a + b. Every subtraction of integers is turned into an addition and done by the rules already known.",
+      "unlocks": "All integer subtraction, differences in temperature and elevation, and later moving terms when solving equations.",
+      "keySkill": "m81277.1",
+      "traps": [
+        "Changing subtraction to addition but not taking the opposite of the second number, so -17 - 9 becomes -17 + 9.",
+        "Changing the sign of the first number as well; only the number being subtracted is replaced by its opposite.",
+        "Reading -5 - 3 as two negatives that 'make a positive'; it is -5 + (-3) = -8."
+      ],
+      "checks": [
+        {
+          "q": "With counters, why does 5 - (-3) equal 8?",
+          "options": [
+            "Minus signs cancel in pairs anywhere, just as -5 - 3 becomes 8",
+            "Add 3 zero pairs so 3 negatives can be removed; 8 positives remain",
+            "The sign of the second number is ignored when subtracting"
+          ],
+          "answer": 1,
+          "why": "There are no negatives to take from 5 positives, so 3 neutral pairs are added; removing their 3 negatives leaves 5 + 3 positives. -5 - 3 is -8, so signs do not simply cancel in pairs."
+        },
+        {
+          "q": "A student simplifies -17 - 9 as -17 + 9 = -8. What is the error?",
+          "options": [
+            "Subtracting 9 means adding -9, so the result is -17 + (-9) = -26",
+            "The two minus signs cancel, so the result is 17 + 9 = 26",
+            "Nothing is wrong; subtracting a number means adding that number",
+            "The first number should change sign too: 17 + 9 = 26"
+          ],
+          "answer": 0,
+          "why": "The operation changes to addition and 9 changes to its opposite, both at once: -17 + (-9) = -26. Changing only the operation gives -8."
+        },
+        {
+          "q": "What is the correct translation and value of 'subtract 24 from -19'?",
+          "options": [
+            "24 - (-19) = 43",
+            "-19 - 24 = -5",
+            "-19 - 24 = -43",
+            "24 - 19 = 5"
+          ],
+          "answer": 2,
+          "why": "'From -19' puts -19 first: -19 - 24 = -19 + (-24) = -43. Reversing the order gives 43, the opposite."
+        }
+      ]
+    },
+    "m81278": {
+      "core": "Multiplying by a negative gives the opposite of the positive product, so each negative factor flips the sign once. Same signs give a positive, different signs a negative; division obeys the same rule because it undoes multiplication.",
+      "unlocks": "Products and quotients of integers, powers of negatives, and evaluating expressions at negative values.",
+      "keySkill": "m81278.0",
+      "traps": [
+        "Carrying the multiplication sign rule into addition, so -2 + (-5) is called positive.",
+        "Reading -2^4 as (-2)^4; without parentheses the exponent applies only to 2, so -2^4 = -16 while (-2)^4 = 16.",
+        "Substituting a negative without parentheses, so x^2 for x = -4 is computed as -16 instead of (-4)^2 = 16."
+      ],
+      "checks": [
+        {
+          "q": "Why is (-2)(-5) equal to 10?",
+          "options": [
+            "Two negatives make a positive, in addition as well",
+            "Signs are dropped when multiplying, leaving 2 · 5",
+            "It is the opposite of 2(-5) = -10, and the opposite of -10 is 10"
+          ],
+          "answer": 2,
+          "why": "2(-5) is two groups of -5, which is -10; a factor of -2 instead of 2 gives the opposite, 10. The rule does not hold for addition: -2 + (-5) = -7."
+        },
+        {
+          "q": "A student writes -2^4 = 16. What is the error?",
+          "options": [
+            "None; an even exponent always gives a positive result",
+            "The exponent applies only to 2, so -2^4 = -(2 · 2 · 2 · 2) = -16",
+            "2^4 means 2 · 4, so the value is -8",
+            "The negative sign is applied four times, so the value is -64"
+          ],
+          "answer": 1,
+          "why": "Exponents come before the opposite sign, so 2^4 = 16 is found first and then negated. Only (-2)^4, with parentheses, is 16."
+        },
+        {
+          "q": "Evaluate 2x^2 - 3x + 8 when x = -4.",
+          "options": [
+            "28",
+            "-12",
+            "-36",
+            "52"
+          ],
+          "answer": 3,
+          "why": "2(-4)^2 - 3(-4) + 8 = 2(16) + 12 + 8 = 52. 28 treats -3(-4) as -12; -12 treats (-4)^2 as -16."
+        }
+      ]
+    },
+    "m81281": {
+      "core": "The balance idea is unchanged with integers: undo what was done to the variable, on both sides. A coefficient multiplies the variable, so it is undone by dividing both sides by that coefficient, sign included.",
+      "unlocks": "The Division Property of Equality, equations with negative solutions, and later two-step and multi-step equations.",
+      "keySkill": "m81281.3",
+      "traps": [
+        "Dividing by the coefficient without its sign, so -3y = 63 gives y = 21 instead of y = -21.",
+        "Subtracting the coefficient instead of dividing, treating 7x as 7 + x.",
+        "Rejecting a negative answer as impossible; y + 9 = 5 has the solution y = -4."
+      ],
+      "checks": [
+        {
+          "q": "Why is 7x = -49 solved by dividing both sides by 7?",
+          "options": [
+            "7x means 7 times x, and dividing both equal sides by 7 undoes that",
+            "Subtracting 7 would work equally well, since 7x - 7 is x",
+            "It works only because -49 happens to be a multiple of 7",
+            "Division is used whenever the right side is negative"
+          ],
+          "answer": 0,
+          "why": "Division undoes multiplication, and doing it to both sides keeps the equation true: x = -7, and 7(-7) = -49. 7x - 7 is not x."
+        },
+        {
+          "q": "A student solves -3y = 63 by writing y = 63 ÷ 3 = 21. What is the error?",
+          "options": [
+            "3 should be added to both sides, giving y = 66",
+            "Nothing is wrong; the sign of a coefficient does not affect y",
+            "The coefficient is -3, so divide both sides by -3: y = -21"
+          ],
+          "answer": 2,
+          "why": "Check: -3(21) = -63, not 63, so 21 fails. Dividing by the whole coefficient gives 63 ÷ (-3) = -21, and -3(-21) = 63."
+        },
+        {
+          "q": "Which equation is solved by dividing both sides by -6?",
+          "options": [
+            "x - 6 = 42",
+            "-6x = 42",
+            "x + (-6) = 42",
+            "-6 + x = 42"
+          ],
+          "answer": 1,
+          "why": "Only in -6x = 42 is x multiplied by -6, giving x = -7. In the other three -6 is added to x, which is undone by adding 6: x = 48."
+        }
+      ]
+    }
+  }
+}

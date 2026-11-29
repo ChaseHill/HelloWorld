@@ -1,0 +1,229 @@
+{
+  "chapter": {
+    "core": "A variable is a number whose value is not yet stated, so algebra is arithmetic with the same rules. An expression names a number; an equation claims two expressions are equal, and solving means finding the values that make the claim true.",
+    "builds_on": "The four whole-number operations and their properties from Chapter 1.",
+    "unlocks": "Solving equations with integers, fractions and decimals, and fraction work that depends on factors, primes and the LCM."
+  },
+  "sections": {
+    "m81268": {
+      "core": "An expression is a phrase that names a number; an equation is a sentence claiming two expressions are equal. The order of operations is the agreement that gives each expression exactly one value.",
+      "unlocks": "Reading symbols, exponents as repeated multiplication, and every later simplification and equation rest on reading an expression one way only.",
+      "keySkill": "m81268.3",
+      "traps": [
+        "Working strictly left to right, so 4 + 3 · 7 becomes 49 instead of 25; multiplication is done before addition.",
+        "Believing multiplication outranks division; they have equal priority and are done left to right, so 18 ÷ 9 · 2 is 4, not 1.",
+        "Reading an exponent as a multiplier, so 2^3 becomes 6; 2^3 means 2 · 2 · 2 = 8."
+      ],
+      "checks": [
+        {
+          "q": "Why is a fixed order of operations needed at all?",
+          "options": [
+            "Multiplication gives larger results, so it has to come first",
+            "Without it 4 + 3 · 7 could mean 25 or 49; the order fixes one value",
+            "Working left to right is impossible with more than two numbers",
+            "It makes long expressions shorter to write down"
+          ],
+          "answer": 1,
+          "why": "The order is a convention so that an expression names exactly one number: 4 + 3 · 7 = 4 + 21 = 25. Size of results is not the reason."
+        },
+        {
+          "q": "A student simplifies 18 ÷ 9 · 2 as 18 ÷ 18 = 1. What is the error?",
+          "options": [
+            "Nothing is wrong; multiplication always comes before division",
+            "The last step is wrong; 18 ÷ 18 is 0, not 1",
+            "Division and multiplication go left to right: 2 · 2 = 4"
+          ],
+          "answer": 2,
+          "why": "Multiplication and division have equal priority, so the leftmost is done first: 18 ÷ 9 = 2, then 2 · 2 = 4. The 'M before D' reading of the mnemonic is the mistake."
+        },
+        {
+          "q": "Which of these makes a claim that can be true or false?",
+          "options": [
+            "y + 8 = 40",
+            "4 · 2 + 1",
+            "x ÷ 25",
+            "7^2"
+          ],
+          "answer": 0,
+          "why": "Only y + 8 = 40 has an equal sign, so it is an equation: a sentence that is true for some values of y and false for others. The rest are expressions, which only name a number."
+        }
+      ]
+    },
+    "m81270": {
+      "core": "A variable stands for a number, so an expression obeys ordinary arithmetic. Like terms have the same variable with the same exponent, so they count the same thing and only their coefficients are added.",
+      "unlocks": "Evaluating, combining like terms and translating phrases, and later every step of simplifying both sides of an equation.",
+      "keySkill": "m81270.2",
+      "traps": [
+        "Combining unlike terms, such as 3x + 7 = 10x or 4x^2 + 2x = 6x^3; different variable parts count different things.",
+        "Substituting by writing digits side by side, so 9x with x = 5 becomes 95; 9x means 9 times x, which is 45.",
+        "Translating 'seven less than 9z' as 7 - 9z; the quantity being reduced comes first: 9z - 7."
+      ],
+      "checks": [
+        {
+          "q": "Why does 3x + 4x equal 7x?",
+          "options": [
+            "The x's combine to x^2 while the coefficients add",
+            "Adding always merges all terms into a single term",
+            "3 of a number plus 4 of that same number is 7 of it"
+          ],
+          "answer": 2,
+          "why": "Both terms count the same quantity x, so the counts add: 3 + 4 = 7 of them. Nothing is multiplied, so no x^2 appears."
+        },
+        {
+          "q": "A student simplifies 3x + 7 + 4x + 5 to 19x. What is the error?",
+          "options": [
+            "The x terms should be multiplied, giving 12x^2 + 12",
+            "7 and 5 are constants, not x terms; the result is 7x + 12",
+            "Adding x and x gives x^2; the result is 7x^2 + 12",
+            "Nothing is wrong; all four terms were added"
+          ],
+          "answer": 1,
+          "why": "Constants are like terms only with other constants. 3x + 4x = 7x and 7 + 5 = 12, and 7x + 12 cannot be combined further. Test x = 1: the expression is 19 only by coincidence; at x = 2 it is 26, not 38."
+        },
+        {
+          "q": "What is the value of 9x - 2 when x = 5?",
+          "options": [
+            "93",
+            "27",
+            "12",
+            "43"
+          ],
+          "answer": 3,
+          "why": "9x means 9 · 5 = 45, and 45 - 2 = 43. 93 comes from writing the 5 next to the 9; 27 comes from subtracting before multiplying."
+        }
+      ]
+    },
+    "m81271": {
+      "core": "An equation is a balance. Doing the same operation to both sides keeps it true, so the variable is isolated by undoing what was done to it, on both sides. A solution is a value that makes the equation true.",
+      "unlocks": "The Subtraction and Addition Properties of Equality, checking by substitution, and every equation-solving method that follows.",
+      "keySkill": "m81271.2",
+      "traps": [
+        "Repeating the operation instead of undoing it: for x - 5 = 8, subtracting 5 again to get 3; subtraction is undone by adding.",
+        "Changing only one side, which destroys the equality.",
+        "Skipping the check; a proposed solution is only confirmed by substituting it into the original equation."
+      ],
+      "checks": [
+        {
+          "q": "To solve x + 8 = 17 we subtract 8 from both sides. Why is that allowed and useful?",
+          "options": [
+            "Equal amounts stay equal when 8 is taken from each, and x is left alone",
+            "A number crossing the equal sign changes sign; no other reason is needed",
+            "8 is the smaller number, so it is the one that gets removed",
+            "Subtracting from the left side alone would also keep the equation true"
+          ],
+          "answer": 0,
+          "why": "The Subtraction Property of Equality keeps the balance, and x + 8 - 8 is x, giving x = 9. 'Changing sign across the equal sign' is a shortcut for this, not a reason."
+        },
+        {
+          "q": "A student solves x - 5 = 8 by writing x = 8 - 5, so x = 3. What is the error?",
+          "options": [
+            "Nothing is wrong; the 5 was subtracted, so subtract it again",
+            "Only the left side should change, leaving x = 8",
+            "Subtracting 5 is undone by adding 5 to both sides: x = 13"
+          ],
+          "answer": 2,
+          "why": "x - 5 + 5 = 8 + 5 gives x = 13, and 13 - 5 = 8 checks. With x = 3 the left side is 3 - 5, which is not 8."
+        },
+        {
+          "q": "Is y = 2 a solution of 6y - 4 = 5y - 2?",
+          "options": [
+            "No: the left side is 8 and the right side is 12",
+            "Yes: both sides equal 8",
+            "No: an equation with y on both sides has no solution",
+            "Yes: both sides equal 2"
+          ],
+          "answer": 1,
+          "why": "Left: 6 · 2 - 4 = 8. Right: 5 · 2 - 2 = 8. Both sides are 8, so the equation is true for y = 2."
+        }
+      ]
+    },
+    "m81272": {
+      "core": "a is a factor of m exactly when m is a multiple of a, that is, m = a · b with nothing left over. Factors come in pairs, and a prime has exactly one pair: 1 and itself.",
+      "unlocks": "Divisibility tests, listing all factors, and deciding prime or composite; later, prime factorization, the LCM and simplifying fractions.",
+      "keySkill": "m81272.2",
+      "traps": [
+        "Swapping the words: the factors of 12 are 1, 2, 3, 4, 6, 12; the multiples of 12 are 12, 24, 36, and so on.",
+        "Using the last digit to test divisibility by 3; the test for 3 uses the sum of the digits, so 13 is not divisible by 3 and 12 is.",
+        "Calling 1 a prime; a prime has exactly two factors and 1 has only one."
+      ],
+      "checks": [
+        {
+          "q": "When listing the factors of 72, why can you stop dividing once the quotient is smaller than the divisor?",
+          "options": [
+            "Numbers past the halfway point are never factors",
+            "Every remaining factor is the partner of one already found",
+            "Factors larger than 9 are always prime numbers",
+            "The divisibility tests only work for small divisors"
+          ],
+          "answer": 1,
+          "why": "Factors come in pairs: 8 · 9 = 72 is the last pair, and any larger divisor would pair with a smaller one already tested. 72 has factors past halfway, namely 72 itself."
+        },
+        {
+          "q": "A student writes: '5,625 ends in 5, so it is divisible by 5 and by 10.' What is the error?",
+          "options": [
+            "Divisibility by 10 requires a last digit of 0, so 5,625 fails it",
+            "Divisibility by 5 requires a last digit of 0, so 5,625 fails it",
+            "Its digits add to 18, which is not a multiple of 5, so it fails 5"
+          ],
+          "answer": 0,
+          "why": "Multiples of 5 end in 0 or 5; multiples of 10 end in 0 only. 5,625 is divisible by 5 but not by 10. Digit sums test for 3, not 5."
+        },
+        {
+          "q": "Which of these numbers is prime?",
+          "options": [
+            "77",
+            "91",
+            "87",
+            "83"
+          ],
+          "answer": 3,
+          "why": "77 = 7 · 11, 91 = 7 · 13, 87 = 3 · 29. 83 is not divisible by 2, 3, 5 or 7, and 11 · 11 is already past 83, so it is prime."
+        }
+      ]
+    },
+    "m81273": {
+      "core": "Every composite number is a product of primes in exactly one way, whichever factor tree is drawn. The LCM is the smallest product that contains all the prime factors of each number, so shared primes are not repeated.",
+      "unlocks": "Factor trees, the ladder method and both LCM methods; later, common denominators for adding fractions.",
+      "keySkill": "m81273.1",
+      "traps": [
+        "Stopping a factor tree at a composite such as 4 or 9; every branch must end in a prime.",
+        "Taking the product of the two numbers as the LCM; it is a common multiple but not the least when they share a factor.",
+        "Giving a common factor as the LCM; the LCM is a multiple, so it is at least as large as the larger number."
+      ],
+      "checks": [
+        {
+          "q": "One student starts a factor tree for 48 with 6 · 8, another with 4 · 12. What must be true of their final answers?",
+          "options": [
+            "They differ, and both are valid prime factorizations",
+            "Only the tree that starts with the smallest prime is correct",
+            "Both end with 2 · 2 · 2 · 2 · 3"
+          ],
+          "answer": 2,
+          "why": "A number has only one prime factorization; the first split changes the route, not the result. 6 · 8 = (2 · 3)(2 · 2 · 2) and 4 · 12 = (2 · 2)(2 · 2 · 3)."
+        },
+        {
+          "q": "A student finds the LCM of 15 and 18 as 15 · 18 = 270. What is the error?",
+          "options": [
+            "The LCM is the factor they share, which is 3",
+            "The shared factor 3 was used twice; the LCM is 90",
+            "Each prime should be used once only; the LCM is 30",
+            "Nothing is wrong; the LCM is always the product"
+          ],
+          "answer": 1,
+          "why": "15 = 3 · 5 and 18 = 2 · 3 · 3, so the LCM is 2 · 3 · 3 · 5 = 90. 270 is a common multiple but not the least; 30 is not a multiple of 18."
+        },
+        {
+          "q": "When is the LCM of two numbers equal to their product?",
+          "options": [
+            "When they share no prime factor, as with 4 and 9",
+            "When one is a multiple of the other, as with 4 and 8",
+            "When both are composite, as with 4 and 6",
+            "For every pair of numbers"
+          ],
+          "answer": 0,
+          "why": "With no shared prime nothing can be left out, so LCM(4, 9) = 36. For 4 and 8 the LCM is 8, not 32; for 4 and 6 it is 12, not 24."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "chapter": {
+    "core": "A whole number is written in base ten: each digit counts units of its place, and each place is ten times the place to its right. Every algorithm for adding, subtracting, multiplying and dividing is place value bookkeeping.",
+    "builds_on": "Counting: a number answers the question how many.",
+    "unlocks": "Decimals, integers, and algebra all reuse the same four operations and their properties, so nothing later works if these are done by rote."
+  },
+  "sections": {
+    "m81243": {
+      "core": "A digit has no value by itself; its value is the digit times its place, and each place is worth ten of the place to its right. Naming, writing and rounding a number are all just reading place value.",
+      "unlocks": "Periods of three digits, zeros as placeholders, and rounding all follow, and so does every column algorithm in the rest of the chapter.",
+      "keySkill": "m81243.2",
+      "traps": [
+        "Dropping a zero placeholder when writing a number from words, such as writing five thousand six as 56 or 506, which shifts every digit to the wrong place.",
+        "Rounding by only changing the target digit and leaving the digits to its right, so 843 becomes 843 or 848 instead of 840; every digit right of the rounding place must become 0.",
+        "Calling 0 a counting number; counting starts at 1, and 0 belongs only to the whole numbers."
+      ],
+      "checks": [
+        {
+          "q": "In 63,407,218 the digit 0 counts nothing. Why must it still be written?",
+          "options": [
+            "It fills the ten-thousands place, so the digits to its left keep their values",
+            "It marks the boundary between the thousands period and the millions period",
+            "It shows the number has been rounded to the nearest ten thousand"
+          ],
+          "answer": 0,
+          "why": "Without the 0 the 6, 3 and 4 would each slide one place right and be worth a tenth as much. Commas mark periods, not zeros."
+        },
+        {
+          "q": "A student writes 'five million, twelve thousand, six' as 5,126. What is the error?",
+          "options": [
+            "The period names were left out; it should be written 5 million 126",
+            "Nothing is wrong; zeros that count nothing may be left out",
+            "Each period after the first needs three digits: 5,012,006",
+            "Each period needs one zero added at its end: 5,120,060"
+          ],
+          "answer": 2,
+          "why": "Twelve thousand is 012 in the thousands period and six is 006 in the ones period. Leaving out the placeholder zeros turns five million into five thousand."
+        },
+        {
+          "q": "Round 3,978 to the nearest hundred. What happens when the hundreds digit is a 9 and must go up?",
+          "options": [
+            "The 9 stays, since a digit cannot go above 9: 3,900",
+            "The 9 becomes 10 hundreds, which is 1 more thousand: 4,000",
+            "Only the tens and ones change, giving 3,980",
+            "The thousands digit drops because the hundreds overflow: 3,000"
+          ],
+          "answer": 1,
+          "why": "The tens digit 7 is 5 or more, so 9 hundreds becomes 10 hundreds, which is one thousand: 4,000. 3,900 would be rounding down, and 3,978 is closer to 4,000."
+        }
+      ]
+    },
+    "m81244": {
+      "core": "Addition combines amounts of the same unit: ones with ones, tens with tens. A carry is not a trick; it is ten of one place rewritten as one of the next place to the left.",
+      "unlocks": "Column addition, the identity and commutative properties, perimeter and every 'total' word problem are this one idea applied.",
+      "keySkill": "m81244.2",
+      "traps": [
+        "Lining numbers up on the left instead of by place value, which adds ones to tens.",
+        "Writing the whole two-digit column sum in the answer instead of carrying, so 47 + 38 becomes 715.",
+        "Finding a perimeter by adding only the labeled sides; perimeter is the sum of every side."
+      ],
+      "checks": [
+        {
+          "q": "In 47 + 38 the ones give 7 + 8 = 15. Why is 5 written and 1 carried?",
+          "options": [
+            "The 1 is an extra one that did not fit and is added on later",
+            "A carry keeps the answer from having too many digits",
+            "15 ones is 1 ten and 5 ones, and the ten belongs with the tens"
+          ],
+          "answer": 2,
+          "why": "The carried 1 is worth ten, which is why it is added in the tens column: 1 + 4 + 3 = 8 tens, giving 85. Treating it as one more one gives the wrong total."
+        },
+        {
+          "q": "A student stacks 56 + 7 with the 7 written under the 5 and gets 126. What went wrong?",
+          "options": [
+            "A carry from the ones column was forgotten",
+            "The 7 ones were added as 7 tens because the places were not lined up",
+            "The larger number must be written second for the method to work",
+            "Nothing went wrong; 56 + 7 is 126"
+          ],
+          "answer": 1,
+          "why": "Under the 5, the 7 is treated as 70, and 56 + 70 = 126. Lined up by place value, 56 + 7 = 63."
+        },
+        {
+          "q": "Which statement is true for every pair of whole numbers a and b?",
+          "options": [
+            "a + b = b + a",
+            "a + b is greater than both a and b",
+            "a + 0 = 0",
+            "a + a = a"
+          ],
+          "answer": 0,
+          "why": "Order never changes a sum (commutative property). The sum is not always greater than both addends: 5 + 0 = 5, because adding 0 leaves a number unchanged."
+        }
+      ]
+    },
+    "m81245": {
+      "core": "Subtraction is the inverse of addition: a - b is the number that must be added to b to get a. So every difference can be checked by adding, and the order of the two numbers cannot be swapped.",
+      "unlocks": "Borrowing, checking by addition, translating 'subtract b from a' correctly, and later solving equations by undoing addition.",
+      "keySkill": "m81245.2",
+      "traps": [
+        "Subtracting the smaller digit from the larger in each column regardless of which is on top, instead of borrowing a ten.",
+        "Translating 'subtract 24 from 43' in reading order as 24 - 43; the number after 'from' comes first.",
+        "Borrowing a ten but not reducing the digit it was borrowed from."
+      ],
+      "checks": [
+        {
+          "q": "89 - 61 = 28 is checked by computing 28 + 61. Why is that a valid check?",
+          "options": [
+            "Addition is faster, so it is less likely to contain an error",
+            "Any two operations on the same numbers must agree",
+            "The difference is by definition the number that added to 61 gives 89"
+          ],
+          "answer": 2,
+          "why": "Subtraction is defined by addition: 89 - 61 asks 'what plus 61 is 89?'. 28 + 61 = 89, so 28 is right. Speed has nothing to do with it."
+        },
+        {
+          "q": "A student computes 52 - 27 as: ones 7 - 2 = 5, tens 5 - 2 = 3, answer 35. What is the error?",
+          "options": [
+            "In the ones the digits were reversed; 2 - 7 needs a borrowed ten",
+            "The tens should be added after subtracting the ones, giving 45",
+            "Nothing is wrong, because 35 + 27 = 52"
+          ],
+          "answer": 0,
+          "why": "The top digit is 2, so the ones column is 12 - 7 = 5 after borrowing, leaving 4 - 2 = 2 tens: 25. Check: 25 + 27 = 52, while 35 + 27 = 62."
+        },
+        {
+          "q": "Which is the correct translation and value of 'subtract 24 from 43'?",
+          "options": [
+            "24 - 43, which cannot be done with whole numbers",
+            "43 - 24, which is 21",
+            "24 + 43, which is 67",
+            "43 - 24, which is 19"
+          ],
+          "answer": 3,
+          "why": "'From 43' means 43 is the starting amount, so 43 - 24 = 19 (check: 19 + 24 = 43). 21 comes from subtracting the smaller digit from the larger in the ones column."
+        }
+      ]
+    },
+    "m81255": {
+      "core": "Multiplication is repeated addition of equal groups: a · b is a groups of b. Multiplying multi-digit numbers means multiplying by each place value separately and adding the partial products.",
+      "unlocks": "The zero, identity and commutative properties, the shifted rows of the standard algorithm, and area and rate problems.",
+      "keySkill": "m81255.2",
+      "traps": [
+        "Confusing the zero and identity properties: a · 0 is 0, not a, and a · 1 is a, not 1.",
+        "Leaving out the placeholder zero in the second partial product, so multiplying by a tens digit is treated as multiplying by ones.",
+        "Dropping a carry when the next product is 0, as in 305 · 4."
+      ],
+      "checks": [
+        {
+          "q": "In 27 · 34, the partial product from the digit 3 is written as 810, not 81. Why?",
+          "options": [
+            "A zero is added to keep the rows the same width",
+            "Multiplying by any second digit always appends a zero",
+            "The 3 stands for 3 tens, so the row is 27 · 30"
+          ],
+          "answer": 2,
+          "why": "34 is 30 + 4, so the product is 27 · 4 + 27 · 30 = 108 + 810 = 918. The zero is place value, not formatting."
+        },
+        {
+          "q": "A student computes 305 · 4: '4 · 5 = 20, write 0 carry 2; 4 · 0 = 0, write 0; 4 · 3 = 12; answer 1,200.' What is the error?",
+          "options": [
+            "4 · 0 should be 4, so the product is 1,240",
+            "The carried 2 tens were never added; the product is 1,220",
+            "The carry belongs in the hundreds; the product is 1,400",
+            "Nothing is wrong; the product is 1,200"
+          ],
+          "answer": 1,
+          "why": "4 · 0 tens is 0 tens, plus the 2 carried tens is 2 tens. So 305 · 4 = 1,200 + 20 = 1,220. A zero product does not cancel a carry."
+        },
+        {
+          "q": "Thinking of a · b as a groups of b, what are 0 · 42 and 1 · 42?",
+          "options": [
+            "0 and 42",
+            "42 and 42",
+            "0 and 1",
+            "42 and 43"
+          ],
+          "answer": 0,
+          "why": "Zero groups of 42 is nothing, and one group of 42 is 42. Answering 42 for 0 · 42 confuses multiplying by 0 with adding 0."
+        }
+      ]
+    },
+    "m81256": {
+      "core": "Division undoes multiplication: a ÷ b = c means exactly that c · b = a. That is why every quotient is checked by multiplying, and why dividing by 0 is undefined.",
+      "unlocks": "The division properties of one and zero, long division with its check, and later solving equations by dividing both sides.",
+      "keySkill": "m81256.2",
+      "traps": [
+        "Mixing up 0 ÷ a and a ÷ 0: zero divided by a nonzero number is 0, but division by zero is undefined.",
+        "Reversing dividend and divisor when reading the long-division bracket; the number inside the bracket is the one being divided.",
+        "Skipping a zero in the quotient when the divisor does not go into the current digits, which shifts the remaining quotient digits."
+      ],
+      "checks": [
+        {
+          "q": "Why is 7 ÷ 0 undefined?",
+          "options": [
+            "Dividing by nothing leaves 7 unchanged, so no work is done",
+            "Zero goes into 7 zero times, so there is nothing to write",
+            "No number times 0 equals 7, so no quotient can pass the check"
+          ],
+          "answer": 2,
+          "why": "A quotient c would have to satisfy c · 0 = 7, but c · 0 is always 0. The answers 7 and 0 both fail that check."
+        },
+        {
+          "q": "A student writes '0 ÷ 9 is undefined'. What is the correct statement?",
+          "options": [
+            "0 ÷ 9 = 0, because 0 · 9 = 0",
+            "0 ÷ 9 = 9, because dividing zero changes nothing",
+            "The student is right; any division involving 0 is undefined",
+            "0 ÷ 9 = 1, because any number divided into itself is 1"
+          ],
+          "answer": 0,
+          "why": "The check works: 0 · 9 = 0. Only a divisor of 0 is undefined; a dividend of 0 gives 0."
+        },
+        {
+          "q": "160 ounces of oatmeal is split into 8-ounce servings. Which question does the division answer?",
+          "options": [
+            "How many 160s fit in 8: 8 ÷ 160",
+            "How many 8s make 160: 160 ÷ 8 = 20",
+            "How much 8 groups of 160 is: 160 · 8 = 1,280",
+            "How much is left after one serving: 160 - 8 = 152"
+          ],
+          "answer": 1,
+          "why": "Division asks how many groups of 8 are in 160, and 20 · 8 = 160 confirms it. Reversing the order asks a different question."
+        }
+      ]
+    }
+  }
+}

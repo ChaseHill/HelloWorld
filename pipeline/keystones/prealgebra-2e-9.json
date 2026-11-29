@@ -1,0 +1,317 @@
+{
+  "chapter": {
+    "core": "A model is an equation that states a relationship: a sentence in a word problem, or a formula for a shape. Name the unknown, write the relationship as an equation, solve it, and check the answer against the original situation with its units.",
+    "builds_on": "Translating phrases into algebraic expressions and solving linear equations in one variable.",
+    "unlocks": "Every applied problem in algebra, and all later geometry and formula work, is this same name-translate-solve-check routine."
+  },
+  "sections": {
+    "m81324": {
+      "core": "A word problem is solved by naming the unknown with a variable and translating one sentence of the problem into an equation. The answer is checked against the words of the problem, not against your own equation.",
+      "unlocks": "Number, money, geometry and rate problems all become the same routine, differing only in which sentence or formula supplies the equation.",
+      "keySkill": "m81324.1",
+      "traps": [
+        "Writing an equation before stating in words what the variable stands for; you then cannot tell whether the solution answers the question asked.",
+        "Translating 'three more than twice a number' as 2(n + 3); 'twice' applies only to the number, so it is 2n + 3.",
+        "Checking the solution only in your own equation; if the equation was a mistranslation, the wrong answer passes."
+      ],
+      "checks": [
+        {
+          "q": "Why must the answer to a word problem be checked in the original wording rather than in the equation you wrote?",
+          "options": [
+            "The equation is always harder to substitute into than the words are.",
+            "The equation may mistranslate the problem, and its solution still satisfies it.",
+            "Checking in the equation gives a different number than checking in words."
+          ],
+          "answer": 1,
+          "why": "A solution always satisfies the equation it came from, so that check cannot detect a wrong translation. Only the original statement can."
+        },
+        {
+          "q": "Yash brought 11 apples. The number of apples was three more than twice the number of bananas, b. A student writes 2(b + 3) = 11. What is wrong?",
+          "options": [
+            "Nothing; solving gives b = 2.5 bananas.",
+            "It should be 2b - 3 = 11, so b = 7.",
+            "It should be 2b + 3 = 11, so b = 4.",
+            "It should be b + 3 = 2(11), so b = 19."
+          ],
+          "answer": 2,
+          "why": "'Three more than twice the number' adds 3 to 2b; the 3 is not doubled. With b = 4, twice is 8 and three more is 11, matching the problem."
+        },
+        {
+          "q": "The sum of twice a number and seven is 15. What is the number?",
+          "options": [
+            "4",
+            "1/2",
+            "11",
+            "8"
+          ],
+          "answer": 0,
+          "why": "The sentence says 2n + 7 = 15, so 2n = 8 and n = 4. Reading it as 2(n + 7) = 15 gives 1/2, which fails the words: twice 1/2 plus seven is 8."
+        }
+      ]
+    },
+    "m81325": {
+      "core": "For each type of coin, ticket or stamp, number times value = total value. The equation adds total values, never the counts alone. A table with columns type, number, value, total value keeps counts and dollars apart.",
+      "unlocks": "Coin, ticket and stamp problems are one problem, and the same table later handles mixture and interest problems.",
+      "keySkill": "m81325.0",
+      "traps": [
+        "Setting the sum of the counts equal to the dollar amount, as in d + n = 2.25; counts are not dollars.",
+        "Attaching the relationship to the wrong item: 'nine more nickels than dimes' means nickels = d + 9, not dimes = n + 9.",
+        "Mixing units by writing a dime as 10 and the total as 2.25; use dollars everywhere or cents everywhere."
+      ],
+      "checks": [
+        {
+          "q": "In a coin problem, the equation sets a sum equal to the total amount of money. What must each term in that sum be?",
+          "options": [
+            "The number of coins of one type.",
+            "The value of one coin of one type.",
+            "The number of coins of one type times the value of one such coin."
+          ],
+          "answer": 2,
+          "why": "Only number times value is an amount of money, so only those terms can add up to a money total. Adding counts gives a count of coins, not dollars."
+        },
+        {
+          "q": "Maria has $2.43 in quarters and pennies, with twice as many pennies as quarters. With q quarters, a student writes 0.25(2q) + 0.01q = 2.43. What is the error?",
+          "options": [
+            "No error; it gives q = 9.",
+            "The 2q belongs with pennies: 0.25q + 0.01(2q) = 2.43, so q = 9.",
+            "The values should be added first: 0.26(3q) = 2.43.",
+            "The total should be the count: q + 2q = 2.43."
+          ],
+          "answer": 1,
+          "why": "There are 2q pennies, so 2q multiplies 0.01. Then 0.27q = 2.43 and q = 9 quarters, 18 pennies: 2.25 + 0.18 = 2.43. The student's equation doubles the quarters instead."
+        },
+        {
+          "q": "Adalberto has $2.25 in dimes and nickels, with nine more nickels than dimes. If d is the number of dimes, which equation models this?",
+          "options": [
+            "d + (d + 9) = 2.25",
+            "0.10(d + 9) + 0.05d = 2.25",
+            "0.15(2d + 9) = 2.25",
+            "0.10d + 0.05(d + 9) = 2.25"
+          ],
+          "answer": 3,
+          "why": "Dimes: d at 0.10 each. Nickels: d + 9 at 0.05 each. This gives d = 12 and 21 nickels, worth 1.20 + 1.05 = 2.25. The second option puts the extra nine on the dimes."
+        }
+      ]
+    },
+    "m81326": {
+      "core": "Each angle and triangle property is an equation with a fixed total: supplementary angles sum to 180, complementary to 90, a triangle's three angles to 180. In a right triangle only, a^2 + b^2 = c^2, where c is the hypotenuse.",
+      "unlocks": "Every missing angle or side becomes a one-variable equation, and the Pythagorean Theorem later gives distance in the coordinate plane.",
+      "keySkill": "m81326.2",
+      "traps": [
+        "Swapping the totals: supplementary angles sum to 180 degrees and complementary angles to 90 degrees, not the reverse.",
+        "Putting the hypotenuse in a leg position; the side opposite the right angle must stand alone as c in a^2 + b^2 = c^2.",
+        "Adding the legs instead of their squares; legs 3 and 4 give hypotenuse 5, not 7, because sqrt(9 + 16) is not 3 + 4."
+      ],
+      "checks": [
+        {
+          "q": "A right triangle has hypotenuse 13 and one leg 5. A student writes 5^2 + 13^2 = b^2 to find the other leg. What is wrong?",
+          "options": [
+            "The hypotenuse must be alone: 5^2 + b^2 = 13^2, so b = 12.",
+            "Nothing; b = sqrt(194), about 13.9.",
+            "The lengths should not be squared: 5 + b = 13, so b = 8.",
+            "The legs should be multiplied: 5b = 13^2, so b = 33.8."
+          ],
+          "answer": 0,
+          "why": "c is the side opposite the right angle and is the longest side. 25 + b^2 = 169 gives b^2 = 144, b = 12. The student's answer makes a leg longer than the hypotenuse."
+        },
+        {
+          "q": "The Pythagorean Theorem can be used on a triangle with which set of angle measures?",
+          "options": [
+            "60, 60 and 60 degrees",
+            "100, 40 and 40 degrees",
+            "35, 55 and 90 degrees",
+            "80, 50 and 50 degrees"
+          ],
+          "answer": 2,
+          "why": "a^2 + b^2 = c^2 holds only for right triangles, and only the third set contains a 90 degree angle. The others are valid triangles but not right triangles."
+        },
+        {
+          "q": "One angle of a right triangle measures 28 degrees. Why must the third angle measure 62 degrees?",
+          "options": [
+            "The two smaller angles are supplementary, and 28 and 62 are a supplementary pair.",
+            "The three angles total 180 and the right angle uses 90, leaving 90 for the other two.",
+            "The third angle is 90 minus 28 because the three angles total 90."
+          ],
+          "answer": 1,
+          "why": "28 + 90 + x = 180 gives x = 62. The two smaller angles are complementary (sum 90), not supplementary; the three together total 180, not 90."
+        }
+      ]
+    },
+    "m81332": {
+      "core": "Perimeter is a length: add the sides, answer in linear units. Area counts unit squares: multiply two perpendicular lengths, answer in square units. A triangle is half a rectangle; a trapezoid is height times the average of its bases.",
+      "unlocks": "The rectangle, triangle and trapezoid formulas become one idea, and circle area, surface area and volume extend it.",
+      "keySkill": "m81332.1",
+      "traps": [
+        "Using one length and one width for perimeter; a rectangle has two of each, so P = 2L + 2W.",
+        "Using a slanted side as the height of a triangle or trapezoid; height is measured perpendicular to the base.",
+        "Reporting area in linear units or perimeter in square units; the unit tells which quantity was computed."
+      ],
+      "checks": [
+        {
+          "q": "Why is the area of a triangle (1/2)bh rather than bh?",
+          "options": [
+            "A triangle has three sides instead of four, so part of the area is removed.",
+            "The height of a triangle is always half the length of its base.",
+            "Two copies of the triangle fill a figure with area bh, so one copy is half of it."
+          ],
+          "answer": 2,
+          "why": "Two identical triangles fit together into a parallelogram with the same base and height, whose area is bh. The formula has nothing to do with counting sides."
+        },
+        {
+          "q": "A rectangle has perimeter 50 inches and width 10 inches. A student writes 50 = L + 10, so L = 40. What is the error?",
+          "options": [
+            "No error; the length is 40 inches.",
+            "Perimeter is L times W: 50 = 10L, so L = 5 inches.",
+            "Only the length is doubled: 50 = 2L + 10, so L = 20 inches.",
+            "Perimeter is 2L + 2W: 50 = 2L + 20, so L = 15 inches."
+          ],
+          "answer": 3,
+          "why": "Going around the rectangle covers two lengths and two widths. 2L = 30, L = 15; check: 15 + 10 + 15 + 10 = 50. L = 40 would give perimeter 100."
+        },
+        {
+          "q": "A 3 by 5 rectangle has both sides doubled to 6 by 10. What happens to its perimeter and its area?",
+          "options": [
+            "Perimeter doubles from 16 to 32; area quadruples from 15 to 60.",
+            "Perimeter doubles from 16 to 32; area doubles from 15 to 30.",
+            "Perimeter quadruples from 16 to 64; area quadruples from 15 to 60.",
+            "Perimeter quadruples from 16 to 64; area doubles from 15 to 30."
+          ],
+          "answer": 0,
+          "why": "Perimeter is a sum of lengths, so it scales by 2: 2(6) + 2(10) = 32. Area multiplies two lengths, each doubled, so it scales by 4: 6 times 10 = 60."
+        }
+      ]
+    },
+    "m81327": {
+      "core": "Every measure of a circle comes from its radius: d = 2r, C = 2 pi r is a length, A = pi r^2 is an area. An irregular figure is handled by splitting it into known shapes and adding or subtracting their areas.",
+      "unlocks": "Circle problems reduce to finding r first, and the areas feed directly into cylinder, cone and sphere formulas.",
+      "keySkill": "m81327.0",
+      "traps": [
+        "Substituting the diameter where the formula needs the radius; halve the diameter first.",
+        "Computing pi r^2 as (pi r)^2 or as 2 pi r; the exponent applies to r only, and 2 pi r is the circumference.",
+        "Adding a full circle's area when the figure contains only a semicircle, or forgetting to subtract a cut-out region."
+      ],
+      "checks": [
+        {
+          "q": "A circular table has diameter 4 feet. A student computes its area as (3.14)(4^2) = 50.24 square feet. What is wrong?",
+          "options": [
+            "Nothing; 50.24 square feet is correct.",
+            "The diameter was used as the radius; r = 2, so the area is 12.56 square feet.",
+            "Area uses 2 pi r, so it is (2)(3.14)(4) = 25.12 square feet.",
+            "The 4 should be doubled to 8 first, giving 200.96 square feet."
+          ],
+          "answer": 1,
+          "why": "A = pi r^2 needs the radius, which is half of 4. (3.14)(2^2) = 12.56. Using the diameter makes the area four times too large."
+        },
+        {
+          "q": "A 10 by 6 rectangle has a semicircle of diameter 6 attached to one of its short sides. Which expression gives the total area?",
+          "options": [
+            "60 + (3.14)(3^2)",
+            "60 + (1/2)(3.14)(6^2)",
+            "60 + (3.14)(6)",
+            "60 + (1/2)(3.14)(3^2)"
+          ],
+          "answer": 3,
+          "why": "The rectangle is 60. The semicircle has radius 3 and is half a circle: (1/2)(3.14)(9). The first option adds a whole circle; the second uses the diameter as the radius."
+        },
+        {
+          "q": "With r in feet, why is circumference measured in feet but area in square feet?",
+          "options": [
+            "C = 2 pi r uses r once, a length; A = pi r^2 multiplies r by r.",
+            "The number pi carries square units in the area formula but not in the other.",
+            "Area is always a larger number than circumference, so it needs a larger unit."
+          ],
+          "answer": 0,
+          "why": "pi and 2 are plain numbers with no units. One factor of r gives feet; r times r gives square feet. Area is not always the larger number: for r = 1, A is about 3.14 and C about 6.28."
+        }
+      ]
+    },
+    "m81328": {
+      "core": "Volume counts unit cubes: for a rectangular solid or cylinder it is area of the base times height, and a cone is one third of the cylinder with the same base and height. Surface area is the sum of the areas of all outside surfaces.",
+      "unlocks": "V = LWH, V = pi r^2 h and V = (1/3) pi r^2 h become one idea, and surface area formulas can be rebuilt face by face.",
+      "keySkill": "m81328.2",
+      "traps": [
+        "Giving volume in square units or surface area in cubic units; volume is cubic, surface area is square.",
+        "Leaving the 1/3 out of the cone formula, which gives the volume of the whole cylinder.",
+        "Counting only some surfaces: a rectangular solid has six faces in three equal pairs, and a closed cylinder has two circular ends plus the side."
+      ],
+      "checks": [
+        {
+          "q": "V = LWH for a rectangular solid and V = pi r^2 h for a cylinder express the same idea. Which one?",
+          "options": [
+            "Perimeter of the base times the height.",
+            "Area of the base times the height.",
+            "The sum of the areas of all the faces."
+          ],
+          "answer": 1,
+          "why": "LW is the area of the rectangular base and pi r^2 is the area of the circular base; each is multiplied by height. Perimeter times height gives the area of the side surface, not volume."
+        },
+        {
+          "q": "A cone has height 6 inches and base radius 2 inches. A student writes V = (3.14)(2^2)(6) = 75.36 cubic inches. What is the error?",
+          "options": [
+            "No error; 75.36 cubic inches is correct.",
+            "It should be halved like a triangle: 37.68 cubic inches.",
+            "The 1/3 is missing; that is the cylinder. The cone is 25.12 cubic inches.",
+            "The radius should be doubled to 4 before squaring: 301.44 cubic inches."
+          ],
+          "answer": 2,
+          "why": "V = (1/3) pi r^2 h = (1/3)(3.14)(4)(6) = 25.12. The factor for a cone is 1/3, not 1/2; without it you have the cylinder that encloses the cone."
+        },
+        {
+          "q": "A closed cylinder has radius 3 inches and height 5 inches. Which expression gives its surface area?",
+          "options": [
+            "2(3.14)(3^2) + 2(3.14)(3)(5)",
+            "(3.14)(3^2)(5)",
+            "(3.14)(3^2) + 2(3.14)(3)(5)",
+            "2(3.14)(3)(5)"
+          ],
+          "answer": 0,
+          "why": "Two circular ends, each pi r^2, plus the side, a rectangle of width 2 pi r and height h. The second option is the volume; the third counts only one end; the fourth only the side."
+        }
+      ]
+    },
+    "m81329": {
+      "core": "A formula is an equation, and its letters stand for numbers. Solving it for one variable uses exactly the moves used with numbers: undo what is done to that variable, doing the same thing to both sides.",
+      "unlocks": "d = rt gives r = d/t and t = d/r without memorizing them, and later y = mx + b and every science formula can be rearranged the same way.",
+      "keySkill": "m81329.1",
+      "traps": [
+        "Inverting the division when solving d = rt for t and writing t = r/d; dividing both sides by r gives t = d/r.",
+        "Undoing a multiplication by 1/2 by dividing by 2 again; from A = (1/2)bh, multiply both sides by 2 to get 2A = bh.",
+        "Mixing units in d = rt, such as a rate in miles per hour with a time in minutes."
+      ],
+      "checks": [
+        {
+          "q": "A student solves A = (1/2)bh for h and gets h = A/(2b). With A = 90 and b = 15, what is the correct result?",
+          "options": [
+            "h = A/(2b) is right, giving h = 3.",
+            "h = 2A/b, giving h = 12.",
+            "h = Ab/2, giving h = 675.",
+            "h = 2b/A, giving h = 1/3."
+          ],
+          "answer": 1,
+          "why": "Multiply both sides by 2: 2A = bh; divide by b: h = 2A/b = 180/15 = 12. Check: (1/2)(15)(12) = 90. With h = 3 the area would be 22.5."
+        },
+        {
+          "q": "Rey drives 520 miles at a steady 65 miles per hour. Which form of d = rt gives his driving time, and what is it?",
+          "options": [
+            "t = r/d, which gives 0.125 hours",
+            "t = dr, which gives 33,800 hours",
+            "t = d - r, which gives 455 hours",
+            "t = d/r, which gives 8 hours"
+          ],
+          "answer": 3,
+          "why": "Dividing both sides of d = rt by r leaves t = d/r = 520/65 = 8. Check: 65 times 8 = 520. t = r/d is the same division turned upside down."
+        },
+        {
+          "q": "Why does solving d = rt for t 'in general' take the same steps as solving 520 = 65t?",
+          "options": [
+            "The letters stand for numbers, so dividing both sides by r is as valid as dividing by 65.",
+            "The value of t comes out the same number no matter what d and r are.",
+            "A formula is not an equation, so its letters can be moved freely across the equals sign."
+          ],
+          "answer": 0,
+          "why": "A formula is an equation, and the properties of equality do not care whether a quantity is written as a numeral or a letter. Nothing moves 'freely'; each step is the same operation on both sides."
+        }
+      ]
+    }
+  }
+}

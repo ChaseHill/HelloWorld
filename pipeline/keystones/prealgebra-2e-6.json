@@ -1,0 +1,226 @@
+{
+  "chapter": {
+    "core": "A percent is a ratio out of 100, and every percent problem is one equation, amount = percent x base, with one of the three unknown.",
+    "builds_on": "Fractions and decimals as two spellings of the same number, plus solving a one-step equation by dividing.",
+    "unlocks": "Tax, discount, interest, proportions and every later rate problem become the same equation with different names."
+  },
+  "sections": {
+    "m81306": {
+      "core": "Percent means per hundred: n% is the number n/100. Converting between percent, fraction and decimal does not change the number, only its spelling, so the two-place decimal shift is just multiplying or dividing by 100.",
+      "unlocks": "Every conversion in this section is one division or multiplication by 100, and every later percent equation needs the decimal form.",
+      "keySkill": "m81306.1",
+      "traps": [
+        "Moving the decimal point the wrong way, such as writing 0.05 as 0.0005%; decimal to percent multiplies by 100, so 0.05 is 5%.",
+        "Reading 0.5% as 0.5; the percent sign still divides by 100, so 0.5% is 0.005.",
+        "Believing a percent cannot exceed 100; 125% is simply 125/100 = 1.25, a number greater than 1."
+      ],
+      "checks": [
+        {
+          "q": "Why does converting 36% to a decimal move the decimal point two places left?",
+          "options": [
+            "Because % means per 100, so 36% is 36 divided by 100",
+            "Because a percent is always a number smaller than 1",
+            "Because 36 has two digits, and each digit shifts one place"
+          ],
+          "answer": 0,
+          "why": "The percent sign is division by 100, which shifts the point two places. Percents are not always below 1: 125% is 1.25."
+        },
+        {
+          "q": "A student writes: 0.075 = 75%. What is true?",
+          "options": [
+            "The line is correct as written",
+            "It should be 0.75%, since the leading zero stays",
+            "It should be 7.5%, since 0.075 x 100 = 7.5",
+            "It should be 750%, since percents are bigger numbers"
+          ],
+          "answer": 2,
+          "why": "Decimal to percent multiplies by 100: 0.075 x 100 = 7.5. Writing 75% treats 0.075 as if it were 0.75."
+        },
+        {
+          "q": "Which statement about 125% is true?",
+          "options": [
+            "It is meaningless, because percents stop at 100",
+            "It equals 5/4, a number greater than 1",
+            "It equals 0.125, a number less than 1",
+            "It equals 1/125, a number less than 1"
+          ],
+          "answer": 1,
+          "why": "125% = 125/100 = 5/4 = 1.25. The 0.125 answer divides by 1000 instead of 100."
+        }
+      ]
+    },
+    "m81313": {
+      "core": "Every percent statement is the equation amount = percent x base, where the base is the number that follows the word 'of'. For percent increase or decrease, the base is always the original amount.",
+      "unlocks": "Tips, nutrition labels and percent change all reduce to naming the amount, the percent and the base, then solving for the missing one.",
+      "keySkill": "m81313.0",
+      "traps": [
+        "Multiplying by the percent number instead of its decimal, such as 35 x 90 for 35% of 90; the percent must be 0.35.",
+        "Multiplying when the base is the unknown: in '85 is 2% of what number' the 85 is the amount, so you divide by 0.02.",
+        "Dividing the change by the new amount in a percent change; the percent describes change relative to the original amount."
+      ],
+      "checks": [
+        {
+          "q": "85 mg is 2% of a daily amount n. Why is n found by dividing 85 by 0.02, giving 4250?",
+          "options": [
+            "The word 'what' in a percent question always signals division",
+            "2% is small, so the answer has to be made larger somehow",
+            "85 is the amount: 0.02 x n = 85, so undo the multiplication"
+          ],
+          "answer": 2,
+          "why": "The sentence translates to 85 = 0.02 x n, and division undoes the multiplication. Key words do not decide the operation; the equation does."
+        },
+        {
+          "q": "A fee rises from $26 to $36. A student writes: increase = 10, so percent increase = 10/36, about 27.8%. What is true?",
+          "options": [
+            "The base must be the original 26: 10/26 is about 38.5%",
+            "The work is correct; the increase is about 27.8%",
+            "It should be 36/26, an increase of about 138.5%",
+            "It should be 26/36, an increase of about 72.2%"
+          ],
+          "answer": 0,
+          "why": "Percent increase is the change as a percent of the original amount, 10/26. Dividing by 36 measures the change against the wrong base."
+        },
+        {
+          "q": "A price rises 20% and then the new price falls 20%. Where does it end up?",
+          "options": [
+            "Exactly at the original price, since +20% and -20% cancel",
+            "4% below the original, since the 20% drop is taken on a larger base",
+            "4% above the original, since the rise happened first"
+          ],
+          "answer": 1,
+          "why": "From 100 it rises to 120, then loses 20% of 120, which is 24, ending at 96. The two percents have different bases, so they do not cancel."
+        }
+      ]
+    },
+    "m81307": {
+      "core": "Sales tax, commission, discount and mark-up are all amount = rate x base. The only decisions are which price is the base and whether the amount is then added to it or subtracted from it.",
+      "unlocks": "Four apparently different problem types collapse into one equation, and finding a rate is the same equation solved for the percent.",
+      "keySkill": "m81307.2",
+      "traps": [
+        "Reporting the amount of discount as the sale price; the sale price is the original price minus the discount.",
+        "Finding a tax rate by dividing the tax by the total cost; the rate is a percent of the purchase price before tax.",
+        "Using the list price as the base for mark-up; mark-up is a percent of the wholesale price."
+      ],
+      "checks": [
+        {
+          "q": "A $140 dress is 35% off. A student writes: sale price = 0.35 x 140 = $49. What is true?",
+          "options": [
+            "The work is correct; the sale price is $49",
+            "$49 is the discount; the sale price is 140 - 49 = $91",
+            "Subtract the 35 directly; the sale price is $105",
+            "Multiply by 1.35 instead; the sale price is $189"
+          ],
+          "answer": 1,
+          "why": "Rate x original price gives the amount of discount, 49, which must be subtracted from 140. Subtracting 35 treats a percent as dollars."
+        },
+        {
+          "q": "Why can the sale price of an item at 35% off be found as 0.65 x original price?",
+          "options": [
+            "Because 0.65 is the reciprocal of 0.35",
+            "Because the discount is always computed on the sale price",
+            "Because removing 35% of the original leaves 65% of it"
+          ],
+          "answer": 2,
+          "why": "Original - 0.35 x original = 0.65 x original. The reciprocal of 0.35 is about 2.86, not 0.65."
+        },
+        {
+          "q": "A phone costs $499 plus $42.42 tax, $541.42 in total. Which division gives the sales tax rate?",
+          "options": [
+            "42.42 / 499, about 8.5%",
+            "42.42 / 541.42, about 7.8%",
+            "499 / 42.42, about 11.8%"
+          ],
+          "answer": 0,
+          "why": "Sales tax = rate x purchase price, so rate = tax / purchase price. Dividing by the total uses a base that already contains the tax."
+        }
+      ]
+    },
+    "m81308": {
+      "core": "Simple interest is I = Prt: each year earns the same amount, rate x principal, and that amount is counted t times. The rate must be a decimal and the time must be in years.",
+      "unlocks": "Any one of I, P, r or t follows from the other three by substituting and doing one division.",
+      "keySkill": "m81308.0",
+      "traps": [
+        "Substituting the rate as 6 instead of 0.06, which makes the interest 100 times too large.",
+        "Multiplying the interest by r x t when solving for the principal; P is multiplied by r x t, so you divide by it.",
+        "Giving the interest when the question asks for the total repaid, which is principal plus interest."
+      ],
+      "checks": [
+        {
+          "q": "For $500 at 6% for 3 years, a student writes: I = 500 x 6 x 3 = $9000. What is true?",
+          "options": [
+            "The rate must be the decimal 0.06: I = 500 x 0.06 x 3 = $90",
+            "The time is added, not multiplied: I = 500 x 0.06 + 3 = $33",
+            "The work is correct; the interest is $9000",
+            "Time does not matter: I = 500 x 0.06 = $30"
+          ],
+          "answer": 0,
+          "why": "6% is 0.06, and $30 per year for 3 years is $90. Interest of $9000 on $500 should be rejected on sight."
+        },
+        {
+          "q": "$178 simple interest was earned in 2 years at 4%. What was the principal?",
+          "options": [
+            "$14.24",
+            "$4450",
+            "$22.25",
+            "$2225"
+          ],
+          "answer": 3,
+          "why": "178 = P x 0.04 x 2 = 0.08P, so P = 178 / 0.08 = 2225. $14.24 comes from multiplying 178 by 0.08 instead of dividing."
+        },
+        {
+          "q": "With simple interest, the time doubles while principal and rate stay the same. What happens to the interest, and why?",
+          "options": [
+            "It stays the same, because the rate did not change",
+            "It more than doubles, because interest earns interest",
+            "It doubles, because every year adds the same amount P x r"
+          ],
+          "answer": 2,
+          "why": "In I = Prt the interest is proportional to t. Interest earning interest describes compound interest, which this formula does not model."
+        }
+      ]
+    },
+    "m81311": {
+      "core": "A proportion says two ratios are equal, a/b = c/d, and that is true exactly when the cross products are equal: ad = bc. Matching units must sit in matching positions on both sides.",
+      "unlocks": "Solving any proportion, setting up rate applications, and writing a percent problem as amount/base = percent/100.",
+      "keySkill": "m81311.1",
+      "traps": [
+        "Putting matching units in different positions, such as ml over pounds on one side and pounds over ml on the other.",
+        "Multiplying straight across the numerators and the denominators; cross products pair each numerator with the opposite denominator.",
+        "Swapping amount and base in a percent proportion; the base, the number after 'of', goes under the amount, opposite the 100."
+      ],
+      "checks": [
+        {
+          "q": "Why do equal cross products follow from a/b = c/d?",
+          "options": [
+            "Multiplying both sides by b x d leaves a x d = b x c",
+            "Equal fractions keep equal when numerator and denominator are swapped",
+            "Multiplying numerators together and denominators together preserves equality"
+          ],
+          "answer": 0,
+          "why": "Multiplying both sides by bd cancels b on the left and d on the right. Cross multiplication is the Multiplication Property of Equality, not a separate trick."
+        },
+        {
+          "q": "The dose is 5 ml for every 25 pounds. For an 80-pound child a student writes 5/25 = 80/a. What is true?",
+          "options": [
+            "The setup is correct, and a = 400 ml",
+            "Units are mismatched; 5/25 = a/80 gives a = 16 ml",
+            "Units are mismatched; 25/5 = a/80 gives a = 400 ml",
+            "The setup is correct, and a = 16 ml"
+          ],
+          "answer": 1,
+          "why": "Both ratios must be ml over pounds: 5/25 = a/80, so 25a = 400 and a = 16. The student's version puts pounds over ml on the right."
+        },
+        {
+          "q": "Which proportion states '19 is 25% of what number'?",
+          "options": [
+            "n/19 = 25/100",
+            "19/100 = 25/n",
+            "19/n = 25/100"
+          ],
+          "answer": 2,
+          "why": "Amount over base equals percent over 100; 19 is the amount and n is the base, giving n = 76. The first option makes 19 the base."
+        }
+      ]
+    }
+  }
+}

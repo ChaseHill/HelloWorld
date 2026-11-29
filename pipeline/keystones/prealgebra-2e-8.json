@@ -1,0 +1,185 @@
+{
+  "chapter": {
+    "core": "An equation stays true when the same operation is done to both sides. Solving is undoing the operations on the variable, one at a time, until it stands alone.",
+    "builds_on": "The properties of real numbers, especially the distributive, inverse and identity properties, and combining like terms.",
+    "unlocks": "Every application problem, formula and inequality later on is solved with these same steps."
+  },
+  "sections": {
+    "m81320": {
+      "core": "A solution is a value that makes the equation a true statement. Adding or subtracting the same number on both sides keeps it true, so you undo whatever is added to or subtracted from the variable.",
+      "unlocks": "Checking a solution by substitution, isolating a variable with one inverse step, and translating word sentences into equations to solve.",
+      "keySkill": "m81320.0",
+      "traps": [
+        "Repeating the operation instead of undoing it, such as subtracting 11 in x - 11 = -3; the inverse of subtracting 11 is adding 11.",
+        "Changing one side only; an operation done to one side alone produces a different equation with a different solution.",
+        "Translating '875 less than the sticker price' as 875 - s; it means s - 875."
+      ],
+      "checks": [
+        {
+          "q": "A student solves x - 11 = -3 by writing x = -3 - 11 = -14. What is true?",
+          "options": [
+            "No error; -14 is the solution",
+            "The sign is wrong; the solution is 14",
+            "Add 11 to both sides instead: x = -3 + 11 = 8",
+            "Subtract 3 from both sides instead: x = -8"
+          ],
+          "answer": 2,
+          "why": "Subtracting 11 is undone by adding 11, and 8 - 11 = -3 checks. With -14 the left side is -25, not -3."
+        },
+        {
+          "q": "Why does subtracting the same number from both sides of an equation keep its solution?",
+          "options": [
+            "Equal quantities changed by the same amount are still equal",
+            "A term that crosses the equals sign flips its sign by convention",
+            "Both sides become smaller, and smaller numbers are easier to solve"
+          ],
+          "answer": 0,
+          "why": "This is the Subtraction Property of Equality: if a = b then a - c = b - c. 'Moving a term across' is only a description of this, not a reason."
+        },
+        {
+          "q": "Is y = 3/4 a solution of 4y + 3 = 8y?",
+          "options": [
+            "No: the left side is 6 and the right side is 8",
+            "Yes: both sides equal 6",
+            "No: an equation with y on both sides has no solution",
+            "Yes: every fraction makes this equation true"
+          ],
+          "answer": 1,
+          "why": "4(3/4) + 3 = 6 and 8(3/4) = 6, a true statement. Only this value works; for example y = 1 gives 7 = 8, which is false."
+        }
+      ]
+    },
+    "m81321": {
+      "core": "Dividing or multiplying both sides by the same nonzero number keeps an equation true. A coefficient is multiplied onto the variable, so it is undone by dividing by it, never by subtracting it.",
+      "unlocks": "Solving ax = b and x/a = b, including after like terms on each side have been combined.",
+      "keySkill": "m81321.0",
+      "traps": [
+        "Subtracting the coefficient, such as turning 4x = -28 into x = -32; 4 is multiplied by x, so divide by 4.",
+        "Leaving -x = 7 as the answer or writing x = 7; divide both sides by -1 to get x = -7.",
+        "Dividing when the variable is already divided, such as a/(-7) = -42 giving a = 6; multiply both sides by -7."
+      ],
+      "checks": [
+        {
+          "q": "Solve a/(-7) = -42.",
+          "options": [
+            "a = 6",
+            "a = -294",
+            "a = 294",
+            "a = -6"
+          ],
+          "answer": 2,
+          "why": "Multiply both sides by -7: a = (-42)(-7) = 294. The answer 6 divides by -7, which repeats the operation instead of undoing it."
+        },
+        {
+          "q": "A student solves 4x = -28 by writing x = -28 - 4 = -32. What is true?",
+          "options": [
+            "No error; -32 is the solution",
+            "The 4 should be added instead: x = -24",
+            "Divide by 4, but the result is x = 7",
+            "The 4 multiplies x, so divide by 4: x = -7"
+          ],
+          "answer": 3,
+          "why": "4x means 4 times x, and division undoes multiplication: -28 / 4 = -7. Check: 4(-7) = -28."
+        },
+        {
+          "q": "Why does the Division Property of Equality require the divisor to be nonzero?",
+          "options": [
+            "Division by zero is undefined, so the step produces no number at all",
+            "Dividing by zero always gives zero, which hides the solution",
+            "Zero is not a real number, so the properties do not cover it"
+          ],
+          "answer": 0,
+          "why": "No number equals a/0, so the two sides would not be numbers to compare. Zero is a real number, and dividing by it does not give zero."
+        }
+      ]
+    },
+    "m81322": {
+      "core": "Every linear equation yields to one plan: simplify each side, collect variable terms on one side and constants on the other by adding or subtracting, then divide by the coefficient. Each step gives an equivalent equation.",
+      "unlocks": "Equations with variables on both sides and with parentheses become a fixed sequence of steps already known from earlier sections.",
+      "keySkill": "m81322.2",
+      "traps": [
+        "Removing a term with the wrong operation, such as subtracting 3n to eliminate -3n; a negative term is removed by adding its opposite.",
+        "Dividing only some terms by the coefficient, such as turning 4x + 6 = -14 into x + 6 = -3.5; isolate the variable term first.",
+        "Writing -(x + 5) as -x + 5; the negative sign distributes to both terms, giving -x - 5."
+      ],
+      "checks": [
+        {
+          "q": "A student solves 6n - 2 = -3n + 7 by writing 3n = 9, so n = 3. What is true?",
+          "options": [
+            "No error; n = 3 makes both sides equal",
+            "Removing -3n means adding 3n: 9n = 9, so n = 1",
+            "The constants are wrong: it should be 3n = 5",
+            "The variable terms cancel, so there is no solution"
+          ],
+          "answer": 1,
+          "why": "Adding 3n to both sides gives 9n - 2 = 7, then 9n = 9 and n = 1. With n = 3 the left side is 16 and the right side is -2."
+        },
+        {
+          "q": "Solving 7x + 5 = 6x + 2 leads to x = -3. Why is -3 also the solution of the original equation?",
+          "options": [
+            "Only because 7 and 6 differ by 1; otherwise it would differ",
+            "The steps change the solution, and checking afterward repairs it",
+            "Each step did the same thing to both sides, keeping the solutions"
+          ],
+          "answer": 2,
+          "why": "The properties of equality produce equivalent equations, so the last line has the same solution as the first. Check: 7(-3) + 5 = -16 and 6(-3) + 2 = -16."
+        },
+        {
+          "q": "Solve -(x + 5) = 7.",
+          "options": [
+            "x = -12",
+            "x = -2",
+            "x = 12",
+            "x = 2"
+          ],
+          "answer": 0,
+          "why": "Distribute: -x - 5 = 7, so -x = 12 and x = -12. The answer -2 comes from writing -x + 5, which fails to distribute the negative to the 5."
+        }
+      ]
+    },
+    "m81323": {
+      "core": "Multiplying both sides by the LCD of all the fractions, or by a power of 10 for decimals, gives an equivalent equation with integer coefficients, provided every term on both sides is multiplied.",
+      "unlocks": "Any equation with fraction or decimal coefficients turns into the integer equations of the previous section.",
+      "keySkill": "m81323.0",
+      "traps": [
+        "Multiplying only the fraction terms by the LCD and leaving whole-number terms or the other side unchanged.",
+        "Choosing a multiplier that is not a multiple of every denominator, which leaves some fractions in place.",
+        "Multiplying by 10 when the equation has hundredths, or shifting some decimal terms and not others."
+      ],
+      "checks": [
+        {
+          "q": "To solve (1/8)x + 1/2 = 1/4 a student multiplies by 8 and writes x + 4 = 1/4. What is true?",
+          "options": [
+            "The right side must be multiplied by 8 too: x + 4 = 2, x = -2",
+            "No error; the solution is x = -15/4",
+            "The 1/2 should have been left alone: x + 1/2 = 2",
+            "Only the x term is multiplied: x + 1/2 = 1/4"
+          ],
+          "answer": 0,
+          "why": "Every term on both sides is multiplied by 8, giving x + 4 = 2. Check x = -2: -1/4 + 1/2 = 1/4."
+        },
+        {
+          "q": "Why is it legitimate to clear fractions by multiplying an equation by the LCD?",
+          "options": [
+            "Fractions are not permitted in an equation's final form",
+            "Multiplying both sides by the same nonzero number keeps the equation true",
+            "The LCD cancels the variable's coefficient on one side"
+          ],
+          "answer": 1,
+          "why": "This is the Multiplication Property of Equality. The LCD is chosen only because it is a multiple of every denominator, so every fraction becomes an integer."
+        },
+        {
+          "q": "Multiply 0.06x + 0.02 = 0.25x - 1.5 by 100. Which equation results?",
+          "options": [
+            "6x + 2 = 25x - 15",
+            "6x + 2 = 25x - 1.5",
+            "6x + 2 = 25x - 150",
+            "6x + 0.02 = 25x - 150"
+          ],
+          "answer": 2,
+          "why": "Every term is multiplied by 100, and 1.5 x 100 = 150. This gives 152 = 19x, so x = 8, which checks: both sides equal 0.5."
+        }
+      ]
+    }
+  }
+}

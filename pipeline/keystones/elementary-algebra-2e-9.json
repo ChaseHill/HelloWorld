@@ -1,0 +1,346 @@
+{
+  "chapter": {
+    "core": "A root is defined by what it undoes: the nth root of a is the number whose nth power is a. Every radical rule is an exponent rule in disguise, so roots split across products and quotients but never across sums.",
+    "builds_on": "The properties of exponents and polynomial multiplication: like terms, the Distributive Property, FOIL and the special products.",
+    "unlocks": "Solving quadratic equations by the Square Root Property, completing the square and the Quadratic Formula, all of which end by taking a square root."
+  },
+  "sections": {
+    "m82545": {
+      "core": "sqrt(a) names exactly one number: the non-negative number whose square is a. So sqrt(36) is 6 only, the other root is written -sqrt(36), and a negative number has no real square root because no real square is negative.",
+      "unlocks": "Estimating roots between perfect squares, simplifying sqrt(x^6) by asking what squares to x^6, and every later rule in the chapter all rest on this definition.",
+      "keySkill": "m82545.0",
+      "traps": [
+        "Writing sqrt(36) = 6 or -6: the radical sign means the principal (non-negative) root only; the negative root must be written -sqrt(36).",
+        "Treating -sqrt(81) and sqrt(-81) as the same thing: the first is -9, the second is not a real number, because the sign sits in a different place.",
+        "Writing sqrt(x^16) = x^4 by taking the square root of the exponent: (x^4)^2 is x^8, so the exponent must be halved, giving x^8."
+      ],
+      "checks": [
+        {
+          "q": "Why is sqrt(-25) not a real number?",
+          "options": [
+            "A negative has two roots, 5 and -5, so the answer is ambiguous",
+            "Every real number squared is zero or positive, so none squares to -25",
+            "It equals -5, but answers to square roots must be written positive"
+          ],
+          "answer": 1,
+          "why": "sqrt(-25) asks for a number whose square is -25; 5^2 and (-5)^2 are both +25. It is not -5: that is -sqrt(25), a different expression."
+        },
+        {
+          "q": "A student writes, for x >= 0: sqrt(x^16) = x^4. What is wrong?",
+          "options": [
+            "Nothing: sqrt(16) = 4, so the exponent 16 becomes 4",
+            "It should be x^14, since a square root removes 2 from the exponent",
+            "(x^4)^2 = x^8, not x^16; the correct result is x^8"
+          ],
+          "answer": 2,
+          "why": "The answer must square back to x^16, and (x^8)^2 = x^16. Squaring doubles an exponent, so a square root halves it; it does not take the root of the exponent."
+        },
+        {
+          "q": "Between which two consecutive whole numbers does sqrt(60) lie?",
+          "options": [
+            "7 and 8, because 49 < 60 < 64",
+            "30 and 31, because half of 60 is 30",
+            "8 and 9, because 60 is closer to 64 than to 49"
+          ],
+          "answer": 0,
+          "why": "7^2 = 49 and 8^2 = 64 trap 60 between them, so sqrt(60) is between 7 and 8. Halving 60 confuses taking a square root with dividing by 2."
+        }
+      ]
+    },
+    "m82546": {
+      "core": "For non-negative a and b, sqrt(ab) = sqrt(a) * sqrt(b) and sqrt(a/b) = sqrt(a)/sqrt(b). Roots split across factors, never across terms. A square root is simplified only when its radicand has no perfect-square factor left.",
+      "unlocks": "Simplifying any square root, recognising like radicals in the next section, and multiplying and dividing radicals all use this one splitting rule.",
+      "keySkill": "m82546.0",
+      "traps": [
+        "Splitting a root over addition, as in sqrt(9 + 16) = 3 + 4 = 7: the property is for products, and the true value is sqrt(25) = 5.",
+        "Stopping at sqrt(48) = 2 sqrt(12): 12 still contains the perfect square 4, so the result is not simplified; the largest square factor 16 gives 4 sqrt(3).",
+        "Dividing a number outside the radical into the radicand, as in sqrt(18)/3 = sqrt(6): a 3 outside is worth sqrt(9) inside, and the correct result is sqrt(2)."
+      ],
+      "checks": [
+        {
+          "q": "Why is sqrt(50) equal to 5 sqrt(2)?",
+          "options": [
+            "Because 50 = 25 + 25, and sqrt(25) + sqrt(25) reduces to 5 sqrt(2)",
+            "Because 50/2 = 25, and dividing by 2 leaves a sqrt(2) behind",
+            "Because 50 = 25 * 2, and sqrt(25 * 2) = sqrt(25) * sqrt(2)"
+          ],
+          "answer": 2,
+          "why": "The Product Property splits the root across the factors 25 and 2, and sqrt(25) = 5. Splitting 50 as a sum is useless because roots do not split across sums."
+        },
+        {
+          "q": "A student writes: sqrt(16 + 9) = sqrt(16) + sqrt(9) = 7. What is the error?",
+          "options": [
+            "Roots split across factors, not terms; the value is sqrt(25) = 5",
+            "The two roots should be multiplied instead, giving 4 * 3 = 12",
+            "Nothing: roots distribute over sums just as they do over products"
+          ],
+          "answer": 0,
+          "why": "Add inside the radical first: 16 + 9 = 25 and sqrt(25) = 5. Checking by squaring exposes the error: 7^2 = 49, not 25."
+        },
+        {
+          "q": "Neither 45 nor 80 is a perfect square. What is sqrt(45/80) in simplified form?",
+          "options": [
+            "It cannot be simplified, since neither number is a perfect square",
+            "3/4, because 45/80 reduces to 9/16 before the root is taken",
+            "9/16, because the common factor 5 cancels and nothing else changes"
+          ],
+          "answer": 1,
+          "why": "Simplify the fraction first: 45/80 = 9/16, then sqrt(9/16) = sqrt(9)/sqrt(16) = 3/4. Answering 9/16 reduces the fraction but forgets to take the root."
+        }
+      ]
+    },
+    "m82547": {
+      "core": "A square root behaves like a unit: 3 sqrt(5) + 4 sqrt(5) is 7 of the same thing, by the Distributive Property. Only like radicals, with the same radicand after simplifying, can be combined; the radicand itself never changes.",
+      "unlocks": "Adding and subtracting any radical expressions, and collecting terms after multiplying binomials that contain radicals.",
+      "keySkill": "m82547.0",
+      "traps": [
+        "Adding radicands, as in sqrt(2) + sqrt(3) = sqrt(5): about 1.41 + 1.73 is 3.15, while sqrt(5) is about 2.24.",
+        "Declaring sqrt(20) + 3 sqrt(5) unlike without simplifying: sqrt(20) = 2 sqrt(5), so the sum is 5 sqrt(5).",
+        "Changing the radicand while adding, as in 2 sqrt(3) + 4 sqrt(3) = 6 sqrt(6): the radical is the unit being counted and stays sqrt(3)."
+      ],
+      "checks": [
+        {
+          "q": "Why is 2 sqrt(7) + 5 sqrt(7) equal to 7 sqrt(7)?",
+          "options": [
+            "Distributive Property: sqrt(7) is a common factor, giving (2 + 5) sqrt(7)",
+            "Product Property: coefficients combine whenever the radicands happen to match",
+            "Coefficients add and radicands add, but 7 + 7 collapses back to 7"
+          ],
+          "answer": 0,
+          "why": "Both terms are multiples of the same number sqrt(7), so it factors out exactly as x does in 2x + 5x. The Product Property is about multiplying roots, not adding them."
+        },
+        {
+          "q": "A student writes: sqrt(48) - sqrt(75) = sqrt(-27), not a real number. What is wrong?",
+          "options": [
+            "The radicands are unlike, so the expression cannot be simplified at all",
+            "Radicands were subtracted; simplify first: 4 sqrt(3) - 5 sqrt(3) = -sqrt(3)",
+            "Nothing: a smaller root minus a larger root is never a real number"
+          ],
+          "answer": 1,
+          "why": "sqrt(48) = 4 sqrt(3) and sqrt(75) = 5 sqrt(3) are like radicals, so the difference is -sqrt(3), a real number. Subtracting radicands is never a legal move."
+        },
+        {
+          "q": "Which of these can be combined into a single term?",
+          "options": [
+            "sqrt(2) + sqrt(3)",
+            "sqrt(5) + sqrt(15)",
+            "sqrt(6) + sqrt(12)",
+            "sqrt(8) + sqrt(18)"
+          ],
+          "answer": 3,
+          "why": "sqrt(8) = 2 sqrt(2) and sqrt(18) = 3 sqrt(2), so the sum is 5 sqrt(2). In the others the simplified radicands still differ: sqrt(12) = 2 sqrt(3) does not match sqrt(6)."
+        }
+      ]
+    },
+    "m82548": {
+      "core": "To multiply square roots, multiply coefficient by coefficient and radicand by radicand, sqrt(a) * sqrt(b) = sqrt(ab), then simplify. In particular sqrt(a) * sqrt(a) = a, and binomials containing radicals multiply exactly like polynomials.",
+      "unlocks": "Distributing and FOIL with radicals, the conjugate product (a - b)(a + b) = a^2 - b^2, and rationalizing denominators in the next section.",
+      "keySkill": "m82548.0",
+      "traps": [
+        "Squaring a binomial term by term, as in (sqrt(3) + sqrt(5))^2 = 3 + 5: this drops the middle term 2 sqrt(15).",
+        "Multiplying a coefficient into a radicand, as in 4 sqrt(3) = sqrt(12): a 4 outside is worth 16 inside, so 4 sqrt(3) = sqrt(48).",
+        "Leaving a product unsimplified, as in sqrt(2) * sqrt(6) = sqrt(12): 12 has the square factor 4, so the result is 2 sqrt(3)."
+      ],
+      "checks": [
+        {
+          "q": "Why is (sqrt(7))^2 equal to 7?",
+          "options": [
+            "sqrt(7) * sqrt(7) = 2 sqrt(7), and the 2 then cancels the root",
+            "sqrt(7) is defined as the non-negative number whose square is 7",
+            "A square removes every radical sign, as in (sqrt(3) + 1)^2 = 3 + 1"
+          ],
+          "answer": 1,
+          "why": "It is the definition of the square root. Multiplying is not adding, so sqrt(7) * sqrt(7) is not 2 sqrt(7), and a square does not strip radicals term by term from a sum."
+        },
+        {
+          "q": "A student writes: (3 + sqrt(5))^2 = 9 + 5 = 14. What is the error?",
+          "options": [
+            "Nothing: a square distributes over each term of a sum",
+            "(sqrt(5))^2 is 25, so the result should be 9 + 25 = 34",
+            "The middle term 2 * 3 * sqrt(5) is missing; the result is 14 + 6 sqrt(5)"
+          ],
+          "answer": 2,
+          "why": "(a + b)^2 = a^2 + 2ab + b^2, so the result is 9 + 6 sqrt(5) + 5 = 14 + 6 sqrt(5). (sqrt(5))^2 is 5, not 25."
+        },
+        {
+          "q": "What is (5 - sqrt(3))(5 + sqrt(3))?",
+          "options": [
+            "22: the middle terms cancel and (sqrt(3))^2 = 3",
+            "28 - 10 sqrt(3): a product of binomials always keeps a middle term",
+            "16: the last term is 3^2 = 9, and 25 - 9 = 16"
+          ],
+          "answer": 0,
+          "why": "Conjugates give a^2 - b^2 = 25 - 3 = 22; the terms +5 sqrt(3) and -5 sqrt(3) cancel. 28 - 10 sqrt(3) is (5 - sqrt(3))^2, a different product."
+        }
+      ]
+    },
+    "m82550": {
+      "core": "Rationalizing is multiplying by 1 in a chosen form. For one term use sqrt(a)/sqrt(a); for two terms use the conjugate over itself, because (a - b)(a + b) = a^2 - b^2 squares the root away. The value never changes.",
+      "unlocks": "Writing every quotient of radicals in simplified form: no perfect-square factors, no fraction in the radicand, no root in a denominator.",
+      "keySkill": "m82550.1",
+      "traps": [
+        "Multiplying only the denominator by sqrt(3): that changes the value of the fraction; numerator and denominator must both be multiplied so the factor is 1.",
+        "Multiplying a two-term denominator such as 4 + sqrt(2) by sqrt(2): the result 4 sqrt(2) + 2 still contains a root; only the conjugate 4 - sqrt(2) removes it.",
+        "Cancelling a number outside a radical against one inside, as in sqrt(54)/6 = sqrt(9): simplify first, 3 sqrt(6)/6 = sqrt(6)/2."
+      ],
+      "checks": [
+        {
+          "q": "Why is 4/sqrt(3) equal to 4 sqrt(3)/3?",
+          "options": [
+            "Top and bottom were both squared, which keeps a fraction equal",
+            "A root in a denominator may be moved to the numerator freely",
+            "It was multiplied by sqrt(3)/sqrt(3), which is 1"
+          ],
+          "answer": 2,
+          "why": "Multiplying by sqrt(3)/sqrt(3) = 1 keeps the value and turns the denominator into sqrt(3) * sqrt(3) = 3. Squaring top and bottom gives 16/3, a different number."
+        },
+        {
+          "q": "To rationalize 5/(2 - sqrt(3)), a student multiplies top and bottom by 2 - sqrt(3). What is the correction?",
+          "options": [
+            "Use the conjugate 2 + sqrt(3); the denominator becomes 4 - 3 = 1",
+            "None needed; the denominator becomes 4 - 3 = 1 either way",
+            "Use sqrt(3)/sqrt(3) instead; the denominator becomes 2 - 3 = -1"
+          ],
+          "answer": 0,
+          "why": "(2 - sqrt(3))(2 + sqrt(3)) = 4 - 3 = 1, with no root. Squaring 2 - sqrt(3) gives 7 - 4 sqrt(3), and multiplying by sqrt(3) gives 2 sqrt(3) - 3; both still contain a root."
+        },
+        {
+          "q": "Which is equal to sqrt(54)/sqrt(6)?",
+          "options": [
+            "9, because 54/6 = 9",
+            "3, because sqrt(54/6) = sqrt(9)",
+            "sqrt(48), because 54 - 6 = 48"
+          ],
+          "answer": 1,
+          "why": "The Quotient Property puts both under one radical: sqrt(54/6) = sqrt(9) = 3. Answering 9 divides the radicands but forgets the root is still there."
+        }
+      ]
+    },
+    "m82551": {
+      "core": "Squaring both sides removes a square root but cannot be reversed: it erases sign, so it can add solutions that fail the original equation. Isolate the radical, square, solve, then check every candidate. A principal square root never equals a negative number.",
+      "unlocks": "Solving any radical equation and using root formulas (side of a square, falling objects, skid marks) with answers that are actually valid.",
+      "keySkill": "m82551.0",
+      "traps": [
+        "Squaring before isolating the radical, as in sqrt(x) + 3 = 5 becoming x + 9 = 25: (sqrt(x) + 3)^2 has a middle term 6 sqrt(x), so the root is not removed.",
+        "Skipping the check: sqrt(x + 2) = x leads to x = 2 or x = -1, but x = -1 gives sqrt(1) = -1, which is false.",
+        "Solving an equation like sqrt(x - 3) = -4 by squaring: a principal square root is never negative, so there is no solution and squaring hides that."
+      ],
+      "checks": [
+        {
+          "q": "Why must every solution of a radical equation be checked in the original equation?",
+          "options": [
+            "Arithmetic slips are more likely with radicals, so it is only a precaution",
+            "Squaring erases sign: a = b and a = -b give the same squared equation",
+            "A radical sign has two values, so one answer must always be discarded"
+          ],
+          "answer": 1,
+          "why": "The squared equation is also satisfied by solutions of the opposite-sign equation, so false candidates can appear. The radical sign has one value, and sometimes every candidate is valid."
+        },
+        {
+          "q": "A student solves sqrt(x) + 3 = 5 by writing x + 9 = 25, so x = 16. What is the error?",
+          "options": [
+            "Nothing is wrong; x = 16 is the solution",
+            "Only the left side should be squared, giving x + 9 = 5",
+            "The radical was not isolated first; sqrt(x) = 2, so x = 4"
+          ],
+          "answer": 2,
+          "why": "Subtract 3 first: sqrt(x) = 2, then x = 4, and sqrt(4) + 3 = 5 checks. x = 16 fails: sqrt(16) + 3 = 7. Squaring a sum term by term is not squaring it."
+        },
+        {
+          "q": "Squaring both sides of sqrt(x - 3) = -4 gives x = 19. What is the solution of the equation?",
+          "options": [
+            "No solution; a principal square root is never negative",
+            "x = 19, since squaring both sides gives x - 3 = 16",
+            "x = -13, since the negative carries through: x - 3 = -16"
+          ],
+          "answer": 0,
+          "why": "Checking x = 19 gives sqrt(16) = 4, not -4. The left side is non-negative for every allowed x, so it can never equal -4."
+        }
+      ]
+    },
+    "m82552": {
+      "core": "The nth root of a is the number whose nth power is a. Odd powers keep the sign, so odd roots of negatives are real; even powers are never negative, so even roots of negatives are not. All square-root rules carry over with n in place of 2.",
+      "unlocks": "Simplifying, multiplying, dividing and combining cube roots and 4th roots with the same Product and Quotient Properties, using perfect nth-power factors.",
+      "keySkill": "m82552.0",
+      "traps": [
+        "Dividing the radicand by the index, as in cube root of 27 = 9: the cube root is 3, because 3^3 = 27.",
+        "Calling the cube root of -64 not real by habit from square roots: (-4)^3 = -64, so it is -4.",
+        "Pulling out a perfect square from a cube root, as in cube root of 16 = 4 cube root of 1: only perfect cubes come out, 16 = 8 * 2 gives 2 cube root of 2."
+      ],
+      "checks": [
+        {
+          "q": "Why is the cube root of -64 a real number while the 4th root of -16 is not?",
+          "options": [
+            "64 is a perfect cube, but 16 is not a perfect 4th power",
+            "Cube roots ignore the sign of the radicand; 4th roots do not",
+            "(-4)^3 = -64, but no real number raised to the 4th power is negative"
+          ],
+          "answer": 2,
+          "why": "An odd power of a negative is negative, so -4 works; an even power is never negative. 16 is a perfect 4th power (2^4), so that is not the reason."
+        },
+        {
+          "q": "A student writes: cube root of 54 = 3 cube root of 6, using 54 = 9 * 6. What is wrong?",
+          "options": [
+            "Nothing: 54 = 9 * 6, and the root of 9 is 3",
+            "9 is a square, not a cube; 54 = 27 * 2 gives 3 cube root of 2",
+            "54 has no perfect-cube factor, so it is already simplified"
+          ],
+          "answer": 1,
+          "why": "A cube root releases only perfect cubes: 27 = 3^3, so the result is 3 cube root of 2. Check: cubing 3 cube root of 6 gives 27 * 6 = 162, not 54."
+        },
+        {
+          "q": "Which expression can be combined into a single term?",
+          "options": [
+            "cube root of 54 - cube root of 16",
+            "sqrt(2) + cube root of 2",
+            "cube root of 2 + cube root of 3"
+          ],
+          "answer": 0,
+          "why": "They simplify to 3 cube root of 2 - 2 cube root of 2 = cube root of 2. Like radicals need the same index and the same radicand; the other two fail one of these."
+        }
+      ]
+    },
+    "m82553": {
+      "core": "a^(1/n) means the nth root of a, because that is the only meaning that keeps the Power Property true: (a^(1/n))^n = a^1. So in a^(m/n) the denominator is the root, the numerator is the power, and every exponent law still applies.",
+      "unlocks": "Converting freely between radicals and exponents and simplifying with the Product, Power and Quotient Properties instead of separate radical rules.",
+      "keySkill": "m82553.1",
+      "traps": [
+        "Reading the exponent 1/2 as multiplying by 1/2, as in 16^(1/2) = 8: it is the square root, 4.",
+        "Swapping the roles in m/n, as in 8^(2/3) = (sqrt(8))^3: the denominator 3 is the root index, so it is (cube root of 8)^2 = 4.",
+        "Treating a negative exponent as a negative number, as in 16^(-1/2) = -4: the negative sign means reciprocal, so the value is 1/4."
+      ],
+      "checks": [
+        {
+          "q": "Why must 9^(1/2) mean sqrt(9)?",
+          "options": [
+            "The 2 in the denominator means 9 is divided by 2",
+            "By the Power Property (9^(1/2))^2 = 9^1, so it squares to 9",
+            "It is an arbitrary notation with no link to the exponent laws"
+          ],
+          "answer": 1,
+          "why": "Multiplying exponents gives (1/2)(2) = 1, so 9^(1/2) is a number whose square is 9; that is sqrt(9) = 3. The exponent does not divide the base: 9/2 = 4.5."
+        },
+        {
+          "q": "A student writes: 8^(2/3) = (sqrt(8))^3. What is the error?",
+          "options": [
+            "Nothing: the numerator is the root and the denominator is the power",
+            "It should be 8 * 2/3 = 16/3, since the exponent multiplies the base",
+            "The denominator 3 is the root index: (cube root of 8)^2 = 4"
+          ],
+          "answer": 2,
+          "why": "8^(2/3) = (8^(1/3))^2 = 2^2 = 4. The student's expression is 8^(3/2), about 22.6, a different number."
+        },
+        {
+          "q": "What is x^(2/3) * x^(4/3)?",
+          "options": [
+            "x^2, since the exponents add: 2/3 + 4/3 = 6/3",
+            "x^(8/9), since the exponents multiply: (2/3)(4/3) = 8/9",
+            "x, since numerators and denominators add: 6/6 = 1"
+          ],
+          "answer": 0,
+          "why": "The Product Property adds exponents for the same base, and fractions add as fractions: 6/3 = 2. Multiplying exponents belongs to the Power Property, (a^m)^n."
+        }
+      ]
+    }
+  }
+}

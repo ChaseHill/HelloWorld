@@ -1,0 +1,273 @@
+{
+  "chapter": {
+    "core": "An exponent counts repeated factors, and a polynomial is a sum of terms. Every rule in the chapter comes from counting factors or from the Distributive Property: combine only like terms, add exponents when multiplying, subtract them when dividing, and factor by distributing in reverse.",
+    "builds_on": "Combining like terms, the Distributive Property, and the meaning of an exponent as repeated multiplication.",
+    "unlocks": "Factoring trinomials, solving quadratic equations and simplifying rational expressions all run on these same few facts."
+  },
+  "sections": {
+    "m81334": {
+      "core": "Only like terms, with the same variable and the same exponent, can be added or subtracted. Combining changes the coefficient and never the exponent. Subtracting a polynomial changes the sign of every one of its terms.",
+      "unlocks": "Adding and subtracting any polynomials is just sorting like terms, and the same sorting finishes every polynomial multiplication.",
+      "keySkill": "m81334.3",
+      "traps": [
+        "Adding exponents when adding like terms, as in 17x^2 + 6x^2 = 23x^4; the kind of term does not change when you count more of it.",
+        "Subtracting only the first term of the second polynomial; the minus sign applies to every term inside the parentheses.",
+        "Evaluating -16t^2 by squaring -16t; the exponent applies to t only, then the result is multiplied by -16."
+      ],
+      "checks": [
+        {
+          "q": "Why is 17x^2 + 6x^2 equal to 23x^2 and not 23x^4?",
+          "options": [
+            "It is (17 + 6)x^2: 17 of a thing plus 6 of the same thing is 23 of it.",
+            "Exponents are only ever added when the coefficients are equal.",
+            "23x^4 is also correct; the two answers are equivalent forms."
+          ],
+          "answer": 0,
+          "why": "The Distributive Property gives (17 + 6)x^2. Adding counts how many x^2 terms there are; it does not multiply x^2 by x^2, which is what x^4 would mean."
+        },
+        {
+          "q": "A student writes (7u^2 - 5u + 3) - (4u^2 - 2) = 3u^2 - 5u + 1. What is the correct result?",
+          "options": [
+            "3u^2 - 5u + 1 is correct.",
+            "11u^2 - 5u + 1",
+            "3u^2 - 5u + 5",
+            "3u^2 - 3u + 3"
+          ],
+          "answer": 2,
+          "why": "Subtracting -2 means adding 2, so the constants give 3 + 2 = 5. The student changed the sign of 4u^2 but not of -2."
+        },
+        {
+          "q": "What is the value of 3x^2 - 9x + 7 when x = -1?",
+          "options": [
+            "13",
+            "19",
+            "1",
+            "-5"
+          ],
+          "answer": 1,
+          "why": "(-1)^2 = 1, so 3(1) - 9(-1) + 7 = 3 + 9 + 7 = 19. Treating (-1)^2 as -1 gives 13; forgetting that -9 times -1 is +9 gives 1."
+        }
+      ]
+    },
+    "m81335": {
+      "core": "An exponent counts repeated factors, and each property is that count: a^m times a^n has m + n factors of a, (a^m)^n has m times n factors, and (ab)^m gives every factor inside the parentheses m copies.",
+      "unlocks": "All three properties and monomial multiplication can be rebuilt by writing out factors, and the division properties follow the same way.",
+      "keySkill": "m81335.4",
+      "traps": [
+        "Multiplying exponents in a product of like bases, as in x^5 times x^7 = x^35; the factors are counted together, so the exponents add.",
+        "Raising only the variable to the power, as in (3x)^2 = 3x^2; the coefficient is inside the parentheses and is squared too.",
+        "Applying the product property to a sum; x^2 + x^6 is not x^8, and unlike terms in a sum cannot be combined at all."
+      ],
+      "checks": [
+        {
+          "q": "Why does x^5 times x^7 equal x^12?",
+          "options": [
+            "Multiplying the terms means multiplying the exponents, then rounding down to 12.",
+            "The bases multiply to x^2 and the exponents then total 12.",
+            "Five factors of x followed by seven factors of x is twelve factors of x."
+          ],
+          "answer": 2,
+          "why": "Write it out: (x x x x x)(x x x x x x x) is twelve x's multiplied. Multiplying exponents belongs to a power of a power, (x^5)^7, which is x^35."
+        },
+        {
+          "q": "A student simplifies (3xy)^3 and writes 3x^3y^3. What is the correct result?",
+          "options": [
+            "27x^3y^3",
+            "3x^3y^3 is correct.",
+            "9x^3y^3",
+            "27xy^3"
+          ],
+          "answer": 0,
+          "why": "Every factor inside the parentheses is cubed, including 3: 3^3 = 27. Writing 9 comes from computing 3 times 3 instead of 3 times 3 times 3."
+        },
+        {
+          "q": "Which expression is simplified by adding the exponents 2 and 6?",
+          "options": [
+            "x^2 + x^6",
+            "(x^2)^6",
+            "x^2 times y^6",
+            "x^2 times x^6"
+          ],
+          "answer": 3,
+          "why": "The Product Property needs a product of powers of the same base: x^2 times x^6 = x^8. A power of a power multiplies exponents (x^12); a sum or unlike bases cannot be combined."
+        }
+      ]
+    },
+    "m81336": {
+      "core": "Multiplying polynomials is the Distributive Property applied until every term of one factor has multiplied every term of the other. FOIL is only a name for the four products of two binomials.",
+      "unlocks": "Monomial times polynomial, binomial times binomial and binomial times trinomial are one procedure, and factoring trinomials is this procedure reversed.",
+      "keySkill": "m81336.1",
+      "traps": [
+        "Multiplying only first by first and last by last, as in (x + 6)(x + 8) = x^2 + 48; the outer and inner products are missing.",
+        "Distributing to the first term only, as in 3(x + 7) = 3x + 7; the multiplier reaches every term inside.",
+        "Dropping a negative sign when distributing, as in x(x - 8) = x^2 + 8x; the sign belongs to the term."
+      ],
+      "checks": [
+        {
+          "q": "A student writes (x + 6)(x + 8) = x^2 + 48. What is the correct product?",
+          "options": [
+            "x^2 + 48 is correct.",
+            "x^2 + 14x + 48",
+            "2x + 14",
+            "x^2 + 48x + 14"
+          ],
+          "answer": 1,
+          "why": "Each term of x + 6 multiplies each term of x + 8: x^2 + 8x + 6x + 48. The student left out the outer and inner products. Test x = 1: 7 times 9 = 63, not 49."
+        },
+        {
+          "q": "Why can FOIL not be used on (x + 3)(2x^2 - 5x + 8)?",
+          "options": [
+            "FOIL works only when both leading coefficients are 1.",
+            "A trinomial cannot be multiplied by a binomial until it is factored.",
+            "FOIL names four products; two terms times three terms needs six."
+          ],
+          "answer": 2,
+          "why": "FOIL lists first, outer, inner, last, which is every product only when both factors have two terms. Here distribute each of the 2 terms over all 3 terms."
+        },
+        {
+          "q": "In (2x + 9)(3x + 4), which products make the x-term of the answer?",
+          "options": [
+            "2x times 4 and 9 times 3x, giving 35x",
+            "2x times 3x and 9 times 4, giving 42x",
+            "2x times 4 only, giving 8x",
+            "2 + 3 and 9 + 4, giving 18x"
+          ],
+          "answer": 0,
+          "why": "The outer product is 8x and the inner product is 27x; they are like terms and combine to 35x. The full product is 6x^2 + 35x + 36."
+        }
+      ]
+    },
+    "m81337": {
+      "core": "Dividing powers of the same base cancels common factors: a^m / a^n leaves the difference of the exponents, in the numerator if m > n and in the denominator if n > m. When everything cancels the quotient is 1, so a^0 = 1.",
+      "unlocks": "The Quotient Property, the zero exponent and monomial division all come from cancelling, and negative exponents are the next step.",
+      "keySkill": "m81337.4",
+      "traps": [
+        "Dividing the exponents instead of subtracting, as in x^10 / x^8 = x^(5/4); cancelling removes factors, which is subtraction.",
+        "Saying a^0 = 0; a^m / a^m is a nonzero number divided by itself, which is 1.",
+        "Writing b^10 / b^15 as b^5; the five leftover factors are in the denominator, so it is 1/b^5."
+      ],
+      "checks": [
+        {
+          "q": "Why is a^0 equal to 1 for any nonzero a?",
+          "options": [
+            "Zero factors of a means the product is nothing, and nothing is written as 1.",
+            "An exponent of 0 leaves the base unchanged, and a/a = 1.",
+            "a^m / a^m is a number divided by itself, and the Quotient Property calls it a^(m - m).",
+            "Any number times 0 is 0, and 0 is then rounded up to 1."
+          ],
+          "answer": 2,
+          "why": "The quotient a^m / a^m equals 1 because a nonzero number over itself is 1, and subtracting exponents names the same quotient a^0. So a^0 must be 1."
+        },
+        {
+          "q": "A student writes 3^3 / 3^5 = 3^2 = 9. What is the correct value?",
+          "options": [
+            "9 is correct.",
+            "1/9",
+            "-9",
+            "3^(3/5)"
+          ],
+          "answer": 1,
+          "why": "Three factors cancel, leaving two factors of 3 in the denominator: 1/3^2 = 1/9. Check: 27/243 = 1/9. The student put the leftover factors in the numerator."
+        },
+        {
+          "q": "For z not equal to 0, which expression equals 7?",
+          "options": [
+            "7z^0",
+            "(7z)^0",
+            "7^0 times z^0"
+          ],
+          "answer": 0,
+          "why": "In 7z^0 the exponent applies to z only, so it is 7 times 1 = 7. In (7z)^0 the whole product is raised to 0, giving 1; 7^0 times z^0 is 1 times 1."
+        }
+      ]
+    },
+    "m81342": {
+      "core": "A negative exponent means reciprocal, not a negative number: a^(-n) = 1/a^n. With that definition every exponent property holds for all integers, and powers of 10 with integer exponents are decimal-point shifts, which is scientific notation.",
+      "unlocks": "Simplifying with integer exponents and converting to and from scientific notation use the same exponent properties already learned.",
+      "keySkill": "m81342.0",
+      "traps": [
+        "Reading 4^(-2) as -16 or -8; the negative exponent makes a reciprocal, 1/16, and does not change the sign.",
+        "Treating -3^(-2) like (-3)^(-2); without parentheses the exponent applies to 3 only, giving -1/9 rather than 1/9.",
+        "Choosing the sign of the power of 10 backwards; numbers less than 1 get a negative exponent, numbers 10 or greater a positive one."
+      ],
+      "checks": [
+        {
+          "q": "Why must 4^(-2) equal 1/16?",
+          "options": [
+            "A negative exponent makes the result negative, and 1/16 is the nearest value.",
+            "4^2 / 4^4 is 4^(2 - 4) by subtracting exponents, and it is also 16/256 = 1/16.",
+            "4 times -2 is -8, and the reciprocal of 8 is doubled to give 1/16."
+          ],
+          "answer": 1,
+          "why": "The definition is forced by the Quotient Property: the same quotient is both 4^(-2) and 1/16. A negative exponent never makes a positive base negative."
+        },
+        {
+          "q": "A student simplifies -3^(-2) and writes 1/9. What is the correct value?",
+          "options": [
+            "1/9 is correct.",
+            "9",
+            "-9",
+            "-1/9"
+          ],
+          "answer": 3,
+          "why": "With no parentheses the exponent applies to 3 only: 3^(-2) = 1/9, then take the opposite, -1/9. The value 1/9 belongs to (-3)^(-2), where the base is -3."
+        },
+        {
+          "q": "Which is 0.0052 written in scientific notation?",
+          "options": [
+            "5.2 x 10^(-3)",
+            "5.2 x 10^3",
+            "52 x 10^(-4)",
+            "5.2 x 10^(-2)"
+          ],
+          "answer": 0,
+          "why": "The decimal point moves 3 places to make 5.2, and the number is less than 1, so the exponent is -3. 52 x 10^(-4) has the same value but its first factor is not between 1 and 10."
+        }
+      ]
+    },
+    "m81347": {
+      "core": "Factoring is the Distributive Property run backwards: ab + ac = a(b + c). The greatest common factor is the largest factor contained in every term, and multiplying the factored form back out must reproduce the original polynomial.",
+      "unlocks": "Every later factoring method starts by removing the GCF, and factoring is what solves quadratic equations.",
+      "keySkill": "m81347.1",
+      "traps": [
+        "Dropping a term that equals the GCF, as in 3a + 3 = 3(a); that term becomes 1, not nothing.",
+        "Including a variable in the GCF when it is not in every term; the GCF of 5x and 15 is 5, not 5x.",
+        "Factoring out a common factor that is not the greatest, such as 2 from 24 and 36, leaving more to factor."
+      ],
+      "checks": [
+        {
+          "q": "A student factors 3a + 3 and writes 3(a). What is the correct factored form?",
+          "options": [
+            "3(a) is correct.",
+            "3(a + 3)",
+            "3(a + 1)",
+            "6a"
+          ],
+          "answer": 2,
+          "why": "The second term is 3 times 1, so a 1 remains: 3(a + 1). Multiply back: 3a + 3. The student's 3(a) multiplies back to 3a, which is not the original."
+        },
+        {
+          "q": "What is the greatest common factor of 5x and 15?",
+          "options": [
+            "5x",
+            "5",
+            "15",
+            "x"
+          ],
+          "answer": 1,
+          "why": "5x = 5 times x and 15 = 3 times 5; the only factor in both is 5. The x is not a factor of 15, and 15 is not a factor of 5x."
+        },
+        {
+          "q": "Why is 2x + 14 = 2(x + 7) a correct factoring?",
+          "options": [
+            "2 is a factor of both terms, and distributing 2 over x + 7 returns 2x + 14.",
+            "Dividing both terms by 2 leaves the value of the expression unchanged.",
+            "2x + 14 combines to 16x, and 16x can be regrouped as 2(x + 7)."
+          ],
+          "answer": 0,
+          "why": "Factoring rewrites the expression without changing its value, which the multiply-back check confirms. Dividing by 2 and discarding it would change the value; the 2 must stay outside as a factor."
+        }
+      ]
+    }
+  }
+}
