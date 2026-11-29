@@ -1,0 +1,303 @@
+{
+  "chapter": {
+    "core": "An equation in two variables has infinitely many solutions, and its graph is the picture of all of them. For a linear equation that picture is a straight line, completely described by its slope and one point.",
+    "builds_on": "Substituting values into an equation, solving a linear equation for one variable, and locating numbers on a number line.",
+    "unlocks": "Systems of equations and inequalities in Chapter 5 are questions about where these lines and shaded regions meet."
+  },
+  "sections": {
+    "m82480": {
+      "core": "An ordered pair (x, y) is one location and one candidate solution: x is the horizontal position, y the vertical. The pair solves an equation in two variables only if substituting both values makes the equation true.",
+      "unlocks": "Plotting, quadrant signs, tables of solutions and finding solutions by choosing a value all follow from reading (x, y) in order and substituting.",
+      "keySkill": "m82480.1",
+      "traps": [
+        "Reading the pair in the wrong order, so (2, -3) is plotted or substituted as x = -3, y = 2.",
+        "Placing (0, 5) on the x-axis because the x-coordinate is 0; x = 0 means no horizontal movement, so the point is on the y-axis.",
+        "Believing a linear equation in two variables has a single solution; every choice of x yields another one."
+      ],
+      "checks": [
+        {
+          "q": "To test (-4, 3) in x + 4y = 8, a student computes 3 + 4(-4) = -13 and says the pair is not a solution. What is the error?",
+          "options": [
+            "Nothing: -13 is not 8, so the pair is not a solution",
+            "A sign error: 3 + 4(-4) is 19, still not a solution",
+            "The coordinates are swapped: x = -4, y = 3 gives -4 + 12 = 8"
+          ],
+          "answer": 2,
+          "why": "The first number is x and the second is y. Substituted in the right order, -4 + 4(3) = 8 is true, so (-4, 3) is a solution."
+        },
+        {
+          "q": "Where is the point (0, -1)?",
+          "options": [
+            "On the y-axis, because x = 0 means no horizontal movement",
+            "On the x-axis, because the x-coordinate is the one that is 0",
+            "In Quadrant IV, because the sign pattern there is (+, -)"
+          ],
+          "answer": 0,
+          "why": "With x = 0 you never leave the vertical axis; you only move down 1. Zero is not positive, so the point is in no quadrant."
+        },
+        {
+          "q": "How many ordered pairs are solutions of y = 4x - 2, and why?",
+          "options": [
+            "Exactly one: a linear equation has a single solution",
+            "Infinitely many: each x chosen gives one y that makes it true",
+            "Exactly two: one for each variable in the equation"
+          ],
+          "answer": 1,
+          "why": "Pick any x, compute 4x - 2, and that pair is a solution: (0, -2), (1, 2), (2, 6) and so on without end. One solution is the rule for one-variable linear equations only."
+        }
+      ]
+    },
+    "m82481": {
+      "core": "The graph of an equation is the picture of all its solutions: every point on the line is a solution, and every solution is a point on the line.",
+      "unlocks": "Graphing by plotting points, reading solutions off a graph, and seeing x = a and y = b as vertical and horizontal lines.",
+      "keySkill": "m82481.0",
+      "traps": [
+        "Plotting only two points; any two points make a line, so an arithmetic error stays hidden without a third.",
+        "Drawing x = 2 as a horizontal line; x = 2 means every point has x-coordinate 2, which is a vertical line.",
+        "Treating only the plotted points as solutions; every point of the line, including those with fraction coordinates, is a solution."
+      ],
+      "checks": [
+        {
+          "q": "You graphed y = 2x - 3 from three integer points. Is (1/2, -2) on the graph?",
+          "options": [
+            "No: only points with integer coordinates belong to the graph",
+            "Yes: 2(1/2) - 3 = -2, so it is a solution and is on the line",
+            "It cannot be decided until the point has been plotted"
+          ],
+          "answer": 1,
+          "why": "A point is on the graph exactly when it satisfies the equation, and 1 - 3 = -2 does. The plotted points were only a sample of the solutions."
+        },
+        {
+          "q": "A student graphs x = 2 as a horizontal line through (0, 2). What is the error?",
+          "options": [
+            "Nothing: the line x = 2 crosses the y-axis at 2",
+            "x = 2 is the single point (2, 0), not a line",
+            "x is fixed at 2 and y is free: a vertical line through (2, 0)"
+          ],
+          "answer": 2,
+          "why": "The solutions of x = 2 are (2, 0), (2, 1), (2, -5) and every other pair with x = 2. Those points stack vertically. The horizontal line through (0, 2) is y = 2."
+        },
+        {
+          "q": "Two points determine a line. Why plot three when graphing a linear equation?",
+          "options": [
+            "A third point that fails to line up exposes an arithmetic error",
+            "Two points give only a segment; a third extends it to a line",
+            "A line is not determined until three solutions are known"
+          ],
+          "answer": 0,
+          "why": "Any two points lie on some line, right or wrong. Three true solutions of a linear equation must line up, so a third point that does not is evidence of a mistake."
+        }
+      ]
+    },
+    "m82482": {
+      "core": "An intercept is where the line crosses an axis, and on an axis the other coordinate is 0. Set y = 0 to find the x-intercept; set x = 0 to find the y-intercept.",
+      "unlocks": "Reading intercepts from a graph, computing them from an equation, and graphing Ax + By = C quickly from two easy points.",
+      "keySkill": "m82482.1",
+      "traps": [
+        "Setting x = 0 to find the x-intercept; x = 0 puts the point on the y-axis.",
+        "Writing the x-intercept 3 as the point (0, 3); the x-intercept is on the x-axis, so it is (3, 0).",
+        "Graphing a line through the origin from intercepts alone; both intercepts are (0, 0), which is only one point."
+      ],
+      "checks": [
+        {
+          "q": "Why does setting y = 0 in the equation give the x-intercept?",
+          "options": [
+            "Every point on the x-axis has y-coordinate 0",
+            "The x-intercept is the point where x equals 0",
+            "The intercepts are the points where x equals y"
+          ],
+          "answer": 0,
+          "why": "The x-intercept is on both the line and the x-axis, and being on the x-axis means y = 0. Where x equals 0 is the y-axis, which gives the other intercept."
+        },
+        {
+          "q": "For 4x - 3y = 12, a student sets x = 0, gets y = -4, and reports the x-intercept as (-4, 0). What is the error?",
+          "options": [
+            "Nothing is wrong: setting x = 0 is how the x-intercept is found",
+            "There is a sign error: the x-intercept should be (4, 0)",
+            "x = 0 gives the y-intercept (0, -4); the x-intercept is (3, 0)"
+          ],
+          "answer": 2,
+          "why": "Setting x = 0 finds where the line meets the y-axis, the point (0, -4). For the x-intercept set y = 0: 4x = 12, so x = 3."
+        },
+        {
+          "q": "What happens if you try to graph y = 3x using only its intercepts?",
+          "options": [
+            "The line has no intercepts, so the method cannot start",
+            "Both intercepts are (0, 0): one point, so another solution is needed",
+            "The x-intercept is (3, 0) and the y-intercept is (0, 0)"
+          ],
+          "answer": 1,
+          "why": "x = 0 gives y = 0 and y = 0 gives x = 0, so the two intercepts are the same point. One point does not fix a line; find another solution such as (1, 3)."
+        }
+      ]
+    },
+    "m82483": {
+      "core": "Slope is one number, m = rise/run = (y2 - y1)/(x2 - x1): the change in y for each unit change in x. It is the same between any two points of a line.",
+      "unlocks": "Reading slope from a graph, the slope formula, zero and undefined slope, and graphing a line from one point and its slope.",
+      "keySkill": "m82483.3",
+      "traps": [
+        "Computing run over rise; slope is the vertical change divided by the horizontal change.",
+        "Subtracting y-values in one order and x-values in the other; this reverses the sign of the slope.",
+        "Calling the slope of a vertical line 0; its run is 0, so the slope is undefined, while a horizontal line has slope 0."
+      ],
+      "checks": [
+        {
+          "q": "For the points (-2, -3) and (-7, 4), a student writes m = (4 - (-3))/(-2 - (-7)) = 7/5. What is the error?",
+          "options": [
+            "Rise and run are inverted: the slope is 5/7",
+            "The subtraction orders differ: a consistent order gives 7/(-5) = -7/5",
+            "Nothing: the order of subtraction never affects the slope"
+          ],
+          "answer": 1,
+          "why": "The top starts from (-7, 4) but the bottom starts from (-2, -3). Starting both from the same point gives (4 + 3)/(-7 + 2) = -7/5; the line falls from left to right."
+        },
+        {
+          "q": "What is the slope of the line x = 8?",
+          "options": [
+            "Undefined: the run is 0, and division by 0 has no value",
+            "0: a line that never tilts has zero slope",
+            "8: the line passes through 8 on the x-axis"
+          ],
+          "answer": 0,
+          "why": "x = 8 is vertical, so any two of its points have the same x and the run is 0. Slope 0 belongs to horizontal lines, where the rise is 0."
+        },
+        {
+          "q": "(1, 2) and (4, 5) give slope (5 - 2)/(4 - 1) = 1. What happens if the points are used in the other order?",
+          "options": [
+            "The slope becomes -1, because reversing the points reverses the sign",
+            "It depends on which of the two points is farther left",
+            "Still 1: both differences change sign, (-3)/(-3), and the signs cancel"
+          ],
+          "answer": 2,
+          "why": "(2 - 5)/(1 - 4) = (-3)/(-3) = 1. Reversing the order flips the sign of both rise and run, so the quotient is unchanged; the sign changes only when one of them is flipped."
+        }
+      ]
+    },
+    "m82485": {
+      "core": "In y = mx + b the two numbers are the line: m is the slope and (0, b) is the y-intercept, because x = 0 gives y = b. They can be read off only after the equation is solved for y.",
+      "unlocks": "Graphing from slope and intercept, interpreting rate and starting value in applications, and testing lines for parallel or perpendicular.",
+      "keySkill": "m82485.1",
+      "traps": [
+        "Reading the slope of x + 2y = 6 as 1; the equation must be solved for y first, giving slope -1/2.",
+        "Calling lines perpendicular when their slopes are only reciprocals or only opposite in sign; the slopes must multiply to -1.",
+        "Calling two lines parallel because the slopes match without comparing y-intercepts; same slope and same intercept is one line."
+      ],
+      "checks": [
+        {
+          "q": "A student says x + 2y = 6 has slope 1 and y-intercept (0, 6). What is the error?",
+          "options": [
+            "Nothing: the coefficients can be read from any form",
+            "Only the sign: the slope is -1 and the y-intercept is (0, 6)",
+            "Not solved for y: y = -(1/2)x + 3, slope -1/2, intercept (0, 3)"
+          ],
+          "answer": 2,
+          "why": "m and b are the coefficient of x and the constant only when y stands alone. Subtract x and divide every term by 2: y = -(1/2)x + 3."
+        },
+        {
+          "q": "Why is b the y-intercept in y = mx + b?",
+          "options": [
+            "Substituting y = 0 leaves x = b, the point (b, 0)",
+            "Substituting x = 0 leaves y = b, the point (0, b)",
+            "b is how much y changes when x increases by 1"
+          ],
+          "answer": 1,
+          "why": "The y-intercept is where x = 0, and then y = m(0) + b = b. The change in y per unit of x is the slope m, not b."
+        },
+        {
+          "q": "Are the lines 7x + 2y = 3 and 2x + 7y = 5 perpendicular?",
+          "options": [
+            "No: the slopes -7/2 and -2/7 multiply to 1, not -1",
+            "Yes: the slopes are reciprocals of each other",
+            "No: both slopes are negative, so the lines are parallel"
+          ],
+          "answer": 0,
+          "why": "Solving for y gives slopes -7/2 and -2/7. Perpendicular slopes are negative reciprocals with product -1; these are reciprocals with the same sign. They are not equal either, so the lines are not parallel."
+        }
+      ]
+    },
+    "m82486": {
+      "core": "A line is fixed by its slope and one point on it. The point-slope form y - y1 = m(x - x1) says exactly that: every other point (x, y) on the line makes slope m with (x1, y1).",
+      "unlocks": "Equations from slope and intercept, slope and a point, two points, or a parallel or perpendicular line are all: get m, get a point, substitute.",
+      "keySkill": "m82486.1",
+      "traps": [
+        "Dropping the sign of a negative coordinate; with y1 = -4 the left side is y - (-4) = y + 4.",
+        "Given two points, substituting coordinates before finding the slope; m must be computed from the two points first.",
+        "For a perpendicular line, using the same slope or only changing its sign; the slope must be the negative reciprocal."
+      ],
+      "checks": [
+        {
+          "q": "Which line has slope 2/5 and contains the point (10, 3)?",
+          "options": [
+            "y = (2/5)x + 3",
+            "y = (2/5)x - 1",
+            "y = (2/5)x + 7"
+          ],
+          "answer": 1,
+          "why": "y - 3 = (2/5)(x - 10) gives y = (2/5)x - 1, and at x = 10 it gives 4 - 1 = 3. The 3 in the point is a y-value at x = 10, not the y-intercept."
+        },
+        {
+          "q": "For slope -1/3 through (6, -4), a student writes y - 4 = -(1/3)(x - 6). What is the error?",
+          "options": [
+            "The slope should be 3, the reciprocal of 1/3",
+            "Nothing: the sign of y1 does not change the line",
+            "y1 is -4, so the left side is y + 4: y = -(1/3)x - 2"
+          ],
+          "answer": 2,
+          "why": "y - (-4) is y + 4. Then y + 4 = -(1/3)x + 2, so y = -(1/3)x - 2, and x = 6 gives -4 as required. The student's line passes through (6, 4) instead."
+        },
+        {
+          "q": "Which reasoning correctly gives the line parallel to y = 2x - 3 through (-2, 1)?",
+          "options": [
+            "Same slope 2; (-2, 1) gives 1 = -4 + b, so y = 2x + 5",
+            "Same y-intercept -3; the slope changes, so y = -2x - 3",
+            "Slopes multiply to -1; slope -1/2, so y = -(1/2)x"
+          ],
+          "answer": 0,
+          "why": "Parallel lines have equal slopes and different y-intercepts. All three lines pass through (-2, 1), but only y = 2x + 5 has slope 2; slope -1/2 is the perpendicular line."
+        }
+      ]
+    },
+    "m82488": {
+      "core": "The solutions of a linear inequality fill a half-plane. The boundary line splits the plane in two, and every point on one side makes the inequality true, so one test point decides which side to shade.",
+      "unlocks": "Verifying solutions, writing the inequality for a shaded graph, graphing any linear inequality, and the systems of inequalities in Chapter 5.",
+      "keySkill": "m82488.2",
+      "traps": [
+        "Shading below because the symbol is <; that rule works only when the inequality is solved for y, so test a point.",
+        "Drawing a solid boundary for < or >; points on the line do not satisfy a strict inequality, so the line is dashed.",
+        "Choosing a test point that lies on the boundary line; it cannot tell the two sides apart."
+      ],
+      "checks": [
+        {
+          "q": "A student graphs x - 2y < 5 and shades below the boundary line because the symbol is <. The origin lies above that line. What is the error?",
+          "options": [
+            "Test (0, 0): 0 < 5 is true, so the origin's side is shaded",
+            "Nothing: the symbol < always means shade below the line",
+            "The shading is right, but the boundary should be solid"
+          ],
+          "answer": 0,
+          "why": "0 - 2(0) < 5 is true, so the solutions are on the origin's side, above the line. Solving for y shows why: y > (1/2)x - 5/2, because dividing by -2 reverses the sign."
+        },
+        {
+          "q": "Why is testing a single point enough to decide which side of the boundary to shade?",
+          "options": [
+            "The test point is the only solution apart from the boundary",
+            "The point (0, 0) satisfies every linear inequality",
+            "The line splits the plane, and each side is all true or all false"
+          ],
+          "answer": 2,
+          "why": "The inequality can change from true to false only by crossing the boundary line, so one point speaks for its whole side. (0, 0) is just convenient, and it fails y > x + 4, for example."
+        },
+        {
+          "q": "Is (4, 1) a solution of y >= (3/4)x - 2, and how is the boundary drawn?",
+          "options": [
+            "No: points on the boundary line are never solutions",
+            "Yes: it lies on the boundary, which is solid for >=",
+            "Yes, and the boundary is dashed as for every inequality"
+          ],
+          "answer": 1,
+          "why": "(3/4)(4) - 2 = 1, and 1 >= 1 is true, so the point is on the line and is a solution. The line is solid because >= includes it; a dashed line is for < and >."
+        }
+      ]
+    }
+  }
+}

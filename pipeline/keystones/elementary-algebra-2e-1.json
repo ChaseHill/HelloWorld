@@ -188,7 +188,7 @@
       "unlocks": "Equivalent fractions, simplifying, the multiply and divide rules, and expressions with a fraction bar here; common denominators and rational expressions later.",
       "keySkill": "m82456.1",
       "traps": [
-        "Cancelling across addition: in (6 + 4)/2 the 2 cannot be cancelled into the 4 alone, because 2 is not a factor of the whole numerator as written.",
+        "Cancelling across addition: in (6 + 4)/2 the 2 cannot be cancelled into the 4 alone, because division by 2 applies to the whole sum, not to one addend.",
         "Flipping the first fraction, or both, when dividing; only the divisor is replaced by its reciprocal.",
         "Treating a fraction bar as division only; it also groups, so the whole numerator and the whole denominator are each simplified before dividing."
       ],
@@ -212,7 +212,7 @@
             "2 must divide the whole numerator; the value is 10/2 = 5"
           ],
           "answer": 3,
-          "why": "The fraction bar groups the numerator, so 6 + 4 = 10 is divided by 2. Only a factor of the entire numerator can be cancelled, and 2 is a factor of one addend only as written."
+          "why": "The fraction bar groups the numerator, so 6 + 4 = 10 is divided by 2. Dividing a sum by 2 divides every addend, so cancelling into the 4 alone leaves the 6 undivided."
         },
         {
           "q": "Which line correctly computes 7/18 divided by 14/27?",

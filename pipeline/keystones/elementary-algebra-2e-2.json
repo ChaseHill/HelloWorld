@@ -1,0 +1,320 @@
+{
+  "chapter": {
+    "core": "An equation states that two expressions name the same number. Doing the same operation to both sides keeps that statement true for exactly the same values, so you undo operations until the variable stands alone.",
+    "builds_on": "Simplifying expressions with the distributive property and like terms, and arithmetic with integers, fractions and decimals.",
+    "unlocks": "Word problems, formulas, graphing lines, systems of equations and every later kind of equation reuse this same both-sides reasoning."
+  },
+  "sections": {
+    "m82463": {
+      "core": "A solution is a value that makes the equation a true statement. Adding or subtracting the same number on both sides keeps every solution, so you undo whatever is added to or subtracted from the variable.",
+      "unlocks": "Checking any answer by substitution, one-step equations, equations that need simplifying first, and translating sentences and applications into equations.",
+      "keySkill": "m82463.1",
+      "traps": [
+        "Undoing with the same operation: for a - 28 = -37, subtracting 28 again instead of adding 28 leaves a - 56, not a.",
+        "Changing one side only, as in turning y + 37 = -13 into y = -13; the two sides are no longer the same number.",
+        "Translating '875 less than the sticker price' as 875 - s; the phrase starts from the price, so it is s - 875."
+      ],
+      "checks": [
+        {
+          "q": "Is x = 3/2 a solution of 4x - 2 = 2x + 1?",
+          "options": [
+            "No: the left side is 4 and the right side is 3",
+            "Yes: substituting gives 4 on both sides",
+            "Yes: substituting gives 3/2 on both sides",
+            "It cannot be decided until the equation is solved"
+          ],
+          "answer": 1,
+          "why": "4(3/2) - 2 = 6 - 2 = 4 and 2(3/2) + 1 = 3 + 1 = 4, a true statement. A solution is tested by substitution; no solving is needed."
+        },
+        {
+          "q": "A student solves a - 28 = -37 by writing a = -37 - 28 = -65. What is wrong?",
+          "options": [
+            "28 must be added to both sides, giving a = 37 + 28 = 65",
+            "Nothing is wrong; a term keeps its sign when it changes sides",
+            "28 must be added to both sides, giving a = -37 + 28 = -9",
+            "-37 should be added to both sides, giving a = 9"
+          ],
+          "answer": 2,
+          "why": "Subtracting 28 is undone by adding 28 to both sides, and -37 + 28 = -9. Check: -9 - 28 = -37. The right side stays -37; its sign does not change."
+        },
+        {
+          "q": "Why is it legal to subtract 37 from both sides of y + 37 = -13?",
+          "options": [
+            "Both sides are the same number, so subtracting 37 from each keeps them equal",
+            "Because 37 is positive; only positive numbers can be subtracted from both sides",
+            "Because terms may move freely as long as y stays on the left",
+            "Because the change is cancelled later when the answer is checked"
+          ],
+          "answer": 0,
+          "why": "The equals sign says the two sides are one number written two ways, so the same change to each leaves them equal. Any number, positive or negative, may be subtracted this way."
+        }
+      ]
+    },
+    "m82464": {
+      "core": "Multiplying or dividing both sides by the same nonzero number keeps an equation true. A coefficient is a multiplication on the variable, so it is undone by dividing, or by multiplying by its reciprocal.",
+      "unlocks": "One-step equations with coefficients, including negative and fraction coefficients, and the final step of every linear equation from here on.",
+      "keySkill": "m82464.0",
+      "traps": [
+        "Subtracting a coefficient: 5x = -27 does not give x = -32, because 5 is multiplied by x, not added to it.",
+        "Stopping at -x = 7 or reading it as x = 7; the coefficient is -1, and dividing both sides by -1 gives x = -7.",
+        "Undoing a fraction coefficient by multiplying by it again: for 3/4 p = 12,000, multiply by 4/3, not 3/4."
+      ],
+      "checks": [
+        {
+          "q": "A student solves 5x = -27 by writing x = -27 - 5 = -32. What is wrong?",
+          "options": [
+            "5 multiplies x, so multiply both sides by 5: x = -135",
+            "The subtraction is wrong: -27 - 5 is -22",
+            "Nothing is wrong; 5 was removed from both sides",
+            "5 multiplies x, so divide both sides by 5: x = -27/5"
+          ],
+          "answer": 3,
+          "why": "5x means 5 times x, and multiplication is undone by division. Subtracting 5 from the left side gives 5x - 5, not x."
+        },
+        {
+          "q": "A used car cost $12,000, which is 3/4 of its original price p. From 3/4 p = 12,000, what is p?",
+          "options": [
+            "$16,000, multiplying both sides by 4/3",
+            "$9,000, multiplying both sides by 3/4",
+            "$15,000, adding one fourth of 12,000",
+            "$11,999.25, subtracting 3/4 from both sides"
+          ],
+          "answer": 0,
+          "why": "Multiplying by the reciprocal 4/3 turns the coefficient into 1: p = 12,000 * 4/3 = 16,000. Check: 3/4 of 16,000 is 12,000. One fourth of the new price is not one fourth of 12,000."
+        },
+        {
+          "q": "Why is y/(-7) = -14 solved by multiplying both sides by -7?",
+          "options": [
+            "It makes both sides positive, which a solution has to be",
+            "It moves the negative across the equals sign, where it turns positive",
+            "It undoes the division by -7, leaving y alone on the left"
+          ],
+          "answer": 2,
+          "why": "y is being divided by -7, and multiplying by -7 reverses that, giving y = (-14)(-7) = 98. Solutions need not be positive; the operation is chosen to undo, not to change signs."
+        }
+      ]
+    },
+    "m82465": {
+      "core": "Every equation of the form ax + b = cx + d falls to the same two moves: add or subtract to gather variable terms on one side and constants on the other, then divide by the coefficient.",
+      "unlocks": "Equations with constants on both sides, variables on both sides, or both, and the middle steps of the general strategy in the next section.",
+      "keySkill": "m82465.2",
+      "traps": [
+        "Combining terms across the equals sign as if they were on one side: 5y - 9 = 8y does not become 13y - 9 = 0.",
+        "Removing -2n by subtracting 2n; a term is removed by adding its opposite, so 2n must be added to both sides.",
+        "Dividing by the coefficient before the constant is gone and dividing only one term: 7x + 8 = -13 is not x + 8 = -13/7."
+      ],
+      "checks": [
+        {
+          "q": "A student solves 8n - 4 = -2n + 6 by writing 6n - 4 = 6, then 6n = 10, then n = 5/3. What is wrong?",
+          "options": [
+            "Nothing is wrong; 8n and -2n combine to 6n",
+            "-2n is removed by adding 2n to both sides: 10n = 10, so n = 1",
+            "4 should be subtracted from both sides, giving 6n = 2",
+            "The last step should be n = 10 - 6 = 4"
+          ],
+          "answer": 1,
+          "why": "8n and -2n are on opposite sides, so they are not combined; 2n is added to both sides, giving 10n - 4 = 6. Check n = 1: 8 - 4 = 4 and -2 + 6 = 4."
+        },
+        {
+          "q": "Why may you choose either side to be the variable side?",
+          "options": [
+            "You may not; the variable must end on the left to be valid",
+            "The side with the larger coefficient is the only one that works",
+            "The two choices give opposite answers, and both are accepted",
+            "Both choices give equivalent equations, so the solution is the same"
+          ],
+          "answer": 3,
+          "why": "Each move adds or subtracts the same quantity on both sides, which never changes the solutions. The choice affects only the signs you handle on the way."
+        },
+        {
+          "q": "What does subtracting 5y from both sides of 5y - 9 = 8y lead to?",
+          "options": [
+            "-9 = 13y, so y = -9/13",
+            "9 = 3y, so y = 3",
+            "-9 = 3y, so y = -3",
+            "-9 = 3y, so y = -27"
+          ],
+          "answer": 2,
+          "why": "8y - 5y = 3y, so -9 = 3y, and dividing by 3 gives y = -3. Check: 5(-3) - 9 = -24 and 8(-3) = -24."
+        }
+      ]
+    },
+    "m82467": {
+      "core": "Every linear equation yields to one fixed order: simplify each side, gather variable terms, gather constants, divide by the coefficient, check. If the variable drops out, a true statement means every number is a solution and a false one means none.",
+      "unlocks": "Any linear equation with parentheses, and classifying equations as conditional, identity or contradiction; later sections only add a clearing step in front.",
+      "keySkill": "m82467.0",
+      "traps": [
+        "Distributing a negative to the first term only: -(y + 9) is -y - 9, not -y + 9.",
+        "Reading a final 0 = 0 as 'x = 0' or 'no solution'; a true statement with no variable means every real number is a solution.",
+        "Reading a final x = 0 as 'no solution'; 0 is a number, and the equation is conditional with solution 0."
+      ],
+      "checks": [
+        {
+          "q": "A student solves -(y + 9) = 8 by writing -y + 9 = 8, then -y = -1, then y = 1. What is wrong?",
+          "options": [
+            "The negative must reach both terms: -y - 9 = 8, so y = -17",
+            "The last step is wrong: -y = -1 gives y = -1",
+            "Nothing is wrong; the check gives -1 + 9 = 8",
+            "9 should be added to both sides, giving -y = 17"
+          ],
+          "answer": 0,
+          "why": "-(y + 9) is -1 times both terms, so it is -y - 9. Then -y = 17 and y = -17. Check in the original: -(-17 + 9) = -(-8) = 8."
+        },
+        {
+          "q": "Classify 6(2n - 1) + 3 = 2n - 8 + 5(2n + 1).",
+          "options": [
+            "A contradiction: there is no solution",
+            "A conditional equation with solution n = 0",
+            "A conditional equation with solution n = -3",
+            "An identity: every real number is a solution"
+          ],
+          "answer": 3,
+          "why": "Both sides simplify to 12n - 3, so the equation is true for every n. Subtracting 12n leaves -3 = -3, a true statement with no variable, which is not the same as n = -3."
+        },
+        {
+          "q": "Solving an equation correctly ends in 5 = 2. Why does that mean there is no solution?",
+          "options": [
+            "It means the solution is the difference of the numbers, 3",
+            "Every step kept the equation equivalent, so no value makes the original true",
+            "It cannot happen; correct solving never loses the variable"
+          ],
+          "answer": 1,
+          "why": "Each step preserves the set of solutions, so the original is true exactly when 5 = 2 is true, which is never. Losing the variable is a legitimate outcome, called a contradiction."
+        }
+      ]
+    },
+    "m82468": {
+      "core": "Multiplying both sides by the LCD of all the fractions gives an equivalent equation with integer coefficients. It works only if every term on both sides is multiplied.",
+      "unlocks": "Equations with fraction coefficients, equations with decimal coefficients (multiply by a power of 10), and later equations containing rational expressions.",
+      "keySkill": "m82468.0",
+      "traps": [
+        "Multiplying only some terms by the LCD, usually skipping a whole number or one fraction, which makes the two sides unequal.",
+        "Clearing denominators from an expression that has no equals sign; multiplying an expression by 6 changes its value, so this is legal only on equations.",
+        "Multiplying 0.05(x + 3) by 100 both outside and inside the parentheses; a product is multiplied once, giving 5(x + 3)."
+      ],
+      "checks": [
+        {
+          "q": "A student multiplies 1/6 y - 1/3 = 5/6 by 6 and writes y - 1/3 = 5. What is wrong?",
+          "options": [
+            "The right side should stay 5/6",
+            "6 is not the LCD; both sides should be multiplied by 18",
+            "1/3 must also be multiplied by 6: y - 2 = 5, so y = 7",
+            "Nothing is wrong; the solution is y = 5 1/3"
+          ],
+          "answer": 2,
+          "why": "Multiplying a side by 6 means multiplying each of its terms by 6, and 6 * 1/3 = 2. Check y = 7: 7/6 - 2/6 = 5/6."
+        },
+        {
+          "q": "Why does multiplying both sides of an equation by the LCD not change its solutions?",
+          "options": [
+            "The LCD is another name for 1, so nothing is really multiplied",
+            "Equal quantities multiplied by the same nonzero number are still equal",
+            "Multiplying a fraction by its denominator leaves its value unchanged",
+            "Fractions and integers are interchangeable inside an equation"
+          ],
+          "answer": 1,
+          "why": "This is the Multiplication Property of Equality: both sides grow by the same factor, so they stay equal for the same values. Each term's value does change; the equality does not."
+        },
+        {
+          "q": "Both sides of 0.06x + 0.02 = 0.25x - 1.5 are multiplied by 100. What is the result?",
+          "options": [
+            "6x + 2 = 25x - 15",
+            "6x + 2 = 25x - 1.5",
+            "6x + 20 = 25x - 150",
+            "6x + 2 = 25x - 150"
+          ],
+          "answer": 3,
+          "why": "Every term is multiplied by 100: 0.02 becomes 2 and 1.5 becomes 150. Moving the point one place in 1.5, or leaving it alone, multiplies that term by a different number than the rest."
+        }
+      ]
+    },
+    "m82469": {
+      "core": "A formula is an equation with several variables. Solving it for one of them uses exactly the moves used to solve for x: treat every other letter as a known number.",
+      "unlocks": "Using d = rt in any direction, rearranging area, perimeter and interest formulas, and later rewriting linear equations in slope-intercept form.",
+      "keySkill": "m82469.1",
+      "traps": [
+        "Solving A = 1/2 bh for h as h = A/(2b); the 1/2 is undone by multiplying by 2, giving h = 2A/b.",
+        "Guessing the arrangement of d = rt and computing time as r/d or d * r; solving the formula gives t = d/r.",
+        "Mixing units, such as a rate in miles per hour with a time in minutes; the units must agree before substituting."
+      ],
+      "checks": [
+        {
+          "q": "For A = 1/2 bh a student writes h = A/(2b), which gives h = 3 when A = 90 and b = 15. What is wrong?",
+          "options": [
+            "Undoing 1/2 means multiplying by 2: h = 2A/b, which gives 12",
+            "b should be subtracted, not divided: h = 2A - b, which gives 165",
+            "Nothing is wrong; 1/2 crosses over as a 2 in the denominator",
+            "Only A should be halved: h = A/2 - b, which gives 30"
+          ],
+          "answer": 0,
+          "why": "Multiply both sides by 2 to get 2A = bh, then divide by b: h = 2A/b = 180/15 = 12. Check: 1/2 * 15 * 12 = 90, while h = 3 gives only 22.5."
+        },
+        {
+          "q": "Why can d = rt be solved for t by dividing both sides by r?",
+          "options": [
+            "Letters other than the target can be moved without any rule",
+            "d is always larger than r, so the division comes out whole",
+            "r stands for a nonzero number, so the Division Property of Equality applies"
+          ],
+          "answer": 2,
+          "why": "A letter is a number whose value is not yet written, so the properties of equality apply to it exactly as to 65. No step in rearranging a formula is rule-free."
+        },
+        {
+          "q": "Rey drives 520 miles at a steady 65 miles per hour. How long does the trip take?",
+          "options": [
+            "33,800 hours, from t = d * r",
+            "8 hours, from t = d/r",
+            "0.125 hours, from t = r/d",
+            "455 hours, from t = d - r"
+          ],
+          "answer": 1,
+          "why": "520 = 65t, and dividing both sides by 65 gives t = 8. The units confirm it: miles divided by miles per hour leaves hours."
+        }
+      ]
+    },
+    "m82470": {
+      "core": "An inequality is solved with the same moves as an equation, with one exception: multiplying or dividing both sides by a negative number reverses the inequality sign, because negation reverses order on the number line.",
+      "unlocks": "Graphing solutions, interval notation, and solving every linear inequality, including those that need simplifying or translating first.",
+      "keySkill": "m82470.2",
+      "traps": [
+        "Not reversing the sign when dividing by a negative: -10a >= 50 gives a <= -5, not a >= -5.",
+        "Reversing the sign because a negative number appears somewhere: 7y < -42 is divided by positive 7, so the sign stays and y < -6.",
+        "Using a bracket where the endpoint is excluded or next to infinity: x < 5 is (-infinity, 5), and infinity always takes a parenthesis."
+      ],
+      "checks": [
+        {
+          "q": "A student solves -10a >= 50 and writes a >= -5. What is wrong?",
+          "options": [
+            "50 divided by -10 is 5, so the answer is a >= 5",
+            "Nothing is wrong; the sign reverses only for multiplication",
+            "The sign reverses and the number changes sign too: a <= 5",
+            "Dividing by -10 reverses the sign: a <= -5"
+          ],
+          "answer": 3,
+          "why": "Dividing both sides by a negative number reverses the inequality. Test a = -6: -10(-6) = 60 >= 50 is true, and -6 satisfies a <= -5 but not a >= -5."
+        },
+        {
+          "q": "2 < 5, but multiplying both by -1 gives -2 > -5. Why does the order reverse?",
+          "options": [
+            "Negative numbers are less than positive ones, so the sign has to flip",
+            "It is a convention that keeps the variable's coefficient positive",
+            "Negating reflects numbers across 0, so the one farther right lands farther left"
+          ],
+          "answer": 2,
+          "why": "5 is farther right than 2, so its opposite -5 is farther left than -2. The reversal is a fact about order on the number line, not a bookkeeping convention."
+        },
+        {
+          "q": "In which of these does dividing both sides by the coefficient of the variable reverse the inequality sign?",
+          "options": [
+            "-3x > 12",
+            "7y < -42",
+            "4m <= -8",
+            "9p >= -27"
+          ],
+          "answer": 0,
+          "why": "Only -3x > 12 is divided by a negative number, giving x < -4. In the others the coefficient is positive; a negative on the other side does not reverse anything."
+        }
+      ]
+    }
+  }
+}
