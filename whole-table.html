@@ -677,6 +677,10 @@ input[type=checkbox]:checked { -webkit-mask: var(--hd-on) center / contain no-re
 .wchart .readout { margin: 0; font-size: .86rem; max-width: none } .wchart .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; max-width: none } .wchart .legend span { display: inline-flex; align-items: center; gap: 5px }
 .k { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; display: inline-block } .k.pm { background: var(--ink) } .k.any { background: var(--muted); border-color: var(--muted) } .k.tr { width: 16px; height: 0; border: 0; border-top: 2.5px solid var(--ink); border-radius: 0 } .k.tr.dash { border-top-style: dotted }
 .epics { display: flex; gap: 8px; flex-wrap: wrap; padding: 2px 0 4px } .epics img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px 12px 9px 11px; border: 3px solid #fff; box-shadow: 0 2px 6px -2px rgba(13, 15, 46, .35) }
+.lensbar { position: relative; height: 74px; margin: 8px 10px 0 } .lensbar .band { position: absolute; top: 30px; height: 14px; background: #0aac23; opacity: .45; border-radius: 7px }
+.lensbar::before { content: ""; position: absolute; left: 0; right: 0; top: 36px; height: 2px; background: var(--line) }
+.lensbar i { position: absolute; top: 22px; width: 3px; height: 30px; background: var(--ink); border-radius: 2px; transform: translateX(-50%) } .lensbar i b { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font: 700 .7rem/1 var(--body); font-style: normal }
+.lensbar i.you b { top: -16px; background: var(--ink); color: var(--bg); padding: 3px 7px; border-radius: 8px; top: -22px } .lensbar i.calc { background: var(--muted) } .lensbar i.calc b { top: 36px; color: var(--muted); font-weight: 500 }
 </style>
 
 <header class="top"><div class="wrap">
@@ -888,6 +892,31 @@ function idealHTML(k) {
       <div class="mrow"><b>balanced</b><span class="num">(${I.parts.map(x => r1(x[1])).join(" + ")}) ÷ ${I.parts.length}</span><span class="num res">= ${r1(I.est)} lb</span><i>Every part counts equally and each is held inside the healthy BMI range for your height (${Math.round(I.B.lo)} to ${Math.round(I.B.hi)} lb).${I.lift ? " The top of your range has 5% added because you strength train." : ""} ${I.parts.length < 4 ? `Add ${[!I.body || !I.body.waist ? "a waist or pants size" : "", !I.body || !I.body.opt ? "a neck measurement or body fat %" : ""].filter(Boolean).join(" and ")} above and the number gets more personal.` : "This uses everything you've given."}</i></div></div>
     <div class="row">${p.goalWeight === goal ? `<span class="small"><b>${goal} lb is your goal.</b> ${T.auto ? `${esc(T.goal[1])}: ${T.calories.toLocaleString()} kcal a day${T.weeks ? `, about ${T.weeks} weeks` : ""}.` : ""}</span>` : `<button class="btn pri" data-act="idealgoal" data-who="${k}" data-v="${goal}">Make ${goal} lb my goal</button>`}</div>
     <p class="small muted">*It is an estimate, not a diagnosis. It can't see how you feel, sleep or perform, and it shifts a little when you update your measurements. Blue Zones, DASH and Mediterranean eating don't set a weight; they set habits, and this number is what those habits tend to lead to for a body like yours.</p></section>`;
+}
+/* The same question through other eyes: what people weigh, for this height, in the places and studies known for long healthy lives.
+   These are population figures, approximate, and they describe bodies shaped by a whole way of living, not a target to hit by itself. */
+const LENSES = [
+  ["Okinawa, Japan", 21, "Traditional Okinawan elders stayed lean all their lives, around BMI 21, on sweet potato, vegetables and soy, stopping at about 80% full."],
+  ["Japan's standard weight", 22, "Japan, one of the longest-lived countries, defines a person's standard weight as BMI 22, the level its health surveys link with the least illness."],
+  ["Lowest risk in large studies", 22.5, "Pooled studies of millions of never-smokers find the lowest death rates between BMI 20 and 25, bottoming out at about 22 to 23."],
+  ["Loma Linda Adventists", 24, "The largely vegetarian Seventh-day Adventists of Loma Linda, California, who outlive other Americans by years, average roughly BMI 24."]];
+function lensHTML(k) {
+  const p = effProf(k), I = idealOf(p); if (!I) return ""; const B = I.B, at = bmi => bmi * B.inches * B.inches / 703, rows = LENSES.map(([n, bmi, why]) => [n, bmi, at(bmi), why]), lo = rows[0][2], hi = rows[rows.length - 1][2], w = B.w, r0 = v => Math.round(v);
+  const vs = v => Math.abs(w - v) < 1.5 ? "where you are" : `${Math.abs(w - v).toFixed(0)} lb ${w > v ? "below you" : "above you"}`, body = I.body, tgt = .5 * B.inches;
+  const X0 = Math.min(lo, w, I.est) - 6, X1 = Math.max(hi, w, I.est) + 6, X = v => ((v - X0) / (X1 - X0) * 100).toFixed(1);
+  const waistOk = body && body.waist ? body.waist.v < tgt : null, estIn = I.est >= lo - 1.5 && I.est <= hi + 1.5;
+  const read = w < lo - 1.5 ? `You're ${(lo - w).toFixed(0)} lb lighter than even the leanest of these populations would be at your height${estIn ? `, and the calculated ${r0(I.est)} lb sits inside their band, so the two views agree on direction` : ""}. ${waistOk ? "Your waist is well inside the healthy line, so nothing here is a warning: you are lean, not unwell." : ""} The most these lenses support is a gradual gain toward about ${r0(lo)} lb, not a push to ${r0(Math.max(I.est, (lo + hi) / 2))}.`
+    : w > hi + 1.5 ? `You're ${(w - hi).toFixed(0)} lb above the heaviest of these populations at your height${waistOk === false ? ", and your waist is over the half-your-height line, which points the same way" : waistOk ? ", though your waist is inside the healthy line, which matters more than the scale" : ""}.`
+    : `You're already inside the band where long-lived populations sit${waistOk ? ", and your waist is inside the healthy line" : ""}. ${Math.abs(I.est - w) > 5 ? `The calculated ${r0(I.est)} lb is a textbook figure; nothing here says you need to move toward it.` : ""}`;
+  return `<section class="card"><h3>Through other lenses</h3>
+    <p class="small">The calculation above gives <b>${r0(I.est)} lb</b>. Here is the same question asked of the places and studies known for long, healthy lives, worked out for your height, so you can judge that number against how healthy people actually live.</p>
+    <div class="lensbar" role="img" aria-label="Long-lived populations sit between ${r0(lo)} and ${r0(hi)} lb for your height. You are at ${w} lb. The calculation gives ${r0(I.est)} lb."><span class="band" style="left:${X(lo)}%;width:${(X(hi) - X(lo)).toFixed(1)}%"></span><i class="you" style="left:${X(w)}%"><b>you ${w}</b></i><i class="calc" style="left:${X(I.est)}%"><b>calculated ${r0(I.est)}</b></i></div>
+    <p class="small num" style="text-align:center;max-width:none">long-lived populations: <b>${r0(lo)} to ${r0(hi)} lb</b> at your height</p>
+    <div class="math">${rows.map(([n, bmi, v, why]) => `<div class="mrow"><b>${n}</b><span class="num">BMI ${bmi} at ${Math.floor(B.inches / 12)} ft ${Math.round(B.inches % 12)} in</span><span class="num res">${r0(v)} lb</span><i>${why} ${vs(v)[0].toUpperCase() + vs(v).slice(1)}.</i></div>`).join("")}
+      <div class="mrow"><b>Mediterranean, Sardinia, Ikaria, Nicoya</b><span class="num">no weight figure</span><span class="num res">waist &lt; ${tgt.toFixed(0)} in</span><i>These traditions never set a weight. What they share is daily walking, beans and vegetables, olive oil, little meat, and a trim middle: a waist under half your height.${body && body.waist ? ` Yours is ${body.waist.v} in${body.waist.src === "pants" ? " (pants size + 2)" : ""}, ${body.waist.v < tgt ? "inside that line" : "over that line"}.` : " Add a pants size under Measurements to see where you stand."}</i></div></div>
+    <p><b>${read}</b></p>
+    <p class="small muted">How to read this: the calculated number is the textbook answer for your height, sex and age. The lenses are what healthy, long-lived people actually weigh. When they disagree, your waist and how you feel and perform are the better guide. Figures are approximate population averages worked out through BMI, which is least reliable for people who are much taller or shorter than average, so treat a gap of a few pounds as no gap at all.</p>
+    <div class="row">${[["the Okinawa lens", lo], ["the middle of the band", (lo + hi) / 2]].map(([n, v]) => p.goalWeight === r0(v) ? "" : `<button class="btn sm" data-act="idealgoal" data-who="${k}" data-v="${r0(v)}">Make ${r0(v)} lb my goal (${n})</button>`).join("")}${Math.abs(w - (p.goalWeight || 0)) > 1.5 && w >= lo - 1.5 && w <= hi + 1.5 ? `<button class="btn sm" data-act="idealgoal" data-who="${k}" data-v="${r0(w)}">Hold where I am (${r0(w)} lb)</button>` : ""}</div></section>`;
 }
 function measureHTML(k) {
   const p0 = prof(k), p = effProf(k), o = bodyOf(p), f = (field, label, ph) => `<label class="f">${label}<input type="number" id="f-profiles-${k}-${field}" data-bind="profiles/${k}/${field}" data-num value="${esc(p0[field] ?? "")}" step="0.1" inputmode="decimal" placeholder="${ph}"></label>`;
@@ -1134,6 +1163,7 @@ function bmiPage() {
     <section class="card"><h3>Trend</h3>${weightChart(k)}</section>
     ${measureHTML(k)}
     ${idealHTML(k)}
+    ${lensHTML(k)}
     ${importHTML(k)}
     <section class="card"><h3>The numbers</h3><div class="math">
       <div class="mrow"><b>bmi</b><span class="num">703 × ${B.w} lb ÷ (${B.inches} in × ${B.inches} in)</span><span class="num res">= ${B.r}</span><i>The same sum calculator.net uses. Normal is 18.5 to 25.</i></div>
