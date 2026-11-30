@@ -979,6 +979,16 @@ html, body { max-width: 100%; overflow-x: clip }
 .idealine > .hd, .wkend li > .hd { -webkit-mask-size: 1.3em 1.3em !important; mask-size: 1.3em 1.3em !important }
 .idealine > .aslot .art { max-width: 1.8em !important; max-height: 1.3em !important }
 .choices .idealine { padding: 3px 0 !important } .waterl .wminus { min-height: 0; padding-top: 0; padding-bottom: 0 }
+/* the tracker's parts on the weight page, in the page's own style: cards, soft tiles, plain bold numbers */
+.bmikt { display: grid; gap: 18px } .ktcard .kthead > div > b { display: none } .ktcard .kthead { margin-top: -6px }
+.ktcard .projs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.ktcard .proj { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 4px; padding: 9px 10px; border: 0; border-radius: 12px 14px 11px 13px; background: var(--accent-soft) }
+.ktcard .proj > div { display: grid; gap: 1px } .ktcard .proj > div:last-child { text-align: left } .ktcard .proj > div:last-child b { font: 700 1.15rem/1.15 var(--body); background: none !important; padding: 0; justify-self: start }
+.ktcard .proj.ok > div:last-child b { color: var(--ink); text-decoration: underline 3px rgba(255, 194, 26, .8); text-underline-offset: 3px } .ktcard .proj > div:first-child b { font-size: .74rem } .ktcard .proj .small { font-size: .66rem }
+.ktcard .ktkpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px } .ktcard .wt { background: var(--accent-soft); border: 0; border-radius: 12px 14px 11px 13px; padding: 9px 10px } .ktcard .wt b { font: 700 1.15rem/1.15 var(--body) }
+.ktcard .wchart { margin: 0 }
+.ktcard .proj > div { padding: 0 !important; margin: 0 !important; justify-items: start; text-align: left !important } .ktcard .proj > div:last-child span { text-align: left; padding: 0 !important }
+.ktcard .proj { align-items: stretch !important }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1499,7 +1509,7 @@ function bmiPage() {
     ${T.bmiNote === "under" ? `<p class="callout">You're under the healthy range for your height, so the app has stopped aiming for a deficit and added 250 kcal a day to bring you up slowly. Today's goal is ${N(T.calories)} kcal.</p>` : T.bmiNote === "edge" ? `<p class="callout">You're near the bottom of the healthy range, so the app is holding your calories level rather than cutting. Today's goal is ${N(T.calories)} kcal.</p>` : ""}
     ${T.goalLow ? `<p class="callout">Your goal weight of ${p.goalWeight} lb is below the healthy range for your height (${N(B.lo)} lb and up). Consider raising it in Us.</p>` : ""}
     <section class="card"><h3>Trend</h3>${weightChart(k)}</section>
-    ${ktDoc(k) ? (() => { KTC = {}; const st = ktStats(k), body = st.first ? ktTrendsHTML(k, st, true, true) : ""; return body ? `<section class="trendspage today kt pk-${k} bmikt">${body}</section>` : ""; })() : ""}
+    ${ktDoc(k) && ktOn(k) ? (() => { KTC = {}; const st = ktStats(k), body = st.first && st.tdee ? ktTrendsHTML(k, st, true, true) : ""; return body ? `<div class="bmikt pk-${k}">${body}</div>` : ""; })() : ""}
     ${measureHTML(k)}
     ${idealHTML(k)}
     ${lensHTML(k)}
@@ -2993,6 +3003,7 @@ function ktTrendsHTML(k, st, asPage, noWeight) {
   const wrows = Object.keys(groups).sort().map(key => { const dsw = groups[key], aw = av(dsw.filter(d => st.info[d].wt != null).map(d => st.info[d].wt)), e = dsw.filter(d => d < t && st.info[d].eat != null).map(d => st.info[d].eat), ad = av(dsw.filter(d => d < t && st.info[d].def != null).map(d => st.info[d].def)), ch = aw != null && prev != null ? aw - prev : null; if (aw != null) prev = aw; return { key, dsw, aw, ch, e, ad }; }).reverse().slice(0, 12);
   const dmx = Math.max(st.ouraTgt * 1.3, ...wrows.map(r => r.ad || 0));
   const weekFig = `<div class="kthead"><div><b>Week by week</b><span class="small muted">averages, newest first</span></div></div><table class="kweeks num"><thead><tr><th>week of</th><th>weight</th><th>change</th><th>eaten</th><th>deficit</th></tr></thead><tbody>${wrows.map(r => `<tr class="${r.key === monday(t) ? "cur" : ""}"><th>${esc(dayNice(r.key))}<small>${r.e.length} of ${r.dsw.length} day${r.dsw.length === 1 ? "" : "s"} logged</small></th><td>${r.aw == null ? "–" : f1(r.aw)}</td><td class="${r.ch == null ? "" : r.ch < 0 ? "dn" : r.ch > 0 ? "up" : ""}">${r.ch == null ? (r.aw == null ? "–" : "start") : (r.ch < 0 ? "↓ " : r.ch > 0 ? "↑ " : "") + f1(Math.abs(r.ch))}</td><td>${r.e.length ? N(av(r.e)) : "–"}</td><td>${r.ad == null ? "–" : N(r.ad)}${r.ad != null ? `<span class="kmini"><i style="width:${Math.max(0, Math.min(100, r.ad / dmx * 100)).toFixed(0)}%" class="${r.ad >= st.ouraTgt ? "ok" : ""}"></i></span>` : ""}</td></tr>`).join("")}</tbody></table>`;
+  if (asPage && noWeight) return [["Deficit", defFig], [`Where ${esc(dayNice(s0.goalDate))} lands`, projFig], ["What you burn", burnFig], ["Week by week", weekFig]].filter(x => x[1]).map(([h, f]) => `<section class="card ktcard"><h3>${h}</h3>${f}</section>`).join("");
   if (asPage) return `<div class="stack ktstack">${noWeight ? "" : weightFig}${defFig}${projFig}${burnFig}${weekFig}</div>`;
   return `<details class="fold" ${open ? "open" : ""} data-fold="kt-trends"><summary>Trends <span class="lbl">${f1(st.LW)} lb · ${f1(Math.max(0, st.LW - s0.goalWt))} to go</span></summary><div class="stack ktstack">${weightFig}${defFig}${projFig}${burnFig}${weekFig}</div></details>`;
 }
