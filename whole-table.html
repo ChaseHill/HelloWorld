@@ -655,6 +655,21 @@ input[type=checkbox]:checked { -webkit-mask: var(--hd-on) center / contain no-re
 .nf-row.plain { color: var(--muted) } .nfacts > p { margin: 8px 0 0; max-width: none }
 .facts .lowv .lbl::after { content: "low"; margin-left: 6px; background: #FFE08A; color: #4A3A00; padding: 0 5px; border-radius: 3px; letter-spacing: .12em }
 .phero .pimg.ph { width: 96px; height: 96px; aspect-ratio: 1 / 1; font-size: 2rem; display: grid; place-items: center }
+/* BMI and the weight chart */
+.bmiline { background: none; border: 0; padding: 2px 0 6px; font: 500 .78rem/1.3 var(--body); color: var(--ink); cursor: pointer; text-align: left; display: flex; align-items: center; gap: 7px; text-transform: lowercase }
+.zdot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: #0aac23 } .zdot.under, .zdot.over { background: #fbb315; border-radius: 2px; transform: rotate(45deg) } .zdot.high { background: #dc3c3d; border-radius: 1px }
+.bmihead { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center } .bmihead > div { display: grid; gap: 2px } .bmihead b { font: 700 1.25rem/1.1 var(--body); text-transform: lowercase } .bmihead > div:first-child b { font: 400 3.4rem/1 var(--hand) } .bmihead span { font-size: .78rem; color: var(--muted) }
+.bmihead b.under, .bmihead b.over { text-decoration: underline; text-decoration-color: #fbb315; text-decoration-thickness: 3px; text-underline-offset: 4px } .bmihead b.high { text-decoration: underline; text-decoration-color: #dc3c3d; text-decoration-thickness: 3px; text-underline-offset: 4px }
+.gauge { position: relative; padding-top: 34px; margin: 4px 6px 0 } .g-bar { display: flex; gap: 2px; height: 12px } .g-bar span { height: 100%; border-radius: 2px; opacity: .85 }
+.g-mark { position: absolute; top: 0; transform: translateX(-50%); display: grid; justify-items: center } .g-mark b { font-size: .86rem; font-weight: 700 } .g-mark i { width: 2px; height: 30px; background: var(--ink); margin-top: 2px; border-radius: 1px }
+.g-ticks { position: relative; height: 16px; font-size: .64rem; color: var(--muted) } .g-ticks i { position: absolute; top: 3px; transform: translateX(-50%); font-style: normal }
+.g-names { display: flex; gap: 2px; font-size: .66rem; color: var(--muted); text-transform: lowercase } .g-names span { text-align: center; overflow: hidden; white-space: nowrap }
+.callout { background: var(--accent-soft); padding: 10px 12px; border-radius: 12px 14px 11px 13px; max-width: none; font-size: .86rem }
+.wchart { margin: 0; display: grid; gap: 6px } .wchart svg { width: 100%; height: auto; overflow: visible } .wchart .grid { stroke: var(--line); stroke-width: 1; opacity: .7 } .wchart .ax, .wchart .zl { font: 500 9.5px var(--body); fill: var(--muted) }
+.wchart .daily { fill: none; stroke: var(--muted); stroke-width: 1.2; opacity: .55; stroke-linejoin: round } .wchart .trend { stroke: var(--ink); stroke-width: 2; stroke-linecap: round } .wchart .goalline { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 3 4; opacity: .6 }
+.wchart .pt { stroke: var(--ink); stroke-width: 2 } .wchart .pt.am { fill: var(--bg) } .wchart .pt.pm { fill: var(--ink); stroke: var(--bg) } .wchart .pt.any { fill: var(--muted); stroke: var(--bg) } .wchart .pt.sel { stroke-width: 3 } .wchart .pt.pm.sel, .wchart .pt.any.sel { stroke: var(--bg); paint-order: stroke }
+.wchart .readout { margin: 0; font-size: .86rem; max-width: none } .wchart .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; max-width: none } .wchart .legend span { display: inline-flex; align-items: center; gap: 5px }
+.k { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; display: inline-block } .k.pm { background: var(--ink) } .k.any { background: var(--muted); border-color: var(--muted) } .k.tr { width: 16px; height: 0; border: 0; border-top: 2px solid var(--ink); border-radius: 0 }
 </style>
 
 <header class="top"><div class="wrap">
@@ -818,6 +833,14 @@ const GOALS = [["lose1", "Lose about 1 lb a week", -500], ["lose05", "Lose about
 /* the profile with the defaults the app assumes until someone answers: light activity, heart-conscious for the first person */
 const effProf = k => { const p0 = prof(k); return { ...p0, activity: p0.activity || "light", heart: p0.heart ?? (k === "chase") }; };
 const LIMITS = { age: [15, 100], weightLb: [60, 600], heightFt: [3, 8], heightIn: [0, 11.99], goalWeight: [70, 500] };
+/* Body mass index the way calculator.net works it: 703 x lb / in^2, WHO adult bands, the healthy weight for the height (BMI 18.5 to 25),
+   BMI Prime (BMI / 25) and the Ponderal Index (kg / m^3). */
+const BMIBANDS = [[0, 16, "severe thinness", "under"], [16, 17, "moderate thinness", "under"], [17, 18.5, "mild thinness", "under"], [18.5, 25, "normal", "ok"], [25, 30, "overweight", "over"], [30, 35, "obese class I", "high"], [35, 40, "obese class II", "high"], [40, 999, "obese class III", "high"]];
+function bmiOf(p, lb) {
+  const inches = (p.heightFt || 0) * 12 + (p.heightIn || 0), w = lb || p.weightLb; if (!w || inches < 48 || inches > 90) return null;
+  const bmi = 703 * w / (inches * inches), band = BMIBANDS.find(b => bmi >= b[0] && bmi < b[1]) || BMIBANDS[7], m = inches * .0254, kg = w * 0.45359237;
+  return { bmi, r: Math.round(bmi * 10) / 10, cat: band[2], zone: band[3], lo: 18.5 * inches * inches / 703, hi: 25 * inches * inches / 703, prime: bmi / 25, pi: kg / (m * m * m), inches, w };
+}
 function weightTrend(p) {
   /* only weigh-ins since the goal was set say anything about how the plan is going */
   const from = [addDays(TODAY(), -35), p.goalSetOn || ""].sort().pop(), all = (p.weights || []).filter(w => w.d >= from).sort((a, b) => a.d.localeCompare(b.d)), am = all.filter(w => w.t === "am"), pm = all.filter(w => w.t === "pm"), ws = Math.max(am.length, pm.length) >= 3 ? (am.length >= pm.length ? am : pm) : all; if (ws.length < 3) return null;
@@ -832,8 +855,10 @@ function targets(k) {
   const p = effProf(k), t = tdee(p);
   /* the outcome: a goal weight sets the direction and a safe pace; no goal weight means hold steady */
   const diff = p.goalWeight && p.weightLb ? p.weightLb - p.goalWeight : 0;
-  const goal = !t ? null : p.goalWeight ? (diff > 1 ? (diff >= 10 ? GOALS[0] : GOALS[1]) : diff < -1 ? GOALS[3] : GOALS[2]) : GOALS.find(g => g[0] === p.goal) || GOALS[2];
-  const T = { calories: null, protein: null, sodium: null, fiber: null, satFat: null, water: 8, auto: false, adj: 0 };
+  let goal = !t ? null : p.goalWeight ? (diff > 1 ? (diff >= 10 ? GOALS[0] : GOALS[1]) : diff < -1 ? GOALS[3] : GOALS[2]) : GOALS.find(g => g[0] === p.goal) || GOALS[2];
+  /* BMI keeps the goal honest: under the healthy range the app never sets a deficit and adds a little instead; right at the bottom edge it holds steady */
+  const B = bmiOf(p); let bmiNote = null; if (t && goal && B) { if (B.bmi < 18.5 && goal[2] <= 0) { goal = GOALS[3]; bmiNote = "under"; } else if (B.bmi < 19.5 && goal[2] < 0) { goal = GOALS[2]; bmiNote = "edge"; } }
+  const T = { calories: null, protein: null, sodium: null, fiber: null, satFat: null, water: 8, auto: false, adj: 0, bmi: B, bmiNote, goalLow: !!(B && p.goalWeight && p.goalWeight < B.lo - .5) };
   if (t && goal) {
     const tr = weightTrend(p), goalRate = goal[2] * 7 / 3500;
     /* adapt: close half the gap between the real weekly change and the planned one, 200 kcal at most */
@@ -931,6 +956,60 @@ function tdeeHTML(k) {
   </div></details>`;
 }
 
+const ZONECOL = { under: "#fbb315", ok: "#0aac23", over: "#fbb315", high: "#dc3c3d" };
+/* the BMI scale: where you sit among the bands, with the same ticks calculator.net marks */
+function bmiGauge(B) {
+  const lo = 15, hi = 40, X = v => (Math.max(lo, Math.min(hi, v)) - lo) / (hi - lo) * 100, segs = [[15, 18.5, "under", "under"], [18.5, 25, "ok", "normal"], [25, 30, "over", "over"], [30, 40, "high", "obesity"]];
+  return `<div class="gauge" role="img" aria-label="BMI ${B.r}, ${B.cat}. Normal is 18.5 to 25."><div class="g-mark" style="left:${X(B.bmi)}%"><b class="num">${B.r}</b><i></i></div>
+    <div class="g-bar">${segs.map(([a, b, z]) => `<span style="width:${X(b) - X(a)}%;background:${ZONECOL[z]}"></span>`).join("")}</div>
+    <div class="g-ticks num">${[16, 17, 18.5, 25, 30, 35, 40].map(v => `<i style="left:${X(v)}%">${v}</i>`).join("")}</div>
+    <div class="g-names">${segs.map(([a, b, z, n]) => `<span style="width:${X(b) - X(a)}%">${n}</span>`).join("")}</div></div>`;
+}
+/* weight over time: mornings hollow, evenings filled, the trend through like with like, the healthy band and the goal where they fall in view */
+function weightChart(k) {
+  const p = prof(k), B = bmiOf(effProf(k)), from = addDays(TODAY(), -60), ws = (p.weights || []).filter(w => w.d >= from && w.lb > 0).sort((a, b) => a.d.localeCompare(b.d));
+  if (!ws.length) return `<p class="small muted">Save a weigh-in and it is plotted here. After three, a trend line appears.</p>`;
+  const W = 340, H = 190, L = 34, R = 10, Tp = 12, Bt = 22, d0 = pd(ws[0].d), span = Math.max(13, Math.round((pd(TODAY()) - d0) / 864e5)), day = w => Math.round((pd(w.d) - d0) / 864e5);
+  const lbs = ws.map(w => w.lb).concat(p.goalWeight && Math.abs(p.goalWeight - ws[ws.length - 1].lb) < 12 ? [p.goalWeight] : []); let y0 = Math.min(...lbs), y1 = Math.max(...lbs); const padY = Math.max(2, (8 - (y1 - y0)) / 2); y0 = Math.floor(y0 - padY); y1 = Math.ceil(y1 + padY);
+  const X = d => L + d / span * (W - L - R), Y = v => Tp + (y1 - v) / (y1 - y0) * (H - Tp - Bt), step = y1 - y0 > 16 ? 5 : y1 - y0 > 8 ? 2 : 1, ticks = []; for (let v = Math.ceil(y0 / step) * step; v <= y1; v += step) ticks.push(v);
+  /* the trend uses the same like-with-like set the calorie adjustment uses, falling back to everything plotted */
+  const am = ws.filter(w => w.t === "am"), pm = ws.filter(w => w.t === "pm"), set = Math.max(am.length, pm.length) >= 3 ? (am.length >= pm.length ? am : pm) : ws; let tr = null;
+  if (set.length >= 3 && day(set[set.length - 1]) - day(set[0]) >= 5) { const n = set.length, mx = set.reduce((a, w) => a + day(w), 0) / n, my = set.reduce((a, w) => a + w.lb, 0) / n, sxx = set.reduce((a, w) => a + (day(w) - mx) ** 2, 0), sxy = set.reduce((a, w) => a + (day(w) - mx) * (w.lb - my), 0), m = sxx ? sxy / sxx : 0; tr = { m, at: d => my + m * (d - mx), a: day(set[0]), b: day(set[set.length - 1]), which: set === am ? "mornings" : set === pm ? "evenings" : "all weigh-ins" }; }
+  const sel = ws.find(w => w.d === UI.wSel) || ws[ws.length - 1], sb = bmiOf(effProf(k), sel.lb), band = B ? [Math.max(y0, B.lo), Math.min(y1, B.hi)] : null, clampY = v => Math.max(Tp, Math.min(H - Bt, Y(v)));
+  return `<figure class="wchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pname(k))}'s weight over the last ${span + 1} days. Latest ${sel.lb} lb.${tr ? ` Trend ${tr.m < 0 ? "down" : "up"} ${Math.abs(tr.m * 7).toFixed(1)} lb a week.` : ""}">
+    ${B && band[1] > band[0] ? `<rect x="${L}" y="${Y(band[1])}" width="${W - L - R}" height="${Y(band[0]) - Y(band[1])}" fill="${ZONECOL.ok}" opacity=".1"/>` : ""}
+    ${B && B.lo > y0 && B.lo < y1 ? `<line x1="${L}" x2="${W - R}" y1="${Y(B.lo)}" y2="${Y(B.lo)}" stroke="${ZONECOL.under}" stroke-width="1.5"/><text x="${W - R}" y="${Y(B.lo) + 11}" text-anchor="end" class="zl">under ${Math.round(B.lo)} lb is underweight</text>` : ""}
+    ${B && B.hi > y0 && B.hi < y1 ? `<line x1="${L}" x2="${W - R}" y1="${Y(B.hi)}" y2="${Y(B.hi)}" stroke="${ZONECOL.over}" stroke-width="1.5"/><text x="${W - R}" y="${Y(B.hi) - 4}" text-anchor="end" class="zl">over ${Math.round(B.hi)} lb is overweight</text>` : ""}
+    ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="grid"/><text x="${L - 6}" y="${Y(v) + 3.5}" text-anchor="end" class="ax">${v}</text>`).join("")}
+    ${p.goalWeight && p.goalWeight > y0 && p.goalWeight < y1 ? `<line x1="${L}" x2="${W - R}" y1="${Y(p.goalWeight)}" y2="${Y(p.goalWeight)}" class="goalline"/><text x="${L + 4}" y="${Y(p.goalWeight) - 4}" class="zl">goal ${p.goalWeight} lb</text>` : ""}
+    <text x="${L}" y="${H - 5}" class="ax">${esc(dayNice(ws[0].d))}</text><text x="${W - R}" y="${H - 5}" text-anchor="end" class="ax">today</text>
+    ${ws.length > 1 ? `<polyline points="${ws.map(w => X(day(w)).toFixed(1) + "," + Y(w.lb).toFixed(1)).join(" ")}" class="daily"/>` : ""}
+    ${tr ? `<line x1="${X(tr.a)}" y1="${clampY(tr.at(tr.a))}" x2="${X(span)}" y2="${clampY(tr.at(span))}" class="trend"/>` : ""}
+    ${ws.map(w => `<circle cx="${X(day(w)).toFixed(1)}" cy="${Y(w.lb).toFixed(1)}" r="${w.d === sel.d ? 6 : 4.5}" class="pt ${w.t === "am" ? "am" : w.t === "pm" ? "pm" : "any"} ${w.d === sel.d ? "sel" : ""}"/><circle cx="${X(day(w)).toFixed(1)}" cy="${Y(w.lb).toFixed(1)}" r="15" fill="transparent" data-act="wpoint" data-d="${esc(w.d)}" style="cursor:pointer"><title>${esc(dayNice(w.d))}: ${w.lb} lb${w.t ? " " + w.t : ""}</title></circle>`).join("")}
+  </svg>
+  <figcaption><p class="num readout"><b>${esc(dayNice(sel.d))}${sel.t ? " " + sel.t : ""}: ${sel.lb} lb</b>${sb ? ` · BMI ${sb.r}, ${sb.cat}` : ""}</p>
+    <p class="small muted legend"><span><i class="k am"></i>morning</span><span><i class="k pm"></i>evening</span>${ws.some(w => !w.t) ? `<span><i class="k any"></i>time not noted</span>` : ""}${tr ? `<span><i class="k tr"></i>trend (${tr.which})</span>` : ""}</p>
+    <p class="small">${tr ? `<b>${Math.abs(tr.m * 7) < .05 ? "Holding steady" : (tr.m < 0 ? "Going down" : "Going up") + " about " + Math.abs(tr.m * 7).toFixed(1) + " lb a week"}</b>, from ${set.length} ${tr.which === "all weigh-ins" ? "weigh-ins" : tr.which}. Single days jump around with water and salt; the line is what to watch.` : ws.length < 3 ? `${3 - ws.length} more weigh-in${ws.length === 2 ? "" : "s"} and a trend line appears.` : "A trend line appears once the weigh-ins span five days."}${B && (band[1] <= band[0] || B.lo <= y0 || B.hi >= y1) ? ` The healthy range for your height is ${Math.round(B.lo)} to ${Math.round(B.hi)} lb${B.lo <= y0 && B.hi >= y1 ? "; all of this chart sits inside it" : ""}.` : ""}</p></figcaption></figure>`;
+}
+function bmiPage() {
+  const k = PEOPLE.includes(UI.bmi) ? UI.bmi : UI.me, p = effProf(k), B = bmiOf(p), T = targets(k), N = v => Math.round(v).toLocaleString();
+  const where = B ? (B.zone === "ok" ? `${N(B.w - B.lo)} lb above the bottom of the healthy range and ${N(B.hi - B.w)} lb below the top` : B.zone === "under" ? `${(B.lo - B.w).toFixed(1)} lb under the healthy range` : `${(B.w - B.hi).toFixed(1)} lb over the healthy range`) : "";
+  return `<div class="sheet">${sheetTop("weight & bmi", pname(k), "bmiclose")}
+    <div class="row" style="justify-content:center" role="group" aria-label="Whose">${PEOPLE.map(x => `<button class="chip" aria-pressed="${k === x}" data-act="bmiopen" data-who="${x}">${esc(pname(x))}</button>`).join("")}</div>
+    <div class="row" style="flex-wrap:nowrap"><input type="number" id="wt-${k}" data-draft="wt-${k}" value="${esc(UI.drafts["wt-" + k] || "")}" min="60" max="600" step="0.1" placeholder="today's weight (lb)" aria-label="Today's weight in pounds" style="flex:1;width:auto;min-width:0"><span role="group" aria-label="Time of day" class="row" style="gap:4px;flex-wrap:nowrap">${["am", "pm"].map(v => `<button class="chip" aria-pressed="${wtSlot(k) === v}" data-act="weighslot" data-who="${k}" data-v="${v}">${v}</button>`).join("")}</span><button class="btn pri" data-act="weigh" data-who="${k}">Save</button></div>
+    ${B ? `<div class="bmihead"><div><b class="num">${B.r}</b><span>BMI</span></div><div><b class="${B.zone}">${esc(B.cat)}</b><span>${esc(where)}</span></div></div>
+    ${bmiGauge(B)}
+    ${T.bmiNote === "under" ? `<p class="callout">You're under the healthy range for your height, so the app has stopped aiming for a deficit and added 250 kcal a day to bring you up slowly. Today's goal is ${N(T.calories)} kcal.</p>` : T.bmiNote === "edge" ? `<p class="callout">You're near the bottom of the healthy range, so the app is holding your calories level rather than cutting. Today's goal is ${N(T.calories)} kcal.</p>` : ""}
+    ${T.goalLow ? `<p class="callout">Your goal weight of ${p.goalWeight} lb is below the healthy range for your height (${N(B.lo)} lb and up). Consider raising it in Us.</p>` : ""}
+    <section class="card"><h3>Trend</h3>${weightChart(k)}</section>
+    <section class="card"><h3>The numbers</h3><div class="math">
+      <div class="mrow"><b>bmi</b><span class="num">703 × ${B.w} lb ÷ (${B.inches} in × ${B.inches} in)</span><span class="num res">= ${B.r}</span><i>The same sum calculator.net uses. Normal is 18.5 to 25.</i></div>
+      <div class="mrow"><b>healthy weight for your height</b><span class="num">BMI 18.5 to 25 at ${Math.floor(B.inches / 12)} ft ${Math.round((B.inches % 12) * 10) / 10} in</span><span class="num res">= ${(Math.round(B.lo * 10) / 10)} to ${(Math.round(B.hi * 10) / 10)} lb</span><i>You are at ${B.w} lb: ${esc(where)}.</i></div>
+      <div class="mrow"><b>bmi prime</b><span class="num">${B.r} ÷ 25</span><span class="num res">= ${B.prime.toFixed(2)}</span><i>Under 0.74 is underweight, 0.74 to 1 normal, 1 to 1.2 overweight, over 1.2 obese.</i></div>
+      <div class="mrow"><b>ponderal index</b><span class="num">${(B.w * 0.45359237).toFixed(1)} kg ÷ (${(B.inches * .0254).toFixed(2)} m)³</span><span class="num res">= ${B.pi.toFixed(1)} kg/m³</span><i>A cousin of BMI that holds up better for very tall or short people.</i></div>
+      <p class="small muted">BMI is an estimate from height and weight alone. It can't tell muscle from fat, so a muscular person can read as overweight, and it reads a little differently by age, sex and build. Use it as a signpost, not a verdict.</p></div></section>`
+    : `<p class="small muted">Add ${esc(pname(k))}'s height and weight in Us and the BMI, the healthy range and the chart appear here.</p>`}</div>`;
+}
 const wtSlot = k => (UI.wtT || {})[k] || (new Date().getHours() < 12 ? "am" : "pm");
 function weightHTML(k) {
   const p = prof(k), ws = (p.weights || []).slice().sort((a, b) => a.d.localeCompare(b.d)), last = ws[ws.length - 1];
@@ -1915,6 +1994,8 @@ function heroHTML(k) {
     ${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day<span>${w30day()}</span></b></span>` : ""}
     <button class="hnum ${left < 0 ? "neg" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}. ${UI.factsOpen ? "Hide" : "Show"} the numbers."><b>${N(T.calories ? Math.abs(left) : c)}</b><span>${T.calories ? (left < 0 ? "over today" : "left to eat today") : "eaten today"} &gt;</span></button>
     ${T.calories ? `<div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${T.calories}" aria-valuenow="${Math.min(c, T.calories)}" aria-label="${esc(pname(k))} calories so far"><i style="width:${pct.toFixed(1)}%"></i></div>` : ""}
+    ${(B => B ? `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot ${B.zone}"></i>${B.w} lb · BMI ${B.r}, ${esc(B.cat)}${(tr => tr ? ` · ${Math.abs(tr.rate) < .05 ? "steady" : (tr.rate < 0 ? "down " : "up ") + Math.abs(tr.rate).toFixed(1) + " lb/wk"}` : "")(weightTrend(effProf(k)))} &gt;</button>` : "")(T.bmi)}
+    ${T.bmiNote ? `<p class="small" style="max-width:none">${T.bmiNote === "under" ? "You're under the healthy weight for your height, so today's goal adds 250 kcal: eat a little more." : "You're near the bottom of the healthy range, so today's goal holds steady instead of cutting."}</p>` : ""}
     ${!T.calories ? `<p class="small muted">${esc(pname(k))} has no calorie goal yet. <button class="act" data-act="ivopen" data-who="${k}">Get started</button></p>` : ""}
     ${UI.factsOpen ? `<div class="hmore">${T.calories ? sumHTML(k) : ""}${factsHTML(k)}${(pm => pm ? `<p class="small muted num" style="text-align:center">eaten so far: ${N(c)} ± ${N(pm)} kcal, the combined margin of today's photo estimates.</p>` : "")(dayPm(t, k))}
       ${saltLow(k) ? `<p class="small" style="text-align:center">Salt is low for today (${N(sumN(entriesFor(t, k)).sodium)} mg; the floor is ${N(T.sodiumFloor)})${waterOf(t, k) >= T.waterBase ? ", and you've had plenty of water" : ""}. Something salted with your next meal, or an electrolyte drink, evens it out.</p>` : ""}<button class="more2" style="justify-self:start" data-act="mathopen" aria-expanded="${!!UI.mathOpen}">${UI.mathOpen ? "hide the working" : "how these are worked out"}</button>${UI.mathOpen ? mathHTML(k) : ""}</div>` : ""}</div>`;
@@ -2394,9 +2475,9 @@ function render(force) {
   dirty = false; const y = window.scrollY, form = $("#rf-title") ? Object.fromEntries([...v.querySelectorAll('[id^="rf-"]')].map(e => [e.id, e.value])) : null;
   /* remember which control had focus, so a keyboard or screen-reader user isn't thrown back to the top after every press */
   const fk = a && a !== document.body && (v.contains(a) || $("#tabs").contains(a)) ? (a.id ? "#" + CSS.escape(a.id) : a.dataset.act ? "[data-act=\"" + a.dataset.act + "\"]" + ["id", "i", "n", "who", "key", "v", "sk", "tab", "where", "min", "kind", "mode", "name"].filter(k => a.dataset[k] != null).map(k => "[data-" + k + "=\"" + CSS.escape(a.dataset[k]) + "\"]").join("") : null) : null;
-  const vk = UI.tab + "|" + (UI.recipeId || "") + "|" + (UI.editId || "") + "|" + UI.shopView + "|" + (UI.shelf || "") + "|" + (UI.pitem || "") + "|" + (UI.pick ? UI.pick.key : "") + "|" + (UI.logging ? "log" : "") + "|" + (UI.album ? "album" : "") + (UI.ideaLog ? "ilog" : ""), moved = vk !== UI.viewKey; if (!moved) v.classList.remove("enter");
+  const vk = UI.tab + "|" + (UI.recipeId || "") + "|" + (UI.editId || "") + "|" + UI.shopView + "|" + (UI.shelf || "") + "|" + (UI.pitem || "") + "|" + (UI.pick ? UI.pick.key : "") + "|" + (UI.logging ? "log" : "") + "|" + (UI.album ? "album" : "") + (UI.ideaLog ? "ilog" : "") + (UI.bmi ? "bmi" : ""), moved = vk !== UI.viewKey; if (!moved) v.classList.remove("enter");
   if (UI.tab === "find") { UI.tab = "shop"; UI.shopView = "find"; } if (UI.shopView === "pantry") UI.shopView = "list";
-  paint(v, UI.ideaLog ? ideaLogPage() : UI.album ? albumPage() : UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)(), moved);
+  paint(v, UI.bmi ? bmiPage() : UI.ideaLog ? ideaLogPage() : UI.album ? albumPage() : UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)(), moved);
   paint($("#tabs"), TABS.map(([k, n, g]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}>${gl(g)}<span>${n}</span></button>`).join(""));
   $("#phase-chip").innerHTML = (c => term(c.includes(" · ") ? `<span class="w30">${esc(c.split(" · ")[0])} · </span>${esc(c.split(" · ")[1])}` : esc(c), `Whole30*, with an asterisk: your own version. Whole foods first, plus what you allow: ${ALLOWS.filter(([k]) => allow(k)).map(x => x[1].replace(/\s*\(.*\)/, "").toLowerCase()).join(", ") || "nothing extra"}. Change it in Us.`))(phaseChip());
   $("#btn-us").classList.toggle("pri", UI.tab === "us");
@@ -2427,7 +2508,7 @@ async function describeSlot(date, k, text, logWho, who) {
 function hadFor(meal, who) { const seen = {};
   Object.values(S.eaten).forEach(d => (d && d.entries || []).forEach(e => { if (!e.what || e.what === "Photo" || /^\s*left ?over/i.test(e.what) || (meal && e.meal !== meal) || (who && who !== "both" && e.who !== who && e.who !== "both")) return; const title = e.what.replace(/\s*\(.*\)\s*$/, "").trim(), key = title.toLowerCase(), o = seen[key] || (seen[key] = { title, c: 0, last: "", n: null, rid: e.rid || null }); o.c++; if (d.date >= o.last) { o.last = d.date; if (e.n) o.n = e.n0 || e.n; } }));
   return Object.values(seen).sort((a, b) => b.c - a.c || b.last.localeCompare(a.last)); }
-const sheetTop = (title, sub, back) => `<div class="grab" aria-hidden="true"></div><div class="between" style="align-items:center"><button class="btn quiet sm" data-act="${back}">${back === "albumclose" || back === "idealogclose" ? "back" : "cancel"}</button><span></span></div><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
+const sheetTop = (title, sub, back) => `<div class="grab" aria-hidden="true"></div><div class="between" style="align-items:center"><button class="btn quiet sm" data-act="${back}">${["albumclose", "idealogclose", "bmiclose"].includes(back) ? "back" : "cancel"}</button><span></span></div><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
 function openSlot(key, who) { UI.slot = key; UI.pick = { key, who: who || (UI.pick && UI.pick.key === key ? UI.pick.who : null) || (slotSplit(...key.split("_")) ? UI.me : "both") }; }
 /* choosing a meal for the plan: what's in the fridge and what you usually have come first, then your recipes, then anything you describe */
 function pickPage() {
@@ -2570,7 +2651,7 @@ function afterRender() {
 
 /* ---------- actions ---------- */
 const leaveRecipe = () => { delete UI.res.tweak; UI.drafts["ask-tweak"] = ""; };
-const go = tab => { UI.album = false; UI.ideaLog = false; if (tab === "find") { tab = "shop"; UI.shopView = "find"; } else if (tab === "shop" && UI.shopView !== "list") UI.shopView = "list"; UI.shelf = null; UI.pitem = null; UI.pick = null; UI.logging = null; UI.tab = tab; ls("tab", tab); UI.recipeId = null; UI.editId = null; UI.confirm = null; UI.attach = null; leaveRecipe(); window.scrollTo(0, 0); };
+const go = tab => { UI.album = false; UI.ideaLog = false; UI.bmi = null; if (tab === "find") { tab = "shop"; UI.shopView = "find"; } else if (tab === "shop" && UI.shopView !== "list") UI.shopView = "list"; UI.shelf = null; UI.pitem = null; UI.pick = null; UI.logging = null; UI.tab = tab; ls("tab", tab); UI.recipeId = null; UI.editId = null; UI.confirm = null; UI.attach = null; leaveRecipe(); window.scrollTo(0, 0); };
 const ACT = {
   tab: el => go(el.dataset.tab),
   ask: el => askClaude(el.dataset.where, el.dataset.mode),
@@ -2783,6 +2864,9 @@ const ACT = {
   delproduct: el => del("products", el.dataset.id),
   log: el => { const k = el.dataset.who; logAct(k, +el.dataset.min, UI.drafts["kind-" + k] || "Walk"); },
   actkind: el => { UI.drafts["kind-" + el.dataset.who] = el.dataset.v; },
+  bmiopen: el => { const was = UI.bmi; UI.bmi = PEOPLE.includes(el.dataset.who) ? el.dataset.who : diaryWho(); UI.wSel = null; if (!was) window.scrollTo(0, 0); },
+  bmiclose: () => { UI.bmi = null; },
+  wpoint: el => { UI.wSel = el.dataset.d; },
   weighslot: el => { UI.wtT = { ...(UI.wtT || {}), [el.dataset.who]: el.dataset.v === "am" ? "am" : "pm" }; },
   weigh: el => { const k = el.dataset.who, v = num(UI.drafts["wt-" + k]); if (!v || v < 60 || v > 600) return toast("Enter a weight in pounds."); if (!ready("profiles")) return toast(WAIT); const p = S.profiles[k] || {}, before = targets(k), lb = Math.round(v * 10) / 10, ws = (p.weights || []).filter(w => w.d !== TODAY()).concat({ d: TODAY(), lb, t: wtSlot(k) }).sort((a, b) => a.d.localeCompare(b.d)).slice(-60); put("profiles", k, { ...p, weights: ws, weightLb: lb }); UI.drafts["wt-" + k] = ""; const after = targets(k);
     toast(after.auto && before.auto ? `Saved ${lb} lb (${wtSlot(k)}). Calories ${before.calories === after.calories ? "stay at " + after.calories.toLocaleString() : "go from " + before.calories.toLocaleString() + " to " + after.calories.toLocaleString()}, protein ${before.protein === after.protein ? "stays at " + after.protein : "from " + before.protein + " to " + after.protein} g.` : `Saved ${lb} lb (${wtSlot(k)}).`); },
