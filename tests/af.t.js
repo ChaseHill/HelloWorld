@@ -9,7 +9,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
     S.household = { foods_partner: { list: [{ name: "Banana", serving: "1 medium", cal: 105, p: 1.3 }, { name: "Ezekiel 4:9 cinnamon raisin bread", serving: "1 slice (34 g)", cal: 80, p: 3, c: 18, fib: 2, fat: .5 }, { name: "Kirkland peanuts", serving: "1/4 cup (30 g)", cal: 170, p: 8, c: 6, fib: 3 }] }, kt_partner: { s: { goalWt: 155, goalDate: '2026-12-31', startDate: '2026-11-03', startWt: 166.5, cal: 1200, calFloor: 1000, protein: 60, fiber: 25, water: 80, calMode: 'auto', autoFrom: '2026-11-29', tdeeFrom: '', holidays: {} }, days } };
     ls('setup', 'done'); UI.tab = 'today'; UI.diaryWho = 'partner'; render(true); });
   const R = {}; await p.evaluate(() => { UI.diaryWho = 'chase'; render(true); }); await p.click('.eatline [data-act=logopen]'); await p.waitForTimeout(300);
-  await p.click('[data-act=logmeal][data-v=dinner]'); await p.fill('#lg-q', "Rusty's sausage pizza and wedges"); await p.waitForTimeout(150);
+  await p.click('[data-act=logmeal][data-v=dinner]'); await p.evaluate(() => { if (!document.querySelector('#lg-q')) document.querySelector('[data-act=lgway][data-v=ask]')?.click(); }); await p.waitForTimeout(150); await p.fill('#lg-q', "Rusty's sausage pizza and wedges"); await p.waitForTimeout(150);
   R.rows = await p.evaluate(() => [...document.querySelectorAll('#lgfinds .pickrow .nm')].map(x => x.innerText));
   await p.click('[data-act=lgafford]'); await p.waitForTimeout(500); R.aff = await p.evaluate(() => document.querySelector('.afford')?.innerText.replace(/\n/g, ' | '));
   await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'n6-afford.png'), fullPage: true });

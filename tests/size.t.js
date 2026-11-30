@@ -1,8 +1,8 @@
 const { chromium } = require('playwright'); const fs = require('fs');
 (async () => { const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
-  const body = fs.readFileSync(process.env.APP || require('path').join(__dirname, '..', 'whole-table.html'), 'utf8'); const PAGE = require('path').join(require('os').tmpdir(), 'lokcve-' + process.pid + '.html'); fs.writeFileSync(PAGE, '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + body + '</body></html>');
+  const body = fs.readFileSync(process.env.APP || '/home/user/HelloWorld/whole-table.html', 'utf8'); fs.writeFileSync('page.html', '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1"><style>body{margin:0}[hidden]{display:none!important}</style></head><body>' + body + '</body></html>');
   await p.addInitScript(() => { window.PR = []; const sample = Object.assign(async () => ({ text: '' }), { limits: async () => ({ images: { maxCount: 4, maxInputBytes: 9e6, mediaTypes: ['image/jpeg', 'image/png'] } }), json: async pr => { window.PR.push(pr.slice(0, 60)); if (/Those figures are fixed/.test(pr)) return { protein: 20, fiber: 3, sodium: 600, satFat: 4 }; return { items: [{ who: 'partner', meal: 'lunch', what: '2 eggs', source: 'estimate', calories: 144, protein: 12, fiber: 0, sodium: 140, satFat: 3 }, { who: 'partner', meal: 'lunch', what: '1 slice toast', source: 'estimate', calories: 80, protein: 3, fiber: 2, sodium: 150, satFat: 0 }] }; } }); window.claude = { use: async n => n === 'sample' ? sample : null }; });
-  await p.goto('file://' + PAGE); await p.waitForTimeout(900);
+  await p.goto('file://' + process.cwd() + '/page.html'); await p.waitForTimeout(900);
   await p.evaluate(() => { const t = TODAY(), N = (c, pr) => ({ calories: c, protein: pr, fiber: 4, sodium: 300, satFat: 2 }); S.profiles = { chase: { name: 'Chase', sex: 'm', age: 30, weightLb: 147, heightFt: 5, heightIn: 10, activity: 'moderate' }, partner: { name: 'Kami', sex: 'f', age: 30, weightLb: 159.6, heightFt: 5, heightIn: 5, activity: 'light', goalWeight: 155 } };
     S.eaten = {}; for (let i = 0; i < 7; i++) { const d = addDays(t, -i); S.eaten[d] = { date: d, entries: [{ id: 'b' + i, who: 'partner', meal: 'breakfast', what: 'Muesli with berries', n: N(320, 10), est: true }, { id: 'l' + i, who: 'partner', meal: 'lunch', what: 'Chicken salad', n: N(480 + i * 40, 35), est: true, pm: 60 }, ...(i ? [{ id: 'd' + i, who: 'both', meal: 'dinner', what: 'Salmon and rice', n: N(620, 40) }] : [])] }; }
     const days = {}; let w = 166; for (let i = 40; i >= 1; i--) { const d = addDays(t, -i); w -= .15; days[d] = { wt: +w.toFixed(1), eat: i > 13 ? 1250 : undefined, burn: 2000 }; }
@@ -11,12 +11,11 @@ const { chromium } = require('playwright'); const fs = require('fs');
   await p.evaluate(() => { S.recipes = { r1: { title: 'Vegan Mushroom and Potato Goulash', ingredients: ['2 potatoes', '200 g mushrooms', '1 onion'], steps: ['Cook it.'], servings: 4, nutrition: { calories: 320, protein: 9, fiber: 7, sodium: 400, satFat: 1 } } }; S.household.pantry = { items: [{ id: 'p1', name: 'Eggs', qty: '12', section: 'Refrigerated', where: 'fridge', added: TODAY() }] }; const w = UI.week; S.shopping[w] = { items: [{ id: 'a', name: 'Japanese sweet potato', qty: '4', section: 'Produce', est: 6, done: false }] }; render(true); });
   const STATES = [
     ['today-chase', () => { UI.tab = 'today'; UI.diaryWho = 'chase'; }],
-    ['today-kami-kt', () => { UI.tab = 'today'; UI.diaryWho = 'partner'; S.profiles.partner.lens = 'kt'; }],
+    ['today-kami', () => { UI.tab = 'today'; UI.diaryWho = 'partner'; S.profiles.partner.lens = 'kt'; /* a value left from the retired tracker view: it changes nothing */ }],
     ['foodlog', () => { UI.tab = 'today'; UI.foodlog = true; UI.logDate = null; }],
     ['foodlog-editor', () => { UI.foodlog = true; UI.editLog = (entriesFor(TODAY(), 'partner')[0] || {}).id; }],
     ['foodlog-typing', () => { UI.foodlog = true; UI.editLog = null; UI.drafts['lg-q'] = 'ban'; }],
-    ['trends', () => { UI.foodlog = false; UI.drafts['lg-q'] = ''; UI.trends = 'partner'; }],
-    ['moreways', () => { UI.trends = null; UI.logging = { meal: 'lunch' }; }],
+    ['moreways', () => { UI.foodlog = false; UI.drafts['lg-q'] = ''; UI.logging = { meal: 'lunch' }; }],
     ['plan', () => { UI.logging = null; UI.tab = 'plan'; }],
     ['plan-card', () => { setSlot(TODAY(), 'd', { title: 'Shrimp spaghetti', idea: 'pasta' }, 'both'); openSlot(TODAY() + '_d', 'both'); }],
     ['pantry', () => { UI.pick = null; UI.slot = null; UI.tab = 'pantry'; }],
@@ -27,11 +26,11 @@ const { chromium } = require('playwright'); const fs = require('fs');
     ['recipe', () => { UI.recMode = null; UI.recipeId = 'r1'; }],
     ['recipe-form', () => { UI.recipeId = null; UI.recMode = 'hand'; }],
     ['us', () => { UI.recMode = null; UI.tab = 'us'; UI.usOpen = null; }],
-    ['us-chase', () => { UI.usOpen = 'who chase'; }],
-    ['us-partner', () => { UI.usOpen = 'who partner'; }],
+    ['us-chase', () => { UI.usOpen = 'p-chase'; }],
+    ['us-partner', () => { UI.usOpen = 'p-partner'; }],
     ['us-week', () => { UI.usOpen = 'week'; }],
     ['us-rules', () => { UI.usOpen = 'rules'; }],
-    ['us-kitchen', () => { UI.usOpen = 'kitchen'; }],
+    ['us-kitchen', () => { UI.usOpen = 'gear'; }],
     ['us-shared', () => { UI.usOpen = 'shared'; }],
     ['us-phone', () => { UI.usOpen = 'phone'; }],
     ['bmi', () => { UI.usOpen = null; UI.bmi = 'chase'; }],
