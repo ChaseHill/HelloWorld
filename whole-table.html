@@ -1331,6 +1331,7 @@ function weightChart(k) {
 /* Bring in history from another app. A spreadsheet-style export (CSV) is mapped once by Claude (which column is the date, the weight, the
    calories) and then read here row by row, so months of data cost one small request. Anything else is read by Claude in pieces. */
 function csvRows(text) {
+  text = String(text || "").replace(/^\uFEFF/, "");
   const first = (text.split(/\r?\n/).find(l => l.trim()) || ""), d = [",", "\t", ";"].map(c => [c, first.split(c).length]).sort((a, b) => b[1] - a[1])[0]; if (d[1] < 2) return null;
   const rows = []; let row = [], cell = "", q = false; for (let i = 0; i < text.length; i++) { const ch = text[i]; if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; } else if (ch === '"') q = true; else if (ch === d[0]) { row.push(cell); cell = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(cell); cell = ""; if (row.some(c => c.trim())) rows.push(row); row = []; } else cell += ch; }
   row.push(cell); if (row.some(c => c.trim())) rows.push(row);
@@ -1347,8 +1348,41 @@ function impDate(v, order) {
 }
 const impNum = v => { const m = String(v ?? "").replace(/,(?=\d{3}\b)/g, "").match(/-?\d+(?:[.,]\d+)?/); return m ? +m[0].replace(",", ".") : null; };
 const impMeal = v => { const t = String(v || "").toLowerCase(); return /break|morning/.test(t) ? "breakfast" : /lunch|midday|noon/.test(t) ? "lunch" : /dinner|supper|evening/.test(t) ? "dinner" : "snack"; };
+/* Exports from Kami's old tracker, recognised by their headers and read exactly:
+   - the daily summary: one row a day with weight, calories eaten (a day total), calories burned, and how the day was logged
+   - the food log: one row per item, with the time it was eaten
+   - saved foods: her own foods with their serving and numbers */
+function knownCSV(rows) {
+  const h = rows[0].map(c => String(c).replace(/^\uFEFF/, "").trim().toLowerCase()), at = re => h.findIndex(x => re.test(x)), N = v => { const x = impNum(v); return x == null || isNaN(x) ? null : x; };
+  const iDate = at(/^date$/), iFood = at(/^food$/), iCal = at(/^calories$/), iEat = at(/^calories eaten/), iBurn = at(/^calories burned/), iHow = at(/^how calories/), iWt = at(/^weight/), iTime = at(/^time$/), iAmt = at(/^amount$/), iUnit = at(/^unit$/), iSrv = at(/^serving size/), iG = at(/^grams per serving/), iP = at(/^protein/), iC = at(/^carbs/), iF = at(/^fiber/), iFat = at(/^fat/);
+  const body = rows.slice(1).filter(r => r.some(c => String(c).trim())), num4 = r => ({ p: iP >= 0 ? N(r[iP]) : null, c: iC >= 0 ? N(r[iC]) : null, fib: iF >= 0 ? N(r[iF]) : null, fat: iFat >= 0 ? N(r[iFat]) : null });
+  if (iDate >= 0 && iEat >= 0) {
+    const kt = {}, weights = [];
+    body.forEach(r => { const dt = impDate(r[iDate], "YMD"); if (!dt) return; const d = dt.date, wt = iWt >= 0 ? N(r[iWt]) : null, eat = N(r[iEat]), burn = iBurn >= 0 ? N(r[iBurn]) : null, how = iHow >= 0 ? String(r[iHow] || "").toLowerCase() : "", m = num4(r);
+      const o = {}; if (wt >= 60 && wt <= 600) { o.wt = Math.round(wt * 10) / 10; weights.push({ d, lb: o.wt, t: "am" }); } if (eat > 0) o.eat = Math.round(eat); if (burn >= 500 && burn <= 9000) o.burn = Math.round(burn); if (/item/.test(how)) o.items = true; if (m.p) o.p = m.p; if (m.fib) o.fib = m.fib;
+      if (Object.keys(o).length) kt[d] = o; });
+    return { kind: "daily", what: "Daily summary from the old tracker", weights, foods: [], kt, saved: null };
+  }
+  if (iDate >= 0 && iFood >= 0 && iCal >= 0) {
+    const foods = [];
+    body.forEach(r => { const dt = impDate(r[iDate], "YMD"); if (!dt) return; const kc = N(r[iCal]); if (!(kc > 0)) return; const tm = iTime >= 0 ? String(r[iTime] || "").match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i) : null;
+      let hr = null; if (tm) { hr = +tm[1] % 12 + (tm[3] && /p/i.test(tm[3]) ? 12 : 0) + +tm[2] / 60; if (!tm[3]) hr = +tm[1] + +tm[2] / 60; }
+      const meal = hr == null ? "snack" : hr < 10.5 ? "breakfast" : hr < 15 ? "lunch" : hr < 21 ? "dinner" : "snack", amt = iAmt >= 0 ? N(r[iAmt]) : null, unit = iUnit >= 0 ? String(r[iUnit] || "").trim().toLowerCase() : "", m = num4(r);
+      const amtTxt = amt && unit === "g" ? `${amt} g` : amt && unit && amt !== 1 ? `${amt} ${unit}${amt === 1 ? "" : "s"}` : "", name = String(r[iFood] || "").trim() || "Imported";
+      const n = normN({ calories: kc, protein: m.p || 0, fiber: m.fib || 0, sodium: 0, satFat: 0, ...(m.c != null ? { carbs: m.c } : {}), ...(m.fat != null ? { fat: m.fat } : {}) });
+      if (n) foods.push({ date: dt.date, meal, what: (amtTxt && !name.toLowerCase().includes(amtTxt) ? `${name} (${amtTxt})` : name).slice(0, 200), n, ...(amt && unit === "g" ? { g: amt } : {}) }); });
+    return { kind: "foodlog", what: "Food log from the old tracker", weights: [], foods, kt: null, saved: null };
+  }
+  if (iFood >= 0 && iSrv >= 0 && iCal >= 0 && iDate < 0) {
+    const saved = body.map(r => { const m = num4(r), cal = N(r[iCal]), g = iG >= 0 ? N(r[iG]) : null; return cal > 0 ? { name: String(r[iFood] || "").trim().slice(0, 80), serving: String(r[iSrv] || "").trim().slice(0, 60), cal: Math.round(cal * 10) / 10, ...(g ? { g } : {}), ...(m.p != null ? { p: m.p } : {}), ...(m.c != null ? { c: m.c } : {}), ...(m.fib != null ? { fib: m.fib } : {}), ...(m.fat != null ? { fat: m.fat } : {}) } : null; }).filter(f => f && f.name);
+    return { kind: "saved", what: "Saved foods from the old tracker", weights: [], foods: [], kt: null, saved };
+  }
+  return null;
+}
 async function runImport() {
-  const im = UI.imp; if (!im || !sample) return toast("Claude isn't available in this view."); const text = (im.text || UI.drafts["imp-text"] || "").trim(); if (text.length < 20) return toast("Choose an export file or paste its contents first.");
+  const im = UI.imp; if (!im) return; const text = (im.text || UI.drafts["imp-text"] || "").trim(); if (text.length < 20) return toast("Choose an export file or paste its contents first.");
+  { const r0 = csvRows(text), known = r0 && knownCSV(r0); if (known) { im.res = known; im.what = known.what; return render(true); } }
+  if (!sample) return toast("Claude isn't available in this view, and this file isn't one the app reads on its own.");
   const weights = new Map(), foods = [], addW = (date, lb, h) => { if (lb >= 60 && lb <= 600 && !weights.has(date)) weights.set(date, { d: date, lb: Math.round(lb * 10) / 10, ...(h != null ? { t: h < 12 ? "am" : "pm" } : {}) }); }, addF = (date, meal, what, o) => { const n = normN(o); if (n && foods.length < 3000) foods.push({ date, meal, what: String(what || "Imported").slice(0, 200), n }); };
   const rows = csvRows(text);
   if (rows) {
@@ -1369,7 +1403,7 @@ async function runImport() {
 function importHTML(k) {
   const im = UI.imp && UI.imp.who === k ? UI.imp : null, r = im && im.res, busy = UI.busy && UI.busy.where === "import", past = ((S.household.imports || {}).list || []).filter(x => x.who === k), days = r ? new Set(r.foods.map(f => f.date)).size : 0;
   return `<section class="card"><h3>Bring in history from another app</h3>
-    ${busy ? resultHTML("import") : r && (r.weights.length || r.foods.length) ? `<p><b>Found ${[r.weights.length ? `${r.weights.length} weigh-in${r.weights.length === 1 ? "" : "s"} (${esc(dayNice(r.weights[0].d))} to ${esc(dayNice(r.weights[r.weights.length - 1].d))})` : "", r.foods.length ? `${r.foods.length} food record${r.foods.length === 1 ? "" : "s"} over ${days} day${days === 1 ? "" : "s"}` : ""].filter(Boolean).join(" and ")}.</b>${im.what ? ` <span class="muted">${esc(im.what)}.</span>` : ""}</p>
+    ${busy ? resultHTML("import") : r && (r.weights.length || r.foods.length || (r.kt && Object.keys(r.kt).length) || (r.saved && r.saved.length)) ? `${r.kt ? (n => `<p><b>${n} days from the daily summary</b> (${esc(dayNice(Object.keys(r.kt).sort()[0]))} to ${esc(dayNice(Object.keys(r.kt).sort().pop()))}): day totals, burn and weights go into ${esc(pname(k))}'s tracker history. A day that also has food items counts once, never twice.</p>`)(Object.keys(r.kt).length) : ""}${r.saved ? `<p><b>${r.saved.length} saved foods</b> for one-tap logging: ${r.saved.slice(0, 4).map(f => esc(f.name)).join(", ")}${r.saved.length > 4 ? "…" : ""}. Foods with the same name are updated, not doubled.</p>` : ""}<p><b>Found ${[r.weights.length ? `${r.weights.length} weigh-in${r.weights.length === 1 ? "" : "s"} (${esc(dayNice(r.weights[0].d))} to ${esc(dayNice(r.weights[r.weights.length - 1].d))})` : "", r.foods.length ? `${r.foods.length} food record${r.foods.length === 1 ? "" : "s"} over ${days} day${days === 1 ? "" : "s"}` : "", !r.weights.length && !r.foods.length ? "nothing else" : ""].filter(Boolean).join(" and ")}.</b>${im.what ? ` <span class="muted">${esc(im.what)}.</span>` : ""}</p>
       ${r.weights.length ? `<p class="small muted num">Weights: ${r.weights.slice(0, 3).map(w => `${dayNice(w.d)} ${w.lb} lb`).join(" · ")}${r.weights.length > 3 ? " … " + dayNice(r.weights[r.weights.length - 1].d) + " " + r.weights[r.weights.length - 1].lb + " lb" : ""}</p>` : ""}
       ${r.foods.length ? `<p class="small muted num">Food: ${r.foods.slice(0, 3).map(f => `${esc(f.what.slice(0, 28))} ${Math.round(f.n.calories)}`).join(" · ")}${r.foods.length > 3 ? " …" : ""}</p>` : ""}
       ${im.cut ? `<p class="small">Only the first part of that text could be read. Import this, then paste the rest.</p>` : ""}
@@ -1378,7 +1412,7 @@ function importHTML(k) {
       <div class="row"><label class="btn" tabindex="0" role="button" for="imp-file">${im && im.name ? "Chosen: " + esc(im.name.slice(0, 26)) : "Choose the export file"}</label><input type="file" id="imp-file" data-import="${k}" accept=".csv,.tsv,.txt,.json,text/*,application/json" hidden>${im && im.text ? `<button class="btn pri" data-act="imprun" data-who="${k}">Read it</button>` : ""}</div>
       <textarea id="imp-text" data-draft="imp-text" style="min-height:64px" placeholder="or paste the exported text here" aria-label="Paste exported data">${esc(UI.drafts["imp-text"] || "")}</textarea>
       ${im && im.text ? "" : `<div class="row"><button class="btn" data-act="imprun" data-who="${k}">Read what I pasted</button></div>`}`}
-    ${past.length ? `<div>${past.map(x => `<div class="item" style="grid-template-columns:1fr auto"><span class="small">${esc(dayNice(String(x.at).slice(0, 10)))}: ${x.w} weigh-in${x.w === 1 ? "" : "s"}, ${x.f} food record${x.f === 1 ? "" : "s"}${x.name ? " from " + esc(x.name) : ""}</span>${askBtn("impundo", "imp" + x.id, "remove this import", `data-id="${esc(x.id)}"`)}</div>`).join("")}</div>` : ""}</section>`;
+    ${past.length ? `<div>${past.map(x => `<div class="item" style="grid-template-columns:1fr auto"><span class="small">${esc(dayNice(String(x.at).slice(0, 10)))}: ${[x.kt ? `${x.kt} tracker days` : "", x.w ? `${x.w} weigh-in${x.w === 1 ? "" : "s"}` : "", x.f ? `${x.f} food record${x.f === 1 ? "" : "s"}` : "", x.sv ? `${x.sv} saved foods` : ""].filter(Boolean).join(", ") || "nothing"}${x.name ? " from " + esc(x.name) : ""}</span>${askBtn("impundo", "imp" + x.id, "remove this import", `data-id="${esc(x.id)}"`)}</div>`).join("")}</div>` : ""}</section>`;
 }
 function bmiPage() {
   const k = PEOPLE.includes(UI.bmi) ? UI.bmi : UI.me, p = effProf(k), B = bmiOf(p), T = targets(k), N = v => Math.round(v).toLocaleString();
@@ -2736,7 +2770,7 @@ const ktDiff = (a, b) => Math.round((pd(b) - pd(a)) / 864e5);
 let KTC = {};
 function ktInfo(k, d) {
   const day = ((ktDoc(k) || {}).days || {})[d] || {}, live = d >= addDays(TODAY(), -13), ours = live ? entriesFor(d, k).filter(e => e.n) : [], sum = sumN(ours);
-  const logCal = live ? (ours.length ? Math.round(sum.calories) : null) : (day.log ?? null), has = day.eat != null || logCal != null, eat = has ? (day.eat || 0) + (logCal || 0) : null;
+  const logCal = live ? (ours.length ? Math.round(sum.calories) : null) : (day.log ?? null), has = day.eat != null || logCal != null || day.tot != null, eat = has ? Math.max(day.tot || 0, (day.eat || 0) + (logCal || 0)) : null;
   const w = (prof(k).weights || []).filter(x => x.d === d), wt = day.wt ?? (w.length ? (w.find(x => x.t === "am") || w[0]).lb : null), burn = day.burn ?? null;
   return { eat, p: live ? sum.protein : day.p || 0, fib: live ? sum.fiber : day.fib || 0, burn, wt, water: waterOf(d, k) * 8, def: eat != null && burn != null ? burn - eat : null };
 }
@@ -3880,12 +3914,21 @@ const ACT = {
   impdrop: () => { UI.imp = null; UI.drafts["imp-text"] = ""; },
   impapply: () => { const im = UI.imp, r = im && im.res; if (!r) return; const k = im.who; if (!ready("profiles") || !ready("eaten") || !ready("household")) return toast(WAIT); const id = uid(), p = S.profiles[k] || {};
     if (r.weights.length) { const have = new Set((p.weights || []).map(w => w.d)), add = r.weights.filter(w => !have.has(w.d)).map(w => ({ ...w, imp: id })), ws = (p.weights || []).concat(add).sort((a, b) => a.d.localeCompare(b.d)).slice(-500), last = ws[ws.length - 1]; put("profiles", k, { ...p, weights: ws, ...(last && (!p.weightLb || add.some(w => w.d === last.d)) ? { weightLb: last.lb } : {}) }); }
-    const by = {}; r.foods.forEach(f => (by[f.date] = by[f.date] || []).push(f)); Object.entries(by).forEach(([date, list]) => { const doc = clone(S.eaten[date]) || { date, entries: [] }; list.forEach(f => doc.entries.push({ id: uid(), who: k, meal: f.meal, what: f.what, n: f.n, est: false, src: "import", imp: id })); put("eaten", date, doc); });
-    put("household", "imports", { list: [{ id, who: k, at: new Date().toISOString(), w: r.weights.length, f: r.foods.length, name: (im.name || im.what || "").slice(0, 40) }, ...(((S.household.imports || {}).list) || [])].slice(0, 20) });
-    UI.imp = null; UI.drafts["imp-text"] = ""; if (r.weights.length > 0) UI.wRange = r.weights[0].d < addDays(TODAY(), -180) ? 3650 : r.weights[0].d < addDays(TODAY(), -60) ? 180 : 60; toast(`Added ${r.weights.length} weigh-in${r.weights.length === 1 ? "" : "s"} and ${r.foods.length} food record${r.foods.length === 1 ? "" : "s"} for ${pname(k)}.`); },
+    const by = {}; let skipped = 0; r.foods.forEach(f => (by[f.date] = by[f.date] || []).push(f)); Object.entries(by).forEach(([date, list]) => { const doc = clone(S.eaten[date]) || { date, entries: [] }, same = f => doc.entries.some(e => (e.who === k || e.who === "both") && e.n && String(e.what).toLowerCase() === f.what.toLowerCase() && Math.abs(e.n.calories - f.n.calories) < 2);
+      list.forEach(f => { if (same(f)) { skipped++; return; } doc.entries.push({ id: uid(), who: k, meal: f.meal, what: f.what, n: f.n, est: false, src: "import", imp: id, ...(f.g ? { g: f.g } : {}) }); }); put("eaten", date, doc); });
+    if (r.kt && Object.keys(r.kt).length) { const doc = ktDoc(k) || { s: KTDEF(k) }, days = { ...(doc.days || {}) }, live = addDays(TODAY(), -13), foodDays = new Set(r.foods.map(f => f.date)); put("household", "impbak_" + id, { kt: doc.days || {} });
+      Object.entries(r.kt).forEach(([d, o]) => { const cur = { ...(days[d] || {}) }, items = o.items || foodDays.has(d) || cur.log != null || (d >= live && entriesFor(d, k).some(e => e.n)); if (o.wt != null) cur.wt = o.wt; if (o.burn != null) cur.burn = o.burn;
+        if (o.eat != null) { if (items) { cur.tot = o.eat; delete cur.eat; } else { cur.eat = o.eat; delete cur.tot; } } if (o.p) cur.p = o.p; if (o.fib) cur.fib = o.fib; days[d] = cur; });
+      put("household", "kt_" + k, { ...doc, days }); }
+    if (r.saved && r.saved.length) { const cur = ((S.household["foods_" + k] || {}).list || []), m = new Map(cur.map(f => [f.name.toLowerCase(), f])); if (!S.household["impbak_" + id]) put("household", "impbak_" + id, { foods: cur }); else put("household", "impbak_" + id, { ...S.household["impbak_" + id], foods: cur });
+      r.saved.forEach(f => m.set(f.name.toLowerCase(), { ...(m.get(f.name.toLowerCase()) || {}), ...f })); put("household", "foods_" + k, { list: [...m.values()].slice(0, 600), from: "old tracker", at: TODAY() }); }
+    const newW = r.weights.filter(w => !(p.weights || []).some(x => x.d === w.d)).length; if (!newW && r.foods.length - skipped <= 0 && !(r.kt && Object.keys(r.kt).length) && !(r.saved && r.saved.length)) { UI.imp = null; UI.drafts["imp-text"] = ""; return toast("Everything in that file is already here."); }
+    put("household", "imports", { list: [{ id, who: k, at: new Date().toISOString(), w: r.weights.length, f: r.foods.length - skipped, ...(r.kt ? { kt: Object.keys(r.kt).length } : {}), ...(r.saved ? { sv: r.saved.length } : {}), name: (im.name || im.what || "").slice(0, 40) }, ...(((S.household.imports || {}).list) || [])].slice(0, 20) });
+    UI.imp = null; UI.drafts["imp-text"] = ""; if (r.weights.length > 0) UI.wRange = r.weights[0].d < addDays(TODAY(), -180) ? 3650 : r.weights[0].d < addDays(TODAY(), -60) ? 180 : 60; toast([r.kt ? `${Object.keys(r.kt).length} days into the tracker history` : "", r.weights.length ? `${r.weights.length} weigh-ins` : "", r.foods.length ? `${r.foods.length - skipped} food records${skipped ? ` (${skipped} already there)` : ""}` : "", r.saved ? `${r.saved.length} saved foods` : ""].filter(Boolean).join(", ") + ` for ${pname(k)}.`); },
   impundo: el => { const id = el.dataset.id, rec = (((S.household.imports || {}).list) || []).find(x => x.id === id); if (!rec) return; if (!ask("imp" + id)) return;
     const p = S.profiles[rec.who] || {}; if ((p.weights || []).some(w => w.imp === id)) put("profiles", rec.who, { ...p, weights: p.weights.filter(w => w.imp !== id) });
     Object.entries(S.eaten).forEach(([date, doc]) => { if (doc && (doc.entries || []).some(e => e.imp === id)) put("eaten", date, { ...clone(doc), entries: doc.entries.filter(e => e.imp !== id) }); });
+    const bak = S.household["impbak_" + id]; if (bak) { if (bak.kt) { const doc = ktDoc(rec.who); if (doc) put("household", "kt_" + rec.who, { ...doc, days: bak.kt }); } if (bak.foods) put("household", "foods_" + rec.who, { ...(S.household["foods_" + rec.who] || {}), list: bak.foods }); }
     put("household", "imports", { list: S.household.imports.list.filter(x => x.id !== id) }); toast("That import was removed."); },
   idealgoal: el => { const k = el.dataset.who, v = +el.dataset.v; if (!PEOPLE.includes(k) || !(v >= 70 && v <= 500) || !ready("profiles")) return; put("profiles", k, { ...prof(k), goalWeight: v, goalSetOn: TODAY() }); const T = targets(k); toast(`Goal set to ${v} lb. ${T.auto ? T.goal[1] + ": " + T.calories.toLocaleString() + " kcal a day." : ""}`); },
   weighslot: el => { UI.wtT = { ...(UI.wtT || {}), [el.dataset.who]: el.dataset.v === "am" ? "am" : "pm" }; },
