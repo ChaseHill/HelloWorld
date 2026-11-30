@@ -939,8 +939,17 @@ details[data-fold="budget"] + .card { padding-top: 2px } details[data-fold="budg
 .pk-partner .wdots i { box-shadow: inset 0 0 0 1.5px var(--partner) } .pk-partner .wdots i.on, .pk-partner .wdots i.extra { background: var(--partner) }
 .choices { display: grid; gap: 2px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line) } .choices h3 { margin: 0 0 2px; font: 600 .66rem/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--muted) }
 .choices .savedbox { display: grid; gap: 2px } .choices .idealine { min-height: 34px } .choices .fstar { width: 18px; text-align: center }
-.logarea .idealine > .art, .choices .idealine > :first-child { width: 26px !important; height: 22px !important; flex: none; background-position: center; text-align: center } .logarea .idealine, .choices .idealine { gap: 10px }
+.logarea .idealine > .art { width: 26px !important; height: 22px !important; flex: none; background-position: center; text-align: center } .logarea .idealine, .choices .idealine { gap: 10px }
 .logarea .idealine > .art, .eatline .art, .choices .idealine > .fstar { margin: 0 !important }
+/* Today's lower half, short: no rules between the parts, tight lines */
+.logarea, .choices { border-top: 0 !important; padding-top: 0 !important; margin-top: 4px !important; gap: 0 !important }
+.logarea .idealine, .choices .idealine { min-height: 30px !important; gap: 8px !important; padding-left: 0 !important } .choices .idealine .link { font-size: .8rem }
+.logarea .idealine > .art { width: 22px !important; height: 18px !important } .waterl .wminus { min-height: 30px }
+.choices h3 { margin: 6px 0 0 !important } .choices .savedbox { gap: 0 !important }
+/* the page never grows: iPhone zooms in on any field under 16px, and nothing may be wider than the screen */
+html, body { max-width: 100%; overflow-x: clip }
+@media (hover: none), (pointer: coarse) { input, select, textarea, [contenteditable] { font-size: 16px !important } }
+.choices .idealine { display: block !important; min-height: 0 !important; padding: 3px 0 !important } .choices .idealine .link { display: inline; white-space: normal }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2763,15 +2772,15 @@ function ideaLogPage() {
 }
 function savedHTML() {
   const list = savedIdeas(), nlog = ideaLog().length; if (!list.length && !nlog) return "";
-  return `<div class="savedbox">${list.length ? `<p class="idealine"><i class="fstar" aria-hidden="true"></i><button class="link" data-act="savedopen" aria-expanded="${!!UI.savedOpen}">saved for later (${list.length}) ${UI.savedOpen ? "∨" : "&gt;"}</button></p>` : ""}
-    ${nlog ? `<p class="idealine"><i class="hd rays" aria-hidden="true"></i><button class="link" data-act="idealogopen">idea log (${nlog}) &gt;</button></p>` : ""}
+  return `<div class="savedbox">${list.length ? `<p class="idealine"><button class="link" data-act="savedopen" aria-expanded="${!!UI.savedOpen}">saved for later (${list.length}) ${UI.savedOpen ? "∨" : "&gt;"}</button></p>` : ""}
+    ${nlog ? `<p class="idealine"><button class="link" data-act="idealogopen">idea log (${nlog}) &gt;</button></p>` : ""}
     ${list.length && UI.savedOpen ? `<div>${list.map((x, i) => `<div class="idea"><b>${esc(x.title)}</b><span class="small">${esc(x.how)}</span><span class="small muted num">${ideaMeta(x)}</span>${ideaBtns(x, `data-saved="${i}"`, true)}</div>`).join("")}</div>` : ""}</div>`;
 }
 function morningHTML() {
   const t = TODAY(), meal = ideaMeal(), m = ideasFor(meal), busy = UI.busy && UI.busy.where === "ideas";
   if (!m && !busy && !sample) return "";
   const s = slotOf(t, SKOF[meal], UI.me);
-  if (!m && !busy) return `<p class="idealine"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="morningagain">get ${meal} ideas &gt;</button></p>${savedHTML()}`;
+  if (!m && !busy) return `<p class="idealine"><button class="link" data-act="morningagain">get ${meal} ideas &gt;</button></p>${savedHTML()}`;
   return `${savedHTML()}<section class="card"><div class="between"><h3>${meal === "breakfast" ? "Good morning" : meal === "lunch" ? "Lunch ideas" : "Dinner ideas"}</h3>${m && !busy ? `<span class="row" style="gap:6px"><button class="btn quiet sm" data-act="morningagain">other ideas</button><button class="btn quiet sm" data-act="ideasclear" data-meal="${meal}">clear these</button></span>` : ""}</div>
     ${busy ? resultHTML("ideas") : m ? `<p class="small muted">${term(`${meal[0].toUpperCase() + meal.slice(1)} from what you have`, "Made once for each meal from your fridge, freezer and cupboard, your goals, what each of you likes and your rules. Numbers are for one person's portion and use your scanned labels where there are any.")}${s ? `. Planned already: ${esc(slotTitle(s))}.` : "."}</p>
       <div>${m.ideas.map((x, i) => `<div class="idea"><b>${esc(x.title)}</b><span class="small">${esc(x.how)}</span><span class="small muted num">${[x.minutes ? x.minutes + " min" : "", `~${Math.round(x.n.calories)} kcal`, `${Math.round(x.n.protein)} g protein`, x.why].filter(Boolean).map(esc).join(" · ")}</span>${ideaBtns(x, `data-i="${i}"`)}</div>`).join("")}</div>`
