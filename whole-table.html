@@ -915,6 +915,12 @@ table.kweeks td.dn { color: var(--ink); font-weight: 700 } table.kweeks td.up { 
 .ktstatus, .ktstatus.ok, .ktstatus.behind { background: none; box-shadow: none; border-radius: 0; padding: 0; color: var(--ink); font-weight: 600 } .ktstatus.behind { background: linear-gradient(transparent 55%, rgba(255, 194, 26, .55) 55%) } .ktstatus i { margin-right: 2px }
 .trendspage .row .chip { background: none; border-radius: 0; padding: 6px 2px; min-height: 34px; color: var(--muted); box-shadow: none } .trendspage .row .chip[aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px 0 var(--ink) } .trendspage .row:has(> .chip) { gap: 4px 16px }
 .trendspage .kthead > div > span { font-size: .78rem }
+/* the weight line on Today: a plain text link like the deficit line, not a pill */
+.hero2 .bmiline { background: none; border-radius: 0; padding: 2px 0; margin: 4px 0 2px; display: inline-flex; align-items: center; gap: 7px; text-align: left; font: 600 .78rem/1.35 var(--body); text-decoration: underline; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 4px; min-height: 32px }
+.hero2 .bmiline .zdot { width: 8px; height: 8px } .defl { margin: 0 0 6px } .hero2 > .defl { margin-top: -12px } .hero2 > .lensrow:not(:last-child) { margin-bottom: 6px } .defl .link { min-height: 32px }
+/* the our/tracker switch reads like the chase/kami switch: words, the chosen one underlined */
+.lensrow { gap: 2px 16px !important } .lensrow .chip, .lensrow .chip[data-who], .lensrow .chip[aria-pressed="true"], .lensrow .chip[data-who][aria-pressed="true"], .lensrow .chip[data-who]:not([aria-pressed="true"]) { background: none !important; border-radius: 0; padding: 6px 1px !important; min-height: 32px; color: var(--muted) !important; font: 600 .74rem/1.2 var(--body) !important; box-shadow: none }
+.lensrow .chip[aria-pressed="true"] { color: var(--ink) !important; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px } .pk-partner .lensrow .chip[aria-pressed="true"] { color: var(--partner) !important } .pk-chase .lensrow .chip[aria-pressed="true"] { color: var(--chase) !important }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2465,7 +2471,7 @@ async function logPhoto(date, id, file, said) {
   if (canRead) { for (let i = 0; i < 240 && UI.busy; i++) await sleep(500); /* wait for any other request rather than give up */ }
   if (canRead) {
     const R = await readFoodPhoto(blob, said), out = R.out, n = R.n, parts = R.parts, pm = R.pm;
-    patchEntry(date, id, e => { delete e.pend; if (!said && out && out.what) e.what = String(out.what).slice(0, 200); if (n) { if (e.x && e.x !== 1) { e.n0 = n; e.n = scaleN(n, e.x); } else e.n = n; e.est = true; e.pm = pm; const u = String((out && out.unsure) || "").slice(0, 120); if (u) e.why = u; else delete e.why; if (parts.length > 1) e.parts = parts; } else if (!said) e.photoOnly = true; /* nothing to go on but the picture: never guess from the word "Photo" */ });
+    patchEntry(date, id, e => { delete e.pend; if (out && out.what) { e.what = String(out.what).slice(0, 200); if (said) e.said = String(said).slice(0, 200); } if (n) { if (e.x && e.x !== 1) { e.n0 = n; e.n = scaleN(n, e.x); } else e.n = n; e.est = true; e.pm = pm; const u = String((out && out.unsure) || "").slice(0, 120); if (u) e.why = u; else delete e.why; if (parts.length > 1) e.parts = parts; } else if (!said) e.photoOnly = true; /* nothing to go on but the picture: never guess from the word "Photo" */ });
     if (!n && said) return estimateMissing(date);
   } else { patchEntry(date, id, e => { delete e.pend; if (!said) e.photoOnly = true; }); if (sample && said) return estimateMissing(date); }
 }
@@ -2568,7 +2574,7 @@ function entryMoreHTML(date, e) {
     ${e.parts && e.parts.length ? `<p class="small muted num">${esc(e.parts.map(p => `${p.what}: ${Math.round(p.calories * (e.x || 1))}`).join(" · "))}</p>` : ""}
     ${busy ? resultHTML("track") : `<div class="row"><label class="btn sm" tabindex="0" role="button" for="epa-${id}">${pics.length ? "add another photo" : "add a photo"}</label><input type="file" id="epa-${id}" data-ephoto="${id}" data-date="${date}" data-mode="attach" accept="${acc}" hidden><label class="btn sm" tabindex="0" role="button" for="epb-${id}">photo of more food</label><input type="file" id="epb-${id}" data-ephoto="${id}" data-date="${date}" data-mode="add" accept="${acc}" hidden></div>
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="er-${id}" data-draft="er-${id}" value="${esc(UI.drafts["er-" + e.id] || "")}" placeholder="say more: the pizza weighed 180 g" aria-label="Add detail about ${esc(e.what)}" style="flex:1;width:auto;min-width:0"><button class="btn sm" data-act="erefine" data-date="${date}" data-id="${id}">update</button></div>
-    <p class="small muted">"Add a photo" keeps a picture with this entry. "Photo of more food" reads the picture and adds what's in it to this entry. For something separate, use the big plus.</p>`}`;
+    <p class="small muted">add a photo keeps a picture; photo of more food adds what's in it to this entry.</p>`}`;
 }
 function diaryHTML(k, date, page) {
   const t = date || TODAY(), isT = t === TODAY(), list = entriesFor(t, k), XS = [[.5, "½"], [.75, "¾"], [1, "1"], [1.25, "1¼"], [1.5, "1½"], [2, "2"]];
