@@ -989,6 +989,18 @@ html, body { max-width: 100%; overflow-x: clip }
 .ktcard .wchart { margin: 0 }
 .ktcard .proj > div { padding: 0 !important; margin: 0 !important; justify-items: start; text-align: left !important } .ktcard .proj > div:last-child span { text-align: left; padding: 0 !important }
 .ktcard .proj { align-items: stretch !important }
+/* the food log at a glance */
+.flview { gap: 12px } .fltiles { grid-template-columns: repeat(3, minmax(0, 1fr)) } .fltiles .wt b { font: 700 1.25rem/1.15 var(--body) } .fltiles .flover b { background: rgba(255, 194, 26, .55); padding: 0 3px; justify-self: start }
+.flbar { width: 100% !important; margin: -4px 0 0 !important }
+.flfigs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 12px } .flfigs > div { display: grid; gap: 3px } .flfigs b { font: 700 .98rem/1.15 var(--body) } .flfigs b small { font-weight: 500; font-size: .66rem; color: var(--muted) }
+.flfigs .mb { height: 3px; background: var(--line); border-radius: 2px; overflow: hidden } .flfigs .mb i { display: block; height: 100%; background: var(--ink) } .flfigs .over b { background: rgba(255, 194, 26, .55); padding: 0 3px; justify-self: start } .flfigs .over .mb i { background: #C7920F }
+.pk-partner .flfigs .mb i { background: var(--partner) } .flwater { margin: -2px 0 0; max-width: none }
+
+/* every icon the swirl's size, each with a white sticker edge and a soft shadow */
+.idealine > .aslot .art { max-height: 1.35em !important; max-width: 1.8em !important }
+.idealine > .aslot, .idealine > .hd, .wkend li > .hd { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1px 1.5px rgba(30, 30, 70, .28)) }
+.idealine > .hd, .wkend li > .hd { background: none !important; -webkit-mask: none !important; mask: none !important; position: relative }
+.idealine > .hd::after, .wkend li > .hd::after { content: ""; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--m) center / 1.3em 1.3em no-repeat; mask: var(--m) center / 1.3em 1.3em no-repeat }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2751,7 +2763,7 @@ function stickerSVG(d) {
 /* Chase's own drawings, cut out: a cup of water, a carrot, an apple, blueberries */
 const ARTR = { book: 1.0682, cup: 1.0227, carrot: 0.9242, apple: 0.7955, berries: 1.4773 };
 /* sized in em, so a drawing is always in proportion to the words on its line */
-const art = (name, size, label) => { const r = Math.sqrt(ARTR[name] || 1), e = size || 1.2; return `<span class="aslot"><i class="art ${name}" style="width:${(e * r).toFixed(3)}em;height:${(e / r).toFixed(3)}em" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`}></i></span>`; };
+const art = (name, size, label) => { const r = Math.sqrt(ARTR[name] || 1), e = size || 1.45; return `<span class="aslot"><i class="art ${name}" style="width:${(e * r).toFixed(3)}em;height:${(e / r).toFixed(3)}em" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`}></i></span>`; };
 const swirlLink = (act, label, busyWhere, attrs, icon) => { const busy = busyWhere && UI.busy && UI.busy.where === busyWhere; return `<p class="idealine sw ${busy ? "busy" : ""}">${icon && !busy ? art(icon) : `<i class="hd swirl ${busy ? "spin" : ""}" aria-hidden="true"></i>`}${busy ? `<span>${esc(UI.busy.label)}… up to a minute</span>` : `<button class="link" data-act="${act}" ${attrs || ""}>${label} &gt;</button>`}</p>`; };
 function giftHTML() { const g = S.household["gift_" + UI.me]; if (!g || g.gone || !Array.isArray(g.s) || !g.s.length || (g.d && g.d < addDays(TODAY(), -6))) return ""; const svg = stickerSVG(g); if (!svg) return "";
   return `<div class="giftwrap ${w30day() ? "flow" : ""}"><figure class="giftstk"><div class="gpic" role="img" aria-label="A drawing from ${esc(pname(g.by || other(UI.me)))}">${svg}</div><figcaption><span>from ${esc(pname(g.by || other(UI.me)).toLowerCase())}${g.d && g.d !== TODAY() ? ", " + esc(dayName(g.d).toLowerCase()) : ""}</span><button class="x" data-act="giftdone" aria-label="Tuck it into the album">✕</button></figcaption></figure></div>`; }
@@ -3142,6 +3154,27 @@ function viewLog(asPage) {
     <label class="f" style="grid-column:1/-1">Burned that day, from your wearable<input type="number" inputmode="numeric" data-ktburn="${k}" data-date="${d}" value="${esc(i.burn ?? "")}" aria-label="Calories burned on ${esc(dayNice(d))}"></label></div>`; })() : "";
   const week = []; for (let i = 6; i >= 0; i--) week.push(addDays(t, -i));
   const strip = `<div class="lgwk" role="group" aria-label="Choose a day">${week.map(x => { const g = logGoal(k, x, lens).cal, e = logEaten(k, x, lens).calories, st = !e ? "none" : g && e > g ? "over" : "ok"; return `<button class="lgwd ${x === d ? "on" : ""}" data-act="logdate" data-d="${x}" aria-pressed="${x === d}" aria-label="${esc(dayName(x, true))} ${esc(dayNice(x))}: ${e ? N(e) + " kcal" : "nothing logged"}${g && e ? (e > g ? ", over" : ", within the goal") : ""}"><span class="dn">${esc(dayName(x).slice(0, 2).toLowerCase())}</span><span class="dd num">${+x.slice(8)}</span><i class="box ${st}" aria-hidden="true"></i><span class="kc num">${e ? N(e) : "–"}</span></button>`; }).join("")}</div>`;
+  if (asPage && UI.foodlog === "view") {
+    /* the day at a glance: what's gone in against the goal, every figure that matters, water, then the meals as eaten */
+    const wg = Math.max(1, ktOn(k) ? Math.round((ktS(k).water || 64) / 8) : targets(k).water || 8), wn = waterOf(d, k);
+    const six = [["protein", E.protein, G.protein, " g", 0], ["fiber", E.fiber, G.fiber, " g", 0], ["carbs", E.cfN ? E.carbs : null, null, " g", 0, E.cfN && E.cfN < E.nN ? `${E.cfN} of ${E.nN} foods` : ""], ["fat", E.cfN ? E.fat : null, null, " g", 0, E.cfN && E.cfN < E.nN ? `${E.cfN} of ${E.nN} foods` : ""], ["sodium", E.sodium, G.sodium, " mg", 1], ["sat fat", E.satFat, G.satFat, " g", 1]];
+    const nav = `<div class="hdate"><span class="who2" role="group" aria-label="Whose log">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span class="lgnav3"><button class="tiny" data-act="logdate" data-n="-1" ${d <= addDays(t, -LOGBACK) ? "disabled" : ""} aria-label="Previous day">‹</button><span>${esc(dayLbl(d))}, ${esc(dayNice(d).toLowerCase())}</span><button class="tiny" data-act="logdate" data-n="1" ${isT ? "disabled" : ""} aria-label="Next day">›</button></span></div>`;
+    const tiles = `<div class="wtiles fltiles">${[[N(E.calories), "eaten"], [G.cal ? N(G.cal) : "–", lens === "kt" ? "tracker goal" : "goal"], [G.cal ? N(Math.abs(left)) : "–", G.cal ? (over ? "over" : "left") : "no goal yet"]].map(([b, l]) => `<div class="wt ${l === "over" ? "flover" : ""}"><b class="num">${b}</b><span>${l}</span></div>`).join("")}</div>`;
+    const bar = G.cal ? `<div class="tbar flbar" role="progressbar" aria-valuemin="0" aria-valuemax="${G.cal}" aria-valuenow="${Math.min(E.calories, G.cal)}" aria-label="Calories against the goal"><i style="width:${Math.min(100, E.calories / G.cal * 100).toFixed(1)}%"></i></div>` : "";
+    const figs = `<div class="flfigs num">${six.map(([l, v, g, u, cap, note]) => { const p = g && v != null ? v / g : 0; return `<div class="${cap && g && v > g ? "over" : ""}"><span class="lbl">${l}</span><b>${v == null ? "–" : N(v)}<small>${g ? ` / ${N(g)}` : ""}${v == null ? "" : u}</small></b>${g ? `<span class="mb"><i style="width:${Math.min(100, p * 100).toFixed(0)}%"></i></span>` : `<span class="small muted">${note || (v == null ? "not known yet" : "")}</span>`}</div>`; }).join("")}</div>`;
+    return `<section class="today ${lens === "kt" ? "kt" : ""} pk-${k} lg3 flview">
+      ${nav}
+      ${hasKt ? `<div class="row lensrow" role="group" aria-label="Which numbers"><button class="chip" aria-pressed="${lens !== "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="">our view</button><button class="chip" aria-pressed="${lens === "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="kt">tracker view</button></div>` : ""}
+      ${tiles}${bar}
+      ${figs}
+      <p class="small muted num flwater">water ${wn}/${wg} glasses${notes.length ? " · " + notes.join(" · ") : ""}</p>
+      ${diaryHTML(k, d, true)}
+      ${isT && entriesFor(t, k).length ? `<p class="clearline">${askBtn("cleartoday", "day" + k, `clear ${esc(pname(k))}'s day`, `data-who="${k}"`)}</p>` : ""}
+      <div class="acts">
+        <p class="idealine eatline">${art("berries")}<button class="link" data-act="logopen" data-who="${k}" data-add="1">what did you eat? &gt;</button></p>
+        <p class="idealine"><i class="hd rays" aria-hidden="true"></i><button class="link" data-act="bmiopen" data-who="${k}">weight &amp; trends &gt;</button></p>
+      </div></section>`;
+  }
   return `${asPage ? "" : banner()}<section class="today ${lens === "kt" ? "kt" : ""} pk-${k} lg3">
     ${hero}
     ${add}
@@ -3166,7 +3199,7 @@ function defGlance(k) {
   const txt = avg != null ? `deficit: ${N(avg)} a day this week${tgt ? ` · ${hit} of ${past.length} on target` : ""}${i.def != null ? ` · today ${N(i.def)}` : ""}` : "deficit: add what you burned to see it";
   return `<p class="defl"><button class="link num" data-act="trendsopen" data-who="${k}">${txt} &gt;</button></p>`;
 }
-function foodLogPage() { return `<div class="sheet flpage">${sheetTop("what did you eat?", "", "foodlogclose")}${viewLog(true)}</div>`; }
+function foodLogPage() { return `<div class="sheet flpage">${sheetTop(UI.foodlog === "view" ? "food log" : "what did you eat?", "", "foodlogclose")}${viewLog(true)}</div>`; }
 function trendsPage() {
   const k = UI.trends; KTC = {}; const st = ktStats(k), body = ktDoc(k) ? ktTrendsHTML(k, st, true) : "";
   return `<div class="sheet trendspage today kt pk-${k}">${sheetTop(`${pname(k)}'s trends`, st.LW != null ? `${st.LW.toFixed(1)} lb now · ${Math.max(0, st.LW - ktS(k).goalWt).toFixed(1)} to go by ${dayNice(ktS(k).goalDate)}` : "", "trendsclose")}
@@ -3972,7 +4005,7 @@ const ACT = {
   slotnope: () => { const p = UI.pick; if (!p) return; const [d, k] = p.key.split("_"), s = slotOf(d, k, p.who), w = monday(d), prev = clone(S.plans[w]), key = "nope_" + UI.me, prevN = clone(S.household[key]) || { list: [] }; if (!s) return;
     const title = slotTitle(s) || ""; if (title && ready("household")) put("household", key, { list: [{ t: title, h: String(s.idea || "").slice(0, 110), at: new Date().toISOString() }, ...nopes(UI.me).filter(y => y.t !== title)].slice(0, 30) });
     setSlot(d, k, null, p.who); UI.pick = null; undoable(`Taken off the plan. Fewer like "${title.slice(0, 30)}" from now on.`, () => { if (prev) put("plans", w, prev); put("household", key, prevN); }); },
-  logopen: el => { if (!UI.foodlog) UI.logDate = null; UI.foodlog = true; UI.editLog = null; UI.logMeal = MEALS.includes(el.dataset.meal) ? el.dataset.meal : null; if (PEOPLE.includes(el.dataset.who)) UI.diaryWho = el.dataset.who; window.scrollTo(0, 0); if (el.dataset.meal) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.scrollIntoView({ block: "center" }); q.focus({ preventScroll: true }); } catch (e) { } }, 80); else if (el.dataset.add) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.scrollIntoView({ block: "center" }); } catch (e) { } }, 80); },
+  logopen: el => { if (!UI.foodlog) UI.logDate = null; UI.foodlog = el.dataset.add || el.dataset.meal ? "add" : "view"; UI.editLog = null; UI.logMeal = MEALS.includes(el.dataset.meal) ? el.dataset.meal : null; if (PEOPLE.includes(el.dataset.who)) UI.diaryWho = el.dataset.who; window.scrollTo(0, 0); if (el.dataset.meal) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.scrollIntoView({ block: "center" }); q.focus({ preventScroll: true }); } catch (e) { } }, 80); else if (el.dataset.add) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.scrollIntoView({ block: "center" }); } catch (e) { } }, 80); },
   foodlogclose: () => { UI.foodlog = false; UI.editLog = null; },
   logmore: el => { UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
   logclose: () => { UI.logging = null; },
