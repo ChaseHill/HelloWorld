@@ -999,7 +999,7 @@ html, body { max-width: 100%; overflow-x: clip }
 
 /* every icon the swirl's size, each with a white sticker edge and a soft shadow */
 .idealine > .aslot .art { max-height: 1.35em !important; max-width: 1.8em !important }
-.idealine > .aslot, .idealine > .hd, .wkend li > .hd { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1px 1.5px rgba(30, 30, 70, .28)) }
+/* (the white sticker edge on link icons was taken off; only the big hand-drawn number keeps it) */
 .idealine > .hd, .wkend li > .hd { background: none !important; -webkit-mask: none !important; mask: none !important; position: relative }
 .idealine > .hd::after, .wkend li > .hd::after { content: ""; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--m) center / 1.3em 1.3em no-repeat; mask: var(--m) center / 1.3em 1.3em no-repeat }
 /* water's minus: a soft pill like "i ate this", at the far end of the water line (pressing it doesn't nudge the lines) */
@@ -1184,11 +1184,21 @@ label.link, a.link { background: none; border: 0; padding: 0; font-weight: 600; 
 .retake { text-align: center; margin: 4px 0 0 }
 .srows { display: grid; grid-template-columns: auto auto 1fr; gap: 7px 14px; align-items: baseline; font-size: .8rem } .srows b { font-weight: 600 } .srows > :nth-child(3n) { text-align: right } .srows .muted { font-size: .74rem }
 .dlgst { display: flex; align-items: center; gap: 8px; margin-top: 5px } .dlgst .stock { width: 7rem; margin: 0; flex: none } .dlgst .who { font-size: .72rem; font-weight: 500; color: var(--muted) }
+/* whose phone this is, at the top beside us */
+.phonechip { display: inline-flex; align-items: center; gap: 5px; background: none; border: 0; padding: 6px 2px; min-height: 32px; font: 600 .78rem/1.2 var(--body); text-transform: lowercase; color: var(--ink); cursor: pointer; white-space: nowrap; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px }
+.phonechip .pdot { width: 9px; height: 9px; border-radius: 50%; background: var(--chase-fill, var(--chase)); flex: none }
+.phonechip.pc-partner .pdot { background: var(--partner-fill, var(--partner)); border-radius: 2px; transform: rotate(45deg) scale(.9) }
+.phonechip.pc-chase { color: var(--chase) } .phonechip.pc-partner { color: var(--partner) }
+header.top .wrap { gap: 8px } header.top #phase-chip { margin-left: auto }
+.phonemenu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 10px 0 14px; border-bottom: 1px solid var(--line); margin-bottom: 14px }
+.phonemenu .small { flex-basis: 100% }
+@media (max-width: 370px) { .phonechip { font-size: .72rem } header.top #phase-chip { display: none } }
 </style>
 
 <header class="top"><div class="wrap">
   <i class="brandmark" role="img" aria-label="A drawing of Kami and Chase at their table"></i><h1 class="brand" aria-label="love, with K plus C inside">lo<span class="bkc">(k+c)</span>ve</h1>
   <span class="phase" id="phase-chip"></span>
+  <button class="phonechip" data-act="phonemenu" id="btn-phone" aria-expanded="false"></button>
   <button class="btn sm" data-act="tab" data-tab="us" id="btn-us">Us</button>
 </div></header>
 <main class="wrap" id="view"></main>
@@ -1225,11 +1235,11 @@ const askBtn = (act, key, label, attrs) => `<button class="act clr" data-act="${
 
 /* ---------- state ---------- */
 const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, pantry: {}, water: {}, ready: {}, loaded: false };
-const UI = { localImg: {}, seenImg: {}, adj: {}, barPrev: {}, goalSeen: {}, goalReady: false, fx: null, viewKey: "", shopView: "list", rfiles: [], receipt: null, me: ["chase", "partner"].includes(ls("acct")) ? ls("acct") : ls("me") === "partner" ? "partner" : "chase", account: ["chase", "partner"].includes(ls("acct")) ? ls("acct") : undefined, meAsked: ls("meAsk") === "1" || ls("meSet") === "1", listen: null, dstate: "idle", tab: ls("tab") || "today", week: shopWeek(), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, files: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
+const UI = { localImg: {}, seenImg: {}, adj: {}, barPrev: {}, goalSeen: {}, goalReady: false, fx: null, viewKey: "", shopView: "list", rfiles: [], receipt: null, me: ["chase", "partner"].includes(ls("meHand")) ? ls("meHand") : ["chase", "partner"].includes(ls("acct")) ? ls("acct") : ls("me") === "partner" ? "partner" : "chase", account: ["chase", "partner"].includes(ls("acct")) ? ls("acct") : undefined, meAsked: ls("meAsk") === "1" || ls("meSet") === "1" || ["chase", "partner"].includes(ls("meHand")), meHand: ["chase", "partner"].includes(ls("meHand")), listen: null, dstate: "idle", tab: ls("tab") || "today", week: shopWeek(), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, files: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
 let db = null, sample = null, dict = null, assets = null, imgLimits = null, dirty = false, abortCtl = null;
 
 const PEOPLE = ["chase", "partner"];
-const DEF_PROFILE = { chase: { name: "Chase", walkGoal: 30 }, partner: { name: "Partner", walkGoal: 30 } };
+const DEF_PROFILE = { chase: { name: "Chase", walkGoal: 30 }, partner: { name: "Kami", walkGoal: 30 } };
 const goalText = k => { const T = targets(k), bits = []; if (T.heart) bits.push("Heart-conscious: lower sodium, less saturated fat, more fiber, healthy fats, plenty of vegetables."); if (T.goal && T.goal[2] < 0) bits.push("Calorie-conscious: filling, high-volume, high-protein meals with sensible calories."); if (T.goal && T.goal[2] > 0) bits.push("Building up: a little more food, with plenty of protein."); return bits.join(" ") || "Balanced: whole foods, enough protein, plenty of vegetables."; };
 const prof = k => ({ ...DEF_PROFILE[k], ...(S.profiles[k] || {}) });
 const pname = k => prof(k).name || DEF_PROFILE[k].name;
@@ -1948,8 +1958,12 @@ function showPop(el) {
 /* which text box each Speak button fills */
 const MICFIELD = { lg: "lg-q", ql: "ql-what", note: "note-text", slot: "slot-text" };
 const micBtn = (where, small) => dict ? `<button class="btn ${small ? "sm" : ""}" data-act="mic" data-where="${where}" aria-pressed="${UI.listen === where && UI.dstate !== "idle"}">${UI.listen === where && UI.dstate !== "idle" ? "Stop" : "Speak"}</button>` : "";
-/* Which person this phone is. The account decides, and a switch made by hand in Us lasts only until the app is next opened. Until the
+/* Which person this phone is. A choice made on this phone (the chip at the top, or This phone in Us) is remembered here and always
+   wins, because both phones may be signed in to the same account. Without one, the account decides. Until the
    account has answered once on this phone, the person's own pages wait behind the loader, so Kami's phone never opens as Chase. */
+/* this phone is this person's, remembered on this phone only */
+function setPhone(k) { if (!PEOPLE.includes(k)) return; UI.me = k; UI.meHand = true; UI.meAsked = true; ls("meHand", k); ls("me", k); ls("meAsk", "1"); UI.diaryWho = null; UI.phoneMenu = false; }
+const phoneMenuHTML = () => `<div class="phonemenu" role="group" aria-label="Whose phone this is"><span class="lbl">this phone is</span>${PEOPLE.map(p => `<button class="chip pc-${p}" aria-pressed="${UI.me === p}" data-act="phoneset" data-v="${p}">${esc(pname(p).toLowerCase())}'s</button>`).join("")}<span class="small muted">remembered on this phone. the other phone keeps its own.</span></div>`;
 function bindAccount(k) { UI.account = k; ls("acct", k); if (!UI.meHand) { if (UI.me !== k) { UI.me = k; UI.diaryWho = null; } ls("me", k); } render(); }
 function noAccount() { if (UI.account || UI.whoAsk) return; UI.whoAsk = true; render(); }
 const whoGate = () => UI.account || UI.meAsked || UI.mode === "local" ? "" : UI.whoAsk && UI.mode === "db" && ready("profiles")
@@ -4260,10 +4274,11 @@ function render(force) {
   const vk = UI.tab + "|" + (UI.recipeId || "") + "|" + (UI.editId || "") + "|" + UI.shopView + "|" + (UI.shelf || "") + "|" + (UI.pitem || "") + "|" + (UI.pick ? UI.pick.key : "") + "|" + (UI.logging ? "log" : "") + "|" + (UI.album ? "album" : "") + (UI.ideaLog ? "ilog" : "") + (UI.bmi ? "bmi" : ""), moved = vk !== UI.viewKey; if (!moved) v.classList.remove("enter");
   if (UI.tab === "find") { UI.tab = "shop"; UI.shopView = "find"; } if (UI.shopView === "pantry") UI.shopView = "list";
   if (UI.tab === "log") UI.tab = "today";
-  paint(v, whoGate() ? whoGate() : UI.bmi ? bmiPage() : UI.trends ? trendsPage() : UI.foodlog && !UI.logging ? foodLogPage() : UI.ideaLog ? ideaLogPage() : UI.album ? albumPage() : UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)(), moved);
+  paint(v, (UI.phoneMenu && !whoGate() ? phoneMenuHTML() : "") + (whoGate() ? whoGate() : UI.bmi ? bmiPage() : UI.trends ? trendsPage() : UI.foodlog && !UI.logging ? foodLogPage() : UI.ideaLog ? ideaLogPage() : UI.album ? albumPage() : UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)()), moved);
   paint($("#tabs"), TABS.map(([k, n, g]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}><span>${n}</span></button>`).join(""));
   $("#phase-chip").innerHTML = (c => term(c.includes(" · ") ? `<span class="w30">${esc(c.split(" · ")[0])} · </span>${esc(c.split(" · ")[1])}` : esc(c), `Whole30*, with an asterisk: your own version. Whole foods first, plus what you allow: ${ALLOWS.filter(([k]) => allow(k)).map(x => x[1].replace(/\s*\(.*\)/, "").toLowerCase()).join(", ") || "nothing extra"}. Change it in Us.`))(phaseChip());
   $("#btn-us").classList.toggle("pri", UI.tab === "us");
+  { const b = $("#btn-phone"); if (b) { b.className = "phonechip pc-" + UI.me; b.innerHTML = `<i class="pdot" aria-hidden="true"></i>${esc(pname(UI.me).toLowerCase())}'s phone`; b.setAttribute("aria-expanded", UI.phoneMenu ? "true" : "false"); b.setAttribute("aria-label", `This is ${pname(UI.me)}'s phone. Tap to change.`); } }
   if (moved) { UI.viewKey = vk; v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 600); }
   afterRender();
   if (fk) { let e = null; try { e = document.querySelector(fk); } catch (x) { } if (e && e !== document.activeElement && !e.disabled) e.focus({ preventScroll: true }); }
@@ -4538,6 +4553,8 @@ const ACT = {
   dpoint: el => { UI.dSel = el.dataset.d; },
   platemeal: el => { UI.plateMeal = el.dataset.v; UI.plateFor = el.dataset.id; },
   svest: el => servEstimate(el.dataset.where),
+  phonemenu: () => { UI.phoneMenu = !UI.phoneMenu; window.scrollTo(0, 0); },
+  phoneset: el => { const k = el.dataset.v; if (!PEOPLE.includes(k)) return; const was = UI.me; setPhone(k); toast(k === was ? `This is ${pname(k)}'s phone.` : `This phone is now ${pname(k)}'s, and stays that way here.`); },
   tab: el => { go(el.dataset.tab); /* from the tab bar, Shop never opens on a week that is over */ if (UI.tab === "shop" && el.closest("#tabs") && UI.week < monday(TODAY())) UI.week = shopWeek(); },
   ask: el => askClaude(el.dataset.where, el.dataset.mode),
   stop: () => abortCtl?.abort(),
@@ -4996,7 +5013,7 @@ document.addEventListener("change", e => {
   else if (el.dataset.man) { const [k, f] = el.dataset.man.split("/"), p = S.profiles[k] || {}, man = { ...(p.manual || {}) }, v = num(el.value); if (v) man[f] = v; else delete man[f]; put("profiles", k, { ...p, manual: man }); dirty = true; }
   else if ((el.dataset.allow || el.dataset.item) && !allReady()) { toast(WAIT); render(true); }
   else if (el.dataset.allow) { const st = S.household.settings || {}, a = { ...(st.allow || {}) }; ALLOWS.forEach(([k]) => { if (!(k in a)) a[k] = allow(k); }); a[el.dataset.allow] = el.checked; put("household", "settings", { ...st, allow: a }); render(true); }
-  else if (el.dataset.local === "me") { UI.me = el.value === "partner" ? "partner" : "chase"; UI.meHand = true; if (!UI.account) { ls("me", UI.me); ls("meAsk", "1"); UI.meAsked = true; } UI.diaryWho = null; render(true); }
+  else if (el.dataset.local === "me") { setPhone(el.value === "partner" ? "partner" : "chase"); render(true); }
   else if ("rphoto" in el.dataset) { const fs = [...(el.files || [])]; if (!fs.length) return; if (UI.busy && UI.busy.where === "receipt") { const ok = fs.filter(f => /^image\//.test(f.type) || !f.type); UI.rqueue = (UI.rqueue || []).concat(ok); if (ok.length) toast(`Got ${ok.length === 1 ? "it" : "them"}. Read next, once this part is done.`); return; } if (!UI.rfiles.length && !UI.receipt) UI.rmode = ["shelf", "products", "produce"].includes(el.dataset.rphoto) ? el.dataset.rphoto : "receipt"; { const room = Math.max(0, 16 - UI.rfiles.length), ok = fs.filter(f => /^image\//.test(f.type) || !f.type); UI.rfiles = UI.rfiles.concat(ok.slice(0, room).map(file => ({ file, url: URL.createObjectURL(file) }))); if (ok.length > room) toast(`Only 16 photos fit at a time, so ${ok.length - room} ${ok.length - room === 1 ? "was" : "were"} left out. Read these, then add the rest.`); else if (ok.length < fs.length) toast("Some of those weren't photos and were left out."); } if (UI.tab !== "pantry") go("pantry"); UI.shelf = null; UI.pitem = null; render(true); const b = document.querySelector('[data-act="readreceipt"]'); if (b) b.scrollIntoView({ block: "center" }); autoArm(el); }
   else if (el.dataset.used) { const x = UI.used?.items.find(i => i.id === el.dataset.used); if (x) { x.on = el.checked; usedRender(); const e = document.getElementById("us-" + el.dataset.used); if (e) e.focus(); } }
   else if (el.dataset.pqty) { if (!ready("pantry")) return toast(WAIT); savePantry(pantryItems().map(i => i.id === el.dataset.pqty ? { ...i, qty: String(el.value).trim().slice(0, 30) } : i)); dirty = true; }
