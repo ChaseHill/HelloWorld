@@ -954,6 +954,11 @@ html, body { max-width: 100%; overflow-x: clip }
 /* his drawings: one slot size, each drawing scaled to the same visual area inside it */
 .aslot { display: inline-grid; place-items: center; flex: none; vertical-align: middle } .aslot .art { display: block; margin: 0 !important; transform: none }
 .idealine .aslot { margin-left: -3px } .acts .idealine.sw .aslot { margin-left: -4px }
+/* one icon rule: (icon) underlined words >. Every icon on a link line sits in the same slot, in proportion to the words */
+.idealine > .aslot, .idealine > .hd, .idealine > .fstar, .wkend li > .hd { width: 2em !important; height: 1.6em !important; flex: none; margin: 0 !important; display: inline-grid !important; place-items: center }
+.idealine > .hd, .wkend li > .hd { font-size: inherit; -webkit-mask-size: 1.45em 1.45em; mask-size: 1.45em 1.45em }
+.idealine > .aslot .art { max-width: 2em; max-height: 1.6em } .idealine { gap: .45em !important }
+.wkend li { gap: .45em !important }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2564,8 +2569,8 @@ const mealNow = () => { const h = new Date().getHours() + new Date().getMinutes(
 function logAreaHTML(k) {
   const t = TODAY(), n = waterOf(t, k), goal = Math.max(1, ktOn(k) ? Math.round((ktS(k).water || 64) / 8) : targets(k).water || 8), dots = Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="${i < n ? "on" : ""} ${i >= goal ? "extra" : ""} ${UI.fx === "water" + k + i ? "just" : ""}"></i>`).join("");
   return `<div class="logarea">
-    <p class="idealine eatline">${art("apple", 19)}<button class="link" data-act="logopen" data-who="${k}">what did you eat? &gt;</button></p>
-    <p class="idealine waterl">${art("cup", 19)}<button class="link" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}: ${n} of ${goal} so far">water &gt;</button><span class="wdots" role="img" aria-label="${n} of ${goal} glasses">${dots}</span><span class="small muted num">${n}/${goal}</span>${n ? `<button class="tiny wminus" data-act="water" data-who="${k}" data-n="-1" aria-label="Take a glass off for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}</p></div>`;
+    <p class="idealine eatline">${art("apple")}<button class="link" data-act="logopen" data-who="${k}">what did you eat? &gt;</button></p>
+    <p class="idealine waterl">${art("cup")}<button class="link" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}: ${n} of ${goal} so far">water &gt;</button><span class="wdots" role="img" aria-label="${n} of ${goal} glasses">${dots}</span><span class="small muted num">${n}/${goal}</span>${n ? `<button class="tiny wminus" data-act="water" data-who="${k}" data-n="-1" aria-label="Take a glass off for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}</p></div>`;
 }
 /* the ideas, saved meals and the idea log, together */
 const choicesHTML = () => { const m = morningHTML(); return m ? `<section class="choices"><h3>choices</h3>${m}</section>` : ""; };
@@ -2709,8 +2714,9 @@ function stickerSVG(d) {
 /* the drawing the other person sent, small on Today until it's tucked away (it stays in the album) */
 /* Chase's own drawings, cut out: a cup of water, a carrot, an apple, blueberries */
 const ARTR = { cup: 1.0227, carrot: 0.9242, apple: 1.1061, berries: 1.4773 };
-const art = (name, size, label) => { const r = Math.sqrt(ARTR[name] || 1); return `<span class="aslot" style="width:${Math.round(size * 1.3)}px;height:${Math.round(size * 1.15)}px"><i class="art ${name}" style="width:${Math.round(size * r)}px;height:${Math.round(size / r)}px" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`}></i></span>`; };
-const swirlLink = (act, label, busyWhere, attrs, icon) => { const busy = busyWhere && UI.busy && UI.busy.where === busyWhere; return `<p class="idealine sw ${busy ? "busy" : ""}">${icon && !busy ? art(icon, 19) : `<i class="hd swirl ${busy ? "spin" : ""}" aria-hidden="true"></i>`}${busy ? `<span>${esc(UI.busy.label)}… up to a minute</span>` : `<button class="link" data-act="${act}" ${attrs || ""}>${label} &gt;</button>`}</p>`; };
+/* sized in em, so a drawing is always in proportion to the words on its line */
+const art = (name, size, label) => { const r = Math.sqrt(ARTR[name] || 1), e = size || 1.5; return `<span class="aslot"><i class="art ${name}" style="width:${(e * r).toFixed(3)}em;height:${(e / r).toFixed(3)}em" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`}></i></span>`; };
+const swirlLink = (act, label, busyWhere, attrs, icon) => { const busy = busyWhere && UI.busy && UI.busy.where === busyWhere; return `<p class="idealine sw ${busy ? "busy" : ""}">${icon && !busy ? art(icon) : `<i class="hd swirl ${busy ? "spin" : ""}" aria-hidden="true"></i>`}${busy ? `<span>${esc(UI.busy.label)}… up to a minute</span>` : `<button class="link" data-act="${act}" ${attrs || ""}>${label} &gt;</button>`}</p>`; };
 function giftHTML() { const g = S.household["gift_" + UI.me]; if (!g || g.gone || !Array.isArray(g.s) || !g.s.length || (g.d && g.d < addDays(TODAY(), -6))) return ""; const svg = stickerSVG(g); if (!svg) return "";
   return `<div class="giftwrap ${w30day() ? "flow" : ""}"><figure class="giftstk"><div class="gpic" role="img" aria-label="A drawing from ${esc(pname(g.by || other(UI.me)))}">${svg}</div><figcaption><span>from ${esc(pname(g.by || other(UI.me)).toLowerCase())}${g.d && g.d !== TODAY() ? ", " + esc(dayName(g.d).toLowerCase()) : ""}</span><button class="x" data-act="giftdone" aria-label="Tuck it into the album">✕</button></figcaption></figure></div>`; }
 function albumPage() {
@@ -3243,7 +3249,7 @@ function recipeListHTML() {
   const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => (!!b.liked - !!a.liked) || a.title.localeCompare(b.title));
   let list = UI.filter === "fits" ? all.filter(r => fits(r) || r.fit) : UI.filter === "fav" ? all.filter(r => r.liked) : all;
   if (q) list = list.filter(r => [r.title, r.cuisine, ...(r.tags || []), ...(r.ingredients || [])].join(" \n ").toLowerCase().includes(q));
-  return list.map(r => `<button class="rrow1" data-act="openrecipe" data-id="${esc(r.id)}"><span class="t">${esc(r.title)}</span>${r.liked ? `<i class="fstar" aria-label="favorite"></i>` : "<span></span>"}<i class="chev1" aria-hidden="true">›</i></button>`).join("")
+  return list.map(r => `<button class="rrow1" data-act="openrecipe" data-id="${esc(r.id)}"><span class="t">${r.liked ? `<i class="fstar" aria-label="favorite"></i>` : ""}${esc(r.title)}</span><span></span><i class="chev1" aria-hidden="true">›</i></button>`).join("")
     || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : UI.filter === "fav" && all.length ? "No favorites yet. Tap the star on a recipe you love." : all.length ? "No saved recipes fit our rules without a swap." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
 }
 function viewRecipes() {
