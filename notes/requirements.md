@@ -41,7 +41,7 @@ The app is `whole-table.html` (a claude.ai Artifact). Status is as of the latest
 
 ## Requests, by area
 
-Overall: 202 done, 47 done (this pass), 40 replaced, 28 partly, 2 open, 1 to check, 1 replaced (M238 to M240: the sentence hero was asked for and approved).
+Overall: 202 done, 65 done (this pass), 40 replaced, 10 partly, 2 open, 1 to check, 1 replaced (M238 to M240: the sentence hero was asked for and approved).
 
 ### Today page
 
@@ -124,22 +124,22 @@ Overall: 202 done, 47 done (this pass), 40 replaced, 28 partly, 2 open, 1 to che
 | R60 | Users never keep targets up to date themselves. The app forecasts and adapts them app-wide from what is logged. | M36 | done |
 | R61 | The app is aware of water retention from salt in recipes and meals, and reflects it in targets, water and how weight is read. | M36 | done |
 | R64 | The user never has to set calories, protein, sodium or other macros. They choose only an optimal weight or other outcome, and the app works out everything else. | M40 | partly |
-| R68 | Fun flair when a goal is met, such as a check-off animation (the tick appears in place without bouncing, per R155). | M41 | partly |
-| R187 | A weigh-in is the only thing that must be tracked. A new weight automatically updates TDEE and every value derived from it. | M139 | partly |
-| R188 | Every weigh-in records whether it was taken in the AM or the PM. | M139 | partly |
+| R68 | Fun flair when a goal is met, such as a check-off animation (the tick appears in place without bouncing, per R155). | M41 | done (this pass) |
+| R187 | A weigh-in is the only thing that must be tracked. A new weight automatically updates TDEE and every value derived from it. | M139 | done (this pass) |
+| R188 | Every weigh-in records whether it was taken in the AM or the PM. | M139 | done (this pass) |
 | R189 | BMI is taken into account in the targets, and the app may tell him to eat more when that is right for his weight and BMI. | M140 | done |
 | R190 | The app has its own BMI calculator, modelled on calculator.net's BMI calculator. | M140 | done |
 | R191 | A very visual weight graph plots each weigh-in, marked AM or PM, against the healthy range. It shows where he sits in that range (well below, getting sketchy, well above) and includes a day-to-day trend analysis of whether he is gaining or losing. | M140 | done (this pass) |
 | R192 | Improve the weight/BMI graph visual (the result was liked at M147 and must now be kept, R204). | M141, M143 | done |
 | R193 | Calculate his optimal weight as accurately as possible. | M144 | done |
-| R194 | Optimal weight (and exercise) takes age and diet into account, drawing on Blue Zones, DASH and Mediterranean approaches, to arrive at one number that balances all the factors. | M145, M147 | partly |
+| R194 | Optimal weight (and exercise) takes age and diet into account, drawing on Blue Zones, DASH and Mediterranean approaches, to arrive at one number that balances all the factors. | M145, M147 | done (this pass) |
 | R195 | Accept more body measurements (scale weight, pants size/waistline) and use them in the optimal-weight calculation. | M146, M147 | done |
 | R196 | His partner gets the same optimal-weight and forecasting treatment. | M147 | done |
 | R201 | Weight forecasting and the graphs need a visible way in; he couldn't find them. | M149 | done |
 | R204 | Keep the current presentation of the weight data and graphs; don't change it. | M147, M153 | done |
 | R205 | Optimal weight shows the hard calculated number (from BMI, age, sex and so on) plus interpretation "lenses" from healthy, long-lived cultures (Blue Zones, Mediterranean, other longevity diets), so a large suggested change can be weighed against them. | M153 | done |
 | R227 | A "Kami tracker lens": a genuine calorie counter that honours how she has tracked in her own app (link supplied). It sits alongside the app's own lens for her to choose, without changing how ours works. | M171, M172 | done |
-| R228 | Show how her tracker's numbers drift from, or differ from, the app's own tracker. | M171 | partly |
+| R228 | Show how her tracker's numbers drift from, or differ from, the app's own tracker. | M171 | done (this pass) |
 | R229 | Her lens adopts her tracker's specific way of calculating weight goals. | M171 | done |
 | R230 | Redo the tracker-lens graph view to a far higher standard. | M173 | done |
 | R231 | The tracker charts need the same detail, polish and execution as the rest of the app; they are still missing "something". | M177 | partly |
@@ -239,13 +239,13 @@ Overall: 202 done, 47 done (this pass), 40 replaced, 28 partly, 2 open, 1 to che
 | # | Request | From | Status |
 |---|---|---|---|
 | R46 | Take panoramic photos of grocery receipts to update the Pantry. | M23 | done |
-| R47 | Receipt capture is really easy: as few taps as possible, and reading starts automatically. | M24, M25 | partly |
+| R47 | Receipt capture is really easy: as few taps as possible, and reading starts automatically. | M24, M25 | done (this pass) |
 | R48 | Receipt scanning handles a long receipt shot as 2-3 overlapping photos, and several stores from one trip, in one batch. | M26 | done |
 | R66 | Recipes and plans are checked against the pantry to show what is on hand and what needs to be ordered. | M40 | done (this pass) |
 | R74 | Scan product UPC barcodes. | M47 | partly |
 | R81 | "Turn up the gas" on the pantry: make it impressive enough to wow. | M58 | partly |
 | R101 | Pantry product scanning: photograph many products front and back in one go. The app OCRs them, captures name, ingredients and nutrition facts, and adds each product as a pantry card with its photo. | M80 | done |
-| R102 | Each pantry item shows a bar of how much is left, which goes down as the food is used. | M80 | partly |
+| R102 | Each pantry item shows a bar of how much is left, which goes down as the food is used. | M80 | done (this pass) |
 | R108 | Pantry moves out of Plan/Shop into its own tab in the bottom bar. | M85 | done |
 | R109 | The photo-capture workflow for adding pantry items is complete, pushed and live right away, ready for a full cupboard scan. | M85 | done |
 | R110 | Keep the fridge/freezer/cupboard shelf cards, but give each a different colour instead of all blue. | M85 | done |
@@ -265,14 +265,14 @@ Overall: 202 done, 47 done (this pass), 40 replaced, 28 partly, 2 open, 1 to che
 | R182 | Redesign the pantry item card shown when an item is tapped. It presents the nutrition-label details captured from the label photo in a reader-friendly, easy-to-scan layout. | M138 | done |
 | R183 | A pantry item has an "order again" action that sends it to the shopping cart. | M138 | done |
 | R206 | Add unlabelled produce (e.g. watermelon, banana, avocado, onion) through a produce section or a quick one-scan flow, with counts for several of the same item. | M154, M161 | done (this pass) |
-| R207 | Centring crops too tightly, sometimes to just the label. Re-process all pantry photos, existing ones included, so they show the whole item without losing the photo and are never zoomed in on only the label. | M155 | partly |
+| R207 | Centring crops too tightly, sometimes to just the label. Re-process all pantry photos, existing ones included, so they show the whole item without losing the photo and are never zoomed in on only the label. | M155 | done (this pass) |
 | R215 | Items that need only one photo (eggs, milk, juice, produce) can be added with a single picture, skipping the front-and-label scan (e.g. a one-photo section beside the two-photo one). | M161 | done |
 
 ### Shop, cart and budget
 
 | # | Request | From | Status |
 |---|---|---|---|
-| R12 | Product/brand finder. It accepts a product link, a label photo or a plain request, reads the ingredient list, judges it against the rules and suggests cleaner alternatives. It shows which nearby stores for their zip code carry the product (Vons, Trader Joe's, Whole Foods, Sprouts, Target), with product-page links. | M1 | partly |
+| R12 | Product/brand finder. It accepts a product link, a label photo or a plain request, reads the ingredient list, judges it against the rules and suggests cleaner alternatives. It shows which nearby stores for their zip code carry the product (Vons, Trader Joe's, Whole Foods, Sprouts, Target), with product-page links. | M1 | done (this pass) |
 | R14 | A plan becomes a shopping list grouped by store section and merged across recipes, with quantities, estimated cost and the store where each item is available. | M1 | done (this pass) |
 | R69 | Find (product check) works inside the app and never leaves it for an outside website. | M43 | done |
 | R254 | Using what is in the pantry, the app suggests shopping-cart items (fruits, vegetables, etc., e.g. "buy some eggplant") to fill pantry gaps and support a fuller diet. | M182, M187 | done |
@@ -379,7 +379,7 @@ Overall: 202 done, 47 done (this pass), 40 replaced, 28 partly, 2 open, 1 to che
 | R223 | Offer exactly 5 person colours, with the app's standard blue as one of them. They are energetic and fun, not dull or pastel/Easter-like. | M168 | done |
 | R226 | Keep purple, green, orange and red, but adjust their shades so they don't clash with the app's blue. | M170 | done |
 | R253 | Redo the previous pass (log tab removal, deficit, drawing move, cookbook rows); its design looked really off. | M182, M187 | done |
-| R262 | Re-review everything built while the Opus model was in use and make sure it is visually correct and well done. | M185, M189 | partly |
+| R262 | Re-review everything built while the Opus model was in use and make sure it is visually correct and well done. | M185, M189 | done (this pass) |
 | R282 | Use Chase's hand drawings (Venn rings, water cup, carrot, blueberries, and the apple at the time) around the app; more will follow. The apple was later dropped (R316). | M202 | done |
 | R284 | Remove handwritten text (e.g. the handwritten "left to eat today") and use the normal typeface. Handwritten numbers are fine. | M208 | done |
 | R295 | The food-log link shows the apple drawing. *(replaced by R316: the apple is out. Food log uses the carrot and "what did you eat?" uses the blueberries.)* | M215 | replaced |
@@ -418,21 +418,21 @@ Overall: 202 done, 47 done (this pass), 40 replaced, 28 partly, 2 open, 1 to che
 |---|---|---|---|
 | R16 | Never invent nutrition data or store availability. Say when something could not be confirmed. | M1 | done |
 | R18 | The app says it gives general wellness guidance, not medical advice, and suggests checking with a doctor about specific heart-health targets. | M1 | done |
-| R40 | Review the whole app and fill feature gaps, obvious quality-of-life wins and usability improvements. | M17 | partly |
+| R40 | Review the whole app and fill feature gaps, obvious quality-of-life wins and usability improvements. | M17 | done (this pass) |
 | R45 | Go through the whole app for errors, inconsistencies and anything out of place or faulty, and patch everything found. | M22, M42 | done (this pass) |
 | R70 | Macro and calorie maths are correct. A whole-batch total must never be shown or logged as one serving. | M43 | done |
-| R71 | Run a fresh full code review, patch everything it finds, then publish (repeated rounds). | M44, M50, M51, M57 | partly |
+| R71 | Run a fresh full code review, patch everything it finds, then publish (repeated rounds). | M44, M50, M51, M57 | done (this pass) |
 | R84 | Approved improvement list, first part. (1) Two phones never overwrite each other: log entries, pantry items, shopping items and the plan save as separate records (the week plan was still one shared record after M67). (2) Backup covers all data. (3) Today is trimmed. (4) A short first-run setup checklist (your details, partner's details, a few recipes, the kitchen, this week's plan) shows until done or hidden. | M62, M67 | partly |
 | R97 | Ezekiel/sprouted-grain bread is never flagged as potentially bad. Sprouted grains pass. | M78 | done (this pass) |
 | R98 | Food verdicts judge a food as a whole against others of its kind (e.g. sprouted-grain bread vs breads with additives or bleached flour), not by matching single ingredient words. Quantity, macros and sodium still count within reason. Interview Chase and explain back how foods are judged. | M78 | done |
-| R179 | Daily calories, protein, sodium and the other macros come from TDEE adjusted for his heart-health, DASH and Mediterranean lean. They are calculated accurately and show the same values everywhere. | M137 | partly |
-| R184 | Pantry, TDEE, food logging, steps and water are all factored together into the numbers; none stands alone. | M138 | partly |
+| R179 | Daily calories, protein, sodium and the other macros come from TDEE adjusted for his heart-health, DASH and Mediterranean lean. They are calculated accurately and show the same values everywhere. | M137 | done (this pass) |
+| R184 | Pantry, TDEE, food logging, steps and water are all factored together into the numbers; none stands alone. | M138 | done (this pass) |
 | R185 | Sodium keeps a heart-healthy upper limit and also a safe minimum floor. The app flags intake that is too low (electrolytes, water retention), so the target strikes a balance. | M138 | done |
-| R186 | Audit every calculation and all balancing in the app. Fix errors immediately and present numbers clearly. Make small QoL or logic improvements that don't change things in a large way, and report what changed. There should be no errors anywhere. | M138, M150, M156 | partly |
-| R214 | Go through the whole app recursively and confirm that the code and calculations are correct and every screen looks and behaves as expected. | M161 | partly |
+| R186 | Audit every calculation and all balancing in the app. Fix errors immediately and present numbers clearly. Make small QoL or logic improvements that don't change things in a large way, and report what changed. There should be no errors anywhere. | M138, M150, M156 | done (this pass) |
+| R214 | Go through the whole app recursively and confirm that the code and calculations are correct and every screen looks and behaves as expected. | M161 | done (this pass) |
 | R234 | Run a brutal AAA critic that exhaustively grades each feature and the app out of 10. Nothing passes until it scores at least 8.5/10. | M179 | partly |
-| R266 | Check the whole app (with Playwright if needed): all equations and calculations balance and are correct, and every feature and button works. | M189 | partly |
-| R289 | Run agents to verify that every calculation app-wide is correct and that no errors are throwing values off. | M212 | partly |
+| R266 | Check the whole app (with Playwright if needed): all equations and calculations balance and are correct, and every feature and button works. | M189 | done (this pass) |
+| R289 | Run agents to verify that every calculation app-wide is correct and that no errors are throwing values off. | M212 | done (this pass) |
 
 ## Since the record was built (after M236)
 
