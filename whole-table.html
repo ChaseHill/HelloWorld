@@ -1402,7 +1402,7 @@ async function stickerShape(blob, pts) {
 /* Cut the thing itself out of its photo. Claude's traced outline (or, without one, the frame of the photo) only says roughly
    where it is: everything outside that is taken as background, its colours are learnt, and the background is then followed inward
    until it meets the thing's own edge. What is left is cut out, smoothed, and given the white sticker edge. */
-async function stickerSeg(blob, pts) {
+async function stickerSeg(blob, pts, boxOnly) {
   try {
     const bmp = await createImageBitmap(blob), k = Math.min(1, 380 / Math.max(bmp.width, bmp.height)), W = Math.round(bmp.width * k), H = Math.round(bmp.height * k), N = W * H;
     const c = document.createElement("canvas"); c.width = W; c.height = H; const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(bmp, 0, 0, W, H);
@@ -1439,6 +1439,7 @@ async function stickerSeg(blob, pts) {
     for (let x = 0; x < W; x++) { let sum = 0; for (let y = -R; y < H; y++) { if (y + R < H) sum += a1[(y + R) * W + x]; if (y - R - 1 >= 0) sum -= a1[(y - R - 1) * W + x]; if (y >= 0) a2[y * W + x] = sum / (2 * R + 1); } }
     let x0 = W, y0 = H, x1 = 0, y1 = 0; for (let i = 0; i < N; i++) { const v = Math.max(0, Math.min(1, (a2[i] - .38) / .24)); d[i * 4 + 3] = Math.round(v * 255); if (v > .5) { const x = i % W, y = (i - x) / W; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
     if (x1 <= x0 || y1 <= y0) return null;
+    if (boxOnly) { if (bmp.close) bmp.close(); return [x0 / W, y0 / H, (x1 + 1) / W, (y1 + 1) / H]; }
     /* full-size result: the photo masked by the scaled-up cut, over a white silhouette a little larger all round */
     const S = Math.min(bmp.width / W, 640 / Math.max(x1 - x0, y1 - y0, 1)), pad = Math.round(13 * Math.max(1, S)), ow = Math.round((x1 - x0 + 1) * S) + pad * 2, oh = Math.round((y1 - y0 + 1) * S) + pad * 2;
     g.putImageData(im, 0, 0); const cut = document.createElement("canvas"); cut.width = ow; cut.height = oh; const cg = cut.getContext("2d"); cg.imageSmoothingQuality = "high";
@@ -1450,6 +1451,19 @@ async function stickerSeg(blob, pts) {
 }
 const goodOutline = pts => { if (!Array.isArray(pts)) return null; const p = pts.filter(q => Array.isArray(q) && q.length >= 2 && isFinite(q[0]) && isFinite(q[1])).map(q => [Math.max(0, Math.min(1, +q[0])), Math.max(0, Math.min(1, +q[1]))]).slice(0, 24); if (p.length < 5) return null;
   let a = 0; for (let i = 0; i < p.length; i++) { const b = p[(i + 1) % p.length]; a += p[i][0] * b[1] - b[0] * p[i][1]; } a = Math.abs(a) / 2; return a > .06 && a < .97 ? p : null; };
+/* The cut-outs were tried and dropped. A photo is kept whole, but squared up with the item in the middle: the item is found
+   from Claude's traced outline and where its edges really are, with the middle of the photo as the fallback. */
+async function centerOn(blob, outline) {
+  try {
+    const pts = goodOutline(outline); let box = await stickerSeg(blob, null, true) || (pts && await stickerSeg(blob, pts, true)) || (pts ? [Math.min(...pts.map(p => p[0])), Math.min(...pts.map(p => p[1])), Math.max(...pts.map(p => p[0])), Math.max(...pts.map(p => p[1]))] : null);
+    const bmp = await createImageBitmap(blob), W = bmp.width, H = bmp.height; if (!box || (box[2] - box[0]) * (box[3] - box[1]) < .03) box = [.1, .1, .9, .9];
+    const bw = (box[2] - box[0]) * W, bh = (box[3] - box[1]) * H, side = Math.min(Math.max(bw, bh) * 1.3, Math.max(W, H)), cx = (box[0] + box[2]) / 2 * W, cy = (box[1] + box[3]) / 2 * H;
+    /* keep the square inside the photo where it fits; where the item is longer than the photo is wide, the gap is filled with paper */
+    const sx = side <= W ? Math.max(0, Math.min(W - side, cx - side / 2)) : (W - side) / 2, sy = side <= H ? Math.max(0, Math.min(H - side, cy - side / 2)) : (H - side) / 2;
+    const out = Math.round(Math.min(760, side)), c = document.createElement("canvas"); c.width = out; c.height = out; const g = c.getContext("2d"); g.fillStyle = "#FFFEF8"; g.fillRect(0, 0, out, out); g.imageSmoothingQuality = "high"; g.drawImage(bmp, -sx * out / side, -sy * out / side, W * out / side, H * out / side); if (bmp.close) bmp.close();
+    return await new Promise(res => c.toBlob(res, "image/jpeg", .86));
+  } catch (e) { return null; }
+}
 async function stickerize(blob, outline) { const pts = goodOutline(outline); return await stickerSeg(blob, pts) || (pts && await stickerSeg(blob, null)) || await stickerFlood(blob) || (pts && await stickerShape(blob, pts)) || await stickerShape(blob, null); }
 async function stickerFlood(blob) {
   try {
@@ -1481,7 +1495,7 @@ async function stickerFlood(blob) {
 /* photos taken while scanning are kept with the item (and its product card), one at a time, without holding anything up */
 async function uploadPhotos(ups) {
   const made = [];
-  for (const [id, blob, pid, outline] of ups) { const st = await stickerize(blob, outline), use = st || blob; made.push([id, use, pid, !!st]); try { if (UI.localImg[id]) URL.revokeObjectURL(UI.localImg[id]); UI.localImg[id] = URL.createObjectURL(use); } catch (e) { } UI.localCut = { ...(UI.localCut || {}), [id]: !!st }; }
+  for (const [id, blob, pid, outline] of ups) { const use = await centerOn(blob, outline) || blob, st = null; made.push([id, use, pid, false]); try { if (UI.localImg[id]) URL.revokeObjectURL(UI.localImg[id]); UI.localImg[id] = URL.createObjectURL(use); } catch (e) { } UI.localCut = { ...(UI.localCut || {}), [id]: !!st }; }
   render();
   if (!assets) { if (ups.length) toast("Photos show until you close the page. Keeping them needs edit access to this page."); return; }
   for (const [id, blob, pid, cut] of made) { try { const a = await assets.upload(cut ? blob : await shrink(blob, 900)); if (!a || !a.id) continue; if (!pantryItems().some(i => i.id === id)) { assets.delete(a.id).catch(() => { }); continue; }
