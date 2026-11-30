@@ -929,6 +929,7 @@ table.kweeks td.dn { color: var(--ink); font-weight: 700 } table.kweeks td.up { 
 .shopmeta { align-items: center; gap: 6px 16px }
 details[data-fold="budget"] + .card { padding-top: 2px } details[data-fold="budget"] + .card .day:first-child { padding-top: 4px }
 .pchip.off { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line) } .slot .pbs { display: inline-flex; gap: 4px; align-self: center; flex-wrap: wrap; justify-content: flex-end } .slot .pchip { white-space: nowrap }
+.shoptabs { align-items: center; gap: 8px } .storepick { margin-left: auto; display: inline-flex; align-items: center; gap: 6px } .storepick { gap: 3px } .storepick select { width: auto; min-height: 34px; padding: 4px 14px 4px 2px; font: 600 .8rem/1.2 var(--body); background: none; border: 0; border-radius: 0; box-shadow: none; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 4px; color: var(--ink); -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: right 4px center, right 0 center; background-size: 4px 4px; background-repeat: no-repeat }
 </style>
 
 <header class="top"><div class="wrap">
@@ -3352,12 +3353,12 @@ async function suggestCart() {
   if (!items || !items.length) { if (out) toast("Nothing usable came back. Try again."); return; }
   put("household", "cart_" + w, { w, at: new Date().toISOString(), by: UI.me, items, note: String(out.note || "").slice(0, 200) });
 }
+const cartOpenN = () => { const w = UI.week, c = S.household["cart_" + w]; return c && !c.cleared ? c.items.filter(x => !onListW(w, x.name)).length : 0; };
 const whoChip = f => PEOPLE.includes(f) ? ` <span class="pchip ${f}">${esc(pname(f).toLowerCase())}</span>` : "";
 function cartHTML() {
   const w = UI.week, c = S.household["cart_" + w], busy = UI.busy && UI.busy.where === "cart", all = c && !c.cleared ? c.items : [], open = all.map((x, i) => [x, i]).filter(([x]) => !onListW(w, x.name));
-  if (busy) return `<section class="sugs">${resultHTML("cart")}</section>`;
-  if (!open.length) return sample ? `<p class="idealine"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="cartgo">${all.length ? "more ideas to fill our gaps" : "ideas to fill our gaps"} &gt;</button></p>` : "";
-  return `<section class="sugs"><div class="between"><h4>${art("berries", 24)} Ideas to add <span class="lbl num">${open.length}</span></h4><span class="row" style="gap:10px"><button class="act" data-act="cartgo">other ideas</button><button class="act" data-act="cartclear">dismiss</button></span></div>
+  if (!open.length || (busy && !open.length)) return "";
+  return `<section class="sugs"><div class="between"><h4>${art("berries", 24)} Ideas to add <span class="lbl num">${open.length}</span></h4>${busy ? `<span class="small"><i class="hd swirl spin" aria-hidden="true"></i> working…</span>` : `<span class="row" style="gap:10px"><button class="act" data-act="cartgo">other ideas</button><button class="act" data-act="cartclear">dismiss</button></span>`}</div>
     <p class="small muted">From the last week of your logs, the pantry and the plan. Tap the plus to put one on the list.${c.note ? " " + esc(c.note) : ""}</p>
     <div>${open.map(([x, i]) => `<div class="item sug"><button class="sugadd" data-act="cartadd" data-i="${i}" aria-label="Add ${esc(x.name)} to the list"><i class="hd plus" aria-hidden="true"></i></button><span class="nm">${esc(x.name)}${x.qty ? ` <span class="muted small">${esc(x.qty)}</span>` : ""}${whoChip(x.for)}<span class="swhy">${[x.meal, ...x.fills].filter(Boolean).map(esc).join(" · ")}${x.why ? ". " + esc(x.why) : ""}</span></span></div>`).join("")}</div>
     <div class="row"><button class="btn sm pri" data-act="cartall">add all ${open.length}</button></div></section>`;
@@ -3376,11 +3377,11 @@ function weekendHTML(where) {
 function viewShop() {
   const w = UI.week, doc = S.shopping[w], items = doc?.items || [], st = settings(), total = items.reduce((a, i) => a + (i.est || 0), 0), priced = items.filter(i => i.est != null).length;
   const head = `${banner()}<div class="between"><h2>${UI.shopView === "find" ? "Check a product" : "Shopping"}</h2><span class="small muted">${UI.shopView === "find" ? "" : "Week of " + esc(dayNice(w))}</span></div>
-  <div class="row">${[["list", "Shopping list"], ["find", "Check a product"]].map(([v, n]) => `<button class="chip" aria-pressed="${UI.shopView === v}" data-act="shopview" data-v="${v}">${n}</button>`).join("")}</div>`;
+  <div class="row shoptabs">${[["list", "Shopping list"], ["find", "Check a product"]].map(([v, n]) => `<button class="chip" aria-pressed="${UI.shopView === v}" data-act="shopview" data-v="${v}">${n}</button>`).join("")}${UI.shopView === "find" ? "" : `<label class="storepick"><span class="small muted">at</span><select id="f-store" data-bind="household/settings/store" aria-label="Store">${Object.keys(STORES).map(s => `<option ${st.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label>`}</div>`;
   if (UI.shopView === "find") return head + viewFind(true);
   return `${head}
-  <div class="acts">${swirlLink("buildshop", items.length ? "rebuild the week's list" : "build the week's list", "shop")}${items.length ? swirlLink("copyshop", "copy the list") : ""}</div>
-  <div class="row shopmeta">${items.some(i => i.done) ? `<button class="act" data-act="cleardone">remove ticked</button>` : ""}${items.length ? askBtn("clearshop", "shop", "clear the list") : ""}<label class="f" style="flex-direction:row;align-items:center;gap:6px;margin-left:auto">Store<select id="f-store" data-bind="household/settings/store" style="width:auto">${Object.keys(STORES).map(s => `<option ${st.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div>
+  <div class="acts">${swirlLink("buildshop", items.length ? "rebuild the week's list" : "build the week's list", "shop")}${sample && !cartOpenN() ? swirlLink("cartgo", "ideas to fill our gaps", "cart") : ""}${items.length ? swirlLink("copyshop", "copy the list") : ""}</div>
+  <div class="row shopmeta">${items.some(i => i.done) ? `<button class="act" data-act="cleardone">remove ticked</button>` : ""}${items.length ? askBtn("clearshop", "shop", "clear the list") : ""}</div>
   ${resultHTML("shop")}
   ${weekendHTML("shop")}
   ${cartHTML()}
