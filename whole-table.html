@@ -731,6 +731,11 @@ table.macros td, table.macros th { padding: 6px 3px; font-size: .78rem } table.m
 .ubody { padding: 2px 0 20px } .ubody > .card:first-child { border-top: 0; padding-top: 0 } .ubody .card > h3:first-child::before { content: none }
 .redit { grid-column: 2 / -1; display: flex; align-items: center; gap: 8px; padding-top: 4px } .redit input[type=text] { flex: 1; min-width: 0; width: auto; padding: 6px 10px; min-height: 34px; font-size: .84rem } .redit input[type=number] { width: 70px; padding: 6px 8px; min-height: 34px; font-size: .84rem }
 .dl .act { display: block; margin-top: 4px; padding: 0; text-align: left }
+:root { --chase-fill: #2A35D4; --partner-fill: #E8392E; --chase-on: #fff; --partner-on: #fff }
+.chip[data-v="chase"][aria-pressed="true"], .chip[data-who="chase"][aria-pressed="true"], .pb.on.chase { color: var(--chase-on) } .chip[data-v="partner"][aria-pressed="true"], .chip[data-who="partner"][aria-pressed="true"], .pb.on.partner { color: var(--partner-on) } .chip[data-v="both"][aria-pressed="true"] { color: #fff }
+.wholink::before { opacity: 1 } .wholink:not([aria-pressed="true"])::before { opacity: .5 }
+.cpick { gap: 6px } .cchip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px 5px 8px; border: 0; border-radius: 11px 13px 10px 12px; background: var(--accent-soft); color: var(--ink); font: 500 .76rem/1.2 var(--body); cursor: pointer } .cchip i { width: 11px; height: 11px; border-radius: 50%; background: var(--c); flex: none }
+.cchip[aria-pressed="true"] { background: var(--c); color: #fff; font-weight: 700 } .cchip[aria-pressed="true"] i { background: #fff } .cchip[data-v="orange"][aria-pressed="true"] { color: #1B1300 } .cchip[data-v="orange"][aria-pressed="true"] i { background: #1B1300 } .cchip:disabled { opacity: .35; cursor: not-allowed }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2345,16 +2350,16 @@ function diaryHTML(k) {
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
    drawing at once never overwrite each other) and both are shown together, each in their own colour. */
 /* Colours people can choose for themselves: [on light paper, on dark]. All are strong enough to read as text on the page. */
-const COLORS = { blue: ["#2F5FA8", "#447BCB", "Blue"], sky: ["#1F7A8A", "#8ACFDB", "Sky"], sand: ["#7A6A12", "#D5C67A", "Golden sand"], rose: ["#B24A4F", "#E69598", "Rose"], lilac: ["#8E4C92", "#E7BFE8", "Lilac"] }; /* [a deeper shade of it for words on light paper, the colour itself, name] */
-const colorKey = k => COLORS[prof(k).color] && !(k === "partner" && prof(k).color === (COLORS[prof("chase").color] ? prof("chase").color : "blue")) ? prof(k).color : k === "chase" ? "blue" : (COLORS[prof("chase").color] ? prof("chase").color : "blue") === "rose" ? "lilac" : "rose";
+const COLORS = { blue: ["#1F269F", "#2A35D4", "Blue", "#CDD0FF", "#fff"], tomato: ["#C62B22", "#E8392E", "Tomato", "#FF9A91", "#fff"], green: ["#0A7F47", "#0B9E57", "Green", "#6EE0A5", "#fff"], orange: ["#B85400", "#FF8A1F", "Orange", "#FFB36B", "#1B1300"], purple: ["#6B2FE0", "#7A3FF2", "Purple", "#C9B0FF", "#fff"] }; /* [the shade for words on light paper, the bright colour itself, name, the shade for words on dark, the colour of words set on the bright colour] */
+const colorKey = k => COLORS[prof(k).color] && !(k === "partner" && prof(k).color === (COLORS[prof("chase").color] ? prof("chase").color : "blue")) ? prof(k).color : k === "chase" ? "blue" : (COLORS[prof("chase").color] ? prof("chase").color : "blue") === "tomato" ? "purple" : "tomato";
 const isDark = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
-const personHex = k => COLORS[colorKey(k)][isDark() ? 1 : 0];
+const personHex = k => COLORS[colorKey(k)][isDark() ? 3 : 1];
 const softOf = hex => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, .13)`; };
 let colorSig = "";
 function applyColors() { const sig = PEOPLE.map(colorKey).join("|"); if (sig === colorSig) return; colorSig = sig; let el = document.getElementById("pcolors"); if (!el) { el = document.createElement("style"); el.id = "pcolors"; document.head.appendChild(el); }
-  const vars = i => PEOPLE.map(k => { const h = COLORS[colorKey(k)][i], f = COLORS[colorKey(k)][1]; return `--${k}: ${h}; --${k}-fill: ${f}; --${k}-soft: ${softOf(f).replace(".13", ".28")};`; }).join(" ");
+  const vars = i => PEOPLE.map(k => { const C = COLORS[colorKey(k)], h = C[i ? 3 : 0], f = C[1]; return `--${k}: ${h}; --${k}-fill: ${f}; --${k}-on: ${C[4]}; --${k}-soft: ${softOf(f).replace(".13", ".14")};`; }).join(" ");
   el.textContent = `html:root { ${vars(0)} } @media (prefers-color-scheme: dark) { html:root:not([data-theme="light"]) { ${vars(1)} } } html:root[data-theme="dark"] { ${vars(1)} }`; }
-const colorPickHTML = k => `<div class="cpick" role="group" aria-label="${esc(pname(k))}'s colour"><span class="lbl">colour</span>${Object.entries(COLORS).map(([c, [, light, name]]) => { const taken = colorKey(other(k)) === c; return `<button class="cswatch" style="--c:${light}" aria-pressed="${colorKey(k) === c}" data-act="pcolor" data-who="${k}" data-v="${c}" aria-label="${name}${taken ? ", " + esc(pname(other(k))) + "'s colour" : ""}" ${taken ? "disabled" : ""}></button>`; }).join("")}</div>`;
+const colorPickHTML = k => `<div class="cpick" role="group" aria-label="${esc(pname(k))}'s colour"><span class="lbl">colour</span>${Object.entries(COLORS).map(([c, [, light, name]]) => { const taken = colorKey(other(k)) === c; return `<button class="cchip" style="--c:${light}" aria-pressed="${colorKey(k) === c}" data-act="pcolor" data-who="${k}" data-v="${c}" aria-label="${name}${taken ? ", " + esc(pname(other(k))) + "'s colour" : ""}" ${taken ? "disabled" : ""}><i></i>${name.toLowerCase()}</button>`; }).join("")}</div>`;
 const DRAW = { cur: null, gone: null }, DW = 1000, DCOL = { get chase() { return personHex("chase"); }, get partner() { return personHex("partner"); } }, BRUSHES = [["pen", "pen"], ["marker", "marker"], ["crayon", "crayon"], ["glow", "highlighter"]];
 const PAL = [null, "#1B1B1F", "#D7261E", "#FFC21A", "#2FA36B", "#F28BB3", "#3B82F6"], PALN = ["my colour", "black", "red", "yellow", "green", "pink", "blue"], SIZES = [.55, 1, 1.9];
 const strokesOf = k => { const d = S.household["doodle_" + k]; return d && Array.isArray(d.s) ? d.s.filter(Array.isArray) : []; };
@@ -2766,7 +2771,7 @@ function viewUs() {
   return `${banner()}<div class="between" style="align-items:center"><h2>Us</h2><i class="doodle love" style="width:150px" role="img" aria-label="A drawing of C and K with a heart between them"></i></div>
   <div class="row">${PEOPLE.map(k => `<button class="btn" data-act="bmiopen" data-who="${k}">${esc(pname(k))}'s weight, BMI and trend &gt;</button>`).join("")}</div>
   <div class="urows">
-  ${order.map(k => { const p = prof(k); return sec("p-" + k, esc(pname(k)), esc(personSum(k)), () => `${colorPickHTML(k)}${colorPickHTML(k)}<p class="small muted">${esc(goalText(k))}</p>
+  ${order.map(k => { const p = prof(k); return sec("p-" + k, esc(pname(k)), esc(personSum(k)), () => `${colorPickHTML(k)}<p class="small muted">${esc(goalText(k))}</p>
     <div class="grid2"><label class="f">Name${b(`profiles/${k}/name`, p.name)}</label><label class="f">Movement goal (min/day)${b(`profiles/${k}/walkGoal`, p.walkGoal, "number", 'data-num min="5"')}</label></div>
     ${targetsHTML(k)}${tdeeHTML(k)}${weightHTML(k)}
     <details class="fold" ${UI.fold === "taste-" + k ? "open" : ""} data-fold="taste-${k}"><summary>Food preferences${tasteCount(k) ? ` <span class="lbl">${tasteCount(k)} noted</span>` : ` <span class="stamp">New</span>`}</summary><div class="stack">
