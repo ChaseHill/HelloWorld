@@ -1216,6 +1216,9 @@ header.top .wrap { gap: 8px } header.top #phase-chip { margin-left: auto }
 .tick.step .sno { font: 700 1.35rem/1 var(--display); color: var(--ink); text-align: right; opacity: .9 }
 .tick.step .tx { font-size: 1.02rem; line-height: 1.62; max-width: 34em }
 .tick.step[aria-pressed="true"] .sno, .tick.step[aria-pressed="true"] .tx { opacity: .4 } .tick.step[aria-pressed="true"] .tx { text-decoration: line-through; text-decoration-thickness: 1px }
+/* a recipe's banner photo */
+.rbanner { margin: 4px 0 14px } .rbanner img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 4px solid #fff; border-radius: 6px; box-shadow: 0 2px 12px -3px rgba(13, 15, 46, .32); background: var(--sunk); transform: rotate(-.4deg) }
+.rbanner figcaption { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 8px; font-size: .86rem }
 </style>
 
 <header class="top"><div class="wrap">
@@ -3984,6 +3987,17 @@ function viewRecipes() {
 }
 /* the meal a recipe would be logged as: the one it's planned for today, else the meal it's time for */
 const recipeMeal = id => { const t = TODAY(), sk = ["b", "l", "d"].find(x => { const s0 = slotOf(t, x, UI.me); return s0 && slotRid(s0) === id; }); return sk ? { b: "breakfast", l: "lunch", d: "dinner" }[sk] : mealNow(); };
+const recipeImg = (id, o) => UI.localImg["rec-" + id] || (/^[\w-]{1,80}$/.test((o || S.recipes[id] || {}).imgId || "") ? "/_blob/" + (o || S.recipes[id]).imgId : "");
+/* a recipe's photo: shown at once from the phone, then kept (made smaller first so it loads quickly) */
+async function recipePhoto(id, f) {
+  try { if (UI.localImg["rec-" + id]) URL.revokeObjectURL(UI.localImg["rec-" + id]); UI.localImg["rec-" + id] = URL.createObjectURL(f); } catch (e) { } render(true);
+  if (!assets) return toast("The photo shows until you close the page. Keeping it needs edit access to this page.");
+  try { const a = await assets.upload(await shrink(f, 1400)); if (!a || !a.id) return toast("Couldn't keep that photo. Try again.");
+    const cur = S.recipes[id]; if (!cur) { assets.delete(a.id).catch(() => { }); return; } const old = cur.imgId; put("recipes", id, { ...cur, imgId: a.id });
+    if (old && old !== a.id) assets.delete(old).catch(() => { }); toast(old ? "Photo changed." : "Photo added.");
+    setTimeout(() => { try { URL.revokeObjectURL(UI.localImg["rec-" + id]); } catch (e) { } delete UI.localImg["rec-" + id]; render(); }, 4000);
+  } catch (e) { toast("Couldn't keep that photo. Try again."); }
+}
 function recipeActsHTML(id, o, src, host) {
   const L = UI.rlog && UI.rlog.id === id ? UI.rlog : null, ver = verOf(id) === "fit" && o.fit && !o.asIs ? "fit" : "orig";
   let pick = "";
@@ -3995,6 +4009,7 @@ function recipeActsHTML(id, o, src, host) {
       <p class="idealine"><button class="link" data-act="logrecipe" data-id="${esc(id)}" data-who="${who}" data-meal="${meal}" data-ver="${ver}">log it to ${who === "both" ? `both of your ${meal === "lunch" ? "lunches" : meal + "s"}` : esc(pname(who).toLowerCase()) + "'s " + meal} &gt;</button></p></div>`; }
   return `<div class="acts racts"><p class="idealine">${art("carrot")}<button class="link" data-act="rlogopen" data-id="${esc(id)}" aria-expanded="${!!L}">add to my food log ${L ? "∨" : "&gt;"}</button></p>${pick}
     ${sample ? `<p class="idealine sw"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="rfold" data-v="tweak">change this recipe &gt;</button></p>` : ""}
+    ${recipeImg(id, o) ? "" : `<p class="idealine"><label class="link" tabindex="0" role="button" for="recphoto">add a photo &gt;</label></p>`}
     <p class="idealine"><button class="link" data-act="rfold" data-v="plates">two plates &gt;</button></p>
     <p class="idealine"><button class="link" data-act="rfold" data-v="plan">add to the plan &gt;</button></p>
     ${src ? `<p class="idealine"><a class="link" target="_blank" rel="noopener" href="${esc(src)}">see the original on ${esc(host || "its site")} &gt;</a></p>` : ""}</div>`;
@@ -4009,6 +4024,7 @@ function viewRecipe(id) {
   const aj = UI.adj[id] ? adjOf(id, r, f) : { on: false, q: {} }, changes = adjChanges(id, r, f), ac = o.asCooked && o.asCooked.d === TODAY() ? o.asCooked : null, rp = tonight(o, r);
   const ing = (x, i) => { const t0 = scaleLine(x, f), t = i != null && aj.q[i] != null && lineQty(t0) != null ? withQty(t0, aj.q[i]) : t0, m = /^\s*(?:\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)(?:\s*(?:fl\.? oz|tablespoons?|tbsp|teaspoons?|tsp|cups?|grams?|kg|g|oz|ml|l|lbs?|pounds?|ounces?|pinch(?:es)?|cloves?|cans?)\b)?/i.exec(t); return m ? `<b>${esc(m[0])}</b>${esc(t.slice(m[0].length))}` : esc(t); };
   return `<div class="topbar"><button class="btn icon" data-act="back" aria-label="Back to cookbook">✕</button><span class="row"><button class="btn icon" data-act="like" data-id="${esc(id)}" aria-pressed="${!!o.liked}" aria-label="${o.liked ? "Remove from favorites" : "Mark as a favorite"}" title="${o.liked ? "A favorite" : "Mark as a favorite"}">${o.liked ? `<i class="fstar" aria-hidden="true"></i>` : "☆"}</button><button class="btn icon" data-act="copy" data-id="${esc(id)}" aria-label="Copy recipe to share" title="Copy recipe to share">↗</button><button class="btn icon" data-act="edit" data-id="${esc(id)}" aria-label="Edit recipe" title="Edit">✎</button></span></div>
+  ${(im => im ? `<figure class="rbanner"><img src="${esc(im)}" alt="${esc(r.title)}"><figcaption><label class="link" tabindex="0" role="button" for="recphoto">change the photo &gt;</label><button class="act clr" data-act="recphotodel" data-id="${esc(id)}">remove</button></figcaption></figure>` : "")(recipeImg(id, o))}<input type="file" id="recphoto" data-recphoto="${esc(id)}" accept="image/*" hidden>
   ${tags.length ? `<p class="lbl">${tags.map(esc).join(" · ")}</p>` : ""}
   <h2 class="rtitle">${esc(r.title)}</h2>
   ${o.candidate ? `<div class="cand"><span class="small">From ${o.ideaOn === TODAY() ? "today's" : "your"} meal ideas. It's a candidate: try it, then decide.</span><div class="row"><button class="btn sm pri" data-act="keeprecipe" data-id="${esc(id)}">Keep in the cookbook</button><button class="btn sm quiet" data-act="delrecipe" data-toss="1" data-id="${esc(id)}">${UI.confirm === "toss" + id ? "Tap again to throw it out" : "Throw it out"}</button></div></div>` : ""}
@@ -4802,6 +4818,8 @@ const ACT = {
   logmore: el => { UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
   logclose: () => { UI.logging = null; },
   logpick: el => { UI.drafts[el.dataset.f === "who" ? "ql-who" : "ql-meal"] = el.dataset.v; },
+  recphotodel: el => { const id = el.dataset.id, r = S.recipes[id]; if (!r || !ready("recipes")) return toast(WAIT); const prev = clone(r), x = { ...r }; delete x.imgId; delete UI.localImg["rec-" + id]; put("recipes", id, x);
+    undoable("Photo removed.", () => put("recipes", id, prev)); setTimeout(() => { const now = S.recipes[id]; if (prev.imgId && (!now || now.imgId !== prev.imgId) && assets) assets.delete(prev.imgId).catch(() => { }); }, 12000); },
   rlogopen: el => { const id = el.dataset.id; UI.rlog = UI.rlog && UI.rlog.id === id ? null : { id, who: UI.me, meal: recipeMeal(id) }; },
   rlogset: el => { if (!UI.rlog) return; const f = el.dataset.f, v = el.dataset.v; if (f === "who" && (PEOPLE.includes(v) || v === "both")) UI.rlog.who = v; if (f === "meal" && MEALS.includes(v)) UI.rlog.meal = v; },
   rfold: el => { const v = el.dataset.v; UI.fold = v; setTimeout(() => { const d = document.querySelector(`details[data-fold="${v}"]`); if (d) { d.open = true; d.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); } }, 60); },
@@ -5089,6 +5107,7 @@ document.addEventListener("change", e => {
   else if (el.dataset.lgphoto) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); try { if (UI.lgURL) URL.revokeObjectURL(UI.lgURL); UI.lgURL = URL.createObjectURL(f); } catch (e) { UI.lgURL = ""; } UI.files.lg = f; el.value = ""; render(true); setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.focus({ preventScroll: true }); } catch (e) { } }, 60); }
   else if (el.dataset.lgphotoOld) { const f = el.files?.[0]; if (!f) return; if (!ready("eaten")) return toast(WAIT); const d = logDate(), k = diaryWho(), meal = MEALS.includes(UI.logMeal) ? UI.logMeal : d === TODAY() ? mealNow() : "dinner", what = (UI.drafts["lg-q"] || "").trim(), doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid(); doc.entries.push({ id, who: k, meal, what: (what || "Photo").slice(0, 200), n: null, est: false, pend: true }); put("eaten", d, doc); UI.drafts["lg-what"] = ""; try { UI.localImg[id] = URL.createObjectURL(f); } catch (e) { } toast(`Reading the photo for ${meal}…`); logPhoto(d, id, f, what); }
   else if ("ephoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type) && f.type) return toast("Choose a photo."); if (imgLimits && f.size > imgLimits.maxInputBytes * 4) return toast("That photo is too large. Try a smaller one."); if (!ready("eaten")) return toast(WAIT); Promise.resolve(entryPhoto(el.dataset.date || TODAY(), el.dataset.ephoto, f, el.dataset.mode === "add" ? "add" : "attach")).then(() => render(true)); }
+  else if ("recphoto" in el.dataset) { const f = el.files?.[0], id = el.dataset.recphoto; el.value = ""; if (!f || !S.recipes[id]) return; if (f.type && !/^image\//.test(f.type)) return toast("Choose a photo."); if (!ready("recipes")) return toast(WAIT); recipePhoto(id, f); }
   else if ("iphoto" in el.dataset) { const f = el.files?.[0], it = pantryItems().find(i => i.id === el.dataset.iphoto); if (!f || !it) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); if (!ready("pantry")) return toast(WAIT); try { if (UI.localImg[it.id]) URL.revokeObjectURL(UI.localImg[it.id]); } catch (e) { } delete UI.localImg[it.id]; uploadPhotos([[it.id, f, it.pid || null]]); }
   else if ("qphoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); try { if (UI.qlURL) URL.revokeObjectURL(UI.qlURL); UI.qlURL = URL.createObjectURL(f); } catch (e) { UI.qlURL = ""; } UI.files.ql = f; render(true); }
   else if ("scan" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (imgLimits && f.size > imgLimits.maxInputBytes) return toast("That photo is too large. Try a smaller one."); UI.scanFor = UI.logging || UI.foodlog ? { who: $("#ql-who")?.value || diaryWho(), meal: $("#ql-meal")?.value || logMealNow(), back: true } : null; go("find"); UI.files.find = f; UI.drafts["ask-find"] = ""; UI.acted = Date.now(); const p = askClaude("find", "product"); render(true); if (p && p.then) p.then(() => render(true)); }
