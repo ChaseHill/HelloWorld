@@ -1001,6 +1001,8 @@ html, body { max-width: 100%; overflow-x: clip }
 .idealine > .aslot, .idealine > .hd, .wkend li > .hd { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1px 1.5px rgba(30, 30, 70, .28)) }
 .idealine > .hd, .wkend li > .hd { background: none !important; -webkit-mask: none !important; mask: none !important; position: relative }
 .idealine > .hd::after, .wkend li > .hd::after { content: ""; position: absolute; inset: 0; background: currentColor; -webkit-mask: var(--m) center / 1.3em 1.3em no-repeat; mask: var(--m) center / 1.3em 1.3em no-repeat }
+/* water's minus: a plain word button, like "other ideas", right after the count */
+.waterl .wminus { margin: -5px 0 -5px 10px; min-width: 0; min-height: 0; padding: 5px 6px; line-height: 1.2 }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2616,7 +2618,7 @@ function logAreaHTML(k) {
   return `<div class="logarea">
     <p class="idealine flline">${art("carrot")}<button class="link" data-act="logopen" data-who="${k}">food log &gt;</button>${(n => n ? `<span class="small muted num">${n} logged today</span>` : "")(entriesFor(TODAY(), k).length)}</p>
     <p class="idealine eatline">${art("berries")}<button class="link" data-act="logopen" data-who="${k}" data-add="1">what did you eat? &gt;</button></p>
-    <p class="idealine waterl">${art("cup")}<button class="link" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}: ${n} of ${goal} so far">water &gt;</button><span class="wcount num" aria-label="${n} of ${goal} glasses">${n}/${goal}</span>${n ? `<button class="tiny wminus" data-act="water" data-who="${k}" data-n="-1" aria-label="Take a glass off for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}</p></div>`;
+    <p class="idealine waterl">${art("cup")}<button class="link" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}: ${n} of ${goal} so far">water &gt;</button><span class="wcount num" aria-label="${n} of ${goal} glasses">${n}/${goal}</span>${n ? `<button class="btn quiet sm wminus" data-act="water" data-who="${k}" data-n="-1" aria-label="Take a glass off for ${esc(pname(k))}">minus</button>` : ""}</p></div>`;
 }
 /* the ideas, saved meals and the idea log, together */
 const choicesHTML = () => { const m = morningHTML(); return m ? `<section class="choices"><h3>choices</h3>${m}</section>` : ""; };
