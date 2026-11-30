@@ -716,6 +716,19 @@ table.budget { width: 100%; border-collapse: collapse; font-size: .82rem } table
 input[type=checkbox], input[type=checkbox]:checked { width: 26px !important; height: 26px !important; margin: 0 }
 .mealcard { display: grid; gap: 8px; padding: 14px; background: var(--accent-soft); border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px } .mealcard h3 { font-size: 1.5rem; display: block } .mealcard h3::before { content: none !important } .mealcard p { margin: 0; max-width: none }
 table.macros td, table.macros th { padding: 6px 3px; font-size: .78rem } table.macros tr.sub td { text-align: left; border-top: 0; padding-top: 0; color: var(--muted); font-size: .72rem } table.macros tr.sub th { border-top: 0 } .mealcard input[type=text] { background: var(--bg) }
+/* the chosen colours are soft, so they are used as fills with dark words on them, and a deeper shade of the same colour for words on paper */
+:root { --chase-fill: #447BCB; --partner-fill: #E69598; --on-fill: #15172E }
+.pc { background: var(--chase-fill) } .pc.partner { background: var(--partner-fill) } .wholink::before { background: var(--chase-fill); opacity: .6 } .wholink[data-v="partner"]::before { background: var(--partner-fill) }
+.chip[data-v="chase"][aria-pressed="true"], .chip[data-who="chase"][aria-pressed="true"] { background: var(--chase-fill); color: var(--on-fill) } .chip[data-v="partner"][aria-pressed="true"], .chip[data-who="partner"][aria-pressed="true"] { background: var(--partner-fill); color: var(--on-fill) }
+.chip[data-v="both"][aria-pressed="true"] { background: linear-gradient(100deg, var(--chase-fill) 0 50%, var(--partner-fill) 50% 100%); color: var(--on-fill) }
+.chip[data-v="partner"]:not([aria-pressed="true"]), .chip[data-who="partner"]:not([aria-pressed="true"]) { color: var(--partner); background: var(--partner-soft) } .chip[data-v="chase"]:not([aria-pressed="true"]), .chip[data-who="chase"]:not([aria-pressed="true"]) { color: var(--chase); background: var(--chase-soft) }
+.pb.on.chase { background: var(--chase-fill); border-color: var(--chase-fill); color: var(--on-fill) } .pb.on.partner { background: var(--partner-fill); border-color: var(--partner-fill); color: var(--on-fill) }
+.pk-chase .bmiline { background: var(--chase-soft) } .cswatch { width: 38px; height: 38px }
+/* Us: a short list of rows; one opens at a time */
+.urows { display: grid } .urow { border-top: 1px solid var(--line) } .urow:last-child { border-bottom: 1px solid var(--line) }
+.uhead { display: grid; grid-template-columns: 1fr auto 16px; align-items: baseline; gap: 10px; width: 100%; padding: 15px 2px; background: none; border: 0; cursor: pointer; text-align: left; color: var(--ink) } .uhead b { font: 700 1.2rem/1.2 var(--display) } .uhead .lbl { text-align: right; max-width: 46vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.chev { width: 9px; height: 9px; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); align-self: center; transition: transform .15s ease } .urow.open .chev { transform: rotate(45deg) }
+.ubody { padding: 2px 0 20px } .ubody > .card:first-child { border-top: 0; padding-top: 0 } .ubody .card > h3:first-child::before { content: none }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2322,16 +2335,16 @@ function diaryHTML(k) {
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
    drawing at once never overwrite each other) and both are shown together, each in their own colour. */
 /* Colours people can choose for themselves: [on light paper, on dark]. All are strong enough to read as text on the page. */
-const COLORS = { indigo: ["#1F269F", "#CDD0FF", "Indigo"], ocean: ["#1565C0", "#8EC5FF", "Ocean"], teal: ["#0B7285", "#74D3E3", "Teal"], forest: ["#1F7A4D", "#7FD6A6", "Forest"], moss: ["#5E6E12", "#C9D86A", "Moss"], tangerine: ["#B85400", "#FFB36B", "Tangerine"], rust: ["#B8371C", "#FF9C85", "Rust"], berry: ["#B0245E", "#FF8FB8", "Berry"], plum: ["#7A3E9D", "#D5A6F0", "Plum"], cocoa: ["#7A4A2B", "#E0B08A", "Cocoa"] };
-const colorKey = k => COLORS[prof(k).color] ? prof(k).color : k === "chase" ? "indigo" : "rust";
+const COLORS = { blue: ["#2F5FA8", "#447BCB", "Blue"], sky: ["#1F7A8A", "#8ACFDB", "Sky"], sand: ["#7A6A12", "#D5C67A", "Golden sand"], rose: ["#B24A4F", "#E69598", "Rose"], lilac: ["#8E4C92", "#E7BFE8", "Lilac"] }; /* [a deeper shade of it for words on light paper, the colour itself, name] */
+const colorKey = k => COLORS[prof(k).color] && !(k === "partner" && prof(k).color === (COLORS[prof("chase").color] ? prof("chase").color : "blue")) ? prof(k).color : k === "chase" ? "blue" : (COLORS[prof("chase").color] ? prof("chase").color : "blue") === "rose" ? "lilac" : "rose";
 const isDark = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
 const personHex = k => COLORS[colorKey(k)][isDark() ? 1 : 0];
 const softOf = hex => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, .13)`; };
 let colorSig = "";
 function applyColors() { const sig = PEOPLE.map(colorKey).join("|"); if (sig === colorSig) return; colorSig = sig; let el = document.getElementById("pcolors"); if (!el) { el = document.createElement("style"); el.id = "pcolors"; document.head.appendChild(el); }
-  const vars = i => PEOPLE.map(k => { const h = COLORS[colorKey(k)][i]; return `--${k}: ${h}; --${k}-soft: ${softOf(h)};`; }).join(" ");
+  const vars = i => PEOPLE.map(k => { const h = COLORS[colorKey(k)][i], f = COLORS[colorKey(k)][1]; return `--${k}: ${h}; --${k}-fill: ${f}; --${k}-soft: ${softOf(f).replace(".13", ".28")};`; }).join(" ");
   el.textContent = `html:root { ${vars(0)} } @media (prefers-color-scheme: dark) { html:root:not([data-theme="light"]) { ${vars(1)} } } html:root[data-theme="dark"] { ${vars(1)} }`; }
-const colorPickHTML = k => `<div class="cpick" role="group" aria-label="${esc(pname(k))}'s colour"><span class="lbl">colour</span>${Object.entries(COLORS).map(([c, [light, , name]]) => { const taken = colorKey(other(k)) === c; return `<button class="cswatch" style="--c:${light}" aria-pressed="${colorKey(k) === c}" data-act="pcolor" data-who="${k}" data-v="${c}" aria-label="${name}${taken ? ", " + esc(pname(other(k))) + "'s colour" : ""}" ${taken ? "disabled" : ""}></button>`; }).join("")}</div>`;
+const colorPickHTML = k => `<div class="cpick" role="group" aria-label="${esc(pname(k))}'s colour"><span class="lbl">colour</span>${Object.entries(COLORS).map(([c, [, light, name]]) => { const taken = colorKey(other(k)) === c; return `<button class="cswatch" style="--c:${light}" aria-pressed="${colorKey(k) === c}" data-act="pcolor" data-who="${k}" data-v="${c}" aria-label="${name}${taken ? ", " + esc(pname(other(k))) + "'s colour" : ""}" ${taken ? "disabled" : ""}></button>`; }).join("")}</div>`;
 const DRAW = { cur: null, gone: null }, DW = 1000, DCOL = { get chase() { return personHex("chase"); }, get partner() { return personHex("partner"); } }, BRUSHES = [["pen", "pen"], ["marker", "marker"], ["crayon", "crayon"], ["glow", "highlighter"]];
 const PAL = [null, "#1B1B1F", "#D7261E", "#FFC21A", "#2FA36B", "#F28BB3", "#3B82F6"], PALN = ["my colour", "black", "red", "yellow", "green", "pink", "blue"], SIZES = [.55, 1, 1.9];
 const strokesOf = k => { const d = S.household["doodle_" + k]; return d && Array.isArray(d.s) ? d.s.filter(Array.isArray) : []; };
@@ -2736,17 +2749,14 @@ function viewFind(inner) {
 }
 function viewUs() {
   const st = settings(), b = (path, v, type, extra) => `<input type="${type || "text"}" id="f-${path.replace(/\//g, "-")}" data-bind="${path}" value="${esc(v ?? "")}" ${extra || ""}>`;
+  /* one row for each group of settings; only the one that was tapped is open */
+  const sec = (key, title, sum, body, cls) => { const open = UI.usOpen === key; return `<section class="urow ${open ? "open" : ""}"><button class="uhead" data-act="usopen" data-v="${key}" aria-expanded="${open}"><b class="${cls || ""}">${title}</b><span class="lbl">${sum}</span><i class="chev" aria-hidden="true"></i></button>${open ? `<div class="ubody stack">${body()}</div>` : ""}</section>`; };
+  const personSum = k => { const T = targets(k), p = prof(k); return [T.calories ? T.calories.toLocaleString() + " kcal" : "no goal yet", p.weightLb ? p.weightLb + " lb" : "", p.goalWeight ? "goal " + p.goalWeight : ""].filter(Boolean).join(" · "); };
+  const order = [UI.me, other(UI.me)];
   return `${banner()}<div class="between" style="align-items:center"><h2>Us</h2><i class="doodle love" style="width:150px" role="img" aria-label="A drawing of C and K with a heart between them"></i></div>
   <div class="row">${PEOPLE.map(k => `<button class="btn" data-act="bmiopen" data-who="${k}">${esc(pname(k))}'s weight, BMI and trend &gt;</button>`).join("")}</div>
-  ${weekCardHTML()}
-  <label class="row" style="gap:10px;flex-wrap:nowrap"><input type="checkbox" id="f-haptics" data-local="haptics" ${ls("haptics") === "off" ? "" : "checked"} style="width:20px;height:20px;accent-color:var(--ink)"><span>Haptics on this device</span></label>
-  <label class="f">This device is mostly used by<select id="f-me" data-local="me">${PEOPLE.map(k => `<option value="${k}" ${UI.me === k ? "selected" : ""}>${esc(pname(k))}</option>`).join("")}</select><span class="small" style="font-weight:400">Logging and notes default to this person. ${UI.account ? `This account is ${esc(pname(UI.account))}'s, so this is set for you each time the app opens${UI.me !== UI.account ? "; you've switched it by hand on this phone" : ""}.` : "Choose it once on each phone."}</span></label>
-  <section class="card"><h3>Our rules: Whole30*</h3>
-    <p class="small muted">Whole foods first: no added sugar, processed meat or ultra-processed products, and olive oil for cooking. Tick what you allow on top.</p>
-    <div class="stack" style="gap:4px">${ALLOWS.map(([k, n]) => `<label class="row" style="gap:10px;flex-wrap:nowrap"><input type="checkbox" id="al-${k}" data-allow="${k}" ${allow(k) ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--ink)"><span>${esc(n)}</span></label>`).join("")}</div>
-    <label class="f">Also allowed, separated by commas${b("household/settings/alsoAllowed", st.alsoAllowed, "text", 'placeholder="feta, sourdough, dark chocolate"')}</label>
-    <label class="f">Start date, for the day count (optional)${b("household/settings/whole30Start", st.whole30Start, "date")}</label></section>
-  ${PEOPLE.map(k => { const p = prof(k); return `<section class="card"><h3 class="who ${k}">${esc(pname(k))}</h3>${colorPickHTML(k)}<p class="small muted">${esc(goalText(k))}</p>
+  <div class="urows">
+  ${order.map(k => { const p = prof(k); return sec("p-" + k, esc(pname(k)), esc(personSum(k)), () => `${colorPickHTML(k)}${colorPickHTML(k)}<p class="small muted">${esc(goalText(k))}</p>
     <div class="grid2"><label class="f">Name${b(`profiles/${k}/name`, p.name)}</label><label class="f">Movement goal (min/day)${b(`profiles/${k}/walkGoal`, p.walkGoal, "number", 'data-num min="5"')}</label></div>
     ${targetsHTML(k)}${tdeeHTML(k)}${weightHTML(k)}
     <details class="fold" ${UI.fold === "taste-" + k ? "open" : ""} data-fold="taste-${k}"><summary>Food preferences${tasteCount(k) ? ` <span class="lbl">${tasteCount(k)} noted</span>` : ` <span class="stamp">New</span>`}</summary><div class="stack">
@@ -2754,13 +2764,22 @@ function viewUs() {
       ${TASTEQ.map(([q, label, opts, tri]) => `<span class="lbl">${label}</span><div class="row">${opts.map(o => { const yes = (tasteOf(k)[q] || []).includes(o), no = tri && (tasteOf(k)[q + "No"] || []).includes(o); return `<button class="chip ${no ? "no" : ""}" aria-pressed="${yes}" ${tri ? `data-tri="1" aria-label="${esc(o)}: ${yes ? "like" : no ? "won't eat" : "no preference"}"` : ""} data-act="taste" data-who="${k}" data-q="${q}" data-v="${esc(o)}">${esc(o)}${no ? " ✕" : ""}</button>`; }).join("")}</div>`).join("")}
       <label class="f">Won't eat<input type="text" id="f-profiles-${k}-tasteAvoid" data-bind="profiles/${k}/tasteAvoid" value="${esc(p.tasteAvoid ?? "")}" placeholder="cilantro, anything too fishy"></label>
       <label class="f">Anything else worth knowing<input type="text" id="f-profiles-${k}-tasteNotes" data-bind="profiles/${k}/tasteNotes" value="${esc(p.tasteNotes ?? "")}" placeholder="half a cup of egg whites most mornings; kiwi over banana"></label>
-    </div></details></section>`; }).join("")}
-  <section class="card"><details class="fold" style="border-top:0;padding:0" ${UI.fold === "gear" ? "open" : ""} data-fold="gear"><summary>Our kitchen${(st.gear || []).length ? ` <span class="lbl">${st.gear.length} things</span>` : ` <span class="stamp">New</span>`}</summary><div class="stack">
+    </div></details>`, "who " + k); }).join("")}
+  ${sec("week", "This week", "both of you, movement", () => weekCardHTML())}
+  ${sec("rules", "Our rules: Whole30*", `${ALLOWS.filter(([k]) => allow(k)).length} extras allowed`, () => `
+    <p class="small muted">Whole foods first: no added sugar, processed meat or ultra-processed products, and olive oil for cooking. Tick what you allow on top.</p>
+    <div class="stack" style="gap:4px">${ALLOWS.map(([k, n]) => `<label class="row" style="gap:10px;flex-wrap:nowrap"><input type="checkbox" id="al-${k}" data-allow="${k}" ${allow(k) ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--ink)"><span>${esc(n)}</span></label>`).join("")}</div>
+    <label class="f">Also allowed, separated by commas${b("household/settings/alsoAllowed", st.alsoAllowed, "text", 'placeholder="feta, sourdough, dark chocolate"')}</label>
+    <label class="f">Start date, for the day count (optional)${b("household/settings/whole30Start", st.whole30Start, "date")}</label>`)}
+  ${sec("gear", "Our kitchen", (st.gear || []).length ? `${st.gear.length} things` : "not set", () => `
     <p class="small muted">Tap what you have. Nothing will be suggested that needs something you don't.</p>
-    <div class="row">${GEAR.map(g => `<button class="chip" aria-pressed="${(st.gear || []).includes(g)}" data-act="gear" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div></div></details></section>
-  <section class="card"><h3>Shared</h3>
+    <div class="row">${GEAR.map(g => `<button class="chip" aria-pressed="${(st.gear || []).includes(g)}" data-act="gear" data-v="${esc(g)}">${esc(g)}</button>`).join("")}</div>`)}
+  ${sec("shared", "Shared tastes and budget", [st.cuisines, st.budget ? "$" + st.budget + " a week" : ""].filter(Boolean).map(esc).join(" · ") || "likes, dislikes, allergies", () => `
     <label class="f">Likes${b("household/settings/likes", st.likes)}</label><label class="f">Dislikes${b("household/settings/dislikes", st.dislikes)}</label><label class="f">Allergies and hard no's${b("household/settings/allergies", st.allergies)}</label><label class="f">Favorite cuisines${b("household/settings/cuisines", st.cuisines)}</label>
-    <div class="grid2"><label class="f">Cooking time limit (min)${b("household/settings/timeLimit", st.timeLimit, "number", 'data-num min="0"')}</label><label class="f">Weekly budget ($)${b("household/settings/budget", st.budget, "number", 'data-num min="0"')}</label><label class="f">Zip code${b("household/settings/zip", st.zip, "text", 'inputmode="numeric" maxlength="10"')}</label></div></section>
+    <div class="grid2"><label class="f">Cooking time limit (min)${b("household/settings/timeLimit", st.timeLimit, "number", 'data-num min="0"')}</label><label class="f">Weekly budget ($)${b("household/settings/budget", st.budget, "number", 'data-num min="0"')}</label><label class="f">Zip code${b("household/settings/zip", st.zip, "text", 'inputmode="numeric" maxlength="10"')}</label></div>`)}
+  ${sec("phone", "This phone", esc(pname(UI.me)) + "'s", () => `<label class="row" style="gap:10px;flex-wrap:nowrap"><input type="checkbox" id="f-haptics" data-local="haptics" ${ls("haptics") === "off" ? "" : "checked"} style="width:20px;height:20px;accent-color:var(--ink)"><span>Haptics on this device</span></label>
+  <label class="f">This device is mostly used by<select id="f-me" data-local="me">${PEOPLE.map(k => `<option value="${k}" ${UI.me === k ? "selected" : ""}>${esc(pname(k))}</option>`).join("")}</select><span class="small" style="font-weight:400">Logging and notes default to this person. ${UI.account ? `This account is ${esc(pname(UI.account))}'s, so this is set for you each time the app opens${UI.me !== UI.account ? "; you've switched it by hand on this phone" : ""}.` : "Choose it once on each phone."}</span></label>`)}
+  </div>
   <div><button class="btn sm" data-act="backup">Copy a backup of everything</button></div>
   <p class="note">Both of you see the same recipes, plan, list and activity. For your partner to save changes, share this page with them as an editor from the Share menu.</p>
   <p class="small muted">This tracker gives general wellness guidance, not medical advice. Ask your doctor about specific sodium, saturated fat and calorie targets.</p>`;
@@ -3018,6 +3037,7 @@ const ACT = {
   logday: el => { UI.logDay = el.dataset.d === TODAY() ? null : el.dataset.d; UI.editLog = null; },
   dayclose: () => closeDay(),
   factsopen: () => { UI.factsOpen = !UI.factsOpen; },
+  usopen: el => { UI.usOpen = UI.usOpen === el.dataset.v ? null : el.dataset.v; UI.fold = null; },
   pcolor: el => { const k = el.dataset.who, c = el.dataset.v; if (!PEOPLE.includes(k) || !COLORS[c] || !ready("profiles")) return; if (colorKey(other(k)) === c) return toast(`That's ${pname(other(k))}'s colour.`); put("profiles", k, { ...prof(k), color: c }); },
   mealsplit: el => { if (!SPLITS[el.dataset.v] || !ready("household")) return; UI.fold = "budget"; put("household", "settings", { ...settings(), mealSplit: el.dataset.v }); },
   erefine: el => { const id = el.dataset.id, text = (UI.drafts["er-" + id] || "").trim(); if (!text) return toast("Type or dictate what to add first."); if (!ready("eaten")) return toast(WAIT); return refineEntry(el.dataset.date || TODAY(), id, text); },
