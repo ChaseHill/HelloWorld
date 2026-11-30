@@ -442,4 +442,14 @@ Overall: 202 done, 65 done (this pass), 40 replaced, 10 partly, 2 open, 1 to che
 - **"A touch smaller"** (M240): the number in the sentence went from 47 to 40 px, and the sentence was approved ("really neat"). Done.
 - **Patch every hole** (M241, M243): browser bug hunts across every area found 91 defects (36 in logging and the tracker, 55 in ideas, recipes, plan, shop, import, settings and layout); every one was reproduced independently, fixed and checked. The audit's open items were built in batches the same way (see the git log for Nov 30).
 - **How many cans** (M242): every pantry item has a count ("Chickpeas × 3"): a how-many stepper on its page, a how-many field when scanning so one scan covers every can, a re-scan or restock adds to the count, the next one opens when the open one runs out, and used up takes one off with undo. Done.
+- **Recipes that actually cook** (M244): a suggested oat, banana and milk "skillet cake" never set. Every generated recipe must follow a proven recipe with real ratios, technique, heat, times and doneness cues, never rely on a missing binder, and pass a test-kitchen check; "it didn't work >" feeds failures back. Being built (see outstanding.md).
+- **Grey buttons stay; camera, barcode and Health steps not now; goals as settings for both** (M245): answered in the app's questions.
+- **Pages jumping when scrolling up** (M246): background redraws snapped the scroll back mid-glide on iPhone. Fixed: redraws wait until scrolling stops, and pantry photo re-centring saves once. Published.
+- **Whose phone, at the top; plain icons** (M247): a chip beside "us" shows "chase's phone" or "kami's phone"; each phone remembers its own choice, which wins over the signed-in account. The white sticker edge is off the link icons (kept on the big number). Published.
+- **Log a recipe; a more readable recipe card; link flair** (M248): "add to my food log >" on the recipe card (whose plate, which meal, sized plates, undo), actions as (icon) underlined links, one-line times, numbered steps. Done, publishing with the next release.
+- **The "what did you eat?" page** (M249): three options as links (recent, saved foods, ask claude with the swirl), a clear "log it" button, and the "save to my foods" checkbox back. Being built.
+- **Retire the tracker view** (M250): only "ours" for everything, both people, every calculation checked; Kami's stored data untouched, her stored weigh-ins kept on the chart. Being built.
+- **"Both of us" chip** (M251): a normal chip with a dot in each colour, not a two-colour split. Being built.
+- **A banner photo on recipes** (M252): add, change or remove it, with undo. Done, publishing with the next release.
+- **Everything outstanding, listed and worked through** (M253): see notes/outstanding.md, kept current.
 
