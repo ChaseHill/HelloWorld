@@ -16,6 +16,10 @@ Kept current as items close. The full history of every request is in `requiremen
 | 8 | **Practical suggestions that get better and stay better.** Each person's usual day in settings (wake, lunch time and length, dinner time and cooking budget) so every suggestion fits that meal's time; suggestions built from the whole pantry at once and checked against it (nothing you don't have, like hummus and carrots); a "tune these >" button after any batch with quick reasons that regenerates and saves a lasting rule you can see and edit; a fixed set of practicality tests so it can't slide back. **Meal sizes, finer and looser:** each person's share per meal (presets as starting points, weekdays and weekends can differ); portions (½ to 2 servings) do the fitting instead of rejecting dishes; the day total is the firm line and meal shares are targets with room to move; only clear outliers get replaced. | A tuning loop is running: each round, judges run 12 real-life kitchen scenarios through the app in parallel (including the oats, bananas and milk with no eggs case, a 30-minute lunch, a tired weeknight dinner, a snack with no hummus or carrots, a week plan, a no-oven kitchen) and grade what you'd see; a builder fixes what lost points without letting any scenario slip back. It stops when every scenario scores 8+ and the average is 9+ (5 rounds at most), and the best round is merged after the quality gate. |
 | 5 | **Per-ingredient nutrition** (approved earlier, deferred). Scaling, "as cooked" and the Whole30* version update without another Claude call. | Built on top of item 4. |
 
+## Published (version 143)
+
+- Shopping: what the pantry already covers stays off the list, with one quiet line saying what was left off (cart ideas too).
+
 ## Published (version 142)
 
 - One way to finish a recipe: "log it" also marks it cooked and takes what went in out of the pantry; the hovering "done cooking" bar is gone.
