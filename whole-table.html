@@ -645,7 +645,7 @@ input[type=checkbox]:checked { -webkit-mask: var(--hd-on) center / contain no-re
 #scancard { scroll-margin-top: 70px }
 .math { display: grid; gap: 10px; padding-top: 4px } .mrow { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 8px }
 .mrow b { grid-column: 1 / -1; font: 600 .78rem/1.2 var(--body); text-transform: lowercase; color: var(--muted); letter-spacing: .04em } .mrow span { font-size: .84rem } .mrow .res { font-weight: 700; white-space: nowrap; text-align: right } .mrow i { grid-column: 1 / -1; font-style: normal; font-size: .74rem; color: var(--muted); line-height: 1.45 }
-.pm { display: block; font-size: .68rem; color: var(--muted); font-weight: 400; text-align: right }
+small.pm { display: block; font-size: .68rem; color: var(--muted); font-weight: 400; text-align: right }
 /* the label on an item's page */
 .nfacts { display: grid; gap: 0; padding: 14px 14px 10px; background: var(--paper, var(--bg)); border: 1.5px solid var(--ink); border-radius: 12px 14px 11px 13px }
 .nf-h { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding-bottom: 8px; border-bottom: 5px solid var(--ink) } .nf-h b { font: 700 1.2rem/1 var(--display); text-transform: lowercase } .nf-h span { font-size: .74rem; color: var(--muted); text-align: right }
@@ -675,7 +675,7 @@ input[type=checkbox]:checked { -webkit-mask: var(--hd-on) center / contain no-re
 .wchart .lastlbl { font: 700 12px var(--body); fill: var(--ink); paint-order: stroke; stroke: var(--bg); stroke-width: 3px }
 .wchart .railmark { fill: var(--ink) } .wchart .railline { stroke: var(--ink); stroke-width: 2 }
 .wchart .readout { margin: 0; font-size: .86rem; max-width: none } .wchart .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; max-width: none } .wchart .legend span { display: inline-flex; align-items: center; gap: 5px }
-.k { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; display: inline-block } .k.pm { background: var(--ink) } .k.any { background: var(--muted); border-color: var(--muted) } .k.tr { width: 16px; height: 0; border: 0; border-top: 2.5px solid var(--ink); border-radius: 0 } .k.tr.dash { border-top-style: dotted }
+.lk { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; display: inline-block } .lk.pm { background: var(--ink) } .lk.any { background: var(--muted); border-color: var(--muted) } .lk.tr { width: 16px; height: 0; border: 0; border-top: 2.5px solid var(--ink); border-radius: 0 } .lk.tr.dash { border-top-style: dotted }
 .epics { display: flex; gap: 8px; flex-wrap: wrap; padding: 2px 0 4px } .epics img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px 12px 9px 11px; border: 3px solid #fff; box-shadow: 0 2px 6px -2px rgba(13, 15, 46, .35) }
 .lensbar { position: relative; height: 74px; margin: 8px 10px 0 } .lensbar .band { position: absolute; top: 30px; height: 14px; background: #0aac23; opacity: .45; border-radius: 7px }
 .lensbar::before { content: ""; position: absolute; left: 0; right: 0; top: 36px; height: 2px; background: var(--line) }
@@ -712,6 +712,8 @@ h2 { font-size: 1.75rem; letter-spacing: -.02em } h3 { font-size: 1.28rem; font-
 .plannedtot { display: flex; flex-wrap: wrap; gap: 2px 8px; align-items: center } .plannedtot > span { display: inline-flex; align-items: center; gap: 5px }
 table.budget { width: 100%; border-collapse: collapse; font-size: .82rem } table.budget th, table.budget td { text-align: right; padding: 5px 4px; border-top: 1px solid var(--line); font-weight: 400 } table.budget thead th { font-size: .68rem; color: var(--muted); border-top: 0; text-transform: lowercase } table.budget tbody th { text-align: left; font-weight: 700 }
 .slot .inst { display: block; line-height: 1.4; margin-top: 3px }
+.cpick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 2px 0 6px } .cswatch { width: 30px; height: 30px; padding: 0; border: 0; cursor: pointer; background: var(--c); border-radius: 52% 46% 55% 45% / 48% 54% 46% 52% } .cswatch[aria-pressed="true"] { outline: 2.5px solid var(--c); outline-offset: 3px } .cswatch:disabled { opacity: .22; cursor: not-allowed }
+input[type=checkbox], input[type=checkbox]:checked { width: 26px !important; height: 26px !important; margin: 0 }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1124,7 +1126,7 @@ function weightChart(k) {
       <text x="${rx + 5}" y="${Tp - 5}" text-anchor="middle" class="ax">range</text></g>` : ""}
   </svg>
   <figcaption><p class="num readout"><b>${esc(dayNice(sel.d))}${sel.t ? " " + sel.t : ""}: ${sel.lb} lb</b>${sb ? ` · BMI ${sb.r}, ${sb.cat}` : ""}${sel.d !== last.d ? ` · ${(sel.lb - last.lb >= 0 ? "+" : "−") + Math.abs(sel.lb - last.lb).toFixed(1)} vs latest` : ""}</p>
-    <p class="small muted legend"><span><i class="k am"></i>morning</span><span><i class="k pm"></i>evening</span>${ws.some(w => !w.t) ? `<span><i class="k any"></i>time not noted</span>` : ""}${tr ? `<span><i class="k tr"></i>trend (${tr.which})</span><span><i class="k tr dash"></i>where it's heading</span>` : ""}</p>
+    <p class="small muted legend"><span><i class="lk am"></i>morning</span><span><i class="lk pm"></i>evening</span>${ws.some(w => !w.t) ? `<span><i class="lk any"></i>time not noted</span>` : ""}${tr ? `<span><i class="lk tr"></i>trend (${tr.which})</span><span><i class="lk tr dash"></i>where it's heading</span>` : ""}</p>
     <p class="small">${tr ? `<b>${Math.abs(tr.m * 7) < .05 ? "Holding steady" : (tr.m < 0 ? "Going down" : "Going up") + " about " + Math.abs(tr.m * 7).toFixed(1) + " lb a week"}</b>, from ${set.length} ${tr.which === "all weigh-ins" ? "weigh-ins" : tr.which}. At this pace you'd be about ${proj.toFixed(1)} lb on ${esc(dayNice(addDays(TODAY(), ahead)))}.${B && proj < B.lo ? " That would take you under the healthy range." : B && proj > B.hi ? " That would take you over the healthy range." : ""} Single days jump with water and salt; the line is what to watch.` : ws.length < 3 ? `${3 - ws.length} more weigh-in${ws.length === 2 ? "" : "s"} and a trend line appears.` : "A trend line appears once the weigh-ins span five days."}${B ? ` The strip on the right is the whole healthy range for your height, ${Math.round(B.lo)} to ${Math.round(B.hi)} lb, with a marker where you are.` : ""}</p></figcaption></figure>`;
 }
 /* Bring in history from another app. A spreadsheet-style export (CSV) is mapped once by Claude (which column is the date, the weight, the
@@ -2316,7 +2318,18 @@ function diaryHTML(k) {
 }
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
    drawing at once never overwrite each other) and both are shown together, each in their own colour. */
-const DRAW = { cur: null, gone: null }, DW = 1000, DCOL = { partner: "#E8553D" }, BRUSHES = [["pen", "pen"], ["marker", "marker"], ["crayon", "crayon"], ["glow", "highlighter"]];
+/* Colours people can choose for themselves: [on light paper, on dark]. All are strong enough to read as text on the page. */
+const COLORS = { indigo: ["#1F269F", "#CDD0FF", "Indigo"], ocean: ["#1565C0", "#8EC5FF", "Ocean"], teal: ["#0B7285", "#74D3E3", "Teal"], forest: ["#1F7A4D", "#7FD6A6", "Forest"], moss: ["#5E6E12", "#C9D86A", "Moss"], tangerine: ["#B85400", "#FFB36B", "Tangerine"], rust: ["#B8371C", "#FF9C85", "Rust"], berry: ["#B0245E", "#FF8FB8", "Berry"], plum: ["#7A3E9D", "#D5A6F0", "Plum"], cocoa: ["#7A4A2B", "#E0B08A", "Cocoa"] };
+const colorKey = k => COLORS[prof(k).color] ? prof(k).color : k === "chase" ? "indigo" : "rust";
+const isDark = () => { const t = document.documentElement.dataset.theme; return t === "dark" || (t !== "light" && window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
+const personHex = k => COLORS[colorKey(k)][isDark() ? 1 : 0];
+const softOf = hex => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16}, ${(n >> 8) & 255}, ${n & 255}, .13)`; };
+let colorSig = "";
+function applyColors() { const sig = PEOPLE.map(colorKey).join("|"); if (sig === colorSig) return; colorSig = sig; let el = document.getElementById("pcolors"); if (!el) { el = document.createElement("style"); el.id = "pcolors"; document.head.appendChild(el); }
+  const vars = i => PEOPLE.map(k => { const h = COLORS[colorKey(k)][i]; return `--${k}: ${h}; --${k}-soft: ${softOf(h)};`; }).join(" ");
+  el.textContent = `html:root { ${vars(0)} } @media (prefers-color-scheme: dark) { html:root:not([data-theme="light"]) { ${vars(1)} } } html:root[data-theme="dark"] { ${vars(1)} }`; }
+const colorPickHTML = k => `<div class="cpick" role="group" aria-label="${esc(pname(k))}'s colour"><span class="lbl">colour</span>${Object.entries(COLORS).map(([c, [light, , name]]) => { const taken = colorKey(other(k)) === c; return `<button class="cswatch" style="--c:${light}" aria-pressed="${colorKey(k) === c}" data-act="pcolor" data-who="${k}" data-v="${c}" aria-label="${name}${taken ? ", " + esc(pname(other(k))) + "'s colour" : ""}" ${taken ? "disabled" : ""}></button>`; }).join("")}</div>`;
+const DRAW = { cur: null, gone: null }, DW = 1000, DCOL = { get chase() { return personHex("chase"); }, get partner() { return personHex("partner"); } }, BRUSHES = [["pen", "pen"], ["marker", "marker"], ["crayon", "crayon"], ["glow", "highlighter"]];
 const PAL = [null, "#1B1B1F", "#D7261E", "#FFC21A", "#2FA36B", "#F28BB3", "#3B82F6"], PALN = ["my colour", "black", "red", "yellow", "green", "pink", "blue"], SIZES = [.55, 1, 1.9];
 const strokesOf = k => { const d = S.household["doodle_" + k]; return d && Array.isArray(d.s) ? d.s.filter(Array.isArray) : []; };
 const pick3 = (key, ok, dflt) => { if (UI[key] == null) { const v = ls(key); UI[key] = v != null && v !== "" && ok(v) ? v : dflt; } return UI[key]; };
@@ -2730,7 +2743,7 @@ function viewUs() {
     <div class="stack" style="gap:4px">${ALLOWS.map(([k, n]) => `<label class="row" style="gap:10px;flex-wrap:nowrap"><input type="checkbox" id="al-${k}" data-allow="${k}" ${allow(k) ? "checked" : ""} style="width:20px;height:20px;accent-color:var(--ink)"><span>${esc(n)}</span></label>`).join("")}</div>
     <label class="f">Also allowed, separated by commas${b("household/settings/alsoAllowed", st.alsoAllowed, "text", 'placeholder="feta, sourdough, dark chocolate"')}</label>
     <label class="f">Start date, for the day count (optional)${b("household/settings/whole30Start", st.whole30Start, "date")}</label></section>
-  ${PEOPLE.map(k => { const p = prof(k); return `<section class="card"><h3 class="who ${k}">${esc(pname(k))}</h3><p class="small muted">${esc(goalText(k))}</p>
+  ${PEOPLE.map(k => { const p = prof(k); return `<section class="card"><h3 class="who ${k}">${esc(pname(k))}</h3>${colorPickHTML(k)}<p class="small muted">${esc(goalText(k))}</p>
     <div class="grid2"><label class="f">Name${b(`profiles/${k}/name`, p.name)}</label><label class="f">Movement goal (min/day)${b(`profiles/${k}/walkGoal`, p.walkGoal, "number", 'data-num min="5"')}</label></div>
     ${targetsHTML(k)}${tdeeHTML(k)}${weightHTML(k)}
     <details class="fold" ${UI.fold === "taste-" + k ? "open" : ""} data-fold="taste-${k}"><summary>Food preferences${tasteCount(k) ? ` <span class="lbl">${tasteCount(k)} noted</span>` : ` <span class="stamp">New</span>`}</summary><div class="stack">
@@ -2769,6 +2782,7 @@ function morph(a, b) {
 }
 function paint(el, html, fresh) { if (fresh || !el.firstChild) { el.innerHTML = html; return; } const t = document.createElement(el.nodeName); t.innerHTML = html; let x = el.firstChild, y = t.firstChild; while (y) { const ny = y.nextSibling; if (!x) el.appendChild(y); else { const nx = x.nextSibling; morph(x, y); x = nx; } y = ny; } while (x) { const nx = x.nextSibling; x.remove(); x = nx; } }
 function render(force) {
+  applyColors();
   const v = $("#view"), a = document.activeElement;
   if (!force && a && v.contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== "checkbox") { dirty = true; return; }
   if (DRAW.cur || DRAW.gone) { dirty = true; return; }
@@ -2980,6 +2994,7 @@ const ACT = {
   logday: el => { UI.logDay = el.dataset.d === TODAY() ? null : el.dataset.d; UI.editLog = null; },
   dayclose: () => closeDay(),
   factsopen: () => { UI.factsOpen = !UI.factsOpen; },
+  pcolor: el => { const k = el.dataset.who, c = el.dataset.v; if (!PEOPLE.includes(k) || !COLORS[c] || !ready("profiles")) return; if (colorKey(other(k)) === c) return toast(`That's ${pname(other(k))}'s colour.`); put("profiles", k, { ...prof(k), color: c }); },
   mealsplit: el => { if (!SPLITS[el.dataset.v] || !ready("household")) return; UI.fold = "budget"; put("household", "settings", { ...settings(), mealSplit: el.dataset.v }); },
   erefine: el => { const id = el.dataset.id, text = (UI.drafts["er-" + id] || "").trim(); if (!text) return toast("Type or dictate what to add first."); if (!ready("eaten")) return toast(WAIT); return refineEntry(el.dataset.date || TODAY(), id, text); },
   sodcap: el => { const k = el.dataset.who, v = +el.dataset.v; if (!PEOPLE.includes(k) || ![1500, 2000, 2300].includes(v) || !ready("profiles")) return; put("profiles", k, { ...prof(k), sodiumCap: v }); toast(`Sodium ceiling set to ${v.toLocaleString()} mg.`); },
