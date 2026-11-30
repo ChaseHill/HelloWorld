@@ -503,7 +503,7 @@ nav.tabs .gl { width: 22px; height: 22px }
 .doodle.frame { width: 92px; aspect-ratio: 300 / 248; -webkit-mask: var(--frameurl) center / contain no-repeat; mask: var(--frameurl) center / contain no-repeat }
 .doodle.center { margin-inline: auto }
 /* everything a notch smaller */
-html { font-size: 81% } body { font-size: 12.5px }
+html { font-size: 90% } body { font-size: 13.9px }
 /* the food log as a plain list, no card */
 .diary { padding: 0; background: none; border: 0; box-shadow: none }
 .diary .mhead { align-items: baseline; padding: 11px 0 6px; border-top: 1px solid var(--line) } .diary .mhead:first-of-type { border-top: 1px solid var(--line); padding-top: 11px }
@@ -1011,6 +1011,22 @@ html, body { max-width: 100%; overflow-x: clip }
 /* in the dark, the sticker number keeps a deep ink so the white edge reads as a sticker rather than a glow */
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hnum b { color: #3A44D9 } :root:not([data-theme="light"]) .pk-partner .hnum b, :root:not([data-theme="light"]) .hnum.neg b { color: #D8432F } }
 :root[data-theme="dark"] .hnum b { color: #3A44D9 } :root[data-theme="dark"] .pk-partner .hnum b, :root[data-theme="dark"] .hnum.neg b { color: #D8432F }
+/* the day in one sentence, with the hand-written number in it at the size it has always been */
+.hnum.hsum { display: block; transform: none; text-align: left; margin: 8px 0 2px; max-width: 100%; justify-items: initial }
+.hnum.hsum .hs { display: block; font: 500 1.02rem/1.55 var(--body) !important; letter-spacing: .005em; text-transform: lowercase; color: var(--ink); margin: 0; transform: none; text-wrap: pretty }
+.hnum.hsum b { display: inline-block; font: 400 40px/.9 var(--hand); letter-spacing: .02em; transform: rotate(-2deg); transform-origin: left bottom; margin: 0 4px 0 -1px; vertical-align: -2px }
+.pk-partner .hnum.hsum .hs { color: var(--ink) } .hnum.hsum.neg .hs { color: var(--ink) }
+.kthero .hnum.hsum { margin-bottom: 6px }
+/* every other hand-written number stays the size it was too */
+.kt .wt b { font-size: 22.03px } .lgmini b { font-size: 29.81px } .lgbig b { font-size: 45.36px } .trendspage .proj > div:last-child b { font-size: 22.68px }
+/* the hand-drawn digits are built from a few pieces with hairline gaps between them (the 5's bar and bowl); a thin ink outline closes them */
+.hnum b, .lgbig b, .lgmini b, .kt .wt b, .trendspage .proj > div:last-child b, .burst b span { -webkit-text-stroke: .02em currentColor }
+/* link lines on Today wrap between their parts; the comma's tail on the big number gets room below it */
+.nw { white-space: nowrap } .defl { max-width: none !important } .hero2 .bmiline { align-items: flex-start } .hero2 .bmiline .zdot { margin-top: .32em; flex: none } .hero2 .bmiline .bl { min-width: 0 }
+.hnum.hsum b { margin-bottom: 8px }
+.hero2 .bmiline, .defl .link { font-size: .8rem !important } .hero2 .bmiline { min-height: 0; padding: 4px 0 3px; margin: 6px 0 0 } .hero2 .defl, .kthero .defl { margin: 2px 0 4px !important } .defl .link { min-height: 0; padding: 4px 0 3px }
+/* with the Whole30 day badge in the corner, the sentence's first line stops short of it */
+.hnum.hsum.wb .hs::before { content: ""; float: right; width: 70px; height: 38px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2644,9 +2660,12 @@ function heroHTML(k) {
   return `<div class="hero2"><div class="hdate"><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span>${esc(dayNice(t))}</span></div>
     ${ktDoc(k) ? `<div class="row lensrow" role="group" aria-label="View"><button class="chip" aria-pressed="true" data-act="lens" data-who="${k}" data-v="">our view</button><button class="chip" aria-pressed="false" data-act="lens" data-who="${k}" data-v="kt">tracker view</button></div>` : ""}
     ${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day<span>${w30day()}</span></b></span>` : ""}
-    <button class="hnum ${left < 0 ? "neg" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}. ${UI.factsOpen ? "Hide" : "Show"} the numbers."><b>${N(T.calories ? Math.abs(left) : c)}</b><span>${T.calories ? (left < 0 ? "over today" : "left to eat today") : "eaten today"} &gt;</span></button>
+    ${(() => { const who = esc(pname(k).toLowerCase()), pr = Math.round(sumN(entriesFor(t, k)).protein || 0), pLeft = T.protein ? Math.round(T.protein - pr) : null;
+      const say = T.calories ? (left < 0 ? `over today, ${who}. ${N(c)} eaten against ${N(T.calories)}` : `left to eat today, ${who}. ${c ? `${N(c)} eaten of ${N(T.calories)} so far` : "nothing logged yet"}`) : `eaten today, ${who}`;
+      const pro = T.calories && c && pLeft != null ? (pLeft > 0 ? `, ${N(pLeft)} g of protein to go` : ", protein covered") : "";
+      return `<button class="hnum hsum ${left < 0 ? "neg" : ""} ${w30day() ? "wb" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}${pro ? pro.replace(/^,/, ".") : ""}. ${UI.factsOpen ? "Hide" : "Show"} the numbers."><span class="hs"><b>${N(T.calories ? Math.abs(left) : c)}</b> ${say}${pro}. &gt;</span></button>`; })()}
     ${T.calories ? `<div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${T.calories}" aria-valuenow="${Math.min(c, T.calories)}" aria-label="${esc(pname(k))} calories so far"><i style="width:${pct.toFixed(1)}%"></i></div>` : ""}
-    ${(B => B ? `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot ${B.zone}"></i>${B.w} lb · BMI ${B.r}, ${esc(B.cat)}${(tr => tr ? ` · ${Math.abs(tr.rate) < .05 ? "steady" : (tr.rate < 0 ? "down " : "up ") + Math.abs(tr.rate).toFixed(1) + " lb/wk"}` : "")(weightTrend({ ...effProf(k), goalSetOn: "" }))} &gt;</button>` : `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot"></i>weight, BMI and trend &gt;</button>`)(T.bmi)}
+    ${(B => B ? `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot ${B.zone}"></i><span class="bl">${nwJoin([`${B.w} lb`, `BMI ${B.r}, ${esc(B.cat)}`, ...(tr => tr ? [Math.abs(tr.rate) < .05 ? "steady" : (tr.rate < 0 ? "down " : "up ") + Math.abs(tr.rate).toFixed(1) + " lb/wk"] : [])(weightTrend({ ...effProf(k), goalSetOn: "" }))])}</span></button>` : `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot"></i>weight, BMI and trend &gt;</button>`)(T.bmi)}
     ${defGlance(k)}
     ${T.bmiNote ? `<p class="small" style="max-width:none">${T.bmiNote === "under" ? "You're under the healthy weight for your height, so today's goal adds 250 kcal: eat a little more." : "You're near the bottom of the healthy range, so today's goal holds steady instead of cutting."}</p>` : ""}
     ${!T.calories ? `<p class="small muted">${esc(pname(k))} has no calorie goal yet. <button class="act" data-act="ivopen" data-who="${k}">Get started</button></p>` : ""}
@@ -2950,9 +2969,8 @@ function ktTodayHTML(k) {
   else coach.push(`The tracker works out what you burn from your own scale once it has 5 weigh-ins over at least 2 weeks and 7 logged days (so far ${st.now ? st.now.wn : 0} weigh-in${st.now && st.now.wn === 1 ? "" : "s"} over ${st.now ? st.now.span : 0} days, ${st.now ? st.now.n : 0} day${st.now && st.now.n === 1 ? "" : "s"} logged)${st.now && st.now.enough && !st.tdee ? ", and its figure is still too far from the body formula's to trust" : ""}${ktDoc(k) && Object.keys(ktDoc(k).days || {}).length ? "" : "; bring in your history below to get there sooner"}. Until then the target is ${N(tgt)}, ${T.kind === "waiting" ? "from the height-and-weight formula" : "your fixed target"}.`);
   return `<section class="today kt pk-${k}"><div class="hdate"><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span>${esc(dayNice(t))}</span></div>
     <div class="row lensrow" role="group" aria-label="View"><button class="chip" aria-pressed="false" data-act="lens" data-who="${k}" data-v="">our view</button><button class="chip" aria-pressed="true" data-act="lens" data-who="${k}" data-v="kt">tracker view</button></div>
-    <div class="hero2 kthero"><div class="hnum ${eat > tgt ? "neg" : ""}"><b>${N(Math.abs(tgt - eat))}</b><span>${eat <= tgt ? "left to eat today" : "over today"}</span></div>
+    <div class="hero2 kthero"><div class="hnum hsum ${eat > tgt ? "neg" : ""}"><span class="hs"><b>${N(Math.abs(tgt - eat))}</b> ${eat <= tgt ? "left to eat today" : "over today"}, ${esc(pname(k).toLowerCase())}. ${eat ? `${N(eat)} eaten of the tracker's ${N(tgt)}` : `nothing logged yet; the tracker's target is ${N(tgt)}`} (${esc(KTLABEL[T.kind] || "")}).</span></div>
       <div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(eat, tgt)}" aria-label="Calories so far"><i style="width:${Math.min(100, eat / tgt * 100).toFixed(1)}%"></i></div>
-      <p class="hsub num">${N(eat)} of ${N(tgt)} · ${KTLABEL[T.kind]}</p>
       ${defGlance(k)}
       ${(gw => gw != null && st.LW != null && ktDiff(s0.startDate, t) >= 7 ? (dlt => `<span class="ktstatus ${dlt <= .5 ? "ok" : "behind"}">${Math.abs(dlt) <= .5 ? "weight on the plan's line" : `weight ${f1(Math.abs(dlt))} lb ${dlt < 0 ? "under" : "over"} the plan's line`}${st.last !== t ? ` (${esc(dayNice(st.last).toLowerCase())} weigh-in)` : ""}</span>`)(st.LW - gw) : "")(st.last ? ktGoalLine(k, st.last) : null)}</div>
 
@@ -3216,12 +3234,14 @@ function viewLog(asPage) {
 }
 /* the deficit at a glance, for Today: one plain line. The week's average and how many days hit the target; today only once the
    day's burn has been entered, so it never shows a number that shrinks as the day goes on. */
+/* a link line that wraps only between its parts, with the ">" kept on the last one */
+const nwJoin = parts => parts.map((x, j) => `<span class="nw">${x}${j < parts.length - 1 ? " ·" : " &gt;"}</span>`).join(" ");
 function defGlance(k) {
   if (!ktDoc(k)) return ""; KTC = {}; const st = ktStats(k), t = TODAY(), i = st.info[t] || ktInfo(k, t), tgt = st.ouraTgt || 0, N = fmtK;
   const past = []; for (let j = 7; j >= 1; j--) { const dd = addDays(t, -j), x = st.info[dd] || ktInfo(k, dd); if (x.def != null) past.push(x.def); }
   const avg = past.length ? past.reduce((a, v) => a + v, 0) / past.length : null, hit = past.filter(v => v >= tgt).length;
-  const txt = avg != null ? `deficit: ${N(avg)} a day this week${tgt ? ` · ${hit} of ${past.length} on target` : ""}${i.def != null ? ` · today ${N(i.def)}` : ""}` : "deficit: add what you burned to see it";
-  return `<p class="defl"><button class="link num" data-act="trendsopen" data-who="${k}">${txt} &gt;</button></p>`;
+  const parts = avg != null ? [`deficit: ${N(avg)} a day this week`, tgt ? `${hit} of ${past.length} on target` : "", i.def != null ? `today ${N(i.def)}` : ""].filter(Boolean) : ["deficit: add what you burned to see it"];
+  return `<p class="defl"><button class="link num" data-act="trendsopen" data-who="${k}">${nwJoin(parts)}</button></p>`;
 }
 function foodLogPage() { return `<div class="sheet flpage">${sheetTop(UI.foodlog === "view" ? "food log" : "what did you eat?", "", "foodlogclose")}${viewLog(true)}</div>`; }
 function trendsPage() {
