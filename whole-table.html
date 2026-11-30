@@ -91,7 +91,7 @@ details.rule li { margin: 0; font-size: .9rem } details.rule li b { display: blo
 .item:first-of-type { border-top: 0 } .item input { width: 20px; height: 20px; min-height: 0; accent-color: var(--accent) }
 .item.done .nm { text-decoration: line-through; color: var(--muted) }
 nav.tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--surface); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px) }
-nav.tabs .wrap { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2px; padding-block: 6px }
+nav.tabs .wrap { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; padding-block: 6px }
 nav.tabs button { background: none; border: 0; padding: 8px 2px; border-radius: 6px; font-weight: 600; font-size: .74rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); cursor: pointer; min-height: 44px }
 nav.tabs button[aria-current=page] { background: var(--accent-soft); color: var(--accent) }
 dialog { border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); color: var(--ink); padding: 16px; width: min(440px, calc(100vw - 32px)) }
@@ -767,21 +767,88 @@ table.macros td, table.macros th { padding: 6px 3px; font-size: .78rem } table.m
 table.kweeks { width: 100%; border-collapse: collapse; font-size: .8rem } table.kweeks th, table.kweeks td { padding: 7px 4px; text-align: right; border-top: 1px solid var(--line); font-weight: 400; vertical-align: top } table.kweeks thead th { border: 0; font-size: .66rem; color: var(--muted); text-transform: lowercase; letter-spacing: .06em }
 table.kweeks tbody th { text-align: left; font-weight: 700 } table.kweeks tbody th small { display: block; font-weight: 400; color: var(--muted); font-size: .66rem } table.kweeks tr.cur th, table.kweeks tr.cur td { background: var(--accent-soft) } table.kweeks td.dn { color: #0B6B1D; font-weight: 600 } table.kweeks td.up { color: #B5301F; font-weight: 600 }
 .kmini { display: block; height: 4px; background: var(--line); border-radius: 2px; margin: 5px 0 0 auto; width: 56px; overflow: hidden } .kmini i { display: block; height: 100%; background: var(--ink); opacity: .35 } .kmini i.ok { opacity: 1 }
-/* the Log tab */
+/* the Log tab: a ruled day ledger */
 nav.tabs button { letter-spacing: .01em; font-size: .66rem }
-.lghead { display: grid; gap: 8px } .lgnav { display: grid; grid-template-columns: 40px 1fr 40px; align-items: center; text-align: center } .lgnav b { font: 700 1.5rem/1.2 var(--display) } .lgnav .tiny { font-size: 1.5rem; line-height: 1 } .lgnav .tiny:disabled { opacity: .2 }
-.lg { gap: 12px } .lgsum { display: grid; grid-template-columns: 1fr auto 1fr auto 1.3fr; align-items: end; text-align: center; gap: 4px; padding-top: 4px } .lgsum b { display: block; font: 700 1.25rem/1.1 var(--body) } .lgsum .big b { font: 400 2.6rem/1 var(--hand); color: var(--ink) } .lgsum .big.neg b { color: #C2391F }
-.pk-partner .lgsum .big b { color: var(--partner) } .pk-chase .lgsum .big b { color: var(--chase) } .lgsum span { font-size: .7rem; color: var(--muted); text-transform: lowercase } .lgsum i { font-style: normal; color: var(--muted); padding-bottom: 14px; font-weight: 700 } .lgnote { text-align: center; margin: 0; max-width: none }
-.lgmac { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px } .lgmac > div { display: grid; gap: 2px } .lgmac b { font: 700 .98rem/1.1 var(--body) } .lgmac b small { font-weight: 400; font-size: .68rem; color: var(--muted) } .lgmac .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; display: block } .lgmac .bar i { display: block; height: 100%; background: var(--ink); opacity: .55 } .lgmac .done .bar i { opacity: 1 } .lgmac .over .bar i { background: #C2391F; opacity: 1 } .lgmac .over b { color: #B5301F }
-.lgweek { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; padding: 4px 0 } .lgday { background: none; border: 0; padding: 4px 0; display: grid; justify-items: center; gap: 3px; cursor: pointer; color: var(--muted); font: 600 .7rem/1 var(--body); border-radius: 10px }
-.lgday i { position: relative; display: block; width: 14px; height: 46px; background: var(--line); border-radius: 7px; overflow: hidden } .lgday i b { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ink); opacity: .45; border-radius: 7px } .lgday i em { position: absolute; left: -2px; right: -2px; height: 1.5px; background: var(--bg) } .lgday.over i b { background: #C2391F; opacity: .9 }
-.lgday.on { background: var(--accent-soft); color: var(--ink) } .lgday.on i b { opacity: 1 } .lgday .num { font-size: .62rem; font-weight: 500 }
-.lgadd { display: grid; gap: 8px; padding: 12px; background: var(--accent-soft); border-radius: 16px 20px 15px 18px / 18px 15px 20px 16px } .lgadd input { background: var(--bg) } .lgmeals { gap: 6px } .lgmeals .chip { font-size: .74rem; padding: 4px 10px; min-height: 0 } .lgtools { align-items: center; gap: 8px } .lgquick .row { gap: 6px } .lgquick .chip { font-size: .72rem; padding: 4px 9px; min-height: 0; background: var(--bg) }
-.lgmeal { border-top: 1px solid var(--line); padding-top: 4px } .lgmh { display: flex; align-items: center; gap: 6px } .lgmt { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; background: none; border: 0; padding: 8px 0 4px; cursor: pointer; color: var(--ink); text-align: left } .lgmt b { font: 700 1.1rem/1.2 var(--display); text-transform: none } .lgmt b::first-letter { text-transform: uppercase } .lgmeal.cur .lgmt b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px }
-.lgrow { display: grid; grid-template-columns: 1fr auto 40px; gap: 8px; align-items: baseline; padding: 4px 0 6px; font-size: .84rem } .lgrow .kc { text-align: right; white-space: nowrap } .lgrow .pr { text-align: right; color: var(--muted); font-size: .74rem } .lgrow.planned { color: var(--muted); align-items: center } .lgrow.planned .btn { grid-column: 3; padding: 4px 8px; min-height: 0; font-size: .7rem }
-.lgrow .rowbtn { background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: pointer } .lgrow .rowbtn .nm { text-decoration: underline dotted; text-decoration-color: var(--muted); text-underline-offset: 4px }
-.lgtot { display: flex; justify-content: space-between; border-top: 1.5px solid var(--ink); padding-top: 8px; font-weight: 700; font-size: .9rem }
-.lgkt { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px } .lgkt > div { display: grid; gap: 2px; padding: 8px 10px; background: var(--accent-soft); border-radius: 12px 14px 11px 13px } .lgkt b { font: 700 1.1rem/1.1 var(--body) } .lgkt b.ok { color: #0B6B1D } .lgkt input { padding: 4px 6px; min-height: 30px; font-size: .9rem; background: var(--bg) } .lgkt small { font-size: .64rem }
+:root { --over-hi: #FFE45C; --over-ink: #5A3A00 }
+.seg { display: inline-flex; flex-wrap: nowrap; border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden; max-width: 100% }
+.seg button { flex: 1 1 auto; border: 0; background: none; color: var(--ink); font: 600 .74rem/1 var(--body); padding: 0 10px; min-height: 36px; min-width: 0; cursor: pointer; text-transform: lowercase; white-space: nowrap; letter-spacing: .01em }
+.seg button + button { border-left: 1.5px solid var(--ink) } .seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg) } .seg.sm button { min-height: 32px; padding: 0 9px; font-size: .7rem }
+.sq { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--bg); color: var(--ink); font: 600 1.15rem/1 var(--body); cursor: pointer; padding: 0 }
+.sq:disabled { border-color: var(--line); color: var(--line); cursor: default } .sq:active:not(:disabled) { background: var(--accent-soft) }
+.lg2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding-bottom: 8px }
+.lgtop { display: flex; justify-content: space-between; align-items: center; gap: 10px } .lgtop .wholink { min-height: 36px }
+.lgday2 { display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px; align-items: center; gap: 10px; text-align: center }
+.lgday2 h2 { margin: 0; font: 700 1.55rem/1.1 var(--display); display: grid; gap: 2px } .lgday2 h2::first-letter { text-transform: uppercase } .lgday2 h2 small { font: 500 .72rem/1 var(--body); color: var(--muted); letter-spacing: .04em }
+.lgwk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
+.lgwd { display: grid; justify-items: center; gap: 3px; padding: 7px 0 8px; min-height: 64px; border: 0; background: none; color: var(--muted); cursor: pointer; font: 500 .68rem/1 var(--body); position: relative }
+.lgwd + .lgwd { border-left: 1px solid var(--line) } .lgwd .dd { font-size: .84rem; color: var(--ink); font-weight: 600 } .lgwd .kc { font-size: .6rem; letter-spacing: -.01em }
+.lgwd .box { width: 10px; height: 10px; border: 1.5px solid var(--line); border-radius: 2px } .lgwd .box.ok { background: var(--ink); border-color: var(--ink) } .lgwd .box.over { background: var(--over-hi); border-color: var(--over-ink) }
+.lgwd.on { color: var(--ink); background: var(--accent-soft) } .lgwd.on::after { content: ""; position: absolute; left: 6px; right: 6px; bottom: -1px; height: 3px; background: var(--ink) }
+.lgsum2 { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px }
+.lgbig { display: grid; justify-items: start; transform: rotate(-1.5deg); transform-origin: left center }
+.lgbig b { font: 400 3.5rem/1 var(--hand); color: var(--ink); letter-spacing: .02em } .lgbig span { font: 400 1.2rem/1.1 "Gochi Hand", var(--body); color: var(--ink); display: flex; gap: 6px; align-items: center }
+.lgsum2.over .lgbig b { background: linear-gradient(transparent 38%, var(--over-hi) 38% 88%, transparent 88%); padding: 0 4px; margin-left: -4px }
+.lgbig .warn { font: 700 .8rem/1 var(--body); width: 18px; height: 18px; display: inline-grid; place-items: center; border: 1.5px solid var(--over-ink); color: var(--over-ink); background: var(--over-hi); transform: rotate(45deg); border-radius: 2px; font-style: normal } .lgbig .warn { line-height: 1 }
+.lgrcpt { margin: 0; display: grid; gap: 3px; min-width: 130px; font-size: .82rem } .lgrcpt div { display: flex; justify-content: space-between; gap: 14px } .lgrcpt dt { color: var(--muted) } .lgrcpt dd { margin: 0; font-weight: 600 }
+.lgrcpt .tot { border-top: 1.5px solid var(--ink); padding-top: 4px; margin-top: 1px } .lgrcpt .tot dt { color: var(--ink); font-weight: 600 } .over .lgrcpt .tot dd { background: var(--over-hi); color: var(--over-ink); padding: 0 3px }
+.lgbar { height: 6px; border: 1px solid var(--ink); border-radius: 1px; overflow: hidden; margin-top: -4px } .lgbar i { display: block; height: 100%; background: var(--ink) } .lgbar.over i { background: repeating-linear-gradient(-45deg, var(--ink) 0 3px, var(--over-hi) 3px 6px) }
+.lgnote { margin: -6px 0 0; color: var(--muted); max-width: none }
+.lgmac2 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
+.lgmac2 > div { display: grid; gap: 4px; padding: 8px 8px 9px } .lgmac2 > div + div { border-left: 1px solid var(--line) } .lgmac2 > div:first-child { padding-left: 0 }
+.lgmac2 b { font: 700 .95rem/1.1 var(--body) } .lgmac2 b small { font-weight: 500; font-size: .64rem; color: var(--muted) }
+.lgmac2 .mb { height: 3px; background: var(--line) } .lgmac2 .mb.none { background: none } .lgmac2 .mb i { display: block; height: 100%; background: var(--ink) } .lgmac2 .over .mb i { background: var(--over-ink) } .lgmac2 .over b { background: var(--over-hi); color: var(--over-ink); justify-self: start; padding: 0 3px }
+.lgkt2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1.5px solid var(--ink); border-radius: 4px }
+.lgkt2 > * { display: grid; gap: 3px; padding: 9px 10px; margin: 0; min-width: 0 } .lgkt2 > * + * { border-left: 1px solid var(--line) }
+.lgkt2 b { font: 700 1.2rem/1.1 var(--body) } .lgkt2 small { color: var(--muted); font-size: .64rem } .lgkt2 .ok b { text-decoration: underline 3px var(--over-hi); text-underline-offset: 2px } .lgkt2 .over b { background: var(--over-hi); color: var(--over-ink); justify-self: start; padding: 0 3px }
+.lgkt2 input { font: 700 1.05rem/1.1 var(--body); padding: 2px 4px; min-height: 30px; width: 100%; border: 0; border-bottom: 1.5px solid var(--ink); border-radius: 0; background: none }
+.lgadd2 { display: grid; gap: 10px; padding: 12px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--bg) }
+.lgaddh { display: grid; gap: 6px } .lgaddh .seg { width: 100% }
+.lgq { display: flex; gap: 8px } .lgq input { flex: 1; min-width: 0; width: auto; min-height: 44px; border: 1.5px solid var(--ink); border-radius: 4px; padding: 8px 10px; font-size: .9rem; background: var(--bg) }
+.lgcam { display: inline-grid; place-items: center; width: 44px; height: 44px; flex: none; border: 1.5px solid var(--ink); border-radius: 4px; cursor: pointer; color: var(--ink) } .lgcam svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round }
+.lgfinds { display: grid } .lgfinds:empty { display: none }
+.lgfind { display: grid; grid-template-columns: minmax(0, 1fr) auto 24px; grid-template-areas: "nm tag pl" "meta meta pl"; column-gap: 8px; row-gap: 1px; align-items: center; text-align: left; padding: 8px 0; min-height: 48px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; font: inherit }
+.lgfind:first-child { border-top: 0 } .lgfind .nm { grid-area: nm; font-size: .86rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .lgfind .meta { grid-area: meta; font-size: .7rem; color: var(--muted) }
+.lgfind .tag { grid-area: tag; font-size: .58rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) } .lgfind .hd { grid-area: pl; justify-self: end } .lgfind:active { background: var(--accent-soft) }
+.lgerr { margin: 2px 0; color: var(--over-ink); background: var(--over-hi); padding: 6px 8px; justify-self: start }
+.lgmeals2 { display: grid }
+.lgm { border-top: 1.5px solid var(--ink); padding: 2px 0 6px } .lgm:last-child { border-bottom: 1px solid var(--line) }
+.lgmh2 { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto 40px; align-items: center; gap: 8px; min-height: 46px }
+.lgmh2::before { content: ""; width: 18px; height: 18px; background: var(--muted); -webkit-mask: var(--hd-off) center / contain no-repeat; mask: var(--hd-off) center / contain no-repeat } .lgm.has .lgmh2::before { background: var(--ink); -webkit-mask-image: var(--hd-on); mask-image: var(--hd-on) }
+.lgmh2 b { font: 700 1.08rem/1.2 var(--display) } .lgmh2 b::first-letter { text-transform: uppercase } .lgmh2 .num { font-size: .84rem; font-weight: 600; text-align: right } .lgmh2 small { font-weight: 500; color: var(--muted); font-size: .74rem }
+.lgmh2 .sq { width: 36px; height: 36px; border-width: 1px }
+.overtag { display: inline-block; font: 700 .6rem/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 3px 5px; background: var(--over-hi); color: var(--over-ink); border: 1px solid var(--over-ink); margin-left: 4px; vertical-align: 1px }
+.lgr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 0 0 0 30px }
+.lgr .rowbtn { display: grid; gap: 2px; background: none; border: 0; padding: 7px 0; min-height: 40px; text-align: left; color: inherit; font: inherit; cursor: pointer; min-width: 0 }
+.lgr .nm { font-size: .86rem; text-decoration: underline dotted var(--muted); text-underline-offset: 4px; overflow-wrap: anywhere } .lgr .esub { font-size: .68rem; color: var(--muted) } .lgr .esub:empty { display: none }
+.lgr .kc { padding-top: 8px; font-size: .86rem; font-weight: 600; text-align: right; white-space: nowrap; display: grid } .lgr .kc small { font-size: .62rem; color: var(--muted); font-weight: 500 }
+.lgr.open .nm { text-decoration-style: solid; text-decoration-color: var(--ink) }
+.lgr.planned { grid-template-columns: minmax(0, 1fr) auto; align-items: center; color: var(--muted); padding-top: 4px; padding-bottom: 4px } .lgr.planned .btn { white-space: nowrap }
+.lged { display: grid; gap: 10px; margin: 2px 0 10px 30px; padding: 10px; border-left: 3px solid var(--over-hi); background: var(--accent-soft) }
+.lgamt { display: grid; gap: 5px } .lgamt .seg { width: 100% } .lgamt .step { display: flex; align-items: center; gap: 12px } .lgamt .step b { min-width: 3ch; text-align: center; font-size: 1rem }
+.lgfoot { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: .88rem; padding-top: 2px } .lgfoot span:first-child::first-letter { text-transform: uppercase }
+.lgtrends { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--bg); color: var(--ink); cursor: pointer; text-align: left }
+.lgtrends > span { display: grid; gap: 2px } .lgtrends b { font: 700 1.05rem/1.2 var(--display) } .lgtrends i { font: 600 1.4rem/1 var(--body); font-style: normal }
+/* the deficit at a glance, on Today */
+.defg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 12px; width: 100%; max-width: 360px; margin: 4px 0 2px; padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--bg); color: var(--ink); cursor: pointer; text-align: left }
+.defg > span { display: grid; gap: 1px } .defg b { font: 700 1.05rem/1.1 var(--body) } .defg b.neg { background: var(--over-hi); color: var(--over-ink); padding: 0 3px; justify-self: start } .defg small { font-size: .6rem; color: var(--muted) } .defg .dg2 { text-align: right; justify-items: end } .defg .dg2 small { color: var(--ink); font-weight: 600 }
+.defg svg { justify-self: center; overflow: visible } .defg rect.ok { fill: var(--ink) } .defg rect.short { fill: var(--ink); opacity: .35 } .defg rect.now { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 2 1.5 } .defg rect.neg { fill: var(--over-hi); stroke: var(--over-ink); stroke-width: 1 } .defg rect.nil { fill: var(--line) } .defg .tl { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2 }
+.trendspage .defg { max-width: none }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --over-hi: #E8C52A; --over-ink: #1C1400 } }
+:root[data-theme="dark"] { --over-hi: #E8C52A; --over-ink: #1C1400 }
+.lgsum2.over .lgbig b { color: var(--over-ink) }
+.fllink { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: 10px; width: 100%; min-height: 46px; margin-top: 8px; padding: 10px 2px; border: 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; text-align: left }
+.fllink > span:first-child { font: 700 1.02rem/1.2 var(--display) } .fllink i { font: 600 1.25rem/1 var(--body); font-style: normal }
+.flpage { gap: 12px } .flpage > h2 { margin-bottom: 0 }
+.lgsec { display: grid; gap: 6px }
+.lgph { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 10px; align-items: start; padding: 8px; background: var(--accent-soft); border-left: 3px solid var(--over-hi) } .lgph img { width: 84px; height: 84px; object-fit: cover; border-radius: 3px; display: block } .lgph p { margin: 0 0 6px }
+.lgcam[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+.lgr .rowbtn { grid-template-columns: minmax(0, 1fr) } .lgr .rowbtn:has(.lgth) { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px } .lgth { grid-row: span 2; width: 40px; height: 40px; object-fit: cover; border-radius: 3px; display: block }
+.rrow1 { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto 14px; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 0 2px; border: 0; border-top: 1px solid var(--line); background: none; color: var(--ink); cursor: pointer; text-align: left }
+#rlist .rrow1:last-child { border-bottom: 1px solid var(--line) } .rrow1 .fl { font-size: 1.15rem; line-height: 1; text-align: center } .rrow1 .t { font: 600 .92rem/1.25 var(--body); white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .rrow1 .chev1 { font-style: normal; color: var(--muted) } .rrow1:active { background: var(--accent-soft) }
+#rlist { display: grid; gap: 0 !important }
+.giftwrap { position: relative; height: 0; z-index: 3 } .giftwrap.flow { height: auto } .giftwrap.flow .giftstk { position: static; margin: 0 0 0 auto } .giftstk { position: absolute; right: 0; top: 52px; margin: 0; width: 104px; display: grid; gap: 2px; justify-items: center; transform: rotate(4deg); pointer-events: auto } .giftstk .gpic { width: 96px; max-height: 96px; display: grid; place-items: center; filter: drop-shadow(0 2px 3px rgba(30,30,60,.18)) } .giftstk .gpic svg { width: 100%; height: auto; max-height: 96px }
+.giftstk figcaption { display: flex; align-items: center; gap: 4px; font: 400 1rem/1 "Gochi Hand", var(--body); color: var(--muted) } .giftstk .x { background: none; border: 0; color: var(--muted); min-width: 32px; min-height: 32px; cursor: pointer }
+.drawsec .padwrap { margin-top: 0 } .drawsec { margin-top: 26px; padding-top: 16px; border-top: 1.5px solid var(--ink); display: grid; gap: 8px } .drawsec h3 { margin: 0 }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1294,7 +1361,7 @@ const kindOf = r => r.kind || (/shepherd|cottage pie|pot pie|pancake|(?:crab|fis
 /* Numbers this large for "one serving" mean the recipe's serving count is wrong (a whole cake or pot listed as serving 1). */
 const bigN = (r, n) => !!n && n.calories > (kindOf(r) === "meal" ? 1300 : 900);
 const batchLike = r => !r.servingsOk && bigN(r, r.nutrition);
-const scaleN = (n, f) => { if (!n) return n || null; const o = {}; NUT.forEach(([k]) => o[k] = k === "calories" ? Math.round((n[k] || 0) * f) : Math.round((n[k] || 0) * f * 10) / 10); return o; };
+const scaleN = (n, f) => { if (!n) return n || null; const o = {}; NUT.forEach(([k]) => o[k] = k === "calories" ? Math.round((n[k] || 0) * f) : Math.round((n[k] || 0) * f * 10) / 10); ["carbs", "fat"].forEach(k => { if (n[k] != null) o[k] = Math.round(n[k] * f * 10) / 10; }); return o; };
 
 /* ---------- plates ---------- */
 function plate(r, k, plain) {
@@ -1412,7 +1479,7 @@ const GL = {
 };
 const gl = (name, size) => `<svg class="gl" width="${size || 20}" height="${size || 20}" viewBox="0 0 24 24" aria-hidden="true"><path d="${GL[name]}"/></svg>`;
 /* which text box each Speak button fills */
-const MICFIELD = { ql: "ql-what", note: "note-text", slot: "slot-text" };
+const MICFIELD = { lg: "lg-q", ql: "ql-what", note: "note-text", slot: "slot-text" };
 const micBtn = (where, small) => dict ? `<button class="btn ${small ? "sm" : ""}" data-act="mic" data-where="${where}" aria-pressed="${UI.listen === where && UI.dstate !== "idle"}">${UI.listen === where && UI.dstate !== "idle" ? "Stop" : "Speak"}</button>` : "";
 async function boot() {
   render();
@@ -1425,7 +1492,7 @@ async function boot() {
   c.use("assets").then(a => { assets = a; render(); });
   c.use("dictation").then(d => {
     dict = d; if (!d) return;
-    d.onFinal(({ text }) => { if (!UI.listen) return; const k = MICFIELD[UI.listen] || "ask-" + UI.listen, el = $("#" + k), cur = el ? el.value : UI.drafts[k] || "", next = cur ? cur.replace(/\s*$/, " ") + String(text).trimStart() : String(text).trimStart(); if (k !== "slot-text") UI.drafts[k] = next; if (el) el.value = next; const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = ""; });
+    d.onFinal(({ text }) => { if (!UI.listen) return; const k = MICFIELD[UI.listen] || "ask-" + UI.listen, el = $("#" + k), cur = el ? el.value : UI.drafts[k] || "", next = cur ? cur.replace(/\s*$/, " ") + String(text).trimStart() : String(text).trimStart(); if (k !== "slot-text") UI.drafts[k] = next; if (el) el.value = next; const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = ""; if (k === "lg-q" && $("#lgfinds")) $("#lgfinds").innerHTML = logFindsHTML(); });
     d.onPartial(({ text }) => { const pe = $("#partial-" + UI.listen); if (pe) pe.textContent = text; });
     d.onState(({ state, reason }) => { UI.dstate = state; document.querySelectorAll("#dlg [data-act=mic]").forEach(b => { const on = UI.listen === b.dataset.where && state !== "idle"; b.setAttribute("aria-pressed", on); b.textContent = on ? "Stop" : "Speak"; }); if (state === "idle" && (reason === "not_granted" || reason === "unavailable")) dict = null; render(true); });
     render();
@@ -2135,7 +2202,7 @@ function phaseChip() {
 }
 /* ---------- daily tracking: what was eaten against each person's target, and where the day and week are heading ---------- */
 const MEALKEY = { b: "breakfast", l: "lunch", d: "dinner", s: "snack" };
-const normN = o => { if (!o || typeof o !== "object") return null; const n = {}; NUT.forEach(([f]) => { const v = num(o[f]); n[f] = v == null ? 0 : f === "calories" ? Math.round(v) : Math.round(v * 10) / 10; }); return n.calories > 0 ? n : null; };
+const normN = o => { if (!o || typeof o !== "object") return null; const n = {}; NUT.forEach(([f]) => { const v = num(o[f]); n[f] = v == null ? 0 : f === "calories" ? Math.round(v) : Math.round(v * 10) / 10; }); ["carbs", "fat"].forEach(f => { const v = num(o[f]); if (v != null && v >= 0) n[f] = Math.round(v * 10) / 10; }); return n.calories > 0 ? n : null; };
 const entriesFor = (date, k) => (S.eaten[date]?.entries || []).filter(e => e.who === k || e.who === "both");
 const sumN = list => { const t = {}; NUT.forEach(([f]) => t[f] = 0); list.forEach(e => { if (e.n) NUT.forEach(([f]) => t[f] += e.n[f] || 0); }); return t; };
 /* How the day's calories are shared out between meals. The household picks one pattern; each person's own goal is split by it.
@@ -2353,6 +2420,7 @@ function heroHTML(k) {
     <button class="hnum ${left < 0 ? "neg" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}. ${UI.factsOpen ? "Hide" : "Show"} the numbers."><b>${N(T.calories ? Math.abs(left) : c)}</b><span>${T.calories ? (left < 0 ? "over today" : "left to eat today") : "eaten today"} &gt;</span></button>
     ${T.calories ? `<div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${T.calories}" aria-valuenow="${Math.min(c, T.calories)}" aria-label="${esc(pname(k))} calories so far"><i style="width:${pct.toFixed(1)}%"></i></div>` : ""}
     ${(B => B ? `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot ${B.zone}"></i>${B.w} lb · BMI ${B.r}, ${esc(B.cat)}${(tr => tr ? ` · ${Math.abs(tr.rate) < .05 ? "steady" : (tr.rate < 0 ? "down " : "up ") + Math.abs(tr.rate).toFixed(1) + " lb/wk"}` : "")(weightTrend(effProf(k)))} &gt;</button>` : `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot"></i>weight, BMI and trend &gt;</button>`)(T.bmi)}
+    ${defGlance(k)}
     ${T.bmiNote ? `<p class="small" style="max-width:none">${T.bmiNote === "under" ? "You're under the healthy weight for your height, so today's goal adds 250 kcal: eat a little more." : "You're near the bottom of the healthy range, so today's goal holds steady instead of cutting."}</p>` : ""}
     ${ktDoc(k) ? `<div class="row lensrow" role="group" aria-label="View"><button class="chip" aria-pressed="true" data-act="lens" data-who="${k}" data-v="">our view</button><button class="chip" aria-pressed="false" data-act="lens" data-who="${k}" data-v="kt">tracker view</button></div>` : ""}
     ${!T.calories ? `<p class="small muted">${esc(pname(k))} has no calorie goal yet. <button class="act" data-act="ivopen" data-who="${k}">Get started</button></p>` : ""}
@@ -2393,7 +2461,8 @@ function diaryHTML(k) {
       return `<div class="mhead ${l.length ? "has" : ""}"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? sub.toLocaleString() + " kcal" : ""}</span><button class="addrow" data-act="logopen" data-meal="${m}" data-who="${k}" aria-label="Add ${m === "snack" ? "a snack" : "to " + m}"><i class="hd plus" aria-hidden="true"></i></button></div>
       ${l.map(e => `<div class="drow"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}"><span class="nm">${esc(e.what)}</span>${e.x && e.x !== 1 ? ` <span class="muted num">× ${frac(e.x)}</span>` : ""}${e.who === "both" ? ` <span class="bothtag" title="Logged for both of you"><i class="pc chase"></i><i class="pc partner"></i>both</span>` : ""}${e.parts ? `<span class="parts">${esc(e.parts.map(p => `${p.what} ${Math.round(p.calories * (e.x || 1))}`).join(" · "))}</span>` : ""}</button><span class="kc">${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories).toLocaleString() : e.pend ? "…" : "–"}${e.n && e.pm ? `<small class="pm">±${Math.round(e.pm * (e.x || 1))}</small>` : ""}</span><button class="x" data-act="delate" data-date="${t}" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
       ${sl ? `<div class="drow planned"><span>planned: ${esc(slotTitle(sl) || "a meal")}</span><span class="kc">${pn ? "~" + pn.n.calories : ""}</span><button class="btn sm" data-act="ateplan" data-sk="${sk}" data-who="${k}">ate this</button><button class="x" data-act="unplan" data-sk="${sk}" data-who="${k}" aria-label="Take this off the plan">✕</button></div>` : ""}
-      ${l.some(e => e.id === UI.editLog) && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}</div>`;
+      ${l.some(e => e.id === UI.editLog) && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}
+    <button class="fllink" data-act="logopen" data-who="${k}"><span>food log</span><span class="small muted">past days, amounts, photos</span><i aria-hidden="true">›</i></button></div>`;
 }
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
    drawing at once never overwrite each other) and both are shown together, each in their own colour. */
@@ -2421,8 +2490,8 @@ function doodleHTML(field) {
   const samp = b => `<svg viewBox="0 0 24 20" aria-hidden="true"><path d="${SQ}" style="${b === "pen" ? "stroke-width:1.7" : b === "marker" ? "stroke-width:4.2;opacity:.6" : b === "crayon" ? "stroke-width:3;stroke-dasharray:1.6 1.1;opacity:.75" : "stroke-width:7.5;opacity:.5;stroke:#FFC21A;stroke-linecap:butt"}"/></svg>`;
   return `<div class="padwrap ${mine.length || theirs.length ? "" : "empty"}"><canvas id="doodle" role="img" aria-label="A space you and ${esc(pname(you))} draw in together. ${theirs.length ? esc(pname(you)) + " has drawn here." : ""}"></canvas>
     <div class="padtools"><span role="group" aria-label="Brush">${BRUSHES.map(([b, n]) => `<button class="wholink" aria-pressed="${br === b}" data-act="brush" data-v="${b}">${n}</button>`).join("")}</span>${mine.length ? `<span><button class="act" data-act="doodleundo">undo</button> <button class="act" data-act="doodleclear">clear mine</button></span>` : ""}</div>
-    ${mine.length || theirs.length || stickers().length ? `<div class="padtools">${mine.length || theirs.length ? `<button class="link" data-act="stickersave">save as sticker</button>` : "<span></span>"}${stickers().length ? `<button class="link" data-act="albumopen">album (${stickers().length}) &gt;</button>` : ""}</div>` : ""}
-    <p class="padhint small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : mine.length ? "" : `draw anywhere down here for ${esc(pname(you))}`}</p>
+    ${mine.length || theirs.length || stickers().length ? `<div class="padtools">${mine.length || theirs.length ? `<span class="row" style="gap:12px"><button class="btn pri sm" data-act="stickersend">send to ${esc(pname(you))}</button><button class="link" data-act="stickersave">save to the album</button></span>` : "<span></span>"}${stickers().length ? `<button class="link" data-act="albumopen">album (${stickers().length}) &gt;</button>` : ""}</div>` : ""}
+    <p class="padhint small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : mine.length ? "" : `draw here for ${esc(pname(you))}`}</p>
     <div class="padfield">${field || ""}</div></div>`;
 }
 /* A stroke is a flat list of points. One drawn with anything but the plain pen starts with a negative number:
@@ -2468,11 +2537,14 @@ function stickerSVG(d) {
   const line = (o, edge) => `<polyline points="${o.pts}" fill="none" stroke-linejoin="round" stroke-linecap="${o.b === 3 && !edge ? "butt" : "round"}" stroke="${edge ? "#fff" : o.col}" stroke-width="${(o.w + (edge ? 34 : 0)).toFixed(1)}"${edge ? "" : o.b === 1 ? ' opacity=".6"' : o.b === 3 ? ' opacity=".5"' : o.b === 2 ? ` opacity=".7" stroke-dasharray="${(o.w * .5).toFixed(1)} ${(o.w * .22).toFixed(1)}"` : ""}/>`;
   return `<svg class="stksvg" viewBox="${Math.round(x0 - pad)} ${Math.round(y0 - pad)} ${Math.round(W)} ${Math.round(H)}" style="aspect-ratio:${Math.round(W)}/${Math.round(H)}" aria-hidden="true">${L.map(o => line(o, true)).join("")}${L.filter(o => o.b === 3).map(o => line(o)).join("")}${L.filter(o => o.b !== 3).map(o => line(o)).join("")}</svg>`;
 }
+/* the drawing the other person sent, small on Today until it's tucked away (it stays in the album) */
+function giftHTML() { const g = S.household["gift_" + UI.me]; if (!g || g.gone || !Array.isArray(g.s) || !g.s.length || (g.d && g.d < addDays(TODAY(), -6))) return ""; const svg = stickerSVG(g); if (!svg) return "";
+  return `<div class="giftwrap ${w30day() ? "flow" : ""}"><figure class="giftstk"><div class="gpic" role="img" aria-label="A drawing from ${esc(pname(g.by || other(UI.me)))}">${svg}</div><figcaption><span>from ${esc(pname(g.by || other(UI.me)).toLowerCase())}${g.d && g.d !== TODAY() ? ", " + esc(dayName(g.d).toLowerCase()) : ""}</span><button class="x" data-act="giftdone" aria-label="Tuck it into the album">✕</button></figcaption></figure></div>`; }
 function albumPage() {
   const list = stickers();
   return `<div class="sheet">${sheetTop("sticker album", list.length ? `${list.length} sticker${list.length === 1 ? "" : "s"}` : "nothing saved yet", "albumclose")}
     ${list.length ? `<div class="album">${list.map(([id, d], i) => `<figure class="stk" style="--r:${[-4, 3, -2, 5, -5, 2][i % 6]}deg"><button class="stkbtn" data-act="stickersel" data-id="${esc(id)}" aria-expanded="${UI.stickerSel === id}" aria-label="Sticker from ${esc(dayNice(d.d || TODAY()))}, saved by ${esc(pname(d.by || "chase"))}">${stickerSVG(d)}</button><figcaption class="small muted">${esc(dayNice(d.d || TODAY()))}${UI.stickerSel === id ? ` <button class="act" data-act="stickerdel" data-id="${esc(id)}">remove</button>` : ""}</figcaption></figure>`).join("")}</div>`
-      : `<p class="small muted" style="text-align:center">Draw something at the bottom of Today, then tap "save as sticker".</p>`}</div>`;
+      : `<p class="small muted" style="text-align:center">Draw something at the bottom of Us, then tap "save to the album".</p>`}</div>`;
 }
 /* a little note for the other person: they find it at the top the next time they open the app */
 const other = k => k === "chase" ? "partner" : "chase";
@@ -2487,7 +2559,7 @@ function loveHTML(part) {
 /* Ideas for the meal you're about to have, from what's in the fridge, freezer and cupboard. Made the first time the app is opened
    around that meal if it hasn't been logged or planned, once per meal a day, and shared by both phones. */
 const mealDue = () => { const h = new Date().getHours() + new Date().getMinutes() / 60; return h >= 4 && h < 10.5 ? "breakfast" : h >= 10.5 && h < 15 ? "lunch" : h >= 15 && h < 21 ? "dinner" : null; };
-const ideasFor = meal => { const m = meal && S.household["ideas_" + meal]; return m && m.d === TODAY() && Array.isArray(m.ideas) ? m : null; };
+const ideasFor = meal => { const m = meal && S.household["ideas_" + meal]; return m && m.d === TODAY() && Array.isArray(m.ideas) && m.ideas.length && !m.cleared ? m : null; };
 const SKOF = { breakfast: "b", lunch: "l", dinner: "d" };
 async function mealIdeas(meal, auto) {
   const t = TODAY(), items = pantryItems(); if (!meal) return; if (!sample) { if (!auto) toast("Claude isn't available in this view."); return; }
@@ -2541,7 +2613,7 @@ function morningHTML() {
   if (!m && !busy && !sample) return "";
   const s = slotOf(t, SKOF[meal], UI.me);
   if (!m && !busy) return `${savedHTML()}<p class="idealine"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="morningagain">get ${meal} ideas &gt;</button></p>`;
-  return `${savedHTML()}<section class="card"><div class="between"><h3>${meal === "breakfast" ? "Good morning" : meal === "lunch" ? "Lunch ideas" : "Dinner ideas"}</h3>${m && !busy ? `<button class="btn quiet sm" data-act="morningagain">Other ideas</button>` : ""}</div>
+  return `${savedHTML()}<section class="card"><div class="between"><h3>${meal === "breakfast" ? "Good morning" : meal === "lunch" ? "Lunch ideas" : "Dinner ideas"}</h3>${m && !busy ? `<span class="row" style="gap:6px"><button class="btn quiet sm" data-act="morningagain">other ideas</button><button class="btn quiet sm" data-act="ideasclear" data-meal="${meal}">clear these</button></span>` : ""}</div>
     ${busy ? resultHTML("ideas") : m ? `<p class="small muted">${term(`${meal[0].toUpperCase() + meal.slice(1)} from what you have`, "Made once for each meal from your fridge, freezer and cupboard, your goals, what each of you likes and your rules. Numbers are for one person's portion and use your scanned labels where there are any.")}${s ? `. Planned already: ${esc(slotTitle(s))}.` : "."}</p>
       <div>${m.ideas.map((x, i) => `<div class="idea"><b>${esc(x.title)}</b><span class="small">${esc(x.how)}</span><span class="small muted num">${[x.minutes ? x.minutes + " min" : "", `~${Math.round(x.n.calories)} kcal`, `${Math.round(x.n.protein)} g protein`, x.why].filter(Boolean).map(esc).join(" · ")}</span>${ideaBtns(x, `data-i="${i}"`)}</div>`).join("")}</div>`
       : `<p class="small muted">${meal[0].toUpperCase() + meal.slice(1)} ideas from what's in your kitchen.</p><div><button class="btn" data-act="morningagain">Show me ideas</button></div>`}</section>`;
@@ -2624,6 +2696,7 @@ function ktTodayHTML(k) {
     <div class="hero2 kthero"><div class="hnum ${eat > tgt ? "neg" : ""}"><b>${N(Math.abs(tgt - eat))}</b><span>${eat <= tgt ? "left to eat today" : "over today"}</span></div>
       <div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(eat, tgt)}" aria-label="Calories so far"><i style="width:${Math.min(100, eat / tgt * 100).toFixed(1)}%"></i></div>
       <p class="hsub num">${N(eat)} of ${N(tgt)} · ${KTLABEL[T.kind]}</p>
+      ${defGlance(k)}
       ${gl != null && st.LW != null ? `<span class="ktstatus ${st.LW <= gl ? "ok" : "behind"}"><i aria-hidden="true">${st.LW <= gl ? "↓" : "↑"}</i>${st.LW <= gl ? "ahead of plan" : "behind plan"} · ${f1(Math.abs(st.LW - gl))} lb ${st.LW <= gl ? "under" : "over"} the goal line</span>` : ""}</div>
     <div class="ktkpis">${[["lost so far", st.FW != null ? f1(st.FW - st.LW) + " lb" : "–", st.first ? `${f1(st.FW)} on ${esc(dayNice(st.first))}` : ""], ["still to go", st.LW != null ? f1(Math.max(0, st.LW - s0.goalWt)) + " lb" : "–", st.rate != null ? `${f1(Math.max(0, st.rate))} lb/week for ${st.daysLeft} days` : ""], ["tdee right now", st.tdee ? "~" + N(st.tdee) : "–", st.now && st.now.oura ? `wearable reads about ${N(st.off)} high` : "from your scale trend"], ["target today", N(tgt), KTLABEL[T.kind]]].map(([e, b, sp]) => `<div class="wt"><span>${e}</span><b class="num">${b}</b><span>${sp}</span></div>`).join("")}</div>
     <h3>Daily check-in</h3>
@@ -2636,13 +2709,14 @@ function ktTodayHTML(k) {
     <h3>Food log</h3>${diaryHTML(k)}
     ${resultHTML("track")}
     <button class="bigplus" data-act="logopen" aria-label="Add something you ate"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 11c17-3 39-2 57 1 2 18 2 38-1 56-18 2-39 2-56-2-2-17-2-37 0-55z"/></svg><i class="hd plus" aria-hidden="true"></i></button>
-    ${ktTrendsHTML(k, st)}${ktSetupHTML(k)}</section>`;
+    <button class="lgtrends" data-act="trendsopen" data-who="${k}"><span><b>trends</b><span class="small muted">weight, deficit, goal date, burn</span></span><i aria-hidden="true">›</i></button>
+    ${ktSetupHTML(k)}</section>`;
 }
 /* labels in a chart's right margin, spread apart so none overlap, kept inside [top, bottom] */
 function spread(labels, top, bottom, gap) { gap = gap || 11; labels.sort((p, q) => p.y - q.y); for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < gap) labels[i].y = labels[i - 1].y + gap;
   const over = labels.length ? labels[labels.length - 1].y - bottom : 0; if (over > 0) { labels[labels.length - 1].y = bottom; for (let i = labels.length - 2; i >= 0; i--) if (labels[i + 1].y - labels[i].y < gap) labels[i].y = labels[i + 1].y - gap; }
   labels.forEach(l => { l.y = Math.max(top, l.y); }); return labels; }
-function ktTrendsHTML(k, st) {
+function ktTrendsHTML(k, st, asPage) {
   const s0 = ktS(k), N = v => v == null ? "–" : Math.round(v).toLocaleString(), f1 = v => v == null ? "–" : (+v).toFixed(1), open = UI.fold === "kt-trends"; if (!st.first) return "";
   const t = TODAY(), tg = ktTarget(k, t).cal, glNow = ktGoalLine(k, st.last), allW = st.dates.filter(d => st.info[d].wt != null);
   /* ---- how far back ---- */
@@ -2711,6 +2785,7 @@ function ktTrendsHTML(k, st) {
   const wrows = Object.keys(groups).sort().map(key => { const dsw = groups[key], aw = av(dsw.filter(d => st.info[d].wt != null).map(d => st.info[d].wt)), e = dsw.filter(d => st.info[d].eat != null).map(d => st.info[d].eat), ad = av(dsw.filter(d => d < t && st.info[d].def != null).map(d => st.info[d].def)), ch = aw != null && prev != null ? aw - prev : null; if (aw != null) prev = aw; return { key, dsw, aw, ch, e, ad }; }).reverse().slice(0, 12);
   const dmx = Math.max(st.ouraTgt * 1.3, ...wrows.map(r => r.ad || 0));
   const weekFig = `<div class="kthead"><div><b>Week by week</b><span class="small muted">averages, newest first</span></div></div><table class="kweeks num"><thead><tr><th>week of</th><th>weight</th><th>change</th><th>eaten</th><th>deficit</th></tr></thead><tbody>${wrows.map(r => `<tr class="${r.key === monday(t) ? "cur" : ""}"><th>${esc(dayNice(r.key))}<small>${r.e.length}/${r.dsw.length} logged</small></th><td>${r.aw == null ? "–" : f1(r.aw)}</td><td class="${r.ch == null ? "" : r.ch < 0 ? "dn" : r.ch > 0 ? "up" : ""}">${r.ch == null ? (r.aw == null ? "–" : "start") : (r.ch < 0 ? "↓ " : r.ch > 0 ? "↑ " : "") + f1(Math.abs(r.ch))}</td><td>${r.e.length ? N(av(r.e)) : "–"}</td><td>${r.ad == null ? "–" : N(r.ad)}${r.ad != null ? `<span class="kmini"><i style="width:${Math.max(0, Math.min(100, r.ad / dmx * 100)).toFixed(0)}%" class="${r.ad >= st.ouraTgt ? "ok" : ""}"></i></span>` : ""}</td></tr>`).join("")}</tbody></table>`;
+  if (asPage) return `<div class="stack ktstack">${weightFig}${defFig}${projFig}${burnFig}${weekFig}</div>`;
   return `<details class="fold" ${open ? "open" : ""} data-fold="kt-trends"><summary>Trends <span class="lbl">${f1(st.LW)} lb · ${f1(Math.max(0, st.LW - s0.goalWt))} to go</span></summary><div class="stack ktstack">${weightFig}${defFig}${projFig}${burnFig}${weekFig}</div></details>`;
 }
 function ktSetupHTML(k) {
@@ -2736,7 +2811,7 @@ function ktParse(text) {
   return days;
 }
 function ktSnapshot() { /* keep each recent day's own-log total with the tracker history, so the trend survives once the day leaves the food log's window */
-  PEOPLE.forEach(k => { if (!ktOn(k) || !ready("household") || !ready("eaten")) return; const doc = ktDoc(k), days = { ...(doc.days || {}) }; let ch = false;
+  PEOPLE.forEach(k => { if (!ktDoc(k) || !ready("household") || !ready("eaten")) return; const doc = ktDoc(k), days = { ...(doc.days || {}) }; let ch = false;
     for (let i = 1; i <= 13; i++) { const d = addDays(TODAY(), -i), l = entriesFor(d, k).filter(e => e.n); if (!l.length) continue; const sm = sumN(l), c = Math.round(sm.calories), cur = days[d] || {}; if (cur.log !== c) { days[d] = { ...cur, log: c, p: Math.round(sm.protein), fib: Math.round(sm.fiber) }; ch = true; } }
     const t = TODAY(), tg = ktTarget(k, t); if (!tg.waiting && num((days[t] || {}).target) !== tg.cal) { days[t] = { ...(days[t] || {}), target: tg.cal }; ch = true; }
     if (ch) put("household", "kt_" + k, { ...doc, days }); });
@@ -2747,58 +2822,131 @@ function ktSnapshot() { /* keep each recent day's own-log total with the tracker
    height-and-weight formula, "tracker numbers" from the scale trend and a goal date) that can be switched with one tap. */
 const LOGBACK = 13; /* the food log keeps the last two weeks to hand */
 const logDate = () => { const d = UI.logDate; return d && d <= TODAY() && d >= addDays(TODAY(), -LOGBACK) ? d : TODAY(); };
+const logMealNow = () => MEALS.includes(UI.logMeal) ? UI.logMeal : logDate() === TODAY() ? mealNow() : "dinner";
+const savedFoods = k => (((S.household || {})["foods_" + k] || {}).list || []).filter(f => f && f.name && num(f.cal) > 0);
+const fmtK = v => Math.round(v || 0).toLocaleString();
+/* weights: "120 g", "4 oz", "1.5oz", or a bare number (grams) */
+const parseWeight = t => { const m = String(t || "").trim().toLowerCase().match(/^(\d+(?:[.,]\d+)?)\s*(g|gr|grams?|oz|ounces?)?$/); if (!m) return null; const v = +m[1].replace(",", "."); return v > 0 && v < 5000 ? Math.round((m[2] && m[2][0] === "o" ? v * 28.35 : v) * 10) / 10 : null; };
+/* the weight of one serving, when the serving says it: "1 slice (34 g)", "100 g", "2 oz (57 g)" */
+const servingGrams = (srv, g) => { if (num(g) > 0) return num(g); const t = String(srv || "").toLowerCase(), m = t.match(/(\d+(?:\.\d+)?)\s*g\b/); if (m) return +m[1]; const o = t.match(/(\d+(?:\.\d+)?)\s*oz\b/); return o ? Math.round(+o[1] * 28.35) : null; };
+const splitAmount = raw => { const W = "(\\d+(?:[.,]\\d+)?)\\s*(g|gr|grams?|oz|ounces?)"; let m = raw.match(new RegExp("^" + W + "\\s+(?:of\\s+)?(.{2,})$", "i")); if (m) return { g: parseWeight(m[1] + m[2]), text: m[1] + " " + m[2], q: m[3] }; m = raw.match(new RegExp("^(.{2,}?),?\\s+" + W + "$", "i")); if (m) return { g: parseWeight(m[2] + m[3]), text: m[2] + " " + m[3], q: m[1] }; return null; };
 function logGoal(k, d, lens) {
   if (lens === "kt") { const T = ktTarget(k, d); return { cal: T.cal, kind: KTLABEL[T.kind], protein: ktS(k).protein, fiber: ktS(k).fiber, sodium: targets(k).sodium, satFat: targets(k).satFat }; }
   const T = targets(k); return { cal: T.calories, kind: T.calories ? (T.goal ? T.goal[1].toLowerCase() : "") : "", protein: T.protein, fiber: T.fiber, sodium: T.sodium, satFat: T.satFat };
 }
-function logEaten(k, d, lens) { const l = entriesFor(d, k), sm = sumN(l); if (lens === "kt") { const i = ktInfo(k, d); return { ...sm, calories: i.eat || 0, imported: ((((ktDoc(k) || {}).days || {})[d] || {}).eat) || 0 }; } return { ...sm, imported: 0 }; }
-function viewLog() {
-  KTC = {}; const k = diaryWho(), d = logDate(), t = TODAY(), lens = ktOn(k) ? "kt" : "", G = logGoal(k, d, lens), E = logEaten(k, d, lens), N = v => Math.round(v || 0).toLocaleString(), meal = MEALS.includes(UI.logMeal) ? UI.logMeal : d === t ? mealNow() : "dinner";
-  const left = G.cal ? G.cal - E.calories : null, pct = G.cal ? Math.min(100, E.calories / G.cal * 100) : 0, list = entriesFor(d, k), pm = dayPm(d, k), acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*");
-  /* the week strip */
+/* what was eaten that day. In tracker numbers the day's total also carries anything brought in from the old tracker as a day total */
+function logEaten(k, d, lens) {
+  const l = entriesFor(d, k), sm = sumN(l); ["carbs", "fat"].forEach(f => sm[f] = l.reduce((a, e) => a + (e.n && e.n[f] || 0), 0)); sm.hasCF = l.some(e => e.n && (e.n.carbs != null || e.n.fat != null));
+  if (lens === "kt") { const i = ktInfo(k, d); return { ...sm, calories: i.eat || 0, imported: Math.max(0, Math.round((i.eat || 0) - sm.calories)) }; } return { ...sm, imported: 0 };
+}
+/* everything that can be added in one tap: your own saved foods, what you've had before, the pantry, the cookbook */
+function logFinds(k, q, meal) {
+  const hit = s => !q || String(s).toLowerCase().includes(q), out = [], seen = new Set(), key = s => String(s).toLowerCase().replace(/\s*\(.*\)\s*$/, "").trim();
+  const had = hadFor(q ? null : meal, k).filter(x => x.n && !x.rid && hit(x.title)), used = {}; hadFor(null, k).forEach(x => used[key(x.title)] = x.c);
+  const saved = savedFoods(k).map((f, i) => ({ f, i, c: used[key(f.name)] || 0 })).filter(x => hit(x.f.name)).sort((a, b) => b.c - a.c || a.f.name.localeCompare(b.f.name));
+  if (!q) had.slice(0, 5).forEach(x => { seen.add(key(x.title)); out.push({ src: "h", name: x.title, n: x.n, meta: `${fmtK(x.n.calories)} kcal · had ${x.c}×`, tag: "recent" }); });
+  saved.slice(0, q ? 12 : 6).forEach(({ f, i }) => { if (seen.has(key(f.name))) return; seen.add(key(f.name)); out.push({ src: "f", i, name: f.name, meta: `${f.serving ? esc(f.serving) + " · " : ""}${fmtK(f.cal)} kcal`, tag: "your food" }); });
+  if (q) {
+    had.slice(0, 8).forEach(x => { if (seen.has(key(x.title))) return; seen.add(key(x.title)); out.push({ src: "h", name: x.title, n: x.n, meta: `${fmtK(x.n.calories)} kcal · had ${x.c}×`, tag: "had before" }); });
+    pantryItems().map(i => ({ i, pr: i.pid && S.products[i.pid] })).filter(x => x.pr && x.pr.nutrition && x.pr.nutrition.calories > 0 && levelOf(x.i) !== 0 && hit(x.i.name)).slice(0, 5).forEach(({ i, pr }) => out.push({ src: "p", id: i.id, name: i.name, meta: `${pr.servingSize ? esc(pr.servingSize) + " · " : ""}${fmtK(pr.nutrition.calories)} kcal`, tag: "pantry" }));
+  }
+  return out;
+}
+function logFindsHTML() {
+  const k = diaryWho(), raw = (UI.drafts["lg-q"] || "").trim(), am = splitAmount(raw), q = (am ? am.q : raw).toLowerCase().trim(), meal = logMealNow(), kc = /^\d{1,5}$/.test(raw) ? +raw : null, list = logFinds(k, kc != null ? "" : q, meal); UI.lgList = list; UI.lgAmt = am && am.g ? am : null;
+  if (UI.lgAmt) list.forEach(x => { const f = x.src === "f" ? savedFoods(k)[x.i] : null, pr = x.src === "p" ? (S.products[(pantryItems().find(i => i.id === x.id) || {}).pid] || null) : null, base = f ? servingGrams(f.serving, f.g) : pr ? servingGrams(pr.servingSize) : null, cal = f ? num(f.cal) : pr ? pr.nutrition.calories : x.n ? x.n.calories : null;
+    x.meta = base ? `${esc(UI.lgAmt.text)} · ${fmtK(cal * UI.lgAmt.g / base)} kcal` : `${esc(UI.lgAmt.text)} · ${sample ? "worked out from the weight" : "per serving"}`; x.base = base; });
+  const row = (attrs, nm, meta, tag) => `<button class="lgfind" ${attrs}><span class="nm">${nm}</span><span class="meta num">${meta}</span>${tag ? `<span class="tag">${tag}</span>` : ""}<i class="hd plus" aria-hidden="true"></i></button>`;
+  const extra = raw ? `${kc != null ? (kc >= 1 && kc <= 5000 ? row(`data-act="lgquick"`, `quick add <b class="num">${fmtK(kc)}</b> kcal`, "just the number, no food name", "") : `<p class="lgerr small">A single entry is between 1 and 5,000 kcal.</p>`) : raw.length >= 2 ? row(`data-act="lgsay"`, `“${esc(raw.slice(0, 60))}”`, sample ? "work out the calories from the words" : "add as written, numbers to follow", "describe") : ""}` : "";
+  const shown = list.slice(0, q ? 14 : 11);
+  return `${extra}${shown.map((x, i) => row(`data-act="lgpick" data-i="${i}"`, esc(x.name), x.meta, x.tag)).join("")}${!raw && !shown.length ? `<p class="small muted">Foods you log show up here to add again in one tap.</p>` : ""}`;
+}
+function viewLog(asPage) {
+  KTC = {}; const k = diaryWho(), d = logDate(), t = TODAY(), lens = ktOn(k) ? "kt" : "", G = logGoal(k, d, lens), E = logEaten(k, d, lens), N = fmtK, meal = logMealNow();
+  const left = G.cal ? G.cal - E.calories : null, over = left != null && left < 0, list = entriesFor(d, k), pm = dayPm(d, k), acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*"), hasKt = !!ktDoc(k);
+  const dayLbl = x => x === t ? "today" : x === addDays(t, -1) ? "yesterday" : dayName(x, true).toLowerCase();
+  /* the week, as a ruled strip of days: day, date, calories, and a box that's filled when the day stayed inside its goal */
   const week = []; for (let i = 6; i >= 0; i--) week.push(addDays(t, -i));
-  const strip = `<div class="lgweek" role="group" aria-label="Choose a day">${week.map(x => { const g = logGoal(k, x, lens).cal, e = logEaten(k, x, lens).calories, f = g ? Math.min(1.25, e / g) / 1.25 : 0, over = g && e > g * 1.05; return `<button class="lgday ${x === d ? "on" : ""} ${over ? "over" : ""}" data-act="logdate" data-d="${x}" aria-pressed="${x === d}" aria-label="${esc(dayName(x, true))}, ${N(e)} of ${N(g)} kcal"><span>${esc(dayName(x).slice(0, 1))}</span><i><b style="height:${(f * 100).toFixed(0)}%"></b><em style="bottom:${(100 / 1.25).toFixed(0)}%"></em></i><span class="num">${e ? (e >= 1000 ? (e / 1000).toFixed(1) + "k" : N(e)) : "·"}</span></button>`; }).join("")}</div>`;
-  /* the macros, against the chosen goal */
-  const mac = [["protein", E.protein, G.protein, "g", false], ["fiber", E.fiber, G.fiber, "g", false], ["sodium", E.sodium, G.sodium, "mg", true], ["sat fat", E.satFat, G.satFat, "g", true]];
-  const macHTML = `<div class="lgmac">${mac.map(([n, v, g, u, cap]) => { const p = g ? v / g : 0, cls = cap ? (p > 1 ? "over" : "") : p >= 1 ? "done" : ""; return `<div class="${cls}"><span class="lbl">${n}</span><b class="num">${N(v)}<small>${g ? " / " + N(g) + " " + u : " " + u}</small></b><span class="bar"><i style="width:${Math.min(100, p * 100).toFixed(0)}%"></i></span></div>`; }).join("")}</div>`;
-  /* one meal */
-  const ed = e => `<div class="edbox">${entryMoreHTML(d, e)}<span class="lbl">how much of it</span><div class="row">${[[.5, "½"], [.75, "¾"], [1, "1"], [1.25, "1¼"], [1.5, "1½"], [2, "2"]].map(([v, n]) => `<button class="chip" aria-pressed="${(e.x || 1) === v}" data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="x" data-v="${v}">${n}×</button>`).join("")}</div>
-    <span class="lbl">meal</span><div class="row">${MEALS.map(v => `<button class="chip" aria-pressed="${e.meal === v}" data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="meal" data-v="${v}">${v}</button>`).join("")}</div>
-    <span class="lbl">who</span><div class="row">${[["chase", pname("chase")], ["partner", pname("partner")], ["both", "both"]].map(([v, n]) => `<button class="chip" aria-pressed="${e.who === v}" data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="who" data-v="${v}">${esc(n)}</button>`).join("")}</div>
-    <div class="row" style="margin-top:6px"><button class="btn quiet sm" data-act="delate" data-date="${d}" data-id="${esc(e.id)}">remove from the log</button></div></div>`;
-  const mealHTML = m => { const l = list.filter(e => e.meal === m), sm = sumN(l), mk = Object.keys(MEALKEY).find(x => MEALKEY[x] === m), b = mk && mk !== "s" ? mealBudget(k, mk) : m === "snack" ? snackBudget(k) : null, sl = mk && mk !== "s" && !l.length ? slotOf(d, mk, k) : null, sn = sl ? slotNutrition(d, mk, k) : null;
-    return `<section class="lgmeal ${meal === m ? "cur" : ""}"><div class="lgmh"><button class="lgmt" data-act="logmeal" data-v="${m}" aria-pressed="${meal === m}"><b>${m === "snack" ? "snacks" : m}</b>${b && lens !== "kt" ? `<span class="small muted num">${l.length ? N(sm.calories) + " of " : "about "}${N(b)}</span>` : l.length ? `<span class="small muted num">${N(sm.calories)}</span>` : ""}</button><button class="tiny" data-act="logmeal" data-v="${m}" data-focus="1" aria-label="Add to ${m}"><i class="hd plus" aria-hidden="true"></i></button></div>
-      ${l.map(e => `<div class="lgrow"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}"><span class="nm">${esc(e.what)}</span>${e.x && e.x !== 1 ? ` <span class="muted num">× ${frac(e.x)}</span>` : ""}${e.who === "both" ? ` <span class="bothtag"><i class="pc chase"></i><i class="pc partner"></i>both</span>` : ""}${imgSrc(e) ? ` <span class="muted small">· photo</span>` : ""}</button><span class="num kc">${e.n ? (e.est ? "~" : "") + N(e.n.calories) : e.pend ? "…" : "–"}${e.n && e.pm ? `<small class="pm">±${Math.round(e.pm * (e.x || 1))}</small>` : ""}</span><span class="num pr">${e.n ? N(e.n.protein) + "g" : ""}</span></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
-      ${sl ? `<div class="lgrow planned"><span class="small">planned: ${esc(slotTitle(sl) || "a meal")}</span><span class="num kc">${sn ? "~" + N(sn.n.calories) : ""}</span><button class="btn sm" data-act="logplanned" data-sk="${mk}" data-who="${k}" data-date="${d}">ate it</button></div>` : ""}</section>`; };
-  const again = againList(), quick = again.slice(0, 8);
-  const tracker = lens === "kt" ? (() => { const i = ktInfo(k, d), st = ktStats(k), tgt = st.ouraTgt; return `<div class="lgkt"><div><span class="lbl">burned</span><input type="number" inputmode="numeric" data-ktburn="${k}" data-date="${d}" value="${esc(i.burn ?? "")}" placeholder="from your wearable" aria-label="Burned on ${esc(dayNice(d))}"></div><div><span class="lbl">deficit</span><b class="num ${i.def != null && i.def >= tgt ? "ok" : ""}">${i.def != null ? N(i.def) : "–"}</b><small class="muted">${tgt ? "target " + N(tgt) + "+" : ""}</small></div><div><span class="lbl">weight</span><b class="num">${i.wt != null ? i.wt.toFixed(1) : "–"}</b><small class="muted">${(g => g != null ? "goal line " + g.toFixed(1) : "")(ktGoalLine(k, d))}</small></div></div>`; })() : "";
-  const other = ktDoc(k) ? (lens === "kt" ? logGoal(k, d, "") : logGoal(k, d, "kt")) : null;
-  return `${banner()}<div class="lghead"><div class="who2" role="group" aria-label="Whose log">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</div>
-    <div class="lgnav"><button class="tiny" data-act="logdate" data-n="-1" ${d <= addDays(t, -LOGBACK) ? "disabled" : ""} aria-label="Previous day">‹</button><b>${d === t ? "Today" : d === addDays(t, -1) ? "Yesterday" : esc(dayName(d, true))}<span class="small muted"> ${esc(dayNice(d))}</span></b><button class="tiny" data-act="logdate" data-n="1" ${d >= t ? "disabled" : ""} aria-label="Next day">›</button></div></div>
-  <section class="today pk-${k} lg">
-    <div class="row lensrow" role="group" aria-label="Which numbers"><button class="chip" aria-pressed="${lens !== "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="">our numbers</button><button class="chip" aria-pressed="${lens === "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="kt">tracker numbers</button></div>
-    <div class="lgsum num" aria-label="${G.cal ? `goal ${N(G.cal)}, food ${N(E.calories)}, ${left >= 0 ? N(left) + " left" : N(-left) + " over"}` : `${N(E.calories)} eaten`}">${G.cal ? `<div><b>${N(G.cal)}</b><span>goal</span></div><i>−</i><div><b>${N(E.calories)}</b><span>food</span></div><i>=</i><div class="big ${left < 0 ? "neg" : ""}"><b>${N(Math.abs(left))}</b><span>${left < 0 ? "over" : "left"}</span></div>` : `<div class="big"><b>${N(E.calories)}</b><span>eaten</span></div>`}</div>
-    ${G.cal ? `<div class="tbar"><i style="width:${pct.toFixed(1)}%"></i></div>` : ""}
-    <p class="small muted lgnote">${G.cal ? `${esc(lens === "kt" ? "tracker goal · " + G.kind : "our goal" + (G.kind ? " · " + G.kind : ""))}` : `${esc(pname(k))} has no goal yet.`}${other && other.cal ? ` · the ${lens === "kt" ? "formula" : "tracker"} says ${N(other.cal)}` : ""}${pm ? ` · photo estimates ±${N(pm)}` : ""}${E.imported ? ` · ${N(E.imported)} brought in from your old tracker` : ""}</p>
+  const strip = `<div class="lgwk" role="group" aria-label="Choose a day">${week.map(x => { const g = logGoal(k, x, lens).cal, e = logEaten(k, x, lens).calories, st = !e ? "none" : g && e > g ? "over" : "ok"; return `<button class="lgwd ${x === d ? "on" : ""}" data-act="logdate" data-d="${x}" aria-pressed="${x === d}" aria-label="${esc(dayName(x, true))} ${esc(dayNice(x))}: ${e ? N(e) + " kcal" : "nothing logged"}${g && e ? (e > g ? ", over" : ", within the goal") : ""}"><span class="dn">${esc(dayName(x).slice(0, 2).toLowerCase())}</span><span class="dd num">${+x.slice(8)}</span><i class="box ${st}" aria-hidden="true"></i><span class="kc num">${e ? N(e) : "–"}</span></button>`; }).join("")}</div>`;
+  /* the day's sum, as a receipt: goal, minus food, equals what's left */
+  const summary = `<div class="lgsum2 ${over ? "over" : ""}">
+    <div class="lgbig"><b class="num" aria-hidden="true">${N(G.cal ? Math.abs(left) : E.calories)}</b><span>${G.cal ? (over ? "over" : "left") : "eaten"}${G.cal && over ? ` <i class="warn" aria-hidden="true">!</i>` : ""}</span></div>
+    <dl class="lgrcpt num" aria-label="${G.cal ? `goal ${N(G.cal)}, food ${N(E.calories)}, ${over ? N(-left) + " over" : N(left) + " left"}` : `${N(E.calories)} eaten`}">
+      ${G.cal ? `<div><dt>goal</dt><dd>${N(G.cal)}</dd></div>` : ""}<div><dt>food</dt><dd>${G.cal ? "− " : ""}${N(E.calories)}</dd></div>${G.cal ? `<div class="tot"><dt>${over ? "over" : "left"}</dt><dd>${N(Math.abs(left))}</dd></div>` : ""}</dl></div>
+    ${G.cal ? `<div class="lgbar ${over ? "over" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${G.cal}" aria-valuenow="${Math.min(E.calories, G.cal)}" aria-label="Calories against the goal"><i style="width:${Math.min(100, E.calories / G.cal * 100).toFixed(1)}%"></i></div>` : ""}
+    <p class="lgnote small">${G.cal ? esc(lens === "kt" ? "tracker goal: " + G.kind : "our goal" + (G.kind ? ": " + G.kind : "")) : `${esc(pname(k))} has no goal yet. <button class="act" data-act="ivopen" data-who="${k}">set one</button>`}${hasKt ? (o => o.cal ? ` · the ${lens === "kt" ? "formula" : "tracker"} says ${N(o.cal)}` : "")(logGoal(k, d, lens === "kt" ? "" : "kt")) : ""}${pm ? ` · photo estimates ±${N(pm)}` : ""}${E.imported ? ` · includes ${N(E.imported)} from the old tracker's day total` : ""}</p>`;
+  /* the figures that matter after calories: protein and fiber always, then salt and saturated fat (ours) or carbs and fat (the tracker's way) */
+  const mac = [["protein", E.protein, G.protein, "g", 0], ["fiber", E.fiber, G.fiber, "g", 0], ...(lens === "kt" ? [["carbs", E.carbs, null, "g", 0], ["fat", E.fat, null, "g", 0]] : [["sodium", E.sodium, G.sodium, "mg", 1], ["sat fat", E.satFat, G.satFat, "g", 1]])];
+  const macros = `<div class="lgmac2 num">${mac.map(([n, v, g, u, cap]) => { const p = g ? v / g : 0, cls = cap ? (p > 1 ? "over" : "") : p >= 1 ? "done" : ""; return `<div class="${cls}"><span class="lbl">${n}</span><b>${N(v)}<small>${g ? " / " + N(g) : ""} ${u}</small></b>${g ? `<span class="mb"><i style="width:${Math.min(100, p * 100).toFixed(0)}%"></i></span>` : `<span class="mb none"></span>`}</div>`; }).join("")}</div>`;
+  /* the tracker's own line for the day: weight, burned, deficit */
+  const tracker = lens === "kt" ? (() => { const i = ktInfo(k, d), st = ktStats(k), tgt = st.ouraTgt, gl = ktGoalLine(k, d); return `<div class="lgkt2 num">
+    <div><span class="lbl">weight</span><b>${i.wt != null ? i.wt.toFixed(1) : "–"}</b><small>${gl != null ? "goal line " + gl.toFixed(1) : "lb"}</small></div>
+    <label><span class="lbl">burned</span><input type="number" inputmode="numeric" data-ktburn="${k}" data-date="${d}" value="${esc(i.burn ?? "")}" placeholder="enter" aria-label="Calories burned on ${esc(dayNice(d))}, from your wearable"><small>from your wearable</small></label>
+    <div class="${i.def != null ? (i.def >= tgt ? "ok" : i.def < 0 ? "over" : "") : ""}"><span class="lbl">deficit</span><b>${i.def != null ? N(i.def) : "–"}</b><small>${i.def != null ? (i.def >= tgt ? "on target" : "target " + N(tgt) + "+") : i.burn == null ? "add burned" : "log food"}</small></div></div>`; })() : "";
+  /* adding: one field that searches everything you've had, takes a number, or works out a description */
+  const add = `<div class="lgadd2" id="lgadd">
+    <div class="lgaddh"><span class="lbl">add to</span><div class="seg" role="group" aria-label="Which meal">${MEALS.map(m => `<button data-act="logmeal" data-v="${m}" aria-pressed="${meal === m}">${m}</button>`).join("")}</div></div>
+    ${UI.files.lg ? `<div class="lgph"><img src="${esc(UI.lgURL || "")}" alt="The photo you chose"><div><p class="small"><b>Photo ready.</b> Say or type anything that helps, like “half of it” or “180 g of pasta”, then log it. The photo is kept with the entry.</p><div class="row"><button class="btn pri sm" data-act="lgphotolog">log the photo</button><button class="btn quiet sm" data-act="nophoto" data-where="lg">remove</button></div></div></div>` : ""}
+    <div class="lgq"><input type="search" id="lg-q" data-draft="lg-q" value="${esc(UI.drafts["lg-q"] || "")}" placeholder="${UI.files.lg ? "about the photo (optional)" : "search, or 120 g banana, or what you ate"}" aria-label="Search your foods, type a calorie number, or describe what you ate" autocomplete="off" enterkeyhint="go">${sample && imgLimits ? `<label class="lgcam" tabindex="0" role="button" for="lg-photo" aria-label="Add from a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.2c0-1 .7-1.7 1.7-1.7h2.6l1.5-2.2h5.4l1.5 2.2h2.6c1 0 1.7.7 1.7 1.7v9.6c0 1-.7 1.7-1.7 1.7H5.2c-1 0-1.7-.7-1.7-1.7z"/><circle cx="12" cy="12.8" r="3.6"/></svg></label><input type="file" id="lg-photo" data-lgphoto="1" accept="${acc}" hidden>` : ""}${dict ? `<button class="lgcam" data-act="mic" data-where="lg" aria-pressed="${UI.listen === "lg" && UI.dstate !== "idle"}" aria-label="${UI.listen === "lg" && UI.dstate !== "idle" ? "Stop listening" : "Say it"}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>` : ""}</div>
+    ${resultHTML("track")}
+    <div class="lgfinds" id="lgfinds">${logFindsHTML()}</div>
+    ${d === t ? `<button class="link small" data-act="logmore" data-meal="${meal}" data-who="${k}">more ways: scan a package, leftovers, the plan &gt;</button>` : ""}</div>`;
+  /* the meals, as a ruled ledger */
+  const XS = [[.5, "½"], [.75, "¾"], [1, "1"], [1.5, "1½"], [2, "2"]];
+  const ed = e => { const x = e.x || 1; return `<div class="lged">
+    <div class="lgamt"><span class="lbl">amount</span><div class="seg" role="group" aria-label="How much">${XS.map(([v, n]) => `<button data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="x" data-v="${v}" aria-pressed="${x === v}">${n}×</button>`).join("")}</div>
+      <div class="step"><button class="sq" data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="x" data-v="${Math.max(.25, x - .25)}" aria-label="A quarter less" ${x <= .25 ? "disabled" : ""}><i class="hd minus" aria-hidden="true"></i></button><b class="num">${frac(x)}</b><button class="sq" data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="x" data-v="${Math.min(10, x + .25)}" aria-label="A quarter more"><i class="hd plus" aria-hidden="true"></i></button></div></div>
+    ${e.amt ? `<p class="small muted">one serving is ${esc(e.amt)}</p>` : ""}
+    <label class="lgamt lgwt"><span class="lbl">or the weight you ate</span><span class="row" style="flex-wrap:nowrap;gap:8px"><input type="text" inputmode="decimal" data-lgwt="${esc(e.id)}" data-date="${d}" value="${e.g ? esc(Math.round(e.g) + " g") : ""}" placeholder="120 g or 4.2 oz" aria-label="Weight eaten, in grams or ounces" style="flex:1;width:auto;min-width:0"><span class="small muted">${servingGrams(e.amt, e.g0) ? "worked out from the label" : sample ? "worked out for you" : ""}</span></span></label>
+    <div class="lgamt"><span class="lbl">meal</span><div class="seg" role="group" aria-label="Meal">${MEALS.map(v => `<button data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="meal" data-v="${v}" aria-pressed="${e.meal === v}">${v}</button>`).join("")}</div></div>
+    <div class="lgamt"><span class="lbl">for</span><div class="seg" role="group" aria-label="Who ate it">${[["chase", pname("chase")], ["partner", pname("partner")], ["both", "both"]].map(([v, n]) => `<button data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="who" data-v="${v}" aria-pressed="${e.who === v}">${esc(n.toLowerCase())}</button>`).join("")}</div></div>
+    ${entryMoreHTML(d, e)}
+    <div class="row"><button class="btn quiet sm" data-act="delate" data-date="${d}" data-id="${esc(e.id)}">remove from the log</button><button class="btn sm" data-act="logedit" data-id="${esc(e.id)}">done</button></div></div>`; };
+  const mealHTML = m => { const l = list.filter(e => e.meal === m), sm = sumN(l), mk = Object.keys(MEALKEY).find(x => MEALKEY[x] === m), b = lens !== "kt" ? (mk && mk !== "s" ? mealBudget(k, mk) : m === "snack" ? snackBudget(k) : null) : null, sl = mk && mk !== "s" && !l.length ? slotOf(d, mk, k) : null, sn = sl ? slotNutrition(d, mk, k) : null, mo = b && sm.calories > b * 1.1;
+    return `<section class="lgm ${l.length ? "has" : ""}"><div class="lgmh2"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? `${N(sm.calories)}${b ? `<small> / ${N(b)}</small>` : ""}` : b ? `<small>about ${N(b)}</small>` : ""}${mo ? ` <span class="overtag">${N(sm.calories - b)} over</span>` : ""}</span><button class="sq" data-act="logmeal" data-v="${m}" data-focus="1" aria-label="Add to ${m}"><i class="hd plus" aria-hidden="true"></i></button></div>
+      ${l.map(e => `<div class="lgr ${UI.editLog === e.id ? "open" : ""}"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}">${imgSrc(e) ? `<img class="lgth" src="${esc(imgSrc(e))}" alt="" loading="lazy">` : ""}<span class="nm">${esc(e.what)}</span><span class="esub">${[e.g ? Math.round(e.g) + " g" : e.x && e.x !== 1 ? frac(Math.round(e.x * 100) / 100) + "×" + (e.amt ? " " + esc(e.amt) : "") : e.amt ? esc(e.amt) : "", e.n ? N(e.n.protein) + " g protein" : "", e.who === "both" ? "shared" : "", e.src === "import" || /old tracker/i.test(e.what) ? "from the old tracker" : ""].filter(Boolean).join(" · ")}</span></button><span class="kc num">${e.n ? (e.est ? "~" : "") + N(e.n.calories) : e.pend ? "…" : "–"}${e.n && e.pm ? `<small>±${Math.round(e.pm * (e.x || 1))}</small>` : ""}</span></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
+      ${sl ? `<div class="lgr planned"><span class="small">planned: ${esc(slotTitle(sl) || "a meal")}${sn ? ` <span class="num">· ~${N(sn.n.calories)}</span>` : ""}</span><button class="btn sm" data-act="logplanned" data-sk="${mk}" data-who="${k}" data-date="${d}">ate it</button></div>` : ""}</section>`; };
+  return `${asPage ? "" : banner()}<section class="lg2 pk-${k}">
+    <div class="lgtop"><div class="who2" role="group" aria-label="Whose log">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</div>
+      ${hasKt ? `<div class="seg sm" role="group" aria-label="Which numbers"><button aria-pressed="${lens !== "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="">ours</button><button aria-pressed="${lens === "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="kt">tracker</button></div>` : ""}</div>
+    <div class="lgday2"><button class="sq" data-act="logdate" data-n="-1" ${d <= addDays(t, -LOGBACK) ? "disabled" : ""} aria-label="Previous day"><span aria-hidden="true">‹</span></button><h2>${esc(dayLbl(d))}<small class="num">${esc(dayNice(d))}</small></h2><button class="sq" data-act="logdate" data-n="1" ${d >= t ? "disabled" : ""} aria-label="Next day"><span aria-hidden="true">›</span></button></div>
+    ${summary}
+    ${add}
+    <div class="lgmeals2">${MEALS.map(mealHTML).join("")}</div>
+    ${macros}
     ${tracker}
-    ${macHTML}
-    ${strip}
-    <div class="lgadd"><div class="row lgmeals" role="group" aria-label="Add to which meal">${MEALS.map(m => `<button class="chip" aria-pressed="${meal === m}" data-act="logmeal" data-v="${m}">${m}</button>`).join("")}</div>
-      <div class="row" style="flex-wrap:nowrap"><input type="text" id="lg-what" data-draft="lg-what" value="${esc(UI.drafts["lg-what"] || "")}" placeholder="what was it? 2 eggs, 1 slice toast" aria-label="What did you eat?" style="flex:1;width:auto;min-width:0"><input type="number" id="lg-kcal" data-draft="lg-kcal" value="${esc(UI.drafts["lg-kcal"] || "")}" placeholder="kcal" inputmode="numeric" aria-label="Calories, if you know them" style="width:76px"><button class="btn pri" data-act="logadd">add</button></div>
-      <div class="row lgtools">${sample && imgLimits ? `<label class="btn sm" tabindex="0" role="button" for="lg-photo">photo</label><input type="file" id="lg-photo" data-lgphoto="1" accept="${acc}" hidden>` : ""}${d === t ? `<button class="btn sm" data-act="logopen" data-meal="${meal}" data-who="${k}">pantry, recipes and more</button>` : ""}<span class="small muted">${sample ? "no number? it's worked out for you" : ""}</span></div>
-      ${resultHTML("track")}
-      ${quick.length ? `<div class="lgquick"><span class="lbl">again</span><div class="row">${quick.map((a, i) => `<button class="chip" data-act="logre" data-i="${i}" title="~${N(a.n.calories)} kcal">${esc(a.what.replace(/\s*\(.*\)\s*$/, "").slice(0, 30))} <span class="muted num">${N(a.n.calories)}</span></button>`).join("")}</div></div>` : ""}</div>
-    ${MEALS.map(mealHTML).join("")}
-    <div class="lgtot num"><span>total</span><span>${N(E.calories)} kcal · ${N(E.protein)} g protein</span></div>
-    ${d < addDays(t, -LOGBACK + 1) ? "" : ""}<p class="small muted">The log keeps the last two weeks. Older days live on in the trends and, in tracker numbers, in the history you brought in.</p></section>`;
+    <div class="lgsec"><span class="lbl">the last seven days</span>${strip}</div>
+    <div class="lgfoot num"><span>${esc(dayLbl(d))}</span><span>${N(E.calories)} kcal · ${N(E.protein)} g protein</span></div>
+    ${hasKt ? `<button class="lgtrends" data-act="trendsopen" data-who="${k}"><span><b>trends</b><span class="small muted">weight, deficit, goal date, burn</span></span><i aria-hidden="true">›</i></button>` : ""}
+    <p class="small muted">The log keeps the last two weeks. Older days live on in the trends${hasKt ? " and in the history from the old tracker" : ""}.</p></section>`;
+}
+/* the deficit at a glance, for Today: today so far, the last seven days as small bars, and the week's average. Opens the trends. */
+function defGlance(k) {
+  if (!ktDoc(k)) return ""; KTC = {}; const st = ktStats(k), t = TODAY(), i = st.info[t] || ktInfo(k, t), tgt = st.ouraTgt || 0, N = fmtK;
+  const burn = i.burn ?? st.tdee, eat = i.eat || 0, now = burn != null ? burn - eat : null, est = i.burn == null;
+  const past = []; for (let j = 6; j >= 1; j--) { const dd = addDays(t, -j), x = st.info[dd] || ktInfo(k, dd); past.push(x.def); }
+  const closed = past.filter(v => v != null), avg = closed.length ? closed.reduce((a, v) => a + v, 0) / closed.length : null;
+  const vals = [...past, now], top = Math.max(tgt * 1.4, ...vals.map(v => Math.abs(v || 0)), 1), H = 26, Wd = 9, G = 4, base = H, y = v => Math.max(1.5, Math.abs(v) / top * H);
+  const bars = vals.map((v, j) => { const x = j * (Wd + G); if (v == null) return `<rect x="${x}" y="${base - 1.5}" width="${Wd}" height="1.5" class="nil"/>`; const h = y(v); return v < 0 ? `<rect x="${x}" y="${base - h}" width="${Wd}" height="${h}" class="neg"/>` : `<rect x="${x}" y="${base - h}" width="${Wd}" height="${h}" class="${j === 6 ? "now" : v >= tgt ? "ok" : "short"}"/>`; }).join("");
+  const W = 7 * (Wd + G) - G, ty = base - Math.min(H, tgt / top * H);
+  return `<button class="defg num" data-act="trendsopen" data-who="${k}" aria-label="Deficit: ${now != null ? N(now) + " today so far" : "not known yet today"}${avg != null ? ", " + N(avg) + " a day over the last week" : ""}, target ${N(tgt)}. Open the trends.">
+    <span class="dg1"><span class="lbl">deficit today</span><b class="${now != null && now < 0 ? "neg" : ""}">${now != null ? N(now) : "–"}</b><small>${now == null ? "add burned" : est ? "if the day ended now" : "of " + N(tgt) + "+ target"}</small></span>
+    <svg viewBox="0 0 ${W} ${H + 1}" width="${W}" height="${H + 1}" aria-hidden="true">${tgt ? `<line x1="0" x2="${W}" y1="${ty}" y2="${ty}" class="tl"/>` : ""}${bars}</svg>
+    <span class="dg2"><span class="lbl">7-day avg</span><b>${avg != null ? N(avg) : "–"}</b><small>trends ›</small></span></button>`;
+}
+function foodLogPage() { return `<div class="sheet flpage">${sheetTop("what did you eat?", "", "foodlogclose")}${viewLog(true)}</div>`; }
+function trendsPage() {
+  const k = UI.trends; KTC = {}; const st = ktStats(k), body = ktDoc(k) ? ktTrendsHTML(k, st, true) : "";
+  return `<div class="sheet trendspage today kt pk-${k}">${sheetTop(`${pname(k)}'s trends`, st.LW != null ? `${st.LW.toFixed(1)} lb now · ${Math.max(0, st.LW - ktS(k).goalWt).toFixed(1)} to go by ${dayNice(ktS(k).goalDate)}` : "", "trendsclose")}
+    ${defGlance(k)}${body || `<p class="small muted">Trends appear after two weigh-ins and a few logged days.</p>`}</div>`;
 }
 function viewToday() {
   const t = TODAY();
   return `${banner()}
   ${loveHTML("got")}
+  ${giftHTML()}
   ${ktOn(diaryWho()) ? ktTodayHTML(diaryWho()) : logHTML()}
-  ${setupHTML()}
-  ${doodleHTML(loveHTML("write"))}`;
+  ${setupHTML()}`;
 }
 /* everything about both of you over the week: the read on the day, the last seven days, logging with your own numbers */
 const weekCardHTML = () => `<section class="card"><h3>Both of you, and the week</h3>${trackHTML()}</section><section class="card"><h3>Movement</h3>${activityHTML()}</section>`;
@@ -2899,12 +3047,17 @@ function recipeForm(r, id) {
     <div class="grid2">${NUT.map(([f, l, u]) => `<label class="f">${l}${u ? " (" + u + ")" : ""}<input type="number" id="rf-${f}" min="0" step="any" value="${esc(n[f] ?? "")}"></label>`).join("")}</div>
     <div class="row"><button class="btn pri" data-act="saveform" data-id="${esc(id || "")}">Save</button><button class="btn quiet" data-act="recmode" data-mode="">Cancel</button></div></section>`;
 }
+const FLAGS = [[/ital|pasta|risotto|lasagn|pesto|tuscan|marinara|parmesan|minestrone/, "🇮🇹"], [/mexic|taco|burrito|enchilad|quesadil|fajita|salsa|tamale|pozole|mole\b/, "🇲🇽"], [/japan|miso|teriyaki|sushi|ramen|soba|udon|katsu/, "🇯🇵"], [/korea|kimchi|bibimbap|gochujang|bulgogi/, "🇰🇷"], [/chin|szechuan|sichuan|stir.?fry|lo mein|kung pao|dumpling|fried rice/, "🇨🇳"],
+  [/thai|pad |larb|tom yum|green curry|red curry/, "🇹🇭"], [/vietnam|pho\b|banh|bun cha/, "🇻🇳"], [/india|curry|masala|dal\b|dhal|tikka|biryani|korma|chana|saag/, "🇮🇳"], [/greek|tzatziki|souvlaki|gyro|feta|spanakopita|moussaka/, "🇬🇷"], [/hungar|goulash|paprikash/, "🇭🇺"], [/spain|spanish|paella|gazpacho|tapas|chorizo/, "🇪🇸"],
+  [/french|ratatouille|provenc|nicoise|bourguignon|crepe|quiche/, "🇫🇷"], [/morocc|tagine|harissa|couscous/, "🇲🇦"], [/leban|middle east|falafel|hummus|tabbouleh|shawarma|za.?atar|levant/, "🇱🇧"], [/turk|kofte|kebab/, "🇹🇷"], [/persian|iran/, "🇮🇷"], [/ethiop/, "🇪🇹"], [/caribbean|jamaic|jerk/, "🇯🇲"], [/german|schnitzel|sauerkraut/, "🇩🇪"], [/british|english|shepherd/, "🇬🇧"], [/irish/, "🇮🇪"],
+  [/mediterran/, "🫒"], [/american|bbq|barbecue|burger|chili\b|cajun|southern|tex.?mex/, "🇺🇸"]];
+const flagOf = r => { const t = [r.cuisine, ...(r.tags || []), r.title].filter(Boolean).join(" ").toLowerCase(), f = FLAGS.find(([re]) => re.test(t)); return f ? f[1] : kindOf(r) === "treat" ? "🍰" : /breakfast|oat|granola|muesli|pancake|egg/.test(t) ? "🍳" : /soup|stew/.test(t) ? "🍲" : /salad/.test(t) ? "🥗" : "🍽️"; };
 function recipeListHTML() {
   const q = (UI.drafts.q || "").trim().toLowerCase();
   const all = Object.entries(S.recipes).map(([id, r]) => ({ id, ...r })).sort((a, b) => (!!b.liked - !!a.liked) || a.title.localeCompare(b.title));
   let list = UI.filter === "fits" ? all.filter(r => fits(r) || r.fit) : UI.filter === "fav" ? all.filter(r => r.liked) : all;
   if (q) list = list.filter(r => [r.title, r.cuisine, ...(r.tags || []), ...(r.ingredients || [])].join(" \n ").toLowerCase().includes(q));
-  return list.map(r => `<button class="rrow" data-act="openrecipe" data-id="${esc(r.id)}"><span class="lbl">${[...(r.tags?.length ? r.tags : [r.cuisine]), r.timeMinutes && r.timeMinutes + " m"].filter(Boolean).map(esc).join(" · ")}</span><h3>${esc(r.title)}${r.candidate ? ` <span class="stamp">candidate</span>` : ""}</h3><span class="small muted">${r.liked ? `<i class="fstar" aria-hidden="true"></i>favorite · ` : ""}${cookedLine(r)}${r.asIs ? " · our exception" : r.fit ? " · Whole30* version ready" : fits(r) ? "" : kindOf(r) === "treat" ? " · a treat" : ` · ${house(r).n} swap${house(r).n === 1 ? "" : "s"} for a Whole30* version`}</span></button>`).join("")
+  return list.map(r => `<button class="rrow1" data-act="openrecipe" data-id="${esc(r.id)}"><span class="fl" aria-hidden="true">${flagOf(r)}</span><span class="t">${esc(r.title)}</span>${r.liked ? `<i class="fstar" aria-label="favorite"></i>` : ""}<i class="chev1" aria-hidden="true">›</i></button>`).join("")
     || (S.loaded ? `<p class="note">${q ? "No saved recipe uses that." : UI.filter === "fav" && all.length ? "No favorites yet. Tap the star on a recipe you love." : all.length ? "No saved recipes fit our rules without a swap." : "Your cookbook is empty. Add a recipe, build one, or type one in by hand."}</p>` : "");
 }
 function viewRecipes() {
@@ -3068,10 +3221,11 @@ function viewUs() {
   </div>
   <div><button class="btn sm" data-act="backup">Copy a backup of everything</button></div>
   <p class="note">Both of you see the same recipes, plan, list and activity. For your partner to save changes, share this page with them as an editor from the Share menu.</p>
-  <p class="small muted">This tracker gives general wellness guidance, not medical advice. Ask your doctor about specific sodium, saturated fat and calorie targets.</p>`;
+  <p class="small muted">This tracker gives general wellness guidance, not medical advice. Ask your doctor about specific sodium, saturated fat and calorie targets.</p>
+  <section class="drawsec"><h3>For ${esc(pname(other(UI.me)))}</h3><p class="small muted">Draw something or leave a note. Tap send and it shows up on ${esc(pname(other(UI.me)))}'s Today as a little sticker.</p>${doodleHTML(loveHTML("write"))}</section>`;
 }
 const VIEWS = { today: viewToday, log: viewLog, recipes: viewRecipes, plan: viewPlan, pantry: viewPantryTab, shop: viewShop, us: viewUs };
-const TABS = [["today", "Today", "sun"], ["log", "Log", "log"], ["recipes", "Cookbook", "book"], ["plan", "Plan", "cal"], ["pantry", "Pantry", "jar"], ["shop", "Shop", "bag"]];
+const TABS = [["today", "Today", "sun"], ["recipes", "Cookbook", "book"], ["plan", "Plan", "cal"], ["pantry", "Pantry", "jar"], ["shop", "Shop", "bag"]];
 /* Make the live page match freshly built markup by changing only what differs. Rebuilding the whole page on every tap made
    drawn icons flash and replayed every tick's animation. */
 function morph(a, b) {
@@ -3099,7 +3253,8 @@ function render(force) {
   const fk = a && a !== document.body && (v.contains(a) || $("#tabs").contains(a)) ? (a.id ? "#" + CSS.escape(a.id) : a.dataset.act ? "[data-act=\"" + a.dataset.act + "\"]" + ["id", "i", "n", "who", "key", "v", "sk", "tab", "where", "min", "kind", "mode", "name"].filter(k => a.dataset[k] != null).map(k => "[data-" + k + "=\"" + CSS.escape(a.dataset[k]) + "\"]").join("") : null) : null;
   const vk = UI.tab + "|" + (UI.recipeId || "") + "|" + (UI.editId || "") + "|" + UI.shopView + "|" + (UI.shelf || "") + "|" + (UI.pitem || "") + "|" + (UI.pick ? UI.pick.key : "") + "|" + (UI.logging ? "log" : "") + "|" + (UI.album ? "album" : "") + (UI.ideaLog ? "ilog" : "") + (UI.bmi ? "bmi" : ""), moved = vk !== UI.viewKey; if (!moved) v.classList.remove("enter");
   if (UI.tab === "find") { UI.tab = "shop"; UI.shopView = "find"; } if (UI.shopView === "pantry") UI.shopView = "list";
-  paint(v, UI.bmi ? bmiPage() : UI.ideaLog ? ideaLogPage() : UI.album ? albumPage() : UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)(), moved);
+  if (UI.tab === "log") UI.tab = "today";
+  paint(v, UI.bmi ? bmiPage() : UI.trends ? trendsPage() : UI.foodlog && !UI.logging ? foodLogPage() : UI.ideaLog ? ideaLogPage() : UI.album ? albumPage() : UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)(), moved);
   paint($("#tabs"), TABS.map(([k, n, g]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}>${gl(g)}<span>${n}</span></button>`).join(""));
   $("#phase-chip").innerHTML = (c => term(c.includes(" · ") ? `<span class="w30">${esc(c.split(" · ")[0])} · </span>${esc(c.split(" · ")[1])}` : esc(c), `Whole30*, with an asterisk: your own version. Whole foods first, plus what you allow: ${ALLOWS.filter(([k]) => allow(k)).map(x => x[1].replace(/\s*\(.*\)/, "").toLowerCase()).join(", ") || "nothing extra"}. Change it in Us.`))(phaseChip());
   $("#btn-us").classList.toggle("pri", UI.tab === "us");
@@ -3130,7 +3285,7 @@ async function describeSlot(date, k, text, logWho, who) {
 function hadFor(meal, who) { const seen = {};
   Object.values(S.eaten).forEach(d => (d && d.entries || []).forEach(e => { if (!e.what || e.what === "Photo" || /^\s*left ?over/i.test(e.what) || (meal && e.meal !== meal) || (who && who !== "both" && e.who !== who && e.who !== "both")) return; const title = e.what.replace(/\s*\(.*\)\s*$/, "").trim(), key = title.toLowerCase(), o = seen[key] || (seen[key] = { title, c: 0, last: "", n: null, rid: e.rid || null }); o.c++; if (d.date >= o.last) { o.last = d.date; if (e.n) o.n = e.n0 || e.n; } }));
   return Object.values(seen).sort((a, b) => b.c - a.c || b.last.localeCompare(a.last)); }
-const sheetTop = (title, sub, back) => `<div class="grab" aria-hidden="true"></div><div class="between" style="align-items:center"><button class="btn quiet sm" data-act="${back}">${["albumclose", "idealogclose", "bmiclose"].includes(back) ? "back" : "cancel"}</button><span></span></div><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
+const sheetTop = (title, sub, back) => `<div class="grab" aria-hidden="true"></div><div class="between" style="align-items:center"><button class="btn quiet sm" data-act="${back}">${["albumclose", "idealogclose", "bmiclose", "trendsclose", "foodlogclose"].includes(back) ? "back" : "cancel"}</button><span></span></div><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
 function openSlot(key, who) { UI.slot = key; UI.pick = { key, who: who || (UI.pick && UI.pick.key === key ? UI.pick.who : null) || (slotSplit(...key.split("_")) ? UI.me : "both") }; }
 /* choosing a meal for the plan: what's in the fridge and what you usually have come first, then your recipes, then anything you describe */
 /* The meal that is planned, shown in full before anything else: what it is, what it costs each of you against that meal's budget,
@@ -3188,7 +3343,7 @@ function logLists() {
     ${had.length ? `<div class="stack" style="gap:2px"><span class="lbl">${who === "both" ? "you often have" : esc(pname(who)) + " often has"} for ${meal}</span><div class="picks">${had.map(x => { const i = again.findIndex(a => a.what.replace(/\s*\(.*\)\s*$/, "").trim().toLowerCase() === x.title.toLowerCase()); return i < 0 ? "" : row(`data-act="again" data-i="${i}"`, `${esc(x.title)}<span class="cnt">×${x.c}</span>`, `~${Math.round(x.n.calories)} kcal · ${Math.round(x.n.protein)} g protein`); }).join("")}</div></div>` : ""}
     ${fr.length ? `<div class="stack" style="gap:2px"><span class="lbl">in the fridge</span><div class="picks">${fr.map(x => row(`data-act="logrecipe" data-id="${esc(x.id)}" data-left="1"`, `leftover ${esc(x.title.toLowerCase())}`, `about ${frac(x.left)} servings left`)).join("")}</div></div>` : ""}
     ${shelfFood.length ? `<div class="stack" style="gap:2px"><span class="lbl">from the pantry, one serving</span><div class="picks">${shelfFood.map(({ i, pr }) => row(`data-act="pate" data-id="${esc(i.id)}"`, esc(i.name), `${esc(pr.servingSize || "1 serving")} · ${Math.round(pr.nutrition.calories)} kcal · ${pr.nutrition.protein} g protein`)).join("")}</div></div>` : ""}
-    ${recs.length ? `<div class="stack" style="gap:2px"><span class="lbl">from your cookbook</span><div class="picks">${recs.map(([id, x]) => row(`data-act="logrecipe" data-id="${esc(id)}"`, esc(x.title), x.lastCooked ? `cooked ${esc(dayName(x.lastCooked).toLowerCase())} ${esc(dayNice(x.lastCooked))}` : "your recipe")).join("")}</div></div>` : ""}`;
+`;
   return out.trim() ? out : q ? `<p class="small muted" style="text-align:center">nothing saved matches \u201c${esc(q)}\u201d. tap log it and it's worked out for you.</p>` : "";
 }
 /* one place to say what you ate: type or speak it, snap it, or tap something you have often, have planned, have left over, or have in the pantry */
@@ -3226,7 +3381,7 @@ function haptic(kind) {
 const HAPTIC_DONE = new Set(["quicklog", "water", "ateplan", "cooked", "addreceipt", "slotate", "slotsave", "notesend", "weighit", "pate", "ideaplan", "ideaate", "roundadd", "pickset", "logrecipe", "again", "pantrysay", "usedup", "useddone", "adjsave", "prodpantry", "prodate", "saveres", "ivdone", "weigh", "log", "addfood", "saveform", "addplan", "additem", "addpantry", "slotsave"]);
 const HAPTIC_NONE = new Set(["stop", "mic"]);
 /* taps that only move around the app or change the view; everything else waits until the saved data has arrived */
-const NAV = new Set(["tab", "back", "openrecipe", "recmode", "fits", "shopview", "week", "ver", "slot", "slotclose", "slotopen", "ivclose", "stop", "mic", "clearres", "edit", "serv", "servfull", "tick", "addon", "adjmode", "adj", "actkind", "logedit", "logday", "pedit", "tip", "roundclose", "shelf", "shelfback", "pitem", "pitemback", "pickwho", "logopen", "logclose", "logpick", "diarywho", "slot", "slotclose", "setupdone", "setupgo", "ivopen", "notenew", "flavor", "nophoto", "rmphoto", "copy", "copyshop", "dropreceipt"]);
+const NAV = new Set(["trendsopen", "trendsclose", "foodlogclose", "logmore", "lgweightunit", "tab", "back", "openrecipe", "recmode", "fits", "shopview", "week", "ver", "slot", "slotclose", "slotopen", "ivclose", "stop", "mic", "clearres", "edit", "serv", "servfull", "tick", "addon", "adjmode", "adj", "actkind", "logedit", "logday", "pedit", "tip", "roundclose", "shelf", "shelfback", "pitem", "pitemback", "pickwho", "logopen", "logclose", "logpick", "diarywho", "slot", "slotclose", "setupdone", "setupgo", "ivopen", "notenew", "flavor", "nophoto", "rmphoto", "copy", "copyshop", "dropreceipt"]);
 
 /* ---------- small effects ---------- */
 const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
@@ -3273,7 +3428,7 @@ function healLog() {
     if (changed) put("eaten", date, doc); });
 }
 function wakeUp() {
-  const t = TODAY(), meal = mealDue(); if (!meal || UI.tab !== "today" || UI.pick || UI.logging || (UI.ideaTried || {})[t + meal] || !sample || UI.busy || !allReady() || UI.mode === "loading" || pantryItems().length < 3 || ideasFor(meal) || document.hidden) return;
+  const t = TODAY(), meal = mealDue(); if (!meal || UI.tab !== "today" || UI.pick || UI.logging || (UI.ideaTried || {})[t + meal] || !sample || UI.busy || !allReady() || UI.mode === "loading" || pantryItems().length < 3 || ideasFor(meal) || (S.household["ideas_" + meal] || {}).d === t || document.hidden) return;
   UI.ideaTried = { ...(UI.ideaTried || {}), [t + meal]: true };
   /* only when this person hasn't logged or planned that meal yet */
   if (entriesFor(t, UI.me).some(e => e.meal === meal) || slotOf(t, SKOF[meal], UI.me)) return;
@@ -3294,7 +3449,7 @@ function afterRender() {
 
 /* ---------- actions ---------- */
 const leaveRecipe = () => { delete UI.res.tweak; UI.drafts["ask-tweak"] = ""; };
-const go = tab => { UI.album = false; UI.ideaLog = false; UI.bmi = null; if (tab === "find") { tab = "shop"; UI.shopView = "find"; } else if (tab === "shop" && UI.shopView !== "list") UI.shopView = "list"; UI.shelf = null; UI.pitem = null; UI.pick = null; UI.logging = null; UI.tab = tab; ls("tab", tab); UI.recipeId = null; UI.editId = null; UI.confirm = null; UI.attach = null; leaveRecipe(); window.scrollTo(0, 0); };
+const go = tab => { UI.album = false; UI.ideaLog = false; UI.bmi = null; UI.trends = null; UI.foodlog = false; if (tab === "log") tab = "today"; if (tab === "find") { tab = "shop"; UI.shopView = "find"; } else if (tab === "shop" && UI.shopView !== "list") UI.shopView = "list"; UI.shelf = null; UI.pitem = null; UI.pick = null; UI.logging = null; UI.tab = tab; ls("tab", tab); UI.recipeId = null; UI.editId = null; UI.confirm = null; UI.attach = null; leaveRecipe(); window.scrollTo(0, 0); };
 const ACT = {
   tab: el => go(el.dataset.tab),
   ask: el => askClaude(el.dataset.where, el.dataset.mode),
@@ -3347,6 +3502,9 @@ const ACT = {
   psize: el => { UI.psize = el.dataset.v; ls("psize", UI.psize); },
   stickersave: () => { if (!ready("household")) return toast(WAIT); const all = PEOPLE.flatMap(k => strokesOf(k).map(p => ({ k, p }))); if (!all.length) return toast("Draw something first.");
     put("household", "sticker_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { s: all, by: UI.me, d: TODAY(), at: new Date().toISOString() }); toast("Saved to the album."); },
+  stickersend: () => { if (!ready("household")) return toast(WAIT); const all = PEOPLE.flatMap(k => strokesOf(k).map(p => ({ k, p }))); if (!all.length) return toast("Draw something first."); const you = other(UI.me), d = { s: all, by: UI.me, d: TODAY(), at: new Date().toISOString() };
+    put("household", "gift_" + you, d); put("household", "sticker_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d); toast(`Sent. It's on ${pname(you)}'s Today now.`); },
+  giftdone: () => { const g = S.household["gift_" + UI.me]; if (!g || !ready("household")) return; put("household", "gift_" + UI.me, { ...g, gone: true }); toast("Tucked into the album."); },
   albumopen: () => { UI.album = true; UI.stickerSel = null; window.scrollTo(0, 0); },
   albumclose: () => { UI.album = false; },
   stickersel: el => { UI.stickerSel = UI.stickerSel === el.dataset.id ? null : el.dataset.id; },
@@ -3395,7 +3553,7 @@ const ACT = {
     if (doc.entries.some(e => !e.n) && sample) return estimateMissing(t);
   },
   delate: el => { const date = el.dataset.date || TODAY(), doc = clone(S.eaten[date]); if (!doc) return; const gone = doc.entries.find(e => e.id === el.dataset.id); doc.entries = doc.entries.filter(e => e.id !== el.dataset.id); put("eaten", date, doc); if (gone && gone.imgId && assets) assets.delete(gone.imgId).catch(() => { }); if (UI.localImg[el.dataset.id]) { try { URL.revokeObjectURL(UI.localImg[el.dataset.id]); } catch (e) { } delete UI.localImg[el.dataset.id]; } delete UI.seenImg[el.dataset.id]; if (UI.editLog === el.dataset.id) UI.editLog = null; },
-  nophoto: el => { delete UI.files[el.dataset.where]; if (el.dataset.where === "ql") { try { if (UI.qlURL) URL.revokeObjectURL(UI.qlURL); } catch (e) { } UI.qlURL = ""; } },
+  nophoto: el => { delete UI.files[el.dataset.where]; if (el.dataset.where === "lg") { try { if (UI.lgURL) URL.revokeObjectURL(UI.lgURL); } catch (e) { } UI.lgURL = ""; } if (el.dataset.where === "ql") { try { if (UI.qlURL) URL.revokeObjectURL(UI.qlURL); } catch (e) { } UI.qlURL = ""; } },
   flavor: el => { const v = el.dataset.v, cur = (UI.drafts["ask-build"] || "").trim(); if (cur.toLowerCase().includes(v)) UI.drafts["ask-build"] = cur.replace(new RegExp(",? ?(?:with )?" + v, "i"), "").trim().replace(/^,\s*/, "").replace(/^with /, "With "); else UI.drafts["ask-build"] = cur ? cur + ", with " + v : "With " + v; },
   clearres: el => { delete UI.res[el.dataset.where]; if (el.dataset.where === "build") UI.attach = null; },
   fixbuild: el => fixBuild(el.dataset.where),
@@ -3478,7 +3636,9 @@ const ACT = {
   slotnope: () => { const p = UI.pick; if (!p) return; const [d, k] = p.key.split("_"), s = slotOf(d, k, p.who), w = monday(d), prev = clone(S.plans[w]), key = "nope_" + UI.me, prevN = clone(S.household[key]) || { list: [] }; if (!s) return;
     const title = slotTitle(s) || ""; if (title && ready("household")) put("household", key, { list: [{ t: title, h: String(s.idea || "").slice(0, 110), at: new Date().toISOString() }, ...nopes(UI.me).filter(y => y.t !== title)].slice(0, 30) });
     setSlot(d, k, null, p.who); UI.pick = null; undoable(`Taken off the plan. Fewer like "${title.slice(0, 30)}" from now on.`, () => { if (prev) put("plans", w, prev); put("household", key, prevN); }); },
-  logopen: el => { UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
+  logopen: el => { UI.foodlog = true; UI.logDate = null; UI.editLog = null; UI.logMeal = MEALS.includes(el.dataset.meal) ? el.dataset.meal : null; if (PEOPLE.includes(el.dataset.who)) UI.diaryWho = el.dataset.who; window.scrollTo(0, 0); if (el.dataset.meal) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.focus({ preventScroll: true }); } catch (e) { } }, 80); },
+  foodlogclose: () => { UI.foodlog = false; UI.editLog = null; },
+  logmore: el => { UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
   logclose: () => { UI.logging = null; },
   logpick: el => { UI.drafts[el.dataset.f === "who" ? "ql-who" : "ql-meal"] = el.dataset.v; },
   logrecipe: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = r0.asIs ? r0 : fitOf(r0), t = TODAY(), w = $("#ql-who")?.value || UI.me, meal = $("#ql-meal")?.value || mealNow(), doc = clone(S.eaten[t]) || { date: t, entries: [] };
@@ -3600,11 +3760,24 @@ Object.assign(ACT, {
   ktread: el => { const days = ktParse(UI.drafts["kt-imp"] || ""), ds = Object.keys(days).sort(), v = Object.values(days); UI.ktImp = { days, n: ds.length, first: ds[0], last: ds[ds.length - 1], w: v.filter(x => x.wt != null).length, e: v.filter(x => x.eat != null).length, b: v.filter(x => x.burn != null).length }; UI.fold = "kt-setup"; },
   ktdrop: () => { UI.ktImp = null; },
   logdate: el => { const t = TODAY(), cur = logDate(), d = el.dataset.d || addDays(cur, +el.dataset.n || 0); UI.logDate = d > t ? t : d < addDays(t, -LOGBACK) ? addDays(t, -LOGBACK) : d; UI.editLog = null; },
-  logmeal: el => { UI.logMeal = el.dataset.v; if (el.dataset.focus) setTimeout(() => { const q = document.getElementById("lg-what"); if (q) { q.scrollIntoView({ block: "center", behavior: "smooth" }); try { q.focus({ preventScroll: true }); } catch (e) { } } }, 60); },
-  logadd: () => { const what = (UI.drafts["lg-what"] || "").trim(), kc = num(UI.drafts["lg-kcal"]); if (!what && !kc) return toast("Say what it was first."); if (!ready("eaten")) return toast(WAIT);
-    const d = logDate(), k = diaryWho(), meal = MEALS.includes(UI.logMeal) ? UI.logMeal : d === TODAY() ? mealNow() : "dinner", doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid();
-    doc.entries.push({ id, who: k, meal, what: (what || "Food").slice(0, 200), n: kc > 0 ? { calories: Math.round(kc), protein: 0, fiber: 0, sodium: 0, satFat: 0 } : null, est: false }); put("eaten", d, doc); UI.drafts["lg-what"] = ""; UI.drafts["lg-kcal"] = ""; toast(`Added to ${meal}.`);
-    if (kc > 0) return sample ? fillRest(d, id, false) : undefined; if (sample) return logSaid(d, id, what, k, meal); },
+  logmeal: el => { UI.logMeal = el.dataset.v; if (el.dataset.focus) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) { q.scrollIntoView({ block: "center", behavior: "smooth" }); try { q.focus({ preventScroll: true }); } catch (e) { } } }, 60); },
+  lgpick: el => { const x = (UI.lgList || [])[+el.dataset.i]; if (!x) return; if (!ready("eaten")) return toast(WAIT); const d = logDate(), k = diaryWho(), meal = logMealNow(), doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid(); let e = null;
+    if (x.src === "f") { const f = savedFoods(k)[x.i]; if (!f) return; e = { what: f.name, amt: f.serving || "", n: { calories: Math.round(num(f.cal)), protein: num(f.p) || 0, fiber: num(f.fib) || 0, sodium: 0, satFat: 0, ...(num(f.c) != null ? { carbs: num(f.c) } : {}), ...(num(f.fat) != null ? { fat: num(f.fat) } : {}) }, est: false, src: "saved" }; }
+    else if (x.src === "h") e = { what: x.name, n: clone(x.n), est: true };
+    else if (x.src === "p") { const it = pantryItems().find(i => i.id === x.id), pr = it && it.pid && S.products[it.pid]; if (!pr) return; e = { what: pr.name, amt: pr.servingSize || "", n: normN(pr.nutrition), est: false, src: "scanned", pid: it.pid }; if (d === TODAY()) useServings(it.pid, 1, it.id); }
+    else if (x.src === "r") { const r0 = S.recipes[x.id]; if (!r0) return; const r = r0.asIs ? r0 : fitOf(r0), ok = r.nutrition && !batchLike(r), pl = ok ? plate({ ...r, id: x.id }, k) : null, n = {}; if (pl) NUT.forEach(([f]) => n[f] = Math.round(pl.tot[f])); e = { what: r0.title, amt: pl ? `${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"}` : "", n: pl ? n : null, est: r.nutritionFrom !== "source", serv: pl ? pl.serv : 1, rid: x.id }; }
+    if (!e) return; const am = UI.lgAmt, byWt = am && am.g && x.base && e.n; if (byWt) { const f = Math.round(am.g / x.base * 1000) / 1000; e.n0 = e.n; e.n = scaleN(e.n, f); e.x = f; e.g = am.g; }
+    doc.entries.push({ id, who: k, meal, ...e, what: String(e.what).slice(0, 200) }); put("eaten", d, doc); UI.drafts["lg-q"] = ""; UI.lgAmt = null; UI.editLog = id; toast(`${e.what.slice(0, 28)} added to ${meal}.`);
+    if (am && am.g && !byWt && sample) return refineEntry(d, id, `The amount eaten was ${am.text} (weighed).`); if (!e.n && sample) return estimateMissing(d); },
+  lgphotolog: () => { const f = UI.files.lg; if (!f) return; if (!ready("eaten")) return toast(WAIT); if (!(sample && imgLimits)) return toast("Photos can't be read in this view."); const d = logDate(), k = diaryWho(), meal = logMealNow(), what = (UI.drafts["lg-q"] || "").trim(), doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid();
+    doc.entries.push({ id, who: k, meal, what: (what || "Photo").slice(0, 200), n: null, est: false, pend: true }); put("eaten", d, doc); UI.drafts["lg-q"] = ""; UI.localImg[id] = UI.lgURL || ""; UI.lgURL = ""; delete UI.files.lg; toast(`Reading the photo for ${meal}…`); return logPhoto(d, id, f, what); },
+  ideasclear: el => { if (!ready("household")) return toast(WAIT); const meal = el.dataset.meal, m = S.household["ideas_" + meal]; if (!m) return; const prev = clone(m); put("household", "ideas_" + meal, { ...m, cleared: true }); toast("Cleared.", () => put("household", "ideas_" + meal, prev)); },
+  lgquick: () => { const kc = +(UI.drafts["lg-q"] || "").trim(); if (!(kc >= 1 && kc <= 5000)) return toast("A single entry is between 1 and 5,000 kcal."); if (!ready("eaten")) return toast(WAIT); const d = logDate(), meal = logMealNow(), doc = clone(S.eaten[d]) || { date: d, entries: [] };
+    doc.entries.push({ id: uid(), who: diaryWho(), meal, what: "Quick add", n: { calories: Math.round(kc), protein: 0, fiber: 0, sodium: 0, satFat: 0 }, est: false }); put("eaten", d, doc); UI.drafts["lg-q"] = ""; toast(`${Math.round(kc)} kcal added to ${meal}.`); },
+  lgsay: () => { const what = (UI.drafts["lg-q"] || "").trim(); if (what.length < 2) return toast("Say what it was first."); if (!ready("eaten")) return toast(WAIT); const d = logDate(), k = diaryWho(), meal = logMealNow(), doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid();
+    doc.entries.push({ id, who: k, meal, what: what.slice(0, 200), n: null, est: false }); put("eaten", d, doc); UI.drafts["lg-q"] = ""; toast(`Added to ${meal}.`); if (sample) return logSaid(d, id, what, k, meal); },
+  trendsopen: el => { const k = el.dataset.who; if (!PEOPLE.includes(k)) return; UI.trends = k; window.scrollTo(0, 0); },
+  trendsclose: () => { UI.trends = null; },
   logre: el => { const a = againList()[+el.dataset.i]; if (!a || !ready("eaten")) return; const d = logDate(), meal = MEALS.includes(UI.logMeal) ? UI.logMeal : d === TODAY() ? mealNow() : "dinner", doc = clone(S.eaten[d]) || { date: d, entries: [] }; doc.entries.push({ id: uid(), who: diaryWho(), meal, what: a.what, n: clone(a.n), est: true }); put("eaten", d, doc); toast(`${a.what.slice(0, 30)} added to ${meal}.`); },
   logplanned: el => { const d = el.dataset.date || TODAY(), k = el.dataset.who, sk = el.dataset.sk, s0 = slotOf(d, sk, k), x = slotNutrition(d, sk, k); if (!s0 || !ready("eaten")) return; const doc = clone(S.eaten[d]) || { date: d, entries: [] }; doc.entries.push({ id: uid(), who: k, meal: MEALKEY[sk], what: (slotTitle(s0) || "Planned meal").slice(0, 200), n: x ? clone(x.n) : null, est: true, ...(s0.rid ? { rid: s0.rid } : {}) }); put("eaten", d, doc); toast("Logged."); if (!x && sample) return estimateMissing(d); },
   ktrange: el => { UI.ktRange = el.dataset.v; UI.wSel = null; UI.fold = "kt-trends"; },
@@ -3622,7 +3795,10 @@ document.addEventListener("click", e => { const sm = e.target.closest("details.f
   UI.acted = Date.now();
   if (!HAPTIC_NONE.has(el.dataset.act)) haptic(HAPTIC_DONE.has(el.dataset.act) ? "done" : "tap"); const p = ACT[el.dataset.act]?.(el); render(true); if (p && p.then) p.then(() => { UI.acted = Date.now(); render(true); }); });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.('label.btn[for]:not([aria-disabled="true"])')) { e.preventDefault(); document.getElementById(e.target.htmlFor)?.click(); } });
-document.addEventListener("input", e => { const k = e.target.dataset?.draft; if (k) UI.drafts[k] = e.target.value; if (k === "q" && $("#rlist")) $("#rlist").innerHTML = recipeListHTML(); if (k === "ql-what" && $("#loglists")) $("#loglists").innerHTML = logLists(); });
+document.addEventListener("input", e => { const k = e.target.dataset?.draft; if (k) UI.drafts[k] = e.target.value; if (k === "q" && $("#rlist")) $("#rlist").innerHTML = recipeListHTML(); if (k === "ql-what" && $("#loglists")) $("#loglists").innerHTML = logLists(); if (k === "lg-q" && $("#lgfinds")) $("#lgfinds").innerHTML = logFindsHTML(); });
+document.addEventListener("keydown", e => { if (e.key !== "Enter" || e.target.id !== "lg-q") return; e.preventDefault(); UI.drafts["lg-q"] = e.target.value; const raw = e.target.value.trim(), q = (splitAmount(raw) || { q: raw }).q.toLowerCase().trim(); if (!raw && !UI.files.lg) return; let act = UI.files.lg ? "lgphotolog" : "lgsay", i = -1; if (UI.files.lg) { const b = document.createElement("button"); b.dataset.act = act; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); return; }
+  if (/^\d{1,5}$/.test(raw)) act = "lgquick"; else { logFindsHTML(); i = (UI.lgList || []).findIndex(x => x.name.toLowerCase() === q); if (i >= 0) act = "lgpick"; }
+  const b = document.createElement("button"); b.dataset.act = act; if (i >= 0) b.dataset.i = i; b.hidden = true; document.body.appendChild(b); b.click(); b.remove(); });
 document.addEventListener("change", e => {
   const el = e.target; if (el.type === "checkbox" && el !== hapticEl?.firstChild) haptic("tap");
   if (el.dataset.local === "haptics") { ls("haptics", el.checked ? "on" : "off"); if (el.checked) haptic("done"); return; }
@@ -3645,7 +3821,11 @@ document.addEventListener("change", e => {
   else if (el.dataset.ktwt) { const k = el.dataset.ktwt, v = num(el.value); if (!PEOPLE.includes(k) || !ready("profiles")) return; if (!v || v < 60 || v > 600) return toast("Enter a weight in pounds."); const p = S.profiles[k] || {}, lb = Math.round(v * 10) / 10; put("profiles", k, { ...p, weightLb: lb, weights: (p.weights || []).filter(w => w.d !== TODAY()).concat({ d: TODAY(), lb, t: "am" }).sort((a, b) => a.d.localeCompare(b.d)).slice(-500) }); const doc = ktDoc(k); if (doc && ((doc.days || {})[TODAY()] || {}).wt != null) { const days = { ...doc.days }; days[TODAY()] = { ...days[TODAY()] }; delete days[TODAY()].wt; put("household", "kt_" + k, { ...doc, days }); } render(true); }
   else if (el.dataset.ktburn) { const k = el.dataset.ktburn, doc = ktDoc(k), v = num(el.value), dd = el.dataset.date || TODAY(); if (!doc || !ready("household")) return; if (v != null && (v < 500 || v > 9000)) return toast("That doesn't look like a day's burn."); const days = { ...(doc.days || {}) }, cur = { ...(days[dd] || {}) }; if (v == null) delete cur.burn; else cur.burn = Math.round(v); days[dd] = cur; put("household", "kt_" + k, { ...doc, days }); render(true); }
   else if (el.dataset.kts) { const [k, f] = el.dataset.kts.split("/"), doc = ktDoc(k); if (!doc || !ready("household")) return; const isDate = el.type === "date", v = isDate || el.tagName === "SELECT" ? el.value : num(el.value); if (!isDate && el.tagName !== "SELECT" && v == null) return; put("household", "kt_" + k, { ...doc, s: { ...(doc.s || {}), [f]: v, ...(f === "goalWt" || f === "goalDate" ? {} : {}) } }); UI.fold = "kt-setup"; render(true); }
-  else if (el.dataset.lgphoto) { const f = el.files?.[0]; if (!f) return; if (!ready("eaten")) return toast(WAIT); const d = logDate(), k = diaryWho(), meal = MEALS.includes(UI.logMeal) ? UI.logMeal : d === TODAY() ? mealNow() : "dinner", what = (UI.drafts["lg-what"] || "").trim(), doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid(); doc.entries.push({ id, who: k, meal, what: (what || "Photo").slice(0, 200), n: null, est: false, pend: true }); put("eaten", d, doc); UI.drafts["lg-what"] = ""; try { UI.localImg[id] = URL.createObjectURL(f); } catch (e) { } toast(`Reading the photo for ${meal}…`); logPhoto(d, id, f, what); }
+  else if (el.dataset.lgwt) { const id = el.dataset.lgwt, date = el.dataset.date || TODAY(), e0 = (S.eaten[date]?.entries || []).find(x => x.id === id), g = parseWeight(el.value); if (!e0) return; if (!g) return toast("Type a weight like 120 g or 4 oz."); if (!ready("eaten")) return toast(WAIT);
+    const base = servingGrams(e0.amt, e0.g0); if (base && (e0.n0 || e0.n)) { patchEntry(date, id, e => { const f = Math.round(g / base * 1000) / 1000; e.n0 = e.n0 || e.n; e.n = scaleN(e.n0, f); e.x = f; e.g = g; }); return; }
+    if (!sample) return toast("Add the calories for that weight in the name, or set the amount above."); patchEntry(date, id, e => { if (e.n0) { e.n = e.n0; delete e.n0; } e.x = 1; e.g = g; }); refineEntry(date, id, `The amount eaten was ${Math.round(g)} g (weighed).`); }
+  else if (el.dataset.lgphoto) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); try { if (UI.lgURL) URL.revokeObjectURL(UI.lgURL); UI.lgURL = URL.createObjectURL(f); } catch (e) { UI.lgURL = ""; } UI.files.lg = f; el.value = ""; render(true); setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.focus({ preventScroll: true }); } catch (e) { } }, 60); }
+  else if (el.dataset.lgphotoOld) { const f = el.files?.[0]; if (!f) return; if (!ready("eaten")) return toast(WAIT); const d = logDate(), k = diaryWho(), meal = MEALS.includes(UI.logMeal) ? UI.logMeal : d === TODAY() ? mealNow() : "dinner", what = (UI.drafts["lg-q"] || "").trim(), doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid(); doc.entries.push({ id, who: k, meal, what: (what || "Photo").slice(0, 200), n: null, est: false, pend: true }); put("eaten", d, doc); UI.drafts["lg-what"] = ""; try { UI.localImg[id] = URL.createObjectURL(f); } catch (e) { } toast(`Reading the photo for ${meal}…`); logPhoto(d, id, f, what); }
   else if ("ephoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type) && f.type) return toast("Choose a photo."); if (imgLimits && f.size > imgLimits.maxInputBytes * 4) return toast("That photo is too large. Try a smaller one."); if (!ready("eaten")) return toast(WAIT); entryPhoto(el.dataset.date || TODAY(), el.dataset.ephoto, f, el.dataset.mode === "add" ? "add" : "attach"); }
   else if ("iphoto" in el.dataset) { const f = el.files?.[0], it = pantryItems().find(i => i.id === el.dataset.iphoto); if (!f || !it) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); if (!ready("pantry")) return toast(WAIT); try { if (UI.localImg[it.id]) URL.revokeObjectURL(UI.localImg[it.id]); } catch (e) { } delete UI.localImg[it.id]; uploadPhotos([[it.id, f, it.pid || null]]); }
   else if ("qphoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); try { if (UI.qlURL) URL.revokeObjectURL(UI.qlURL); UI.qlURL = URL.createObjectURL(f); } catch (e) { UI.qlURL = ""; } UI.files.ql = f; render(true); }
