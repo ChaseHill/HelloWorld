@@ -41,7 +41,7 @@ The app is `whole-table.html` (a claude.ai Artifact). Status is as of the latest
 
 ## Requests, by area
 
-Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to check, 1 replaced (M238 to M240: the sentence hero was asked for and approved).
+Overall: 202 done, 47 done (this pass), 40 replaced, 28 partly, 2 open, 1 to check, 1 replaced (M238 to M240: the sentence hero was asked for and approved).
 
 ### Today page
 
@@ -155,13 +155,13 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 |---|---|---|---|
 | R103 | On the first open of the day in the morning, if breakfast hasn't been checked off, the app suggests breakfasts the person can make from what is in the pantry and fridge, taking the time of day into account. | M80, M140 | done |
 | R104 | Any suggestion makes sense for the dish it is attached to (never salmon on oatmeal): things a person would reasonably eat with that meal. | M84 | done |
-| R105 | Suggestions draw on each person's recent logs, habits and goals. For example, if a breakfast was light on protein, suggest an exact amount of a protein food that person often eats, or a fruit for fiber. | M84 | partly |
+| R105 | Suggestions draw on each person's recent logs, habits and goals. For example, if a breakfast was light on protein, suggest an exact amount of a protein food that person often eats, or a fruit for fiber. | M84 | done (this pass) |
 | R123 | Whenever the app is opened at a meal time and that person hasn't logged that meal today, it shows context-aware meal suggestions that use what is in the pantry, cupboard, fridge and freezer. | M93 | done |
 | R135 | "Other ideas" works on every press and returns a genuinely different set each time. After the ideas are cleared, generating more must not bring the old ones back. | M108, M233 | done |
 | R157 | A "get ideas" experience on the Today screen, with the swirl while it works. | M124 | done |
 | R163 | A suggested recipe can be favourited/saved for later instead of eaten now. | M128 | done |
 | R164 | A suggested recipe can be marked bad or not good, and later suggestions like it are ranked lower. | M128 | done |
-| R165 | An idea log keeps every suggested recipe so any of them can be found again. | M129 | partly |
+| R165 | An idea log keeps every suggested recipe so any of them can be found again. | M129 | done (this pass) |
 | R166 | Choosing a suggestion from the "other ideas" flow must not make the recipe vanish. It stays reachable. | M129 | done |
 | R167 | A chosen idea becomes that day's recipe and stays as a candidate. After cooking it, the user can choose to save it permanently, then or later. | M129 | done |
 | R168 | Once an idea is chosen, the full recipe shows: required ingredients and preparation instructions. | M129 | done |
@@ -180,49 +180,49 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R5 | Diet rules are switchable rule sets: a 30-day Whole30 phase, a long-term Mediterranean/DASH/Blue Zones phase, and a heart-health layer that is always on for Chase. *(replaced by R29: replaced by one house rule set, Whole30*, with no phase switch.)* | M1 | replaced |
 | R6 | Every recipe shows a compliance badge for each rule set, naming the failing ingredient and a swap. *(replaced by R27 and R34: no badges or separate section. A one-line swap note sits on the offending line, and a toggle switches between As written and Whole30*.)* | M1 | replaced |
 | R7 | Gather a starter recipe library from reputable web sources (Mediterranean, DASH, Blue Zones, Whole30), saving title, source link, ingredients, steps, servings and nutrition. *(replaced by R32: every gathered recipe is removed. The cookbook holds only Chase's own imported recipes.)* | M1, M7 | replaced |
-| R8 | Import the household's own recipes by pasting text or a link, always keeping the source link. | M1 | partly |
+| R8 | Import the household's own recipes by pasting text or a link, always keeping the source link. | M1 | done (this pass) |
 | R9 | A pattern-based recipe builder: describe a dish (e.g. a hearty vegetable goulash with no bouillon) and get an original recipe built from a vegetable base, a protein, a healthy fat and flavour builders. It draws on a library of whole-food flavour builders for savoury depth without bouillon. | M1 | done |
-| R10 | Two-person portions: a shared recipe splits into two plates, each sized to that person's targets. Each plate shows calories, protein, fiber, sodium and saturated fat. | M1 | partly |
+| R10 | Two-person portions: a shared recipe splits into two plates, each sized to that person's targets. Each plate shows calories, protein, fiber, sodium and saturated fat. | M1 | done (this pass) |
 | R11 | Simple add-ons or swaps let one base meal fit both people. *(replaced by R100: the add-on feature (e.g. salmon added to oatmeal) is removed entirely.)* | M1 | replaced |
 | R17 | Always show sources for recipes and product claims. | M1 | done |
 | R21 | Recipes follow the Noods Cookbook app: each lands in one clean layout to cook from (tags, title, source, times, ingredients and steps you tick off, servings scaler, cookbook search). | M3 | done |
 | R24 | Chase can say by voice what they want changed in a recipe, and the recipe is updated to match. | M5 | done |
 | R26 | The recipe builder builds, and can save, only meals that comply with DASH, whole-food, Mediterranean and Blue Zones eating (and now the Whole30* house rules). | M8 | done |
-| R27 | No separate substitution or diet-check section. When a recipe line breaks the rules, a short note on that same line gives the easy swap that fixes it, in one plain sentence. | M1, M9 | partly |
+| R27 | No separate substitution or diet-check section. When a recipe line breaks the rules, a short note on that same line gives the easy swap that fixes it, in one plain sentence. | M1, M9 | done (this pass) |
 | R28 | Chase can look at a recipe and agree to it. The app then shows a version that satisfies Whole30*, Mediterranean, Blue Zones and DASH at once. | M9 | done |
 | R29 | One house rule set called "Whole30*": Whole30 whole-food eating, but beans are allowed, oats/muesli are allowed (including the Red Mill muesli with dates and raisins), and Ezekiel bread is the allowed bread. No other grains. | M9 | done |
 | R30 | Specific meals and recipes Chase names can be marked as allowed exceptions to the rules. | M9 | done |
 | R32 | Remove every recipe that was in the app (the gathered starter library), so the cookbook holds only their own recipes. | M10 | done |
 | R33 | Import Chase's exported Noods PDF recipes exactly as written, each one only once even when a file was sent twice. | M10, M11, M12 | done |
 | R34 | Each imported recipe has a button that toggles between the original as written and its Whole30*/DASH version, showing how to change or augment it. The original is kept. | M10 | done |
-| R44 | Two plates must be clear: what it is for, what the chips mean, and how each person's serving is sized. A partner's serving must never be larger for no visible reason (it was, because Chase had no target set). | M21 | partly |
-| R65 | The app tunes recipes and portions to reach each person's chosen outcome, balancing between Chase and his partner. | M40 | partly |
-| R72 | A recipe import or scan captures the recipe's real size (servings/yield). A missing or implausible serving count is never silently copied or replaced with a default. | M45 | partly |
+| R44 | Two plates must be clear: what it is for, what the chips mean, and how each person's serving is sized. A partner's serving must never be larger for no visible reason (it was, because Chase had no target set). | M21 | done (this pass) |
+| R65 | The app tunes recipes and portions to reach each person's chosen outcome, balancing between Chase and his partner. | M40 | done (this pass) |
+| R72 | A recipe import or scan captures the recipe's real size (servings/yield). A missing or implausible serving count is never silently copied or replaced with a default. | M45 | done (this pass) |
 | R75 | While cooking or logging a recipe, each ingredient amount can be adjusted with + and - to what was actually used (e.g. 2 tbsp butter instead of the 6 written), so the logged calories are correct. | M47 | done |
 | R85 | Approved improvements that were deferred. (1) Recipes store nutrition per ingredient, so as-cooked changes and scaling update the numbers instantly without another Claude call. (2) The pantry tracks quantities, cooking subtracts what was used, and the shopping list buys only the shortfall. (3) A real-use shakedown with real photos and data. | M62, M67 | partly |
 | R209 | The divider lines on the Cookbook page are too thick. Make them narrower. | M156 | done |
 | R245 | Each Cookbook recipe is a single short line holding only its title, not a tall row. Details appear only after opening it. | M181, M187 | done |
 | R246 | Optionally show something fun next to a recipe title, such as a cuisine/nationality flag. *(replaced by R281: he hates the recipe icons. Remove them and show titles only.)* | M181, M187 | replaced |
-| R281 | Remove the icons (flags/emoji) from recipes and show only their titles. | M201 | partly |
+| R281 | Remove the icons (flags/emoji) from recipes and show only their titles. | M201 | done (this pass) |
 
 ### Plan and weekend steps
 
 | # | Request | From | Status |
 |---|---|---|---|
-| R13 | Weekly plans have variety: proteins, cuisines and vegetables rotate, and no dinner repeats within a week. Plans include batch-cooking suggestions (e.g. a weekend stock) and planned leftovers. | M1 | partly |
+| R13 | Weekly plans have variety: proteins, cuisines and vegetables rotate, and no dinner repeats within a week. Plans include batch-cooking suggestions (e.g. a weekend stock) and planned leftovers. | M1 | done (this pass) |
 | R36 | The planner keeps building the whole week at once. | M15 | done |
 | R37 | The week planner looks at liked recipes and the cookbook, infers what they enjoy, and uses that to choose and invent meals. | M15 | done |
 | R73 | Week planning reads each partner's goals and what is in the pantry, not only the cookbook, and says so while it works. | M46 | done |
 | R77 | "Plan the week" plans only the days and meals still ahead, never days that have passed. | M54 | done |
 | R79 | Building the week plan takes leftovers from meals already cooked into account. | M54 | done |
-| R86 | A meal named as leftovers (e.g. "leftover goulash") is the rest of an existing recipe. "Build that recipe" must not generate a new recipe for it. It links to the original recipe, uses that recipe's numbers when eaten, counts against the leftovers, and adds nothing to cook or buy. | M63 | partly |
+| R86 | A meal named as leftovers (e.g. "leftover goulash") is the rest of an existing recipe. "Build that recipe" must not generate a new recipe for it. It links to the original recipe, uses that recipe's numbers when eaten, counts against the leftovers, and adds nothing to cook or buy. | M63 | done (this pass) |
 | R95 | The week view makes it easy to see who (Chase or Kami) ate what at each meal, including what each person ate instead of the plan, in a graceful two-person display. | M74 | done |
 | R116 | Redesign the Plan page (each day with its meals) to suit two people using it. | M86 | done |
 | R117 | Tapping a meal slot (e.g. breakfast) does not show a dropdown of all recipes. It opens a page that favours things eaten before: recent foods first, then leftovers, then recipes they would eat. Each can be slotted in quickly. | M86 | done |
 | R159 | Plans have an easy, clear way to clear or delete a planned meal or a whole planned day. | M127 | done |
-| R210 | Fix the Plan page's errors first, before any feature changes, and make sure it works correctly. | M157, M159 | partly |
+| R210 | Fix the Plan page's errors first, before any feature changes, and make sure it works correctly. | M157, M159 | done (this pass) |
 | R211 | Planned meals show their calories at a glance on the plan, and in full when drilled into. | M159 | done |
-| R212 | When building the week ("fill dinners" / "plan week from your taste"), per-meal calorie parameters (breakfast X kcal, dinner the most, and so on) act as guardrails so planned meals don't go overboard on calories. | M159 | partly |
+| R212 | When building the week ("fill dinners" / "plan week from your taste"), per-meal calorie parameters (breakfast X kcal, dinner the most, and so on) act as guardrails so planned meals don't go overboard on calories. | M159 | done (this pass) |
 | R213 | On Plan, the meal letter shows underneath the little bullet. It should sit next to it. | M161 | done |
 | R216 | Drilling into a planned (forecast) meal shows that recipe with all its macros, not the cookbook. | M161 | done |
 | R217 | A planned meal offers: regenerate this one, a "make these changes" field, and "I don't want this" / "I do want this". | M161 | done |
@@ -241,7 +241,7 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R46 | Take panoramic photos of grocery receipts to update the Pantry. | M23 | done |
 | R47 | Receipt capture is really easy: as few taps as possible, and reading starts automatically. | M24, M25 | partly |
 | R48 | Receipt scanning handles a long receipt shot as 2-3 overlapping photos, and several stores from one trip, in one batch. | M26 | done |
-| R66 | Recipes and plans are checked against the pantry to show what is on hand and what needs to be ordered. | M40 | partly |
+| R66 | Recipes and plans are checked against the pantry to show what is on hand and what needs to be ordered. | M40 | done (this pass) |
 | R74 | Scan product UPC barcodes. | M47 | partly |
 | R81 | "Turn up the gas" on the pantry: make it impressive enough to wow. | M58 | partly |
 | R101 | Pantry product scanning: photograph many products front and back in one go. The app OCRs them, captures name, ingredients and nutrition facts, and adds each product as a pantry card with its photo. | M80 | done |
@@ -264,7 +264,7 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R178 | Apply the same photo treatment retroactively to every photo already in the pantry. | M137 | done |
 | R182 | Redesign the pantry item card shown when an item is tapped. It presents the nutrition-label details captured from the label photo in a reader-friendly, easy-to-scan layout. | M138 | done |
 | R183 | A pantry item has an "order again" action that sends it to the shopping cart. | M138 | done |
-| R206 | Add unlabelled produce (e.g. watermelon, banana, avocado, onion) through a produce section or a quick one-scan flow, with counts for several of the same item. | M154, M161 | partly |
+| R206 | Add unlabelled produce (e.g. watermelon, banana, avocado, onion) through a produce section or a quick one-scan flow, with counts for several of the same item. | M154, M161 | done (this pass) |
 | R207 | Centring crops too tightly, sometimes to just the label. Re-process all pantry photos, existing ones included, so they show the whole item without losing the photo and are never zoomed in on only the label. | M155 | partly |
 | R215 | Items that need only one photo (eggs, milk, juice, produce) can be added with a single picture, skipping the front-and-label scan (e.g. a one-photo section beside the two-photo one). | M161 | done |
 
@@ -273,21 +273,21 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | # | Request | From | Status |
 |---|---|---|---|
 | R12 | Product/brand finder. It accepts a product link, a label photo or a plain request, reads the ingredient list, judges it against the rules and suggests cleaner alternatives. It shows which nearby stores for their zip code carry the product (Vons, Trader Joe's, Whole Foods, Sprouts, Target), with product-page links. | M1 | partly |
-| R14 | A plan becomes a shopping list grouped by store section and merged across recipes, with quantities, estimated cost and the store where each item is available. | M1 | partly |
+| R14 | A plan becomes a shopping list grouped by store section and merged across recipes, with quantities, estimated cost and the store where each item is available. | M1 | done (this pass) |
 | R69 | Find (product check) works inside the app and never leaves it for an outside website. | M43 | done |
 | R254 | Using what is in the pantry, the app suggests shopping-cart items (fruits, vegetables, etc., e.g. "buy some eggplant") to fill pantry gaps and support a fuller diet. | M182, M187 | done |
 | R256 | Shopping suggestions are driven by each person's macros, trends and goals: the items each of Chase and Kami needs to support their goals. | M182, M187 | done |
 | R257 | Show a Venn diagram of what Chase needs vs what Kami needs, limited to foods within their preferences. *(replaced by R261 removed it, then R265 brought it back on the Shop page using his hand-drawn Venn.)* | M182, M187 | replaced |
 | R258 | Suggestions take meal timing (breakfast, lunch, dinner) into account, along with what is already in the pantry for those meals. | M182, M187 | done |
 | R261 | Undo/remove the Venn diagram. *(replaced by R265: he wants the Venn back on Shop, using his own drawing.)* | M185 | replaced |
-| R265 | Bring the Venn diagram back on the Shop page, drawn with his hand-drawn rings instead of two geometric circles. His wants and her wants build the list, and the middle shows shared items. | M190, M192 | partly |
+| R265 | Bring the Venn diagram back on the Shop page, drawn with his hand-drawn rings instead of two geometric circles. His wants and her wants build the list, and the middle shows shared items. | M190, M192 | done (this pass) |
 | R267 | Show the Venn drawing the normal way (circles side by side), not flipped or rotated. | M195 | done |
 | R268 | The Venn names/labels use the app's mono font, not Comic Sans or any comic-style font. | M196 | done |
 | R269 | "Build the week's list" / build the cart added only a couple of items. It must build a full list. | M197 | done |
 | R272 | Honour specific preference items exactly. "Japanese sweet potato" (and Japanese yams, shiitake mushrooms) must not become generic "sweet potato". | M198 | done |
 | R276 | While the gap-fill job runs, the Shop page also shows the loader and then the results, so the finished cart is there when he visits later. | M199 | done |
-| R277 | Gap-filling must not undershoot. It fills every gap it finds, like the earlier run that produced roughly $200+ of items; going over the stated budget is acceptable. | M198, M200 | partly |
-| R278 | Suggestions stay a simple check-off list, not an expanded list. | M200 | partly |
+| R277 | Gap-filling must not undershoot. It fills every gap it finds, like the earlier run that produced roughly $200+ of items; going over the stated budget is acceptable. | M198, M200 | done (this pass) |
+| R278 | Suggestions stay a simple check-off list, not an expanded list. | M200 | done (this pass) |
 | R279 | Don't group suggestions into "for Chase" and "for Kami" sections. At most, put a small chip next to an item that supplements one person's diet. | M200 | done |
 | R280 | Make gap-fill/shopping work better and more gracefully, make clear how the suggested items were arrived at, and add quality-of-life enrichments. | M200 | done |
 | R287 | Fix the Shop page layout: move "ideas to fill our gaps" directly under "build the week's list", and the store picker up near the title instead of floating between the links. *(replaced by R309: still laid out weirdly; restated with the store picker beside the title and tabs and the gap removed.)* | M211 | replaced |
@@ -305,12 +305,12 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R140 | The drawing space is borderless and confined to the lower part of the Today page (the bottom of the page is the floor). The whole area except the fields is drawable. *(replaced by R169 then R240: first moved lower to avoid accidental drawing, then moved to the very bottom of Settings. It stays borderless and minimal.)* | M111 | replaced |
 | R144 | Keep and improve the much-loved drawing feature, which gained colours, sizes and an eraser. *(replaced by R147: reverted to the earlier, simpler drawing area with fewer options.)* | M114 | replaced |
 | R147 | Revert the drawing area to the earlier, simpler version: four brush text links (pen, marker, crayon, highlighter), undo and clear mine. No colour dots, size dots, eraser or squiggle icons. | M118 | done |
-| R148 | Remove the faint silhouette (the "C ♥ K I love you" drawing) from the drawing space, which is plain paper until someone draws. | M119 | partly |
+| R148 | Remove the faint silhouette (the "C ♥ K I love you" drawing) from the drawing space, which is plain paper until someone draws. | M119 | done (this pass) |
 | R149 | Drawings they like can be saved as stickers into a shared album: cut out with a white edge, viewable and removable. | M120 | done |
 | R169 | Move the drawing area a bit further down the page so it isn't pulled up and drawn on by accident. *(replaced by R240: the drawing section moved to the very bottom of Settings.)* | M131 | replaced |
 | R225 | The doodle/drawing never takes the person's chosen colour. It is always the original blue ink plus the yellow highlighter. | M170 | done |
 | R240 | Move the drawing section to the very bottom of the Settings page. Drawing is only done or edited there. | M181, M187 | done |
-| R241 | A drawing made in Settings can be shared with the other person, and then shows on their Today screen as a cute little sticker. | M181, M187 | partly |
+| R241 | A drawing made in Settings can be shared with the other person, and then shows on their Today screen as a cute little sticker. | M181, M187 | done (this pass) |
 | R242 | The drawing pad is minimal, drawn with a finger, and stays put while drawing; the canvas and page do not move (dictated wording garbled). | M181, M187 | done |
 
 ### Settings, profile, preferences and import
@@ -322,15 +322,15 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R31 | The rules algorithm favours whole foods as far as is beneficial, while allowing what makes whole food palatable for both (beans, oats, other liked items). The allowed list is extendable. | M9 | done |
 | R106 | Settings holds a detailed per-person taste profile that may be "super specific", including how foods are prepared (e.g. eggs scrambled, egg whites, large eggs, sunny side up). It feeds the suggestion engine. | M84 | done |
 | R107 | Settings asks what kitchen equipment and utensils the household has, and suggestions and recipes use the answers. | M84 | done |
-| R121 | Each person's preferences list many more fruits and vegetables, each of which can be marked include or exclude. Excluded items are never suggested. | M93 | partly |
+| R121 | Each person's preferences list many more fruits and vegetables, each of which can be marked include or exclude. Excluded items are never suggested. | M93 | done (this pass) |
 | R122 | The preference interview is much more exhaustive, so the app can build better dishes. | M93 | done |
-| R202 | Kami can export everything from her long-used tracker app and import it here. Her history and trend carry over without loss and feed the graphs. The importer is ready for her to use. | M151, M156, M171, M178 | partly |
-| R203 | The profile (Chase or Kami) is bound to the device/account, so Kami's phone always shows Kami and never Chase, 100% of the time. | M151 | partly |
+| R202 | Kami can export everything from her long-used tracker app and import it here. Her history and trend carry over without loss and feed the graphs. The importer is ready for her to use. | M151, M156, M171, M178 | done (this pass) |
+| R203 | The profile (Chase or Kami) is bound to the device/account, so Kami's phone always shows Kami and never Chase, 100% of the time. | M151 | done (this pass) |
 | R219 | Each user (Chase and Kami alike) chooses their own colour from cute, fun colours that aren't girly. | M163 | done |
 | R221 | Settings must not show every setting for each user all the time. Collapse or tidy the page so it isn't messy. | M165 | done |
 | R222 | The colour picker appears 3 times per person. Show it once. | M168 | done |
 | R224 | The colour-choice dots are too big. Use smaller chips. | M169 | done |
-| R236 | Kami's imported data was doubled: a "day total (imported)" entry sat on top of the item entries. Fix all her data so each day counts once, and never double-count day totals with items. | M180 | partly |
+| R236 | Kami's imported data was doubled: a "day total (imported)" entry sat on top of the item entries. Fix all her data so each day counts once, and never double-count day totals with items. | M180 | done (this pass) |
 | R237 | Use her three CSV exports (saved foods, daily summary, food log) to clear and reload her data. The importer understands that format. | M180 | done |
 | R273 | The preferences field has more room. Typing an item and a comma turns it into a chip, more items can keep being added, and each chip has an X to remove it. | M198 | done |
 
@@ -356,11 +356,11 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R91 | Put his hand drawing (the table/sun/heart sketch of him and Kami) at the top of the app as a large image in the app's ink. *(replaced by R129: the drawing becomes a small header glyph.)* | M70 | replaced |
 | R120 | The restyled pill buttons look weird. Revert them to the previous squared key style. *(replaced by R125: no round buttons; actions become plain text links ending in ">".)* | M91 | replaced |
 | R125 | No round or pill buttons. Plain text links are an acceptable way to show actions. | M94 | partly |
-| R128 | Place his and Kami's hand drawings inside the app (M97 sent a framed smiling portrait with a hand touching it, and stick figures "C ♥ K I love you"; more will come). | M95, M97 | partly |
+| R128 | Place his and Kami's hand drawings inside the app (M97 sent a framed smiling portrait with a hand touching it, and stick figures "C ♥ K I love you"; more will come). | M95, M97 | done (this pass) |
 | R129 | The table/sun drawing of him and Kami becomes a small glyph (a header mark), not a large image. | M95 | done |
-| R130 | Drop the card container design (e.g. the food log card on Today). Things look simpler, without cards. | M100 | partly |
-| R131 | Use his hand-drawn icon set: swirl, plus, minus, check, circle, digits 0-9 and the "exploding" rays. Iconography is small hand-drawn marks in his style, not stock icons. | M95, M101, M103 | partly |
-| R132 | Circle, check and rays work together as the tick: unticked is his circle, and ticked is the check in the circle with rays. The swirl is reserved for loading. | M105 | partly |
+| R130 | Drop the card container design (e.g. the food log card on Today). Things look simpler, without cards. | M100 | done (this pass) |
+| R131 | Use his hand-drawn icon set: swirl, plus, minus, check, circle, digits 0-9 and the "exploding" rays. Iconography is small hand-drawn marks in his style, not stock icons. | M95, M101, M103 | done (this pass) |
+| R132 | Circle, check and rays work together as the tick: unticked is his circle, and ticked is the check in the circle with rays. The swirl is reserved for loading. | M105 | done (this pass) |
 | R133 | The ticked state must not render as a filled square. | M107 | done |
 | R134 | His drawn minus is the same size as the plus, not huge, and his drawn plus works as a real button. | M107 | done |
 | R141 | The big number on Today (calories left) is built from his own hand-drawn digits. | M112 | done |
@@ -371,10 +371,10 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R151 | Come up with a better name than "Kami and Chase tracker". *(replaced by R152: named "C ♥ K".)* | M122 | replaced |
 | R152 | Name the app "C ♥ K". *(replaced by R153: renamed "lo(k+c)ve".)* | M123 | replaced |
 | R153 | The app's name, in the header and the page title, is "lo(k+c)ve". | M126 | done |
-| R155 | The select/check-off tick appears in place at the same size, with no jump or bounce. | M124 | partly |
+| R155 | The select/check-off tick appears in place at the same size, with no jump or bounce. | M124 | done (this pass) |
 | R161 | Make the swirl a bit smaller than the enlarged version. | M127 | done |
 | R162 | The swirl animation spins the wrong way. Reverse its direction. | M127 | done |
-| R208 | Each user has their own unique colour, and everything belonging to that user is shown in it, so Kami can tell which items are hers. | M156 | partly |
+| R208 | Each user has their own unique colour, and everything belonging to that user is shown in it, so Kami can tell which items are hers. | M156 | done (this pass) |
 | R220 | Use the palette from his coolors.co screenshot for person colours (medium blue, light teal, golden sand, salmon pink, lilac). *(replaced by R223: rejected as dull/"eastery". Use 5 energetic colours including the standard blue.)* | M164 | replaced |
 | R223 | Offer exactly 5 person colours, with the app's standard blue as one of them. They are energetic and fun, not dull or pastel/Easter-like. | M168 | done |
 | R226 | Keep purple, green, orange and red, but adjust their shades so they don't clash with the app's blue. | M170 | done |
@@ -387,8 +387,8 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R300 | Use the second apple drawing (the better one). *(replaced by R305, then R316: a newer apple, then the apple dropped.)* | M217 | replaced |
 | R301 | Use the carrot and blueberries drawings in the app as flair (now assigned per R316). | M217 | done |
 | R302 | Normalise all icons/drawings so they are proportional to each other (e.g. the cup and the fruit look the same size). | M218 | done |
-| R303 | Drawings and icons are never placed in headers or headings. | M218 | partly |
-| R304 | Icons are only ever used as "(icon) underlined Text >", sized in proportion to the line. | M219 | partly |
+| R303 | Drawings and icons are never placed in headers or headings. | M218 | done (this pass) |
+| R304 | Icons are only ever used as "(icon) underlined Text >", sized in proportion to the line. | M219 | done (this pass) |
 | R305 | Use the newest apple drawing. *(replaced by R316: the apple is out entirely.)* | M220 | replaced |
 | R314 | Use his new drawing (a notebook/book) as the food log icon. *(replaced by R316: the book is out; the food log uses the carrot.)* | M227 | replaced |
 | R316 | Icon assignments: "food log >" uses the carrot and "what did you eat? >" uses the blueberries. The apple and the book are no longer used. | M228 | done |
@@ -400,7 +400,7 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | # | Request | From | Status |
 |---|---|---|---|
 | R20 | The app is a private claude.ai Artifact page, not a standalone hosted web app. | M2, M8 | done |
-| R23 | Chase can log or update what he has eaten by voice. | M5 | partly |
+| R23 | Chase can log or update what he has eaten by voice. | M5 | done (this pass) |
 | R25 | Pull daily steps from their health apps into movement tracking. Optional and deprioritised: finish all planned work first. | M6, M7 | open |
 | R57 | The page loader is a classic round circle, not a squashed oval. *(replaced by R127: the loader became Chase's hand-drawn swirl.)* | M35 | replaced |
 | R63 | Add haptic feedback. | M39 | done |
@@ -409,7 +409,7 @@ Overall: 202 done, 63 partly, 40 replaced, 12 done (this pass), 2 open, 1 to che
 | R127 | The loading indicator/animation is his hand-drawn swirl. | M95, M105 | done |
 | R154 | Tapping anything must not make the page blink, flash or look like it refreshes. Only the part that changed updates, in place. | M124 | done |
 | R156 | The swirl loader actually shows while Claude is working; he had never seen it. | M124 | done |
-| R271 | Starting the list build from Today sent him to Shop with no visible loader, so he waited without feedback. A loader must show while it works. | M198 | partly |
+| R271 | Starting the list build from Today sent him to Shop with no visible loader, so he waited without feedback. A loader must show while it works. | M198 | done (this pass) |
 | R299 | Opening "what did you eat?", or any other page, must never resize or zoom the page on iPhone. Page size is protected on every page. | M216 | done |
 
 ### Data, maths and privacy
