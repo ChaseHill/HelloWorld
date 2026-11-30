@@ -1882,16 +1882,48 @@ function putSplit(coll, id, data) {
 }
 function put(coll, id, data) {
   if (!ready(coll)) { toast(WAIT); return; }
-  data = clone(data); if (SPLIT[coll]) return putSplit(coll, id, data);
+  data = clone(data); if (SPLIT[coll]) return putSplit(coll, id, data); if (coll === "plans") return putPlans(id, data);
   S[coll] = { ...S[coll], [id]: data };
   if (db) { const p = coll + "/" + id; queues[p] = (queues[p] || Promise.resolve()).then(() => db.collection(coll).doc(id).set(data)).catch(writeErr); }
 }
-function del(coll, id) { const o = { ...S[coll] }; delete o[id]; S[coll] = o; if (db) db.collection(coll).doc(id).delete().catch(writeErr); }
+function del(coll, id) { if (coll === "plans") { if (S.plans[id] && ready("plans")) putPlans(id, { slots: {} }); return; } const o = { ...S[coll] }; delete o[id]; S[coll] = o; if (db) db.collection(coll).doc(id).delete().catch(writeErr); }
+/* The week plan is saved one meal per record too: "<week>__<slot>" holds { p: week, k: slot, it: the meal, at }, so two phones
+   planning different meals of the same week never overwrite each other. Weeks saved before kept every meal inside the week's own
+   record: that record is still read, is never deleted, and its meals are never rewritten. A meal's own record is newer, so it wins.
+   A meal taken off that the old week record still holds is saved as it: null, so the old copy can't come back. The week's own record
+   keeps only its notes (tips, taste, basis). In memory a week is still one { slots, ...notes }. */
+const planLegacy = {};
+function assemblePlans(docs) {
+  const o = {}, rows = {}, isObj = v => !!v && typeof v === "object" && !Array.isArray(v); Object.keys(planLegacy).forEach(w => delete planLegacy[w]);
+  docs.forEach(d => { const x = d.data() || {};
+    if (d.id.includes("__") && x.p != null && typeof x.k === "string") { (rows[x.p] = rows[x.p] || []).push(x); return; }
+    const m = { ...x }; delete m.split; if (isObj(x.slots)) planLegacy[d.id] = x.slots; m.slots = { ...(isObj(x.slots) ? x.slots : {}) }; o[d.id] = m; });
+  Object.entries(rows).forEach(([w, list]) => { const m = o[w] = o[w] || { slots: {} }; list.sort((a, b) => (a.at || 0) - (b.at || 0)).forEach(r => { if (isObj(r.it)) m.slots[r.k] = r.it; else delete m.slots[r.k]; }); });
+  return o;
+}
+/* a week's notes: everything but its meals, empty ones left out, in a fixed order so two copies compare */
+const planMeta = d => { const r = {}; Object.keys(d || {}).sort().forEach(f => { const v = d[f]; if (f !== "slots" && f !== "split" && v != null && v !== "" && !(Array.isArray(v) && !v.length)) r[f] = v; }); return r; };
+function putPlans(w, data) {
+  const prev = S.plans[w], was = (prev && prev.slots) || {}, now = data.slots && typeof data.slots === "object" ? Object.fromEntries(Object.entries(data.slots).filter(([, v]) => v)) : {};
+  data = { ...data, slots: now }; S.plans = { ...S.plans, [w]: data }; if (!db) return;
+  const at = Date.now(), m1 = planMeta(data);
+  new Set([...Object.keys(was), ...Object.keys(now)]).forEach(k => { const it = now[k] || null; if (JSON.stringify(was[k] || null) === JSON.stringify(it)) return;
+    enqueue("plans", w + "__" + k, c => it || Object.prototype.hasOwnProperty.call(planLegacy[w] || {}, k) ? c.set({ p: w, k, it, at }) : c.delete()); });
+  if (JSON.stringify(planMeta(prev)) !== JSON.stringify(m1)) enqueue("plans", w, c => c.set({ ...m1, ...(planLegacy[w] ? { slots: planLegacy[w] } : {}), split: true }));
+}
+/* Undo for a change to a week's plan. Made straight after the change, it notes which meals (and notes) the change touched; undo puts
+   back only those, so a meal the other phone planned in the meantime stays. */
+function planBack(w, prev) {
+  const was = (prev && prev.slots) || {}, now = (S.plans[w] && S.plans[w].slots) || {}, m0 = planMeta(prev), meta = JSON.stringify(m0) !== JSON.stringify(planMeta(S.plans[w])),
+    keys = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter(k => JSON.stringify(was[k] || null) !== JSON.stringify(now[k] || null));
+  return () => { if (!keys.length && !meta) return; const d = planDoc(w); d.slots = d.slots || {}; keys.forEach(k => { if (was[k]) d.slots[k] = clone(was[k]); else delete d.slots[k]; });
+    if (meta) { Object.keys(planMeta(d)).forEach(f => delete d[f]); Object.assign(d, clone(m0)); } put("plans", w, d); };
+}
 function writeErr(e) { if (e && e.code === "invalid_argument") { UI.readOnly = true; toast("Couldn't save. You may have view-only access; ask the owner to share this page with you as an editor."); } else toast("Couldn't save just now. Check your connection and try again."); }
 function subscribe() {
   const slowT = setTimeout(() => { if (!S.loaded) { UI.slow = true; render(); } }, 10000);
   const tries = {}, sub = (coll, q) => (q || db.collection(coll)).onSnapshot(s => {
-    if (SPLIT[coll]) S[coll] = assemble(coll, s.docs); else { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S[coll] = o; }
+    if (SPLIT[coll]) S[coll] = assemble(coll, s.docs); else if (coll === "plans") S.plans = assemblePlans(s.docs); else { const o = {}; s.docs.forEach(d => { o[d.id] = d.data(); }); S[coll] = o; }
     /* a first answer from the device's own cache may be stale: wait for the server, or a few seconds if it stays offline */
     if (!S.ready[coll]) { if (!s.metadata?.fromCache) { S.ready[coll] = true; if (allReady()) UI.slow = false; } else setTimeout(() => { if (!S.ready[coll]) { S.ready[coll] = true; render(); } }, 4000); }
     if (coll === "recipes") { S.loaded = true; if (!s.metadata.fromCache) { clearTimeout(slowT); UI.slow = false; } }
@@ -3284,7 +3316,7 @@ const ideaSlot = (el, x) => { const card = el.dataset.i != null, meal = card ? c
 /* puts a meal on the plan for both of you, or only for you when each of you already has your own; says what it replaced, with an undo */
 function planMeal(d, k, val, lead) { const w = monday(d), who = slotSplit(d, k) ? UI.me : "both", prev = clone(S.plans[w]), now = slotTitle(val), had = [...new Set((who === "both" ? PEOPLE.map(p => slotOf(d, k, p)) : [slotOf(d, k, who)]).filter(Boolean).map(s => slotTitle(s) || "what was there"))].filter(t => t !== now);
   setSlot(d, k, val, who); const m = lead + (who === "both" ? "" : ` for ${pname(who)}`);
-  if (had.length && prev) undoable(`${m}, instead of ${had.join(" and ")}.`, () => put("plans", w, prev)); else toast(m + "."); }
+  if (had.length && prev) undoable(`${m}, instead of ${had.join(" and ")}.`, planBack(w, prev)); else toast(m + "."); }
 /* ideas kept for another day, and ideas each person has turned down (so later suggestions steer away from dishes like them) */
 const savedIdeas = () => ((S.household.ideas_saved || {}).list || []).filter(x => x && x.title && x.n);
 const isSaved = x => savedIdeas().some(y => y.title === x.title);
@@ -3568,12 +3600,18 @@ function ktParse(text, who) {
     if (o.wt != null && (o.wt < 60 || o.wt > 600)) delete o.wt; if (Object.keys(o).length) days[date] = o; });
   return days;
 }
-function ktSnapshot() { /* keep each recent day's own-log total with the tracker history, so the trend survives once the day leaves the food log's window */
-  PEOPLE.forEach(k => { if (!ktDoc(k) || !ready("household") || !ready("eaten")) return; const doc = ktDoc(k), days = { ...(doc.days || {}) }; let ch = false;
-    for (let i = 1; i <= 13; i++) { const d = addDays(TODAY(), -i), l = entriesFor(d, k).filter(e => e.n); if (!l.length) { if (days[d] && days[d].log != null && !entriesFor(d, k).length) { const { log, p, fib, ...rest } = days[d]; days[d] = rest; ch = true; } continue; } const sm = sumN(l), c = Math.round(sm.calories), cur = days[d] || {}; if (cur.log !== c) { days[d] = { ...cur, log: c, p: Math.round(sm.protein), fib: Math.round(sm.fiber) }; ch = true; } }
-    const t = TODAY(), tg = ktTarget(k, t); if (!tg.waiting && num((days[t] || {}).target) !== tg.cal) { days[t] = { ...(days[t] || {}), target: tg.cal }; ch = true; }
-    if (ch) put("household", "kt_" + k, { ...doc, days }); });
+function ktSnapshot() { /* keep each recent day's own-log total with the tracker history, so the trend survives once the day leaves the food log's window.
+    Only the fields of the days that changed are written (ktPatch), so a weigh-in or day the other phone saved is never written over. */
+  PEOPLE.forEach(k => { if (!ktDoc(k) || !ready("household") || !ready("eaten")) return; const days = ktDoc(k).days || {}, ch = {};
+    for (let i = 1; i <= 13; i++) { const d = addDays(TODAY(), -i), l = entriesFor(d, k).filter(e => e.n); if (!l.length) { if (days[d] && days[d].log != null && !entriesFor(d, k).length) ch[d] = { log: null, p: null, fib: null }; continue; } const sm = sumN(l), c = Math.round(sm.calories), cur = days[d] || {}; if (cur.log !== c) ch[d] = { log: c, p: Math.round(sm.protein), fib: Math.round(sm.fiber) }; }
+    const t = TODAY(), tg = ktTarget(k, t); if (!tg.waiting && num((days[t] || {}).target) !== tg.cal) ch[t] = { ...(ch[t] || {}), target: tg.cal };
+    if (Object.keys(ch).length) ktPatch(k, ch); });
 }
+/* Writes only the named fields of the named tracker days (null clears one), merged into the tracker as it is saved: the store merges
+   them in (update), or, where it can't, they go into a fresh read of the saved tracker. Nothing else in it is written. */
+const ktMerge = (doc, ch) => { const days = { ...((doc && doc.days) || {}) }; Object.entries(ch).forEach(([d, f]) => { const x = { ...(days[d] || {}) }; Object.entries(f).forEach(([n, v]) => { if (v == null) delete x[n]; else x[n] = v; }); days[d] = x; }); return { ...doc, days }; };
+function ktPatch(k, ch) { const id = "kt_" + k; if (!S.household[id] || !ready("household")) return; S.household = { ...S.household, [id]: ktMerge(S.household[id], ch) }; if (!db) return;
+  enqueue("household", id, c => (typeof c.update === "function" ? c.update({ days: ch }) : c.get().then(s => { const x = s && s.exists ? s.data() : null; if (x) return c.set(ktMerge(x, ch)); })).catch(() => { })); }
 /* ================= Log: the calorie counter =================
    One day at a time, for one person: the goal, what has been eaten, what is left, each meal and each food, quick ways to add,
    and a week strip to move between days. The same entries as everywhere else; two ways of setting the goal ("our numbers" from the
@@ -4106,11 +4144,12 @@ function restoreCheck(coll, docs) {
   if (!isRec(docs)) return "not a set of records";
   const ids = Object.keys(docs), L = SPLIT[coll]; if (ids.length > 20000) return "far more records than this app keeps";
   for (const id of ids) { const d = docs[id];
-    if (!id || id.length > 300 || id.includes("/") || id.startsWith("__") || (L && id.includes("__"))) return "a record has a name this app can't use";
+    if (!id || id.length > 300 || id.includes("/") || id.startsWith("__") || ((L || coll === "plans") && id.includes("__"))) return "a record has a name this app can't use";
     if (!isRec(d)) return "a record isn't readable";
     if (coll === "profiles" && !PEOPLE.includes(id)) return `"${clip(id, 16)}" isn't one of you`;
     if (coll === "profiles" && d.weights != null && !(Array.isArray(d.weights) && d.weights.every(w => isRec(w) && isDay(w.d) && num(w.lb) > 0))) return "a weigh-in isn't readable";
     if (coll === "eaten" && !isDay(id)) return "a day isn't dated";
+    if (coll === "plans" && (!/^[\w.~:@+-]{1,60}$/.test(id) || (d.slots != null && !(isRec(d.slots) && Object.entries(d.slots).every(([k, s]) => /^[\w.~:@+-]{1,120}$/.test(k) && (s == null || isRec(s))))))) return "a week's plan isn't readable";
     if (L && d[L] != null && !(Array.isArray(d[L]) && d[L].every(isRec))) return "a list inside isn't readable";
     if (coll === "eaten" && (d.entries || []).some(e => e.n != null && !isRec(e.n))) return "a logged food's numbers aren't readable";
     if (coll === "recipes" && typeof d.title !== "string") return "a recipe has no title"; }
@@ -4520,7 +4559,7 @@ const ACT = {
   dayclose: () => closeDay(),
   factsopen: () => { UI.factsOpen = !UI.factsOpen; },
   nopedel: el => { const k = el.dataset.who; if (!PEOPLE.includes(k) || !ready("household")) return; const prev = clone(S.household["nope_" + k]); put("household", "nope_" + k, { list: nopes(k).filter(x => x.t !== el.dataset.t) }); undoable("Removed. It can be suggested again.", () => put("household", "nope_" + k, prev)); },
-  clearday: el => { const dt = el.dataset.d, w = monday(dt), prev = clone(S.plans[w]); if (!prev || !ready("plans")) return; const d = clone(prev); Object.keys(d.slots || {}).forEach(key => { if (key.startsWith(dt + "_")) delete d.slots[key]; }); put("plans", w, d); undoable(`${dayName(dt, true)}'s plan cleared.`, () => put("plans", w, prev)); },
+  clearday: el => { const dt = el.dataset.d, w = monday(dt), prev = clone(S.plans[w]); if (!prev || !ready("plans")) return; const d = clone(prev); Object.keys(d.slots || {}).forEach(key => { if (key.startsWith(dt + "_")) delete d.slots[key]; }); put("plans", w, d); undoable(`${dayName(dt, true)}'s plan cleared.`, planBack(w, prev)); },
   usopen: el => { UI.usOpen = UI.usOpen === el.dataset.v ? null : el.dataset.v; UI.fold = null; },
   pcolor: el => { const k = el.dataset.who, c = el.dataset.v; if (!PEOPLE.includes(k) || !COLORS[c] || !ready("profiles")) return; if (colorKey(other(k)) === c) return toast(`That's ${pname(other(k))}'s colour.`); put("profiles", k, { ...prof(k), color: c }); },
   mealsplit: el => { if (!SPLITS[el.dataset.v] || !ready("household")) return; UI.fold = "budget"; put("household", "settings", { ...settings(), mealSplit: el.dataset.v }); },
@@ -4559,7 +4598,7 @@ const ACT = {
     if (last && last.title === x.title && Date.now() - last.at < 30000 && (S.eaten[t]?.entries || []).some(e => e.id === last.id)) return toast("That's already in the food log.");
     const prevE = clone(S.eaten[t]), prevP = clone(S.plans[w0]), planned = !slotOf(t, SKOF[meal], UI.me); if (planned) setSlot(t, SKOF[meal], rid ? { rid } : { title: x.title, idea: x.how, said: x.how, n: x.n, uses: x.uses }, slotSplit(t, SKOF[meal]) ? UI.me : "both");
     const doc = clone(S.eaten[t]) || { date: t, entries: [] }, id = uid(); doc.entries.push({ id, who: UI.me, meal, what: x.title, n: clone(x.n), est: true, hint: x.how }); put("eaten", t, doc); UI.lastAte = { id, title: x.title, at: Date.now() };
-    undoable(`Logged for ${pname(UI.me)}. It's still in the idea log.`, () => { put("eaten", t, prevE || { date: t, entries: [] }); if (planned) put("plans", w0, prevP || { slots: {}, tips: [] }); UI.lastAte = null; }); },
+    undoable(`Logged for ${pname(UI.me)}. It's still in the idea log.`, (pb => () => { put("eaten", t, prevE || { date: t, entries: [] }); if (pb) pb(); UI.lastAte = null; })(planned ? planBack(w0, prevP) : null)); },
   ideasave: el => { if (!ready("household")) return toast(WAIT); const x = pickIdea(el); if (!x) return; const list = savedIdeas(); if (isSaved(x)) { put("household", "ideas_saved", { list: list.filter(y => y.title !== x.title) }); return; } put("household", "ideas_saved", { list: [{ ...clone(x), meal: x.meal || cardMeal(el) || "dinner", by: UI.me, at: new Date().toISOString() }, ...list].slice(0, 40) }); toast("Saved for later."); },
   ideanope: el => { if (!ready("household")) return toast(WAIT); const x = pickIdea(el); if (!x) return; const meal = cardMeal(el), m = ideasFor(meal), key = "nope_" + UI.me, prevN = clone(S.household[key]) || { list: [] }, prevM = clone(m), prevL = clone(S.household.ideas_log);
     put("household", key, { list: [{ t: x.title, h: String(x.how || "").slice(0, 110), at: new Date().toISOString() }, ...nopes(UI.me).filter(y => y.t !== x.title)].slice(0, 30) });
@@ -4643,7 +4682,7 @@ const ACT = {
   },
   delrecipe: el => { const id = el.dataset.id; if (!S.recipes[id] || !ask((el.dataset.toss ? "toss" : "del") + id)) return; const prev = clone(S.recipes[id]), t = TODAY(), plans = {};
     Object.entries(S.plans).forEach(([w, doc]) => { const sl = (doc && doc.slots) || {}, gone = Object.keys(sl).filter(k => k.slice(0, 10) >= t && sl[k] && sl[k].rid === id); if (!gone.length) return; plans[w] = clone(doc); const d = clone(doc); gone.forEach(k => delete d.slots[k]); put("plans", w, d); });
-    del("recipes", id); UI.recipeId = null; undoable(Object.keys(plans).length ? "Recipe deleted and taken off the plan." : "Recipe deleted.", () => { put("recipes", id, prev); Object.entries(plans).forEach(([w, d]) => put("plans", w, d)); }); },
+    del("recipes", id); UI.recipeId = null; undoable(Object.keys(plans).length ? "Recipe deleted and taken off the plan." : "Recipe deleted.", (bs => () => { put("recipes", id, prev); bs.forEach(f => f()); })(Object.entries(plans).map(([w, d]) => planBack(w, d)))); },
   servfull: el => { const r = S.recipes[el.dataset.id]; if (r) UI.serv[el.dataset.id] = r.servings || 4; },
   buymissing: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; const r = verOf(id) === "fit" && r0.fit ? fitOf(r0) : r0, serv = servOf(id, r), f = serv / (r.servings || serv), w = monday(TODAY()), doc = clone(S.shopping[w]) || { items: [] };
     const miss = pantryCheck(r).missing, have = new Set(doc.items.map(i => i.name.toLowerCase())); let n = 0;
@@ -4674,7 +4713,7 @@ const ACT = {
   fillplan: () => fillPlan(), fillsaved: () => fillFromSaved(),
   clearweek: () => { if (UI.confirm !== "week") { UI.confirm = "week"; return; } UI.confirm = null; const w = UI.week, prev = clone(S.plans[w]); if (!prev || !ready("plans")) return; const d = clone(prev), t = TODAY(), n0 = Object.keys(d.slots || {}).length;
     /* like clearing a day: days already gone keep their plan (and its notes while any of it is left) */ Object.keys(d.slots || {}).forEach(key => { if (key.slice(0, 10) >= t) delete d.slots[key]; }); const n = Object.keys(d.slots || {}).length; if (n0 && n === n0) return toast("Nothing ahead to clear. Days already gone keep their plan.");
-    put("plans", w, n ? d : { slots: {}, tips: [] }); undoable("Week cleared.", () => put("plans", w, prev)); },
+    put("plans", w, n ? d : { slots: {}, tips: [] }); undoable("Week cleared.", planBack(w, prev)); },
   slot: el => { openSlot(el.dataset.key); window.scrollTo(0, 0); },
   slotclose: () => { if (dict && UI.listen === "slot" && UI.dstate !== "idle") dict.stop().catch(() => { }); UI.pick = null; if (UI.backToLog) { UI.foodlog = true; UI.backToLog = false; } },
   slotate: el => { const [d, k] = UI.slot.split("_"), p = ACT.ateplan({ dataset: { date: d, sk: k, who: el.dataset.who } }); return p; },
@@ -4692,7 +4731,7 @@ const ACT = {
   slotchange: () => { const t = (UI.drafts["slot-change"] || "").trim(); if (!t) return toast("Say what to change first."); return slotRegen(t); },
   slotnope: () => { const p = UI.pick; if (!p) return; const [d, k] = p.key.split("_"), s = slotOf(d, k, p.who), w = monday(d), prev = clone(S.plans[w]), key = "nope_" + UI.me, prevN = clone(S.household[key]) || { list: [] }; if (!s) return;
     const title = slotTitle(s) || ""; if (title && ready("household")) put("household", key, { list: [{ t: title, h: String(s.idea || "").slice(0, 110), at: new Date().toISOString() }, ...nopes(UI.me).filter(y => y.t !== title)].slice(0, 30) });
-    setSlot(d, k, null, p.who); UI.pick = null; undoable(`Taken off the plan. Fewer like "${title.slice(0, 30)}" from now on.`, () => { if (prev) put("plans", w, prev); put("household", key, prevN); }); },
+    setSlot(d, k, null, p.who); UI.pick = null; undoable(`Taken off the plan. Fewer like "${title.slice(0, 30)}" from now on.`, (pb => () => { pb(); put("household", key, prevN); })(planBack(w, prev))); },
   logopen: el => { if (!UI.foodlog) UI.logDate = null; const to = el.dataset.add || el.dataset.meal ? "add" : "view"; UI.flBack = UI.foodlog === "view" && to === "add"; UI.foodlog = to; UI.editLog = null; UI.logMeal = MEALS.includes(el.dataset.meal) ? el.dataset.meal : null; if (PEOPLE.includes(el.dataset.who)) UI.diaryWho = el.dataset.who; window.scrollTo(0, 0); if (el.dataset.meal || el.dataset.add) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.scrollIntoView({ block: "center" }); } catch (e) { } }, 80); },
   foodlogclose: () => { if (dict && UI.listen === "lg" && UI.dstate !== "idle") dict.stop().catch(() => { }); if (UI.foodlog === "add" && UI.flBack) { UI.foodlog = "view"; UI.flBack = false; UI.editLog = null; return; } UI.foodlog = false; UI.flBack = false; UI.editLog = null; },
   logmore: el => { UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
@@ -4702,7 +4741,7 @@ const ACT = {
     (w === "both" ? PEOPLE : [w]).forEach(k => { const ok = r.nutrition && !batchLike(r), pl = ok ? plate({ ...r, id }, k, false, meal) : null, n = {}; if (pl) NUT.forEach(([f]) => n[f] = Math.round(pl.tot[f]));
       doc.entries.push({ id: uid(), who: k, meal, what: `${el.dataset.left ? "Leftover " + r0.title.toLowerCase() : r0.title}${pl ? ` (${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"})` : ""}`.slice(0, 200), n: pl ? n : null, est: r.nutritionFrom !== "source", serv: pl ? pl.serv : 1, rid: id }); });
     put("eaten", t, doc); toast(!el.dataset.left && panUse(id, r, servOf(id, r)).length ? "Logged, and the pantry is lowered by about what went in." : "Logged."); if (doc.entries.some(needsEst) && sample) return estimateMissing(t); },
-  slotclear: () => { const [d, k] = UI.slot.split("_"); setSlot(d, k, null, UI.pick?.who); UI.pick = null; if (UI.backToLog) { UI.foodlog = true; UI.backToLog = false; } },
+  slotclear: () => { const [d, k] = UI.slot.split("_"), w = monday(d), prev = clone(S.plans[w]); setSlot(d, k, null, UI.pick?.who); UI.pick = null; if (prev) undoable("Taken off the plan.", planBack(w, prev)); if (UI.backToLog) { UI.foodlog = true; UI.backToLog = false; } },
   slotopen: () => { const [d, k] = UI.slot.split("_"), s = slotOf(d, k, UI.pick?.who); UI.pick = null; const rid = slotRid(s); if (!rid) return; go("recipes"); UI.recipeId = rid; },
   slotbuild: () => { const [d, k] = UI.slot.split("_"), who = UI.pick?.who, s = slotOf(d, k, who); UI.pick = null; if (!s || !s.title || isLeftover(s)) return; go("recipes"); UI.recMode = "build"; UI.attach = { date: d, k, ...(who && who !== "both" && slotSplit(d, k) ? { who } : {}) }; UI.drafts["ask-build"] = s.title + (s.idea ? ". " + s.idea : ""); return askClaude("build", "build"); },
   shopview: el => { UI.shopView = el.dataset.v; },
@@ -4849,7 +4888,7 @@ const ACT = {
 Object.assign(ACT, {
   undo: () => { const f = UNDO; UNDO = null; $("#toast").hidden = true; if (f) { f(); toast("Put back."); } },
   cleartoday: el => { const k = el.dataset.who, t = TODAY(), prev = clone(S.eaten[t]); if (!prev || !ready("eaten")) return; if (!ask("day" + k)) return; put("eaten", t, { ...prev, entries: prev.entries.flatMap(e => e.who === k ? [] : e.who === "both" ? [{ ...e, who: other(k) }] : [e]) }); UI.editLog = null; undoable(`Cleared ${pname(k)}'s day.`, () => put("eaten", t, prev)); },
-  unplan: el => { const t = TODAY(), w = monday(t), prev = clone(S.plans[w]); setSlot(t, el.dataset.sk, null, el.dataset.who); if (prev) undoable("Taken off the plan.", () => put("plans", w, prev)); },
+  unplan: el => { const t = TODAY(), w = monday(t), prev = clone(S.plans[w]); setSlot(t, el.dataset.sk, null, el.dataset.who); if (prev) undoable("Taken off the plan.", planBack(w, prev)); },
   premove: el => { if (!ready("pantry")) return toast(WAIT); const prev = clone(pantryItems()), i = prev.find(x => x.id === el.dataset.id); savePantry(prev.filter(x => x.id !== el.dataset.id)); UI.pitem = null; undoable(`Removed ${i ? i.name : "it"}.`, () => savePantry(prev)); },
   clearshelf: el => { const wv = el.dataset.v; if (!ready("pantry")) return toast(WAIT); if (!ask("shelf" + wv)) return; const prev = clone(pantryItems()), ids = new Set(shelfItems(wv).map(x => x.i.id)); savePantry(prev.filter(x => !ids.has(x.id))); undoable("Shelf cleared.", () => savePantry(prev)); },
   clearpantry: () => { if (!ready("pantry")) return toast(WAIT); if (!ask("pantry")) return; const prev = clone(pantryItems()); savePantry([]); undoable("Pantry emptied.", () => savePantry(prev)); },
@@ -4859,8 +4898,7 @@ Object.assign(ACT, {
   wrap("delate", "Removed from the log.", el => clone(S.eaten[el.dataset.date || TODAY()]) || null, (b, el) => put("eaten", el.dataset.date || TODAY(), b));
   wrap("delitem", "Removed from the list.", () => clone(S.shopping[UI.week]) || null, b => put("shopping", UI.week, b));
   wrap("cleardone", "Ticked items removed.", () => clone(S.shopping[UI.week]) || null, b => put("shopping", UI.week, b));
-  wrap("usedup", (b, el) => { const it = b.p.find(i => i.id === el.dataset.id); return it && packs(it) > 1 && !el.dataset.buy ? `One used up; ${packs(it) - 1} left.` : "Marked used up."; }, () => ({ p: clone(pantryItems()), s: clone(S.shopping[UI.week]) || null, w: UI.week }), b => { savePantry(b.p); if (b.s) put("shopping", b.w, b.s); });
-  wrap("slotclear", "Taken off the plan.", () => { const w = UI.slot && monday(UI.slot.split("_")[0]), d = w && clone(S.plans[w]); return d ? { w, d } : null; }, b => put("plans", b.w, b.d)); }
+  wrap("usedup", (b, el) => { const it = b.p.find(i => i.id === el.dataset.id); return it && packs(it) > 1 && !el.dataset.buy ? `One used up; ${packs(it) - 1} left.` : "Marked used up."; }, () => ({ p: clone(pantryItems()), s: clone(S.shopping[UI.week]) || null, w: UI.week }), b => { savePantry(b.p); if (b.s) put("shopping", b.w, b.s); }); }
 Object.assign(ACT, {
   lens: el => { const k = el.dataset.who; if (!PEOPLE.includes(k) || !ready("profiles") || !ready("household")) return toast(WAIT); if (el.dataset.v === "kt" && !ktDoc(k)) put("household", "kt_" + k, { s: k === "partner" ? { goalWt: 155, goalDate: "2026-12-31", startDate: "2026-11-03", startWt: 168.1, cal: 1200, calFloor: 1000, protein: 60, fiber: 25, water: 80, calMode: "auto", autoFrom: "2026-11-29", tdeeFrom: "2026-10-06", holidays: { "2026-11-26": 1800, "2026-12-25": 1800 } } : KTDEF(k), days: {} }); put("profiles", k, { ...prof(k), lens: el.dataset.v === "kt" ? "kt" : "" }); UI.diaryWho = k; if (!el.dataset.stay && UI.tab !== "today") go("today"); },
   ktread: el => { const days = ktParse(UI.drafts["kt-imp"] || "", PEOPLE.includes(el.dataset.who) ? el.dataset.who : "partner"), ds = Object.keys(days).sort(), v = Object.values(days); UI.ktImp = { days, n: ds.length, first: ds[0], last: ds[ds.length - 1], w: v.filter(x => x.wt != null).length, e: v.filter(x => x.eat != null).length, b: v.filter(x => x.burn != null).length }; UI.fold = "kt-setup"; },
