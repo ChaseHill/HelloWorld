@@ -1228,6 +1228,9 @@ header.top .wrap { gap: 8px } header.top #phase-chip { margin-left: auto }
 .tog .pdot + .pdot { margin-left: -2px }
 .plates2 { display: grid; gap: 3px; margin: 0; font-size: .86rem; color: var(--muted); max-width: none } .plates2 .pl { display: inline-flex; align-items: center; gap: 6px }
 .quietlink { color: var(--muted) !important; font-weight: 500 !important; text-decoration-color: var(--line) !important }
+/* the plan's logged meals: one short line per person, using the full width */
+.slot { grid-template-columns: 18px minmax(0, 1fr) !important } .slot .inst { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 7px; margin-top: 5px; line-height: 1.4 } .slot .inst > .pchip { grid-column: 1 } .slot .inst > .pchip + .pchip { grid-column: 1; margin-top: 3px } .slot .inst > .hl { grid-column: 2; grid-row: 1 / span 2 } .slot .inst .pchip + .pchip { margin-left: -2px }
+.slot .inst .hl { color: var(--muted); font-size: .86rem; min-width: 0 } .slot .pbs { display: flex; justify-content: flex-start; margin-top: 4px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -4093,9 +4096,13 @@ function planRow(dt, k, n, d, t) {
   const s = d.slots?.[dt + "_" + k], r = s?.rid && S.recipes[s.rid], past = dt <= t, title = s ? slotTitle(s) || "Removed recipe" : "", rid = s ? slotRid(s) : null;
   const had = past ? PEOPLE.map(p => [p, entriesFor(dt, p).filter(e => e.meal === MEALKEY[k])]) : [], any = had.some(x => x[1].length);
   /* something logged for this meal that isn't the planned dish */
-  const instead = had.map(([p, l]) => [p, l.filter(e => !s || !((rid && e.rid === rid) || e.what.toLowerCase().startsWith(title.toLowerCase()))).map(e => e.what.replace(/\s*\(.*\)\s*$/, ""))]).filter(x => x[1].length);
+  const insteadE = had.map(([p, l]) => [p, l.filter(e => !s || !((rid && e.rid === rid) || e.what.toLowerCase().startsWith(title.toLowerCase())))]).filter(x => x[1].length);
+  const instead = insteadE.map(([p, l]) => [p, l.map(e => e.what.replace(/\s*\(.*\)\s*$/, ""))]);
   const same = instead.length === PEOPLE.length && instead[0][1].join("|") === instead[1][1].join("|");
-  return `<button class="slot" data-act="slot" data-key="${dt}_${k}" aria-label="${n}, ${esc(dayName(dt, true))}${past ? ". " + PEOPLE.filter((p, i) => had[i][1].length).map(pname).join(" and ") + (any ? " logged it" : "Nobody has logged it") : ""}"><span class="k">${n[0]}</span><span>${s ? `${esc(title)}${!r && s.title && !isLeftover(s) && !s.said ? ` <span class="stamp">New</span>` : ""}${isLeftover(s) ? ` <span class="stamp sky">Leftovers</span>` : ""}${kcalTag(dt, k)}` : any ? "" : `<span class="empty">${dt < t ? "Nothing planned" : "Add " + n.toLowerCase()}</span>`}${same ? `<span class="inst">${s ? "Both had " : ""}${esc(instead[0][1].join(", "))}</span>` : instead.map(([p, l]) => `<span class="inst"><b class="who ${p}">${esc(pname(p))}</b> ${esc(l.join(", "))}</span>`).join("")}</span>${past && any ? `<span class="pbs">${had.filter(([, l]) => l.length).map(([p]) => badge(p, true)).join("")}</span>` : ""}</button>`;
+  /* what someone had, as one short line: the first few things by name only, how many more, and the calories */
+  const shortName = w => { const x = String(w).replace(/\s*\([^)]*\)/g, "").split(/,|\s+about\s|\s+with\s/i)[0].trim().toLowerCase(); return x.length > 24 ? x.slice(0, 23).trimEnd() + "…" : x; };
+  const hadLine = (ps, l) => { const nm = [...new Set(l.map(e => shortName(e.what)).filter(Boolean))], kc = Math.round(sumN(l.filter(e => e.n)).calories); return `<span class="inst">${ps.map(p => badge(p, true)).join("")} <span class="hl">${esc(nm.slice(0, 2).join(", "))}${nm.length > 2 ? ` +${nm.length - 2} more` : ""}${kc ? ` · ~${kc.toLocaleString()} kcal` : ""}</span></span>`; };
+  return `<button class="slot" data-act="slot" data-key="${dt}_${k}" aria-label="${n}, ${esc(dayName(dt, true))}${past ? ". " + PEOPLE.filter((p, i) => had[i][1].length).map(pname).join(" and ") + (any ? " logged it" : "Nobody has logged it") : ""}"><span class="k">${n[0]}</span><span>${s ? `${esc(title)}${!r && s.title && !isLeftover(s) && !s.said ? ` <span class="stamp">New</span>` : ""}${isLeftover(s) ? ` <span class="stamp sky">Leftovers</span>` : ""}${kcalTag(dt, k)}` : any ? "" : `<span class="empty">${dt < t ? "Nothing planned" : "Add " + n.toLowerCase()}</span>`}${same ? hadLine(PEOPLE, insteadE[0][1]) : insteadE.map(([p, l]) => hadLine([p], l)).join("")}${past && any && !insteadE.length ? `<span class="pbs">${had.filter(([, l]) => l.length).map(([p]) => badge(p, true)).join("")}</span>` : ""}</span></button>`;
 }
 /* the day's total for each of you, and any snacks, once something has been logged */
 function dayFoot(dt, t) {
