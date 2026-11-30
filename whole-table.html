@@ -928,6 +928,7 @@ table.kweeks td.dn { color: var(--ink); font-weight: 700 } table.kweeks td.up { 
 .acts { display: grid; gap: 4px; margin: 2px 0 4px } .acts .idealine { padding-left: 1px } .idealine.sw .link { text-align: left } .idealine.busy span { font-weight: 600 }
 .shopmeta { align-items: center; gap: 6px 16px }
 details[data-fold="budget"] + .card { padding-top: 2px } details[data-fold="budget"] + .card .day:first-child { padding-top: 4px }
+.pchip.off { background: none; color: var(--muted); box-shadow: inset 0 0 0 1px var(--line) } .slot .pbs { display: inline-flex; gap: 4px; align-self: center; flex-wrap: wrap; justify-content: flex-end } .slot .pchip { white-space: nowrap }
 </style>
 
 <header class="top"><div class="wrap">
@@ -3267,7 +3268,8 @@ function viewRecipe(id) {
   <div><button class="btn quiet danger" data-act="delrecipe" data-id="${esc(id)}">${UI.confirm === id ? "Tap again to delete" : "Delete recipe"}</button></div>`;
 }
 /* One meal in the week: what was planned, a badge for each of you (filled once you've logged it), and under it anything either of you had in its place. */
-const badge = (p, on) => `<i class="pb ${p} ${on ? "on" : ""}" title="${esc(pname(p))}${on ? " ate" : " hasn't logged this"}">${esc((pname(p) || "?").trim()[0].toUpperCase())}</i>`;
+/* who ate it: a small name chip, ticked once they've logged it */
+const badge = (p, on) => `<span class="pchip ${p} ${on ? "on" : "off"}" title="${esc(pname(p))}${on ? " logged it" : " hasn't logged this"}">${esc(pname(p).toLowerCase())}${on ? " ✓" : ""}</span>`;
 /* the calories of a planned meal for each of you, with a flag when it runs past that meal's budget */
 function kcalTag(dt, k) {
   const v = PEOPLE.map(p => [p, slotOf(dt, k, p) ? slotKcal(dt, k, p) : null]).filter(x => x[1] != null); if (!v.length) return "";
@@ -3287,13 +3289,13 @@ function planRow(dt, k, n, d, t) {
   /* something logged for this meal that isn't the planned dish */
   const instead = had.map(([p, l]) => [p, l.filter(e => !s || !((rid && e.rid === rid) || e.what.toLowerCase().startsWith(title.toLowerCase()))).map(e => e.what.replace(/\s*\(.*\)\s*$/, ""))]).filter(x => x[1].length);
   const same = instead.length === PEOPLE.length && instead[0][1].join("|") === instead[1][1].join("|");
-  return `<button class="slot" data-act="slot" data-key="${dt}_${k}" aria-label="${n}, ${esc(dayName(dt, true))}${past ? ". " + PEOPLE.filter((p, i) => had[i][1].length).map(pname).join(" and ") + (any ? " logged it" : "Nobody has logged it") : ""}"><span class="k">${n[0]}</span><span>${s ? `${esc(title)}${!r && s.title && !isLeftover(s) && !s.said ? ` <span class="stamp">New</span>` : ""}${isLeftover(s) ? ` <span class="stamp sky">Leftovers</span>` : ""}${kcalTag(dt, k)}` : any ? "" : `<span class="empty">${dt < t ? "Nothing planned" : "Add " + n.toLowerCase()}</span>`}${same ? `<span class="inst">${s ? "Both had " : ""}${esc(instead[0][1].join(", "))}</span>` : instead.map(([p, l]) => `<span class="inst"><b class="who ${p}">${esc(pname(p))}</b> ${esc(l.join(", "))}</span>`).join("")}</span>${past && (s || any) ? `<span class="pbs">${had.map(([p, l]) => badge(p, l.length > 0)).join("")}</span>` : ""}</button>`;
+  return `<button class="slot" data-act="slot" data-key="${dt}_${k}" aria-label="${n}, ${esc(dayName(dt, true))}${past ? ". " + PEOPLE.filter((p, i) => had[i][1].length).map(pname).join(" and ") + (any ? " logged it" : "Nobody has logged it") : ""}"><span class="k">${n[0]}</span><span>${s ? `${esc(title)}${!r && s.title && !isLeftover(s) && !s.said ? ` <span class="stamp">New</span>` : ""}${isLeftover(s) ? ` <span class="stamp sky">Leftovers</span>` : ""}${kcalTag(dt, k)}` : any ? "" : `<span class="empty">${dt < t ? "Nothing planned" : "Add " + n.toLowerCase()}</span>`}${same ? `<span class="inst">${s ? "Both had " : ""}${esc(instead[0][1].join(", "))}</span>` : instead.map(([p, l]) => `<span class="inst"><b class="who ${p}">${esc(pname(p))}</b> ${esc(l.join(", "))}</span>`).join("")}</span>${past && any ? `<span class="pbs">${had.filter(([, l]) => l.length).map(([p]) => badge(p, true)).join("")}</span>` : ""}</button>`;
 }
 /* the day's total for each of you, and any snacks, once something has been logged */
 function dayFoot(dt, t) {
   if (dt > t) return ""; const tot = PEOPLE.map(p => [p, Math.round(sumN(entriesFor(dt, p)).calories), entriesFor(dt, p).filter(e => e.meal === "snack").map(e => e.what.replace(/\s*\(.*\)\s*$/, ""))]); if (!tot.some(x => x[1] || x[2].length)) return "";
   const snacks = tot.filter(x => x[2].length);
-  return `${snacks.length ? `<div class="slot" style="cursor:default"><span class="k">S</span><span>${snacks.map(([p, , l]) => `<span class="inst" style="margin:0"><b>${esc(pname(p))}</b> ${esc(l.join(", "))}</span>`).join("")}</span></div>` : ""}<p class="daytot num">${tot.map(([p, c]) => `${badge(p, c > 0)} ${c ? c.toLocaleString() + " kcal" : "nothing logged"}`).join("<span>·</span>")}</p>`;
+  return `${snacks.length ? `<div class="slot" style="cursor:default"><span class="k">S</span><span>${snacks.map(([p, , l]) => `<span class="inst" style="margin:0"><b>${esc(pname(p))}</b> ${esc(l.join(", "))}</span>`).join("")}</span></div>` : ""}<p class="daytot num">${tot.map(([p, c]) => `<b class="who ${p}">${esc(pname(p).toLowerCase())}</b> ${c ? c.toLocaleString() + " kcal" : "nothing logged"}`).join("<span>·</span>")}</p>`;
 }
 function viewPlan() {
   const w = UI.week, d = S.plans[w] || { slots: {}, tips: [] }, t = TODAY(), planned = weekDates(w).reduce((a, dt) => a + SLOTS.filter(([k]) => slotAny(d.slots, dt, k)).length, 0);
@@ -3304,7 +3306,7 @@ function viewPlan() {
   ${budgetHTML()}
   <section class="card"><div>${weekDates(w).map(dt => `<div class="day ${dt === t ? "today" : dt < t ? "past" : ""}"><div class="dl"><b>${esc(dayName(dt))}</b><span class="small muted">${esc(dayNice(dt))}</span>${dt >= t && SLOTS.some(([k]) => slotAny(d.slots, dt, k)) ? `<button class="act clr" data-act="clearday" data-d="${dt}" aria-label="Clear ${esc(dayName(dt, true))}'s plan">clear</button>` : ""}</div>
     <div>${dt < t && !SLOTS.some(([k]) => slotAny(d.slots, dt, k)) && !PEOPLE.some(p => entriesFor(dt, p).length) ? `<p class="small muted" style="padding:5px 6px;opacity:.62">Nothing planned or logged</p>` : SLOTS.map(([k, n]) => planRow(dt, k, n, d, t)).join("") + dayFoot(dt, t) + dayPlanned(dt, t)}</div></div>`).join("")}</div>
-    <p class="small muted">${PEOPLE.map(p => `${badge(p, true)} ${esc(pname(p))}`).join(" &nbsp; ")} &nbsp; Filled means logged. Tap a meal to change it or say who ate it.</p>
+    <p class="small muted">A name with a ✓ has logged that meal. Tap a meal to change it or say who ate it.</p>
     ${(fr => fr.length ? `<p class="small"><b>${term("In the fridge", "What you cooked, minus what has been logged as eaten from it. An estimate. The planner uses these up first.")}:</b> ${esc(fr.map(x => `about ${frac(x.left)} servings of ${x.title}, cooked ${dayName(x.cooked)}`).join("; "))}.</p>` : "")(leftovers())}
 </section>
   ${d.taste && planned >= 3 ? `<section class="card"><h3>What this plan was built on</h3>${d.basis ? `<p class="small muted">When it was made: ${esc(d.basis)}</p>` : ""}<p>${esc(d.taste)}</p></section>` : ""}
