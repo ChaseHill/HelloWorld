@@ -440,5 +440,6 @@ Overall: 202 done, 47 done (this pass), 40 replaced, 28 partly, 2 open, 1 to che
 - **Text a notch bigger; the number in a sentence** (M238): all text about 11% larger, the hand-written number kept at its size and set inside a one-line summary of the day ("1,090 left to eat today, kami. 800 eaten of 1,890 so far, 75 g of protein to go."). Tracker view says the same with its own target. Done.
 - **Lines through the digits** (M239): hairline seams inside the hand-drawn font (the 5 is built from two pieces) showed through the sticker edge; a thin ink outline closes them on every hand-drawn number. Done.
 - **"A touch smaller"** (M240): the number in the sentence went from 47 to 40 px, and the sentence was approved ("really neat"). Done.
-- **Patch every hole** (M241): a browser bug hunt found 36 defects in logging and the tracker; all fixed and checked (see the git log for Nov 30). The other areas are being swept the same way.
+- **Patch every hole** (M241, M243): browser bug hunts across every area found 91 defects (36 in logging and the tracker, 55 in ideas, recipes, plan, shop, import, settings and layout); every one was reproduced independently, fixed and checked. The audit's open items were built in batches the same way (see the git log for Nov 30).
+- **How many cans** (M242): every pantry item has a count ("Chickpeas × 3"): a how-many stepper on its page, a how-many field when scanning so one scan covers every can, a re-scan or restock adds to the count, the next one opens when the open one runs out, and used up takes one off with undo. Done.
 
