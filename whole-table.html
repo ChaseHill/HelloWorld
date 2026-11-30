@@ -828,11 +828,15 @@ nav.tabs button { letter-spacing: .01em; font-size: .66rem }
 .lgfoot { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; font-size: .88rem; padding-top: 2px } .lgfoot span:first-child::first-letter { text-transform: uppercase }
 .lgtrends { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 8px 12px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--bg); color: var(--ink); cursor: pointer; text-align: left }
 .lgtrends > span { display: grid; gap: 2px } .lgtrends b { font: 700 1.05rem/1.2 var(--display) } .lgtrends i { font: 600 1.4rem/1 var(--body); font-style: normal }
-/* the deficit at a glance, on Today */
-.defg { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 12px; width: 100%; max-width: 360px; margin: 4px 0 2px; padding: 8px 10px; border: 1.5px solid var(--ink); border-radius: 4px; background: var(--bg); color: var(--ink); cursor: pointer; text-align: left }
-.defg > span { display: grid; gap: 1px } .defg b { font: 700 1.05rem/1.1 var(--body) } .defg b.neg { background: var(--over-hi); color: var(--over-ink); padding: 0 3px; justify-self: start } .defg small { font-size: .6rem; color: var(--muted) } .defg .dg2 { text-align: right; justify-items: end } .defg .dg2 small { color: var(--ink); font-weight: 600 }
-.defg svg { justify-self: center; overflow: visible } .defg rect.ok { fill: var(--ink) } .defg rect.short { fill: var(--ink); opacity: .35 } .defg rect.now { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 2 1.5 } .defg rect.neg { fill: var(--over-hi); stroke: var(--over-ink); stroke-width: 1 } .defg rect.nil { fill: var(--line) } .defg .tl { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 2 }
-.trendspage .defg { max-width: none }
+.lg3 { gap: 14px } .lg3 .hero2 { position: relative } .lgnav3 { display: inline-flex; align-items: center; gap: 2px } .lgnav3 .tiny { min-width: 36px; min-height: 36px; font-size: 1.1rem } .lgnav3 .tiny:disabled { opacity: .3 }
+.lg3 .lgline { margin: 0 0 10px; max-width: none } .diary .idealine.fl { margin-top: 14px } .lgadd3 { display: grid; gap: 10px } .lgadd3 .picks:empty { display: none }
+.lgtot3 { display: flex; justify-content: space-between; font-weight: 600; font-size: .86rem; padding-top: 8px; border-top: 1px solid var(--line) } .lgtot3 span:first-child::first-letter { text-transform: uppercase }
+.lgh { margin: 6px 0 -6px; font-size: .95rem } .lgkt3 { gap: 8px }
+.diary .dth { float: left; width: 36px; height: 36px; object-fit: cover; border-radius: 4px; margin: 1px 9px 2px 0 }
+.defline { display: inline-flex; align-items: center; gap: 9px; margin-top: 8px } .defline .dm { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px }
+.defline .dm i { width: 4px; height: 12px; border-radius: 1px; background: var(--ink) } .defline .dm i.short { height: 7px; opacity: .45 } .defline .dm i.neg { height: 4px; background: #E0A800 } .defline .dm i.nil { height: 2px; background: var(--muted); opacity: .5 }
+.hero2 .bmiline + .defline { margin-top: 6px } .defline + .lensrow, .bmiline + .lensrow { margin-top: 10px }
+
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --over-hi: #E8C52A; --over-ink: #1C1400 } }
 :root[data-theme="dark"] { --over-hi: #E8C52A; --over-ink: #1C1400 }
 .lgsum2.over .lgbig b { color: var(--over-ink) }
@@ -849,6 +853,14 @@ nav.tabs button { letter-spacing: .01em; font-size: .66rem }
 .giftwrap { position: relative; height: 0; z-index: 3 } .giftwrap.flow { height: auto } .giftwrap.flow .giftstk { position: static; margin: 0 0 0 auto } .giftstk { position: absolute; right: 0; top: 52px; margin: 0; width: 104px; display: grid; gap: 2px; justify-items: center; transform: rotate(4deg); pointer-events: auto } .giftstk .gpic { width: 96px; max-height: 96px; display: grid; place-items: center; filter: drop-shadow(0 2px 3px rgba(30,30,60,.18)) } .giftstk .gpic svg { width: 100%; height: auto; max-height: 96px }
 .giftstk figcaption { display: flex; align-items: center; gap: 4px; font: 400 1rem/1 "Gochi Hand", var(--body); color: var(--muted) } .giftstk .x { background: none; border: 0; color: var(--muted); min-width: 32px; min-height: 32px; cursor: pointer }
 .drawsec .padwrap { margin-top: 0 } .drawsec { margin-top: 26px; padding-top: 16px; border-top: 1.5px solid var(--ink); display: grid; gap: 8px } .drawsec h3 { margin: 0 }
+.cart { display: grid; gap: 10px } .venn { margin: 0; display: grid; justify-items: center } .venn svg { width: 100%; max-width: 330px; height: auto; overflow: visible }
+.venn circle { stroke: var(--ink); stroke-width: 1.4; fill: none } .venn .va { fill: var(--chase); fill-opacity: .07; stroke: var(--chase) } .venn .vb { fill: var(--partner); fill-opacity: .07; stroke: var(--partner) }
+.venn text { font: 500 10.5px var(--body); fill: var(--ink) } .venn .vn { font: 400 15px "Gochi Hand", var(--body); fill: var(--muted) } .venn .vm { fill: var(--muted) } .vcap { margin: -4px 0 0; max-width: none; text-align: center }
+.cgroup { display: grid; gap: 0 } .cgroup > .lbl { padding: 6px 0 2px } .citem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line) } .citem > div { display: grid; gap: 2px } .citem .onl { white-space: nowrap }
+.wkend { display: grid; gap: 6px; padding: 12px 14px; background: var(--accent-soft); border-radius: 15px 19px 13px 17px / 17px 13px 19px 15px } .wkend ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.wkend li { display: flex; align-items: center; gap: 9px; font-size: .88rem } .wkend li.done > span:not(.muted) { text-decoration: line-through; text-decoration-color: var(--muted); color: var(--muted) } .wkend .link { font-size: .88rem }
+.weigh { display: grid; gap: 8px; padding: 10px 12px; background: var(--accent-soft); border-radius: 12px 15px 11px 14px / 14px 11px 15px 12px } .wplate { display: grid; gap: 4px } .wplate + .wplate { border-top: 1px solid var(--line); padding-top: 8px }
+.wtab { width: 100%; border-collapse: collapse; font-size: .84rem } .wtab td { padding: 4px 0; border-top: 1px dashed var(--line); vertical-align: top } .wtab tr:first-child td { border-top: 0 } .wtab .g { text-align: right; white-space: nowrap; padding: 4px 10px } .wtab .g b { font-size: 1rem } .wtab .alt { display: block; font-size: .68rem; color: var(--muted) } .wtab td:last-child { text-align: right; width: 3.5em }
 </style>
 
 <header class="top"><div class="wrap">
@@ -872,6 +884,9 @@ const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")
 const pd = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); };
 const addDays = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return ymd(d); };
 const monday = s => addDays(s, -((pd(s).getDay() + 6) % 7));
+const isWeekend = d => [0, 6].includes(pd(d).getDay());
+/* the week being shopped for: on Saturday and Sunday that's the coming one */
+const shopWeek = () => isWeekend(TODAY()) ? addDays(monday(TODAY()), 7) : monday(TODAY());
 const TODAY = () => ymd(new Date());
 const dayName = (s, long) => pd(s).toLocaleDateString(undefined, { weekday: long ? "long" : "short" });
 const dayNice = s => pd(s).toLocaleDateString(undefined, { month: "short", day: "numeric" });
@@ -887,7 +902,7 @@ const askBtn = (act, key, label, attrs) => `<button class="act clr" data-act="${
 
 /* ---------- state ---------- */
 const S = { household: {}, profiles: {}, recipes: {}, plans: {}, shopping: {}, activity: {}, products: {}, eaten: {}, pantry: {}, water: {}, ready: {}, loaded: false };
-const UI = { localImg: {}, seenImg: {}, adj: {}, barPrev: {}, goalSeen: {}, goalReady: false, fx: null, viewKey: "", shopView: "list", rfiles: [], receipt: null, me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: monday(TODAY()), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, files: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
+const UI = { localImg: {}, seenImg: {}, adj: {}, barPrev: {}, goalSeen: {}, goalReady: false, fx: null, viewKey: "", shopView: "list", rfiles: [], receipt: null, me: ls("me") === "partner" ? "partner" : "chase", listen: null, dstate: "idle", tab: ls("tab") || "today", week: shopWeek(), recipeId: null, recMode: null, editId: null, filter: "all", drafts: {}, files: {}, res: {}, serv: {}, ticks: {}, ver: {}, busy: null, addons: {}, file: null, source: "", attach: null, slot: null, mode: "loading", slow: false, readOnly: false };
 let db = null, sample = null, dict = null, assets = null, imgLimits = null, dirty = false, abortCtl = null;
 
 const PEOPLE = ["chase", "partner"];
@@ -1725,7 +1740,7 @@ const stockHTML = i => { const l = levelOf(i); return l == null ? "" : `<span cl
 function useServings(pid, n, itemId) { if (!pid || !(n > 0)) return; const ok = i => i.pid === pid && i.total > 0 && (i.left ?? i.total) > 0, it = (itemId && pantryItems().find(i => i.id === itemId && ok(i))) || pantryItems().find(ok); if (!it) return; const left = Math.max(0, Math.round(((it.left ?? it.total) - n) * 10) / 10);
   savePantry(pantryItems().map(i => i.id === it.id ? { ...i, left } : i)); if (left <= 0) toast(`That was the last of the ${it.name}.`); }
 const pantryRow = (name, extra) => ({ id: uid(), name: String(name).slice(0, 80), qty: "", section: guessSection(name), added: TODAY(), by: UI.me, ...(extra || {}) });
-function buyAgain(names) { if (!names.length) return 0; const w = monday(TODAY()), doc = clone(S.shopping[w]) || { items: [] }, have = new Set(doc.items.filter(i => !i.done).map(i => i.name.toLowerCase())); let n = 0; names.forEach(name => { if (have.has(name.toLowerCase())) return; doc.items.push({ id: uid(), name, qty: "", section: guessSection(name), est: null, done: false, manual: true }); n++; }); if (n) put("shopping", w, doc); return n; }
+function buyAgain(names) { if (!names.length) return 0; const w = shopWeek(), doc = clone(S.shopping[w]) || { items: [] }, have = new Set(doc.items.filter(i => !i.done).map(i => i.name.toLowerCase())); let n = 0; names.forEach(name => { if (have.has(name.toLowerCase())) return; doc.items.push({ id: uid(), name, qty: "", section: guessSection(name), est: null, done: false, manual: true }); n++; }); if (n) put("shopping", w, doc); return n; }
 /* say or type what changed in the kitchen, in your own words */
 async function pantrySay() {
   const text = (UI.drafts["ask-pantry"] || "").trim(); if (!text) return toast("Say or type what changed.");
@@ -1736,7 +1751,7 @@ async function pantrySay() {
   const cur = clone(pantryItems()) || [], gone = (Array.isArray(out.remove) ? out.remove : []).map(x => String(x).toLowerCase()), adds = (Array.isArray(out.add) ? out.add : []).filter(x => x && x.name).slice(0, 30);
   let next = cur.filter(i => !gone.includes(i.name.toLowerCase())); const removed = cur.length - next.length;
   adds.forEach(x => { const name = String(x.name).slice(0, 80), row = pantryRow(name, { qty: String(x.qty || "").slice(0, 30), section: SECTIONS.includes(x.section) ? x.section : guessSection(name), keeps: num(x.keepsDays) > 0 ? Math.min(1500, Math.round(num(x.keepsDays))) : undefined, where: WHERE.some(w => w[0] === x.where) ? x.where : undefined }), j = next.findIndex(i => i.name.toLowerCase() === name.toLowerCase()); if (j >= 0) next[j] = { ...row, id: next[j].id }; else next.push(row); });
-  const w = monday(TODAY()); UI.pantryUndo = { items: cur, shop: clone(S.shopping[w]) || null, week: w };
+  const w = shopWeek(); UI.pantryUndo = { items: cur, shop: clone(S.shopping[w]) || null, week: w };
   savePantry(clone(next)); const bought = buyAgain((Array.isArray(out.buy) ? out.buy : []).map(x => String(x).slice(0, 80)).filter(Boolean).slice(0, 20));
   UI.drafts["ask-pantry"] = ""; UI.pantryNote = String(out.summary || "").slice(0, 200) || `Added ${adds.length}, took out ${removed}${bought ? `, put ${bought} on the list` : ""}.`;
 }
@@ -1843,7 +1858,7 @@ function addReceiptToPantry() {
   const cur = clone(pantryItems()) || [], ups = [];
   r.groups.forEach(g => g.items.filter(i => i.keep).forEach(i => { const j = cur.findIndex(x => x.name.toLowerCase() === i.name.toLowerCase()), pid = i.product && (i.product.ingredients.length || i.product.nutrition) ? (Object.entries(S.products).find(([, p]) => p && String(p.name).toLowerCase() === i.product.name.toLowerCase() && String(p.brand || "").toLowerCase() === String(i.product.brand || "").toLowerCase()) || [uid()])[0] : null, item = { id: uid(), name: i.name, qty: i.qty, section: i.section, added: UI.rmode === "receipt" ? g.date || TODAY() : TODAY(), store: g.store || "", ...(i.keeps ? { keeps: i.keeps } : {}), ...(i.where ? { where: i.where } : {}), by: UI.me, ...(pid ? { pid } : {}), ...(i.total ? { total: i.total, left: i.total } : {}), ...(i.unit ? { unit: i.unit } : {}) }; if (pid) put("products", pid, { ...(S.products[pid] || {}), ...i.product }); if (i.photo) ups.push([j >= 0 ? cur[j].id : item.id, i.photo, pid, i.outline]); if (j >= 0) cur[j] = i.unit === "pieces" && cur[j].total > 0 ? { ...cur[j], ...item, id: cur[j].id, added: cur[j].added, total: Math.max(cur[j].left ?? cur[j].total, 0) + i.total, left: Math.max(cur[j].left ?? cur[j].total, 0) + i.total } : { ...item, id: cur[j].id }; else cur.push(item); }));
   savePantry(cur);
-  const w = monday(TODAY()), doc = clone(S.shopping[w]); let ticked = 0;
+  const w = shopWeek(), doc = clone(S.shopping[w]); let ticked = 0;
   if (doc && UI.rmode === "receipt") { const wordsOf = n => n.toLowerCase().replace(/\(.*?\)/g, " ").split(/[^a-z]+/).filter(x => x.length > 2).map(x => x.replace(/oes$/, "o").replace(/s$/, "")), bought = keep.map(i => new Set(wordsOf(i.name))); doc.items.forEach(it => { if (it.done) return; const need = wordsOf(it.name); if (need.length && bought.some(set => need.every(x => set.has(x)))) { it.done = true; ticked++; } }); if (ticked) put("shopping", w, doc); }
   if (ups.length) uploadPhotos(ups);
   UI.scanned = (UI.rmode === "products" ? (UI.scanned || 0) + keep.length : 0); setTimeout(() => { const c = document.getElementById("scancard"); if (c) c.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80);
@@ -2031,7 +2046,7 @@ function shelfPage(wv) {
   ${list.length ? `<div class="pgrid ${wv}">${list.map(({ i, f }) => `<button class="pcard" data-act="pitem" data-id="${esc(i.id)}">${thumb(i, "pimg")}<span class="nm">${esc(i.name)}${i.added === TODAY() ? ` <span class="stamp">New</span>` : ""}${f.soon && f.left <= 1 ? ` <span class="stamp hot">${f.left <= 0 ? "Use now" : "Last day"}</span>` : ""}</span>${stockHTML(i)}<span class="who">${wv === "freezer" || f.keeps > 45 ? "" : "keeps " + leftWords(f) + (i.qty ? " · " : "")}${esc(i.qty || "")}</span></button>`).join("")}</div><p class="clearline">${askBtn("clearshelf", "shelf" + wv, "clear the " + name.toLowerCase(), `data-v="${wv}"`)}</p>`
     : `<p class="note">Nothing in the ${name.toLowerCase()} yet.</p><div><button class="btn" data-act="shelfback">Add something</button></div>`}`;
 }
-const onList = name => ((S.shopping[monday(TODAY())] || {}).items || []).some(x => !x.done && x.name.toLowerCase() === String(name).toLowerCase());
+const onList = name => ((S.shopping[shopWeek()] || {}).items || []).some(x => !x.done && x.name.toLowerCase() === String(name).toLowerCase());
 /* the label, laid out to be read: what one serving is, and how much of YOUR day it uses */
 function labelCard(i, np) {
   const n = np.nutrition, T = targets(UI.me), N = v => (Math.round(v * 10) / 10).toLocaleString(), who = pname(UI.me), left = T.calories ? Math.round(T.calories - sumN(entriesFor(TODAY(), UI.me)).calories) : null;
@@ -2450,19 +2465,20 @@ function entryMoreHTML(date, e) {
     <div class="row" style="flex-wrap:nowrap"><input type="text" id="er-${id}" data-draft="er-${id}" value="${esc(UI.drafts["er-" + e.id] || "")}" placeholder="say more: the pizza weighed 180 g" aria-label="Add detail about ${esc(e.what)}" style="flex:1;width:auto;min-width:0"><button class="btn sm" data-act="erefine" data-date="${date}" data-id="${id}">update</button></div>
     <p class="small muted">"Add a photo" keeps a picture with this entry. "Photo of more food" reads the picture and adds what's in it to this entry. For something separate, use the big plus.</p>`}`;
 }
-function diaryHTML(k) {
-  const t = TODAY(), list = entriesFor(t, k), XS = [[.5, "½"], [.75, "¾"], [1, "1"], [1.25, "1¼"], [1.5, "1½"], [2, "2"]];
+function diaryHTML(k, date, page) {
+  const t = date || TODAY(), isT = t === TODAY(), list = entriesFor(t, k), XS = [[.5, "½"], [.75, "¾"], [1, "1"], [1.25, "1¼"], [1.5, "1½"], [2, "2"]];
   const ed = e => `<div class="edbox">${e.n && e.pm ? `<p class="small muted num">About ${Math.round(e.n.calories)} kcal, likely between ${Math.max(0, Math.round(e.n.calories - e.pm * (e.x || 1)))} and ${Math.round(e.n.calories + e.pm * (e.x || 1))}.${e.why ? " It mostly comes down to " + esc(e.why.replace(/\.$/, "")) + "." : ""} Say more below and the range tightens.</p>` : ""}${entryMoreHTML(t, e)}<span class="lbl">how much of it</span><div class="row">${XS.map(([v, n]) => `<button class="chip" aria-pressed="${(e.x || 1) === v}" data-act="logset" data-date="${t}" data-id="${esc(e.id)}" data-f="x" data-v="${v}">${n}×</button>`).join("")}</div>
+    ${e.amt ? `<p class="small muted">one serving is ${esc(e.amt)}</p>` : ""}<label class="f">Or the weight you ate<input type="text" inputmode="decimal" data-lgwt="${esc(e.id)}" data-date="${t}" value="${e.g ? esc(Math.round(e.g) + " g") : ""}" placeholder="120 g or 4.2 oz" aria-label="Weight eaten, in grams or ounces"></label>
     <span class="lbl">who</span><div class="row">${[["chase", pname("chase")], ["partner", pname("partner")], ["both", "both"]].map(([v, n]) => `<button class="chip" aria-pressed="${e.who === v}" data-act="logset" data-date="${t}" data-id="${esc(e.id)}" data-f="who" data-v="${v}">${esc(n)}</button>`).join("")}</div>
     <span class="lbl">meal</span><div class="row">${MEALS.map(v => `<button class="chip" aria-pressed="${e.meal === v}" data-act="logset" data-date="${t}" data-id="${esc(e.id)}" data-f="meal" data-v="${v}">${v}</button>`).join("")}</div>
     <div class="row" style="margin-top:10px"><button class="btn quiet sm" data-act="delate" data-date="${t}" data-id="${esc(e.id)}">Remove from the log</button></div></div>`;
   return `<div class="diary">
     ${MEALS.map(m => { const l = list.filter(e => e.meal === m), sub = Math.round(sumN(l).calories), sk = Object.keys(MEALKEY).find(x => MEALKEY[x] === m), sl = sk !== "s" && !l.length ? slotOf(t, sk, k) : null, pn = sl ? slotNutrition(t, sk, k) : null;
       return `<div class="mhead ${l.length ? "has" : ""}"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? sub.toLocaleString() + " kcal" : ""}</span><button class="addrow" data-act="logopen" data-meal="${m}" data-who="${k}" aria-label="Add ${m === "snack" ? "a snack" : "to " + m}"><i class="hd plus" aria-hidden="true"></i></button></div>
-      ${l.map(e => `<div class="drow"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}"><span class="nm">${esc(e.what)}</span>${e.x && e.x !== 1 ? ` <span class="muted num">× ${frac(e.x)}</span>` : ""}${e.who === "both" ? ` <span class="bothtag" title="Logged for both of you"><i class="pc chase"></i><i class="pc partner"></i>both</span>` : ""}${e.parts ? `<span class="parts">${esc(e.parts.map(p => `${p.what} ${Math.round(p.calories * (e.x || 1))}`).join(" · "))}</span>` : ""}</button><span class="kc">${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories).toLocaleString() : e.pend ? "…" : "–"}${e.n && e.pm ? `<small class="pm">±${Math.round(e.pm * (e.x || 1))}</small>` : ""}</span><button class="x" data-act="delate" data-date="${t}" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
-      ${sl ? `<div class="drow planned"><span>planned: ${esc(slotTitle(sl) || "a meal")}</span><span class="kc">${pn ? "~" + pn.n.calories : ""}</span><button class="btn sm" data-act="ateplan" data-sk="${sk}" data-who="${k}">ate this</button><button class="x" data-act="unplan" data-sk="${sk}" data-who="${k}" aria-label="Take this off the plan">✕</button></div>` : ""}
-      ${l.some(e => e.id === UI.editLog) && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}
-    <button class="fllink" data-act="logopen" data-who="${k}"><span>food log</span><span class="small muted">past days, amounts, photos</span><i aria-hidden="true">›</i></button></div>`;
+      ${l.map(e => `<div class="drow"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}">${imgSrc(e) ? `<img class="dth" src="${esc(imgSrc(e))}" alt="" loading="lazy">` : ""}<span class="nm">${esc(e.what)}</span>${e.g ? ` <span class="muted num">${Math.round(e.g)} g</span>` : e.x && e.x !== 1 ? ` <span class="muted num">× ${frac(Math.round(e.x * 100) / 100)}</span>` : ""}${e.who === "both" ? ` <span class="bothtag" title="Logged for both of you"><i class="pc chase"></i><i class="pc partner"></i>both</span>` : ""}${e.parts ? `<span class="parts">${esc(e.parts.map(p => `${p.what} ${Math.round(p.calories * (e.x || 1))}`).join(" · "))}</span>` : ""}</button><span class="kc">${e.n ? (e.est ? "~" : "") + Math.round(e.n.calories).toLocaleString() : e.pend ? "…" : "–"}${e.n && e.pm ? `<small class="pm">±${Math.round(e.pm * (e.x || 1))}</small>` : ""}</span><button class="x" data-act="delate" data-date="${t}" data-id="${esc(e.id)}" aria-label="Remove ${esc(e.what)}">✕</button></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
+      ${sl ? `<div class="drow planned"><span>planned: ${esc(slotTitle(sl) || "a meal")} <button class="act" data-act="weighopen" data-date="${t}" data-sk="${sk}" data-who="${k}">grams</button></span><span class="kc">${pn ? "~" + pn.n.calories : ""}</span>${isT ? `<button class="btn sm" data-act="ateplan" data-sk="${sk}" data-who="${k}">ate this</button><button class="x" data-act="unplan" data-sk="${sk}" data-who="${k}" aria-label="Take this off the plan">✕</button>` : `<button class="btn sm" data-act="logplanned" data-sk="${sk}" data-who="${k}" data-date="${t}">ate this</button><span></span>`}</div>` : ""}
+      ${isT && l.some(e => e.id === UI.editLog) && sk !== "s" && sample && !(UI.round && UI.round.sk === sk) && !(UI.busy && UI.busy.where === "round") ? `<div style="padding:2px 2px 6px"><button class="act" data-act="roundout" data-sk="${sk}">what would go with this?</button></div>` : ""}${isT && sk !== "s" ? roundHTML(sk) : ""}`; }).join("")}
+    ${page ? "" : `<p class="idealine fl"><i class="hd check" aria-hidden="true"></i><button class="link" data-act="logopen" data-who="${k}">food log: past days, amounts, photos &gt;</button></p>`}</div>`;
 }
 /* A shared page the two of them draw on, back and forth. Each person's strokes are saved in their own record (so two phones
    drawing at once never overwrite each other) and both are shown together, each in their own colour. */
@@ -2709,7 +2725,7 @@ function ktTodayHTML(k) {
     <h3>Food log</h3>${diaryHTML(k)}
     ${resultHTML("track")}
     <button class="bigplus" data-act="logopen" aria-label="Add something you ate"><svg viewBox="0 0 80 80" aria-hidden="true"><path d="M12 11c17-3 39-2 57 1 2 18 2 38-1 56-18 2-39 2-56-2-2-17-2-37 0-55z"/></svg><i class="hd plus" aria-hidden="true"></i></button>
-    <button class="lgtrends" data-act="trendsopen" data-who="${k}"><span><b>trends</b><span class="small muted">weight, deficit, goal date, burn</span></span><i aria-hidden="true">›</i></button>
+    <p class="idealine"><i class="hd rays" aria-hidden="true"></i><button class="link" data-act="trendsopen" data-who="${k}">trends: weight, deficit, goal date &gt;</button></p>
     ${ktSetupHTML(k)}</section>`;
 }
 /* labels in a chart's right margin, spread apart so none overlap, kept inside [top, bottom] */
@@ -2845,7 +2861,7 @@ function logFinds(k, q, meal) {
   const had = hadFor(q ? null : meal, k).filter(x => x.n && !x.rid && hit(x.title)), used = {}; hadFor(null, k).forEach(x => used[key(x.title)] = x.c);
   const saved = savedFoods(k).map((f, i) => ({ f, i, c: used[key(f.name)] || 0 })).filter(x => hit(x.f.name)).sort((a, b) => b.c - a.c || a.f.name.localeCompare(b.f.name));
   if (!q) had.slice(0, 5).forEach(x => { seen.add(key(x.title)); out.push({ src: "h", name: x.title, n: x.n, meta: `${fmtK(x.n.calories)} kcal · had ${x.c}×`, tag: "recent" }); });
-  saved.slice(0, q ? 12 : 6).forEach(({ f, i }) => { if (seen.has(key(f.name))) return; seen.add(key(f.name)); out.push({ src: "f", i, name: f.name, meta: `${f.serving ? esc(f.serving) + " · " : ""}${fmtK(f.cal)} kcal`, tag: "your food" }); });
+  saved.slice(0, q ? 12 : Math.max(0, 5 - out.length)).forEach(({ f, i }) => { if (seen.has(key(f.name))) return; seen.add(key(f.name)); out.push({ src: "f", i, name: f.name, meta: `${f.serving ? esc(f.serving) + " · " : ""}${fmtK(f.cal)} kcal`, tag: "your food" }); });
   if (q) {
     had.slice(0, 8).forEach(x => { if (seen.has(key(x.title))) return; seen.add(key(x.title)); out.push({ src: "h", name: x.title, n: x.n, meta: `${fmtK(x.n.calories)} kcal · had ${x.c}×`, tag: "had before" }); });
     pantryItems().map(i => ({ i, pr: i.pid && S.products[i.pid] })).filter(x => x.pr && x.pr.nutrition && x.pr.nutrition.calories > 0 && levelOf(x.i) !== 0 && hit(x.i.name)).slice(0, 5).forEach(({ i, pr }) => out.push({ src: "p", id: i.id, name: i.name, meta: `${pr.servingSize ? esc(pr.servingSize) + " · " : ""}${fmtK(pr.nutrition.calories)} kcal`, tag: "pantry" }));
@@ -2856,83 +2872,59 @@ function logFindsHTML() {
   const k = diaryWho(), raw = (UI.drafts["lg-q"] || "").trim(), am = splitAmount(raw), q = (am ? am.q : raw).toLowerCase().trim(), meal = logMealNow(), kc = /^\d{1,5}$/.test(raw) ? +raw : null, list = logFinds(k, kc != null ? "" : q, meal); UI.lgList = list; UI.lgAmt = am && am.g ? am : null;
   if (UI.lgAmt) list.forEach(x => { const f = x.src === "f" ? savedFoods(k)[x.i] : null, pr = x.src === "p" ? (S.products[(pantryItems().find(i => i.id === x.id) || {}).pid] || null) : null, base = f ? servingGrams(f.serving, f.g) : pr ? servingGrams(pr.servingSize) : null, cal = f ? num(f.cal) : pr ? pr.nutrition.calories : x.n ? x.n.calories : null;
     x.meta = base ? `${esc(UI.lgAmt.text)} · ${fmtK(cal * UI.lgAmt.g / base)} kcal` : `${esc(UI.lgAmt.text)} · ${sample ? "worked out from the weight" : "per serving"}`; x.base = base; });
-  const row = (attrs, nm, meta, tag) => `<button class="lgfind" ${attrs}><span class="nm">${nm}</span><span class="meta num">${meta}</span>${tag ? `<span class="tag">${tag}</span>` : ""}<i class="hd plus" aria-hidden="true"></i></button>`;
-  const extra = raw ? `${kc != null ? (kc >= 1 && kc <= 5000 ? row(`data-act="lgquick"`, `quick add <b class="num">${fmtK(kc)}</b> kcal`, "just the number, no food name", "") : `<p class="lgerr small">A single entry is between 1 and 5,000 kcal.</p>`) : raw.length >= 2 ? row(`data-act="lgsay"`, `“${esc(raw.slice(0, 60))}”`, sample ? "work out the calories from the words" : "add as written, numbers to follow", "describe") : ""}` : "";
+  const row = (attrs, nm, meta, tag) => `<button class="pickrow" ${attrs}><span class="nm">${nm}</span><span class="meta num">${[meta, tag].filter(Boolean).join(" · ")}</span><span class="plus" aria-hidden="true"><i class="hd plus" aria-hidden="true"></i> add</span></button>`;
+  const extra = raw ? `${kc != null ? (kc >= 1 && kc <= 5000 ? row(`data-act="lgquick"`, `quick add <b class="num">${fmtK(kc)}</b> kcal`, "just the number, no food name", "") : `<p class="small warn">A single entry is between 1 and 5,000 kcal.</p>`) : raw.length >= 2 ? row(`data-act="lgsay"`, `“${esc(raw.slice(0, 60))}”`, sample ? "work out the calories from the words" : "add as written, numbers to follow", "describe") : ""}` : "";
   const shown = list.slice(0, q ? 14 : 11);
   return `${extra}${shown.map((x, i) => row(`data-act="lgpick" data-i="${i}"`, esc(x.name), x.meta, x.tag)).join("")}${!raw && !shown.length ? `<p class="small muted">Foods you log show up here to add again in one tap.</p>` : ""}`;
 }
 function viewLog(asPage) {
   KTC = {}; const k = diaryWho(), d = logDate(), t = TODAY(), lens = ktOn(k) ? "kt" : "", G = logGoal(k, d, lens), E = logEaten(k, d, lens), N = fmtK, meal = logMealNow();
-  const left = G.cal ? G.cal - E.calories : null, over = left != null && left < 0, list = entriesFor(d, k), pm = dayPm(d, k), acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*"), hasKt = !!ktDoc(k);
+  const left = G.cal ? G.cal - E.calories : null, over = left != null && left < 0, pm = dayPm(d, k), acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*"), hasKt = !!ktDoc(k), isT = d === t;
   const dayLbl = x => x === t ? "today" : x === addDays(t, -1) ? "yesterday" : dayName(x, true).toLowerCase();
-  /* the week, as a ruled strip of days: day, date, calories, and a box that's filled when the day stayed inside its goal */
+  const other = hasKt ? logGoal(k, d, lens === "kt" ? "" : "kt") : null;
+  /* the same hero as Today: whose day, which day, the hand-drawn number, the bar */
+  const hero = `<div class="hero2"><div class="hdate"><span class="who2" role="group" aria-label="Whose log">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span>
+      <span class="lgnav3"><button class="tiny" data-act="logdate" data-n="-1" ${d <= addDays(t, -LOGBACK) ? "disabled" : ""} aria-label="Previous day">‹</button><span>${esc(dayLbl(d))}, ${esc(dayNice(d).toLowerCase())}</span><button class="tiny" data-act="logdate" data-n="1" ${isT ? "disabled" : ""} aria-label="Next day">›</button></span></div>
+    <div class="hnum ${over ? "neg" : ""}" aria-label="${G.cal ? `${N(Math.abs(left))} kcal ${over ? "over" : "left"}, ${N(E.calories)} eaten of ${N(G.cal)}` : `${N(E.calories)} kcal eaten`}"><b>${N(G.cal ? Math.abs(left) : E.calories)}</b><span>${G.cal ? (over ? (isT ? "over today" : "over that day") : isT ? "left to eat today" : "left that day") : "eaten"}</span></div>
+    ${G.cal ? `<div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${G.cal}" aria-valuenow="${Math.min(E.calories, G.cal)}" aria-label="Calories so far"><i style="width:${Math.min(100, E.calories / G.cal * 100).toFixed(1)}%"></i></div>` : ""}
+    <p class="small muted num lgline">${G.cal ? `${N(G.cal)} goal − ${N(E.calories)} food${lens === "kt" ? " · the tracker's goal" : ""}${other && other.cal ? ` · ${lens === "kt" ? "ours" : "the tracker"} says ${N(other.cal)}` : ""}` : `${esc(pname(k))} has no goal yet. <button class="act" data-act="ivopen" data-who="${k}">set one</button>`}${pm ? ` · photos ±${N(pm)}` : ""}${E.imported ? ` · ${N(E.imported)} from the old tracker's total` : ""}</p>
+    ${hasKt ? `<div class="row lensrow" role="group" aria-label="Which numbers"><button class="chip" aria-pressed="${lens !== "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="">our view</button><button class="chip" aria-pressed="${lens === "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="kt">tracker view</button></div>` : ""}</div>`;
+  /* adding: one box, the way the rest of the app asks for things */
+  const add = `<div class="lgadd3">
+    <div class="row" role="group" aria-label="Which meal">${MEALS.map(m => `<button class="chip" data-act="logmeal" data-v="${m}" aria-pressed="${meal === m}">${m}</button>`).join("")}</div>
+    ${UI.files.lg ? `<div class="lgph"><img src="${esc(UI.lgURL || "")}" alt="The photo you chose"><div><p class="small"><b>Photo ready.</b> Say or type anything that helps, like “half of it” or “180 g of pasta”, then log it. The photo stays with the entry.</p><div class="row"><button class="btn pri sm" data-act="lgphotolog">log the photo</button><button class="btn quiet sm" data-act="nophoto" data-where="lg">remove</button></div></div></div>` : ""}
+    <input type="search" id="lg-q" data-draft="lg-q" value="${esc(UI.drafts["lg-q"] || "")}" placeholder="${UI.files.lg ? "about the photo (optional)" : "search, 120 g banana, or what you ate"}" aria-label="Search your foods, type a calorie number, or describe what you ate" autocomplete="off" enterkeyhint="go">
+    <div class="row">${sample && imgLimits ? `<label class="btn sm" tabindex="0" role="button" for="lg-photo">${UI.files.lg ? "change photo" : "photo"}</label><input type="file" id="lg-photo" data-lgphoto="1" accept="${acc}" hidden>` : ""}${micBtn("lg", true)}${isT ? `<button class="btn sm quiet" data-act="logmore" data-meal="${meal}" data-who="${k}">scan, leftovers, plan</button>` : ""}</div>
+    ${resultHTML("track")}
+    <div class="picks" id="lgfinds">${logFindsHTML()}</div></div>`;
+  /* the figures after calories */
+  const mac = [["protein", E.protein, G.protein, " g", 0], ["fiber", E.fiber, G.fiber, " g", 0], ...(lens === "kt" ? [["carbs", E.carbs, null, " g", 0], ["fat", E.fat, null, " g", 0]] : [["sodium", E.sodium, G.sodium, " mg", 1], ["sat fat", E.satFat, G.satFat, " g", 1]])];
+  const facts = `<div class="facts num" style="grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px 8px">${mac.map(([l, v, g, u, cap]) => `<div class="${cap && g && v > g ? "over" : ""}"><span class="lbl">${l}</span><b>${N(v)}${g ? "" : u}</b>${g ? `<i>of ${N(g)}${u}</i>` : ""}</div>`).join("")}</div>`;
+  const tracker = lens === "kt" ? (() => { const i = ktInfo(k, d), st = ktStats(k), tgt = st.ouraTgt, gl = ktGoalLine(k, d); return `<div class="grid2 lgkt3"><div class="wt"><span>weight</span><b class="num">${i.wt != null ? i.wt.toFixed(1) : "–"}</b><span>${gl != null ? "goal line " + gl.toFixed(1) : "no weigh-in"}</span></div>
+    <div class="wt ${i.def != null && i.def >= tgt ? "okk" : ""}"><span>deficit</span><b class="num">${i.def != null ? N(i.def) : "–"}</b><span>${i.def != null ? (i.def >= tgt ? `at or above ${N(tgt)}` : `target ${N(tgt)}+`) : i.burn == null ? "add burned below" : "log food"}</span></div>
+    <label class="f" style="grid-column:1/-1">Burned that day, from your wearable<input type="number" inputmode="numeric" data-ktburn="${k}" data-date="${d}" value="${esc(i.burn ?? "")}" aria-label="Calories burned on ${esc(dayNice(d))}"></label></div>`; })() : "";
   const week = []; for (let i = 6; i >= 0; i--) week.push(addDays(t, -i));
   const strip = `<div class="lgwk" role="group" aria-label="Choose a day">${week.map(x => { const g = logGoal(k, x, lens).cal, e = logEaten(k, x, lens).calories, st = !e ? "none" : g && e > g ? "over" : "ok"; return `<button class="lgwd ${x === d ? "on" : ""}" data-act="logdate" data-d="${x}" aria-pressed="${x === d}" aria-label="${esc(dayName(x, true))} ${esc(dayNice(x))}: ${e ? N(e) + " kcal" : "nothing logged"}${g && e ? (e > g ? ", over" : ", within the goal") : ""}"><span class="dn">${esc(dayName(x).slice(0, 2).toLowerCase())}</span><span class="dd num">${+x.slice(8)}</span><i class="box ${st}" aria-hidden="true"></i><span class="kc num">${e ? N(e) : "–"}</span></button>`; }).join("")}</div>`;
-  /* the day's sum, as a receipt: goal, minus food, equals what's left */
-  const summary = `<div class="lgsum2 ${over ? "over" : ""}">
-    <div class="lgbig"><b class="num" aria-hidden="true">${N(G.cal ? Math.abs(left) : E.calories)}</b><span>${G.cal ? (over ? "over" : "left") : "eaten"}${G.cal && over ? ` <i class="warn" aria-hidden="true">!</i>` : ""}</span></div>
-    <dl class="lgrcpt num" aria-label="${G.cal ? `goal ${N(G.cal)}, food ${N(E.calories)}, ${over ? N(-left) + " over" : N(left) + " left"}` : `${N(E.calories)} eaten`}">
-      ${G.cal ? `<div><dt>goal</dt><dd>${N(G.cal)}</dd></div>` : ""}<div><dt>food</dt><dd>${G.cal ? "− " : ""}${N(E.calories)}</dd></div>${G.cal ? `<div class="tot"><dt>${over ? "over" : "left"}</dt><dd>${N(Math.abs(left))}</dd></div>` : ""}</dl></div>
-    ${G.cal ? `<div class="lgbar ${over ? "over" : ""}" role="progressbar" aria-valuemin="0" aria-valuemax="${G.cal}" aria-valuenow="${Math.min(E.calories, G.cal)}" aria-label="Calories against the goal"><i style="width:${Math.min(100, E.calories / G.cal * 100).toFixed(1)}%"></i></div>` : ""}
-    <p class="lgnote small">${G.cal ? esc(lens === "kt" ? "tracker goal: " + G.kind : "our goal" + (G.kind ? ": " + G.kind : "")) : `${esc(pname(k))} has no goal yet. <button class="act" data-act="ivopen" data-who="${k}">set one</button>`}${hasKt ? (o => o.cal ? ` · the ${lens === "kt" ? "formula" : "tracker"} says ${N(o.cal)}` : "")(logGoal(k, d, lens === "kt" ? "" : "kt")) : ""}${pm ? ` · photo estimates ±${N(pm)}` : ""}${E.imported ? ` · includes ${N(E.imported)} from the old tracker's day total` : ""}</p>`;
-  /* the figures that matter after calories: protein and fiber always, then salt and saturated fat (ours) or carbs and fat (the tracker's way) */
-  const mac = [["protein", E.protein, G.protein, "g", 0], ["fiber", E.fiber, G.fiber, "g", 0], ...(lens === "kt" ? [["carbs", E.carbs, null, "g", 0], ["fat", E.fat, null, "g", 0]] : [["sodium", E.sodium, G.sodium, "mg", 1], ["sat fat", E.satFat, G.satFat, "g", 1]])];
-  const macros = `<div class="lgmac2 num">${mac.map(([n, v, g, u, cap]) => { const p = g ? v / g : 0, cls = cap ? (p > 1 ? "over" : "") : p >= 1 ? "done" : ""; return `<div class="${cls}"><span class="lbl">${n}</span><b>${N(v)}<small>${g ? " / " + N(g) : ""} ${u}</small></b>${g ? `<span class="mb"><i style="width:${Math.min(100, p * 100).toFixed(0)}%"></i></span>` : `<span class="mb none"></span>`}</div>`; }).join("")}</div>`;
-  /* the tracker's own line for the day: weight, burned, deficit */
-  const tracker = lens === "kt" ? (() => { const i = ktInfo(k, d), st = ktStats(k), tgt = st.ouraTgt, gl = ktGoalLine(k, d); return `<div class="lgkt2 num">
-    <div><span class="lbl">weight</span><b>${i.wt != null ? i.wt.toFixed(1) : "–"}</b><small>${gl != null ? "goal line " + gl.toFixed(1) : "lb"}</small></div>
-    <label><span class="lbl">burned</span><input type="number" inputmode="numeric" data-ktburn="${k}" data-date="${d}" value="${esc(i.burn ?? "")}" placeholder="enter" aria-label="Calories burned on ${esc(dayNice(d))}, from your wearable"><small>from your wearable</small></label>
-    <div class="${i.def != null ? (i.def >= tgt ? "ok" : i.def < 0 ? "over" : "") : ""}"><span class="lbl">deficit</span><b>${i.def != null ? N(i.def) : "–"}</b><small>${i.def != null ? (i.def >= tgt ? "on target" : "target " + N(tgt) + "+") : i.burn == null ? "add burned" : "log food"}</small></div></div>`; })() : "";
-  /* adding: one field that searches everything you've had, takes a number, or works out a description */
-  const add = `<div class="lgadd2" id="lgadd">
-    <div class="lgaddh"><span class="lbl">add to</span><div class="seg" role="group" aria-label="Which meal">${MEALS.map(m => `<button data-act="logmeal" data-v="${m}" aria-pressed="${meal === m}">${m}</button>`).join("")}</div></div>
-    ${UI.files.lg ? `<div class="lgph"><img src="${esc(UI.lgURL || "")}" alt="The photo you chose"><div><p class="small"><b>Photo ready.</b> Say or type anything that helps, like “half of it” or “180 g of pasta”, then log it. The photo is kept with the entry.</p><div class="row"><button class="btn pri sm" data-act="lgphotolog">log the photo</button><button class="btn quiet sm" data-act="nophoto" data-where="lg">remove</button></div></div></div>` : ""}
-    <div class="lgq"><input type="search" id="lg-q" data-draft="lg-q" value="${esc(UI.drafts["lg-q"] || "")}" placeholder="${UI.files.lg ? "about the photo (optional)" : "search, or 120 g banana, or what you ate"}" aria-label="Search your foods, type a calorie number, or describe what you ate" autocomplete="off" enterkeyhint="go">${sample && imgLimits ? `<label class="lgcam" tabindex="0" role="button" for="lg-photo" aria-label="Add from a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 8.2c0-1 .7-1.7 1.7-1.7h2.6l1.5-2.2h5.4l1.5 2.2h2.6c1 0 1.7.7 1.7 1.7v9.6c0 1-.7 1.7-1.7 1.7H5.2c-1 0-1.7-.7-1.7-1.7z"/><circle cx="12" cy="12.8" r="3.6"/></svg></label><input type="file" id="lg-photo" data-lgphoto="1" accept="${acc}" hidden>` : ""}${dict ? `<button class="lgcam" data-act="mic" data-where="lg" aria-pressed="${UI.listen === "lg" && UI.dstate !== "idle"}" aria-label="${UI.listen === "lg" && UI.dstate !== "idle" ? "Stop listening" : "Say it"}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/></svg></button>` : ""}</div>
-    ${resultHTML("track")}
-    <div class="lgfinds" id="lgfinds">${logFindsHTML()}</div>
-    ${d === t ? `<button class="link small" data-act="logmore" data-meal="${meal}" data-who="${k}">more ways: scan a package, leftovers, the plan &gt;</button>` : ""}</div>`;
-  /* the meals, as a ruled ledger */
-  const XS = [[.5, "½"], [.75, "¾"], [1, "1"], [1.5, "1½"], [2, "2"]];
-  const ed = e => { const x = e.x || 1; return `<div class="lged">
-    <div class="lgamt"><span class="lbl">amount</span><div class="seg" role="group" aria-label="How much">${XS.map(([v, n]) => `<button data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="x" data-v="${v}" aria-pressed="${x === v}">${n}×</button>`).join("")}</div>
-      <div class="step"><button class="sq" data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="x" data-v="${Math.max(.25, x - .25)}" aria-label="A quarter less" ${x <= .25 ? "disabled" : ""}><i class="hd minus" aria-hidden="true"></i></button><b class="num">${frac(x)}</b><button class="sq" data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="x" data-v="${Math.min(10, x + .25)}" aria-label="A quarter more"><i class="hd plus" aria-hidden="true"></i></button></div></div>
-    ${e.amt ? `<p class="small muted">one serving is ${esc(e.amt)}</p>` : ""}
-    <label class="lgamt lgwt"><span class="lbl">or the weight you ate</span><span class="row" style="flex-wrap:nowrap;gap:8px"><input type="text" inputmode="decimal" data-lgwt="${esc(e.id)}" data-date="${d}" value="${e.g ? esc(Math.round(e.g) + " g") : ""}" placeholder="120 g or 4.2 oz" aria-label="Weight eaten, in grams or ounces" style="flex:1;width:auto;min-width:0"><span class="small muted">${servingGrams(e.amt, e.g0) ? "worked out from the label" : sample ? "worked out for you" : ""}</span></span></label>
-    <div class="lgamt"><span class="lbl">meal</span><div class="seg" role="group" aria-label="Meal">${MEALS.map(v => `<button data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="meal" data-v="${v}" aria-pressed="${e.meal === v}">${v}</button>`).join("")}</div></div>
-    <div class="lgamt"><span class="lbl">for</span><div class="seg" role="group" aria-label="Who ate it">${[["chase", pname("chase")], ["partner", pname("partner")], ["both", "both"]].map(([v, n]) => `<button data-act="logset" data-date="${d}" data-id="${esc(e.id)}" data-f="who" data-v="${v}" aria-pressed="${e.who === v}">${esc(n.toLowerCase())}</button>`).join("")}</div></div>
-    ${entryMoreHTML(d, e)}
-    <div class="row"><button class="btn quiet sm" data-act="delate" data-date="${d}" data-id="${esc(e.id)}">remove from the log</button><button class="btn sm" data-act="logedit" data-id="${esc(e.id)}">done</button></div></div>`; };
-  const mealHTML = m => { const l = list.filter(e => e.meal === m), sm = sumN(l), mk = Object.keys(MEALKEY).find(x => MEALKEY[x] === m), b = lens !== "kt" ? (mk && mk !== "s" ? mealBudget(k, mk) : m === "snack" ? snackBudget(k) : null) : null, sl = mk && mk !== "s" && !l.length ? slotOf(d, mk, k) : null, sn = sl ? slotNutrition(d, mk, k) : null, mo = b && sm.calories > b * 1.1;
-    return `<section class="lgm ${l.length ? "has" : ""}"><div class="lgmh2"><b>${m === "snack" ? "snacks" : m}</b><span class="num">${l.length ? `${N(sm.calories)}${b ? `<small> / ${N(b)}</small>` : ""}` : b ? `<small>about ${N(b)}</small>` : ""}${mo ? ` <span class="overtag">${N(sm.calories - b)} over</span>` : ""}</span><button class="sq" data-act="logmeal" data-v="${m}" data-focus="1" aria-label="Add to ${m}"><i class="hd plus" aria-hidden="true"></i></button></div>
-      ${l.map(e => `<div class="lgr ${UI.editLog === e.id ? "open" : ""}"><button class="rowbtn" data-act="logedit" data-id="${esc(e.id)}" aria-expanded="${UI.editLog === e.id}">${imgSrc(e) ? `<img class="lgth" src="${esc(imgSrc(e))}" alt="" loading="lazy">` : ""}<span class="nm">${esc(e.what)}</span><span class="esub">${[e.g ? Math.round(e.g) + " g" : e.x && e.x !== 1 ? frac(Math.round(e.x * 100) / 100) + "×" + (e.amt ? " " + esc(e.amt) : "") : e.amt ? esc(e.amt) : "", e.n ? N(e.n.protein) + " g protein" : "", e.who === "both" ? "shared" : "", e.src === "import" || /old tracker/i.test(e.what) ? "from the old tracker" : ""].filter(Boolean).join(" · ")}</span></button><span class="kc num">${e.n ? (e.est ? "~" : "") + N(e.n.calories) : e.pend ? "…" : "–"}${e.n && e.pm ? `<small>±${Math.round(e.pm * (e.x || 1))}</small>` : ""}</span></div>${UI.editLog === e.id ? ed(e) : ""}`).join("")}
-      ${sl ? `<div class="lgr planned"><span class="small">planned: ${esc(slotTitle(sl) || "a meal")}${sn ? ` <span class="num">· ~${N(sn.n.calories)}</span>` : ""}</span><button class="btn sm" data-act="logplanned" data-sk="${mk}" data-who="${k}" data-date="${d}">ate it</button></div>` : ""}</section>`; };
-  return `${asPage ? "" : banner()}<section class="lg2 pk-${k}">
-    <div class="lgtop"><div class="who2" role="group" aria-label="Whose log">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</div>
-      ${hasKt ? `<div class="seg sm" role="group" aria-label="Which numbers"><button aria-pressed="${lens !== "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="">ours</button><button aria-pressed="${lens === "kt"}" data-act="lens" data-stay="1" data-who="${k}" data-v="kt">tracker</button></div>` : ""}</div>
-    <div class="lgday2"><button class="sq" data-act="logdate" data-n="-1" ${d <= addDays(t, -LOGBACK) ? "disabled" : ""} aria-label="Previous day"><span aria-hidden="true">‹</span></button><h2>${esc(dayLbl(d))}<small class="num">${esc(dayNice(d))}</small></h2><button class="sq" data-act="logdate" data-n="1" ${d >= t ? "disabled" : ""} aria-label="Next day"><span aria-hidden="true">›</span></button></div>
-    ${summary}
+  return `${asPage ? "" : banner()}<section class="today ${lens === "kt" ? "kt" : ""} pk-${k} lg3">
+    ${hero}
+    ${diaryHTML(k, d, true)}
+    <h3 class="lgh">add to ${meal === "snack" ? "snacks" : meal}</h3>
     ${add}
-    <div class="lgmeals2">${MEALS.map(mealHTML).join("")}</div>
-    ${macros}
+    <div class="lgtot3 num"><span>${esc(dayLbl(d))}</span><span>${N(E.calories)} kcal · ${N(E.protein)} g protein</span></div>
+    ${facts}
     ${tracker}
-    <div class="lgsec"><span class="lbl">the last seven days</span>${strip}</div>
-    <div class="lgfoot num"><span>${esc(dayLbl(d))}</span><span>${N(E.calories)} kcal · ${N(E.protein)} g protein</span></div>
-    ${hasKt ? `<button class="lgtrends" data-act="trendsopen" data-who="${k}"><span><b>trends</b><span class="small muted">weight, deficit, goal date, burn</span></span><i aria-hidden="true">›</i></button>` : ""}
-    <p class="small muted">The log keeps the last two weeks. Older days live on in the trends${hasKt ? " and in the history from the old tracker" : ""}.</p></section>`;
+    <h3 class="lgh">the last seven days</h3>${strip}
+    ${hasKt ? `<p class="idealine"><i class="hd rays" aria-hidden="true"></i><button class="link" data-act="trendsopen" data-who="${k}">trends: weight, deficit, goal date &gt;</button></p>` : ""}
+    <p class="small muted">The log keeps the last two weeks. Older days live on in the trends${hasKt ? " and the old tracker's history" : ""}.</p></section>`;
 }
-/* the deficit at a glance, for Today: today so far, the last seven days as small bars, and the week's average. Opens the trends. */
+/* the deficit at a glance, for Today: one line in the same style as the weight line, with the last week as seven small marks */
 function defGlance(k) {
   if (!ktDoc(k)) return ""; KTC = {}; const st = ktStats(k), t = TODAY(), i = st.info[t] || ktInfo(k, t), tgt = st.ouraTgt || 0, N = fmtK;
-  const burn = i.burn ?? st.tdee, eat = i.eat || 0, now = burn != null ? burn - eat : null, est = i.burn == null;
+  const burn = i.burn ?? st.tdee, eat = i.eat || 0, now = burn != null ? burn - eat : null;
   const past = []; for (let j = 6; j >= 1; j--) { const dd = addDays(t, -j), x = st.info[dd] || ktInfo(k, dd); past.push(x.def); }
-  const closed = past.filter(v => v != null), avg = closed.length ? closed.reduce((a, v) => a + v, 0) / closed.length : null;
-  const vals = [...past, now], top = Math.max(tgt * 1.4, ...vals.map(v => Math.abs(v || 0)), 1), H = 26, Wd = 9, G = 4, base = H, y = v => Math.max(1.5, Math.abs(v) / top * H);
-  const bars = vals.map((v, j) => { const x = j * (Wd + G); if (v == null) return `<rect x="${x}" y="${base - 1.5}" width="${Wd}" height="1.5" class="nil"/>`; const h = y(v); return v < 0 ? `<rect x="${x}" y="${base - h}" width="${Wd}" height="${h}" class="neg"/>` : `<rect x="${x}" y="${base - h}" width="${Wd}" height="${h}" class="${j === 6 ? "now" : v >= tgt ? "ok" : "short"}"/>`; }).join("");
-  const W = 7 * (Wd + G) - G, ty = base - Math.min(H, tgt / top * H);
-  return `<button class="defg num" data-act="trendsopen" data-who="${k}" aria-label="Deficit: ${now != null ? N(now) + " today so far" : "not known yet today"}${avg != null ? ", " + N(avg) + " a day over the last week" : ""}, target ${N(tgt)}. Open the trends.">
-    <span class="dg1"><span class="lbl">deficit today</span><b class="${now != null && now < 0 ? "neg" : ""}">${now != null ? N(now) : "–"}</b><small>${now == null ? "add burned" : est ? "if the day ended now" : "of " + N(tgt) + "+ target"}</small></span>
-    <svg viewBox="0 0 ${W} ${H + 1}" width="${W}" height="${H + 1}" aria-hidden="true">${tgt ? `<line x1="0" x2="${W}" y1="${ty}" y2="${ty}" class="tl"/>` : ""}${bars}</svg>
-    <span class="dg2"><span class="lbl">7-day avg</span><b>${avg != null ? N(avg) : "–"}</b><small>trends ›</small></span></button>`;
+  const closed = past.filter(v => v != null), avg = closed.length ? closed.reduce((a, v) => a + v, 0) / closed.length : null, hit = closed.filter(v => v >= tgt).length;
+  const marks = past.map(v => `<i class="${v == null ? "nil" : v >= tgt ? "ok" : v < 0 ? "neg" : "short"}"></i>`).join("");
+  return `<button class="bmiline num defline" data-act="trendsopen" data-who="${k}" aria-label="Deficit ${now != null ? N(now) + " so far today" : "not known yet"}${avg != null ? `, ${N(avg)} a day over the last week, ${hit} of ${closed.length} days on target` : ""}. Open the trends."><span class="dm" aria-hidden="true">${marks}</span>deficit ${now != null ? N(now) : "–"} so far${avg != null ? ` · ${N(avg)} avg` : ""} &gt;</button>`;
 }
 function foodLogPage() { return `<div class="sheet flpage">${sheetTop("what did you eat?", "", "foodlogclose")}${viewLog(true)}</div>`; }
 function trendsPage() {
@@ -2946,6 +2938,7 @@ function viewToday() {
   ${loveHTML("got")}
   ${giftHTML()}
   ${ktOn(diaryWho()) ? ktTodayHTML(diaryWho()) : logHTML()}
+  ${weekendHTML("today")}
   ${setupHTML()}`;
 }
 /* everything about both of you over the week: the read on the day, the last seven days, logging with your own numbers */
@@ -3150,7 +3143,8 @@ function dayFoot(dt, t) {
 }
 function viewPlan() {
   const w = UI.week, d = S.plans[w] || { slots: {}, tips: [] }, t = TODAY(), planned = weekDates(w).reduce((a, dt) => a + SLOTS.filter(([k]) => slotAny(d.slots, dt, k)).length, 0);
-  return `${banner()}<div class="between"><h2>Week of ${esc(dayNice(w))}</h2><div class="row"><button class="btn sm" data-act="week" data-n="-7" aria-label="Previous week">←</button><button class="btn sm" data-act="week" data-n="0">This week</button><button class="btn sm" data-act="week" data-n="7" aria-label="Next week">→</button></div></div>
+  return `${banner()}<div class="between"><h2>Week of ${esc(dayNice(w))}</h2><div class="row"><button class="btn sm" data-act="week" data-n="-7" aria-label="Previous week">←</button><button class="btn sm" data-act="week" data-n="0">${isWeekend(t) ? "Next week" : "This week"}</button><button class="btn sm" data-act="week" data-n="7" aria-label="Next week">→</button></div></div>
+  ${weekendHTML("plan")}
   <div class="row"><button class="btn pri" data-act="fillplan" ${sample ? "" : "disabled"}>Plan the week from our taste</button><button class="btn" data-act="fillsaved">Fill dinners from saved</button></div>
   ${resultHTML("plan")}
   ${budgetHTML()}
@@ -3163,6 +3157,67 @@ function viewPlan() {
   ${d.tips?.length && planned >= 3 ? `<section class="card"><h3>Batch cooking</h3><ul>${d.tips.map(x => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
   <div class="row"><button class="btn" data-act="tab" data-tab="shop">Go to shopping list</button><button class="btn quiet danger" data-act="clearweek">${UI.confirm === "week" ? "Tap again to clear the week" : "Clear week"}</button></div>`;
 }
+/* ---------- the weekend: plan next week, shop for it, and fill the gaps ----------
+   Saturday and Sunday are for choosing the coming week's meals and doing the shop. The cart ideas look at what each of you has
+   actually been eating (the last week of the log against your targets), what's in the pantry, what's planned, and what you like,
+   and suggest what to buy: first what serves you both, then what serves one of you. */
+function gapsOf(k) {
+  const t = TODAY(), T = targets(k), kt = ktOn(k) ? ktS(k) : null, days = []; for (let i = 1; i <= 7; i++) { const d = addDays(t, -i), l = entriesFor(d, k).filter(e => e.n); if (l.length) days.push(sumN(l)); }
+  if (days.length < 2) return { k, n: days.length, gaps: [] };
+  const avg = f => days.reduce((a, x) => a + (x[f] || 0), 0) / days.length, want = { protein: kt ? kt.protein : T.protein, fiber: kt ? kt.fiber : T.fiber, sodium: T.sodium, satFat: T.satFat }, gaps = [];
+  if (want.fiber && avg("fiber") < want.fiber * .9) gaps.push({ id: "fiber", word: "fiber", have: avg("fiber"), want: want.fiber, u: "g" });
+  if (want.protein && avg("protein") < want.protein * .9) gaps.push({ id: "protein", word: "protein", have: avg("protein"), want: want.protein, u: "g" });
+  if (want.sodium && avg("sodium") > want.sodium) gaps.push({ id: "sodium", word: "less salt", have: avg("sodium"), want: want.sodium, u: "mg", over: true });
+  if (want.satFat && avg("satFat") > want.satFat) gaps.push({ id: "satFat", word: "less sat fat", have: avg("satFat"), want: want.satFat, u: "g", over: true });
+  return { k, n: days.length, gaps };
+}
+const freshCount = () => pantryItems().filter(i => guessSection(i.name) === "Produce" && levelOf(i) !== 0).length;
+function cartGaps() {
+  const [a, b] = PEOPLE.map(gapsOf), ids = x => x.gaps.map(g => g.id), both = ids(a).filter(id => ids(b).includes(id)), fresh = freshCount();
+  return { a, b, both, onlyA: a.gaps.filter(g => !both.includes(g.id)), onlyB: b.gaps.filter(g => !both.includes(g.id)), shared: a.gaps.filter(g => both.includes(g.id)), fresh, lowFresh: fresh < 5 };
+}
+function vennHTML(G) {
+  const word = l => l.slice(0, 3).map((g, i) => g.word), L = word(G.onlyA), M = [...word(G.shared), ...(G.lowFresh ? ["produce"] : [])].slice(0, 3), R = word(G.onlyB);
+  const col = (x, list) => list.map((w, i) => `<text x="${x}" y="${66 + (i - (list.length - 1) / 2) * 15}" text-anchor="middle">${esc(w)}</text>`).join("");
+  const none = !L.length && !M.length && !R.length;
+  return `<figure class="venn"><svg viewBox="0 0 320 142" role="img" aria-label="What each of you is short of: ${esc(pname(PEOPLE[0]))} ${L.join(", ") || "nothing"}; both ${M.join(", ") || "nothing"}; ${esc(pname(PEOPLE[1]))} ${R.join(", ") || "nothing"}">
+    <circle cx="128" cy="64" r="60" class="va"/><circle cx="192" cy="64" r="60" class="vb"/>
+    <text x="70" y="12" class="vn" text-anchor="middle">${esc(pname(PEOPLE[0]).toLowerCase())}</text><text x="250" y="12" class="vn" text-anchor="middle">${esc(pname(PEOPLE[1]).toLowerCase())}</text><text x="160" y="140" class="vn" text-anchor="middle">both</text>
+    ${none ? `<text x="160" y="68" text-anchor="middle" class="vm">no gaps</text>` : col(92, L) + col(160, M) + col(228, R)}</svg></figure>`;
+}
+async function suggestCart() {
+  if (!sample) return toast("Claude isn't available in this view."); const w = UI.week, G = cartGaps(), list = ((S.shopping[w] || {}).items || []).filter(i => !i.done).map(i => i.name), plan = plannedMeals(w);
+  const meals = Object.entries((S.plans[w] || {}).slots || {}).map(([key, s]) => `${key}: ${slotTitle(s) || ""}`).filter(x => !/: $/.test(x)).slice(0, 28);
+  const gapLine = x => x.n < 2 ? `${pname(x.k)}: not enough logged in the last week to tell.` : x.gaps.length ? `${pname(x.k)} (last ${x.n} logged days, daily average): ${x.gaps.map(g => `${g.id} ${Math.round(g.have)} ${g.u} against ${g.over ? "a limit of" : "a target of"} ${Math.round(g.want)} ${g.u}`).join("; ")}.` : `${pname(x.k)}: on target for protein, fiber, salt and saturated fat over the last ${x.n} logged days.`;
+  const out = await callClaude("cart", "Looking at the pantry and your week", `It's ${isWeekend(TODAY()) ? "the weekend, when this household plans and shops for the coming week" : "midweek"}. Suggest what to add to the shopping list for the week of ${w} to support a fuller, healthier diet for both people.\n\n${ctx()}\n\nWhat the log shows:\n${gapLine(G.a)}\n${gapLine(G.b)}\nFresh produce in the pantry now: ${G.fresh} item${G.fresh === 1 ? "" : "s"}.\n\nMeals planned for that week: ${meals.length ? meals.join("; ") : "none yet"}.${plan.ideas.length ? ` Planned ideas without recipes: ${plan.ideas.join("; ")}.` : ""}\nAlready on the list: ${list.length ? list.join(", ") : "nothing"}.\n\nRules for the suggestions:\n- 8 to 14 items. Whole foods first: vegetables and fruit, then beans and lentils, fish, eggs, poultry, nuts, whole grains, yogurt and the like.\n- Start with what closes a gap both people share, then what closes one person's gap. Say whose gap each item serves.\n- Fit what they like and their rules; never anything they dislike or are allergic to, and nothing already in the pantry (unless it is clearly running low) or already on the list.\n- Spread them across breakfast, lunch, dinner and snacks for the week, and say which meal each one is for and one easy way to eat it.\n- Give a realistic quantity for two people for a week.\n\nReply with only JSON: {"items":[{"name":string (plain, like "eggplant" or "Greek yogurt, plain"),"qty":string (like "2" or "1 bag" or "500 g"),"section":${JSON.stringify(SECTIONS.join("|"))},"for":"both"|"chase"|"partner","meal":"breakfast"|"lunch"|"dinner"|"snack","fills":[string] (from: fiber, protein, less salt, less sat fat, veg & fruit, healthy fat),"why":string (one short line: how to eat it and what it does for them)}],"note":string (one sentence on the week as a whole)}`);
+  const items = out && Array.isArray(out.items) ? out.items.filter(x => x && x.name).slice(0, 16).map(x => ({ name: String(x.name).slice(0, 60), qty: String(x.qty || "").slice(0, 30), section: SECTIONS.includes(x.section) ? x.section : guessSection(String(x.name)), for: ["both", ...PEOPLE].includes(x.for) ? x.for : "both", meal: MEALS.includes(x.meal) ? x.meal : "", fills: (Array.isArray(x.fills) ? x.fills : []).map(String).slice(0, 3), why: String(x.why || "").slice(0, 140) })) : null;
+  if (!items || !items.length) { if (out) toast("Nothing usable came back. Try again."); return; }
+  put("household", "cart_" + w, { w, at: new Date().toISOString(), by: UI.me, items, note: String(out.note || "").slice(0, 200) });
+}
+function cartHTML() {
+  const w = UI.week, c = S.household["cart_" + w], G = cartGaps(), busy = UI.busy && UI.busy.where === "cart", items = c && !c.cleared ? c.items : [], next = w > monday(TODAY());
+  const row = (x, i) => { const on = onListW(w, x.name); return `<div class="citem"><div><b>${esc(x.name)}</b>${x.qty ? ` <span class="muted num small">${esc(x.qty)}</span>` : ""}<span class="small muted">${[x.meal, ...x.fills].filter(Boolean).map(esc).join(" · ")}</span>${x.why ? `<span class="small">${esc(x.why)}</span>` : ""}</div>${on ? `<span class="small muted onl">on the list ✓</span>` : `<button class="btn sm" data-act="cartadd" data-i="${i}">add</button>`}</div>`; };
+  const group = (key, title) => { const l = items.map((x, i) => [x, i]).filter(([x]) => x.for === key); return l.length ? `<div class="cgroup"><span class="lbl">${title}</span>${l.map(([x, i]) => row(x, i)).join("")}</div>` : ""; };
+  const left = items.filter(x => !onListW(w, x.name)).length;
+  return `<section class="card cart"><div class="between"><h3>${next ? "Fill next week's cart" : "Fill this week's cart"}</h3>${items.length && !busy ? `<button class="btn quiet sm" data-act="cartclear">clear these</button>` : ""}</div>
+    <p class="small muted">From the last week of your logs, what's in the pantry and what's planned. Where your gaps overlap comes first.</p>
+    ${vennHTML(G)}
+    <p class="small muted num vcap">${[G.a, G.b].map(x => x.n < 2 ? `${esc(pname(x.k))}: log a couple of days to see gaps` : x.gaps.length ? `${esc(pname(x.k))}: ${x.gaps.map(g => `${esc(g.id === "satFat" ? "sat fat" : g.id)} ${Math.round(g.have)} of ${Math.round(g.want)} ${g.u}`).join(", ")}` : `${esc(pname(x.k))}: on target`).join(" · ")}${G.lowFresh ? ` · ${G.fresh} fresh produce item${G.fresh === 1 ? "" : "s"} in the pantry` : ""}</p>
+    ${busy ? resultHTML("cart") : items.length ? `${c.note ? `<p class="small">${esc(c.note)}</p>` : ""}${group("both", "for both of you")}${PEOPLE.map(k => group(k, "for " + esc(pname(k)))).join("")}
+      <div class="row">${left ? `<button class="btn pri" data-act="cartall">add all ${left} to the list</button>` : `<span class="small muted">all on the list</span>`}${sample ? `<button class="btn quiet" data-act="cartgo">other ideas</button>` : ""}</div>`
+      : `<div class="row"><button class="btn ${isWeekend(TODAY()) ? "pri" : ""}" data-act="cartgo" ${sample ? "" : "disabled"}>suggest what to buy</button></div>`}</section>`;
+}
+const onListW = (w, name) => ((S.shopping[w] || {}).items || []).some(x => !x.done && x.name.toLowerCase() === String(name).toLowerCase());
+/* the weekend's three jobs, ticked as they're done */
+function weekendHTML(where) {
+  const t = TODAY(); if (!isWeekend(t)) return ""; const w = shopWeek(), planned = Object.values((S.plans[w] || {}).slots || {}).filter(s => s && slotTitle(s)).length, listed = ((S.shopping[w] || {}).items || []).length, c = S.household["cart_" + w], carted = c && !c.cleared && c.items.some(x => onListW(w, x.name));
+  if (where === "today") return `<p class="idealine"><i class="hd rays" aria-hidden="true"></i><button class="link" data-act="tab" data-tab="${planned < 5 ? "plan" : "shop"}">it's the weekend: ${planned < 5 ? "plan next week" : "fill the cart"} &gt;</button></p>`;
+  const step = (done, n, label, act) => `<li class="${done ? "done" : ""}"><i class="hd ${done ? "check" : "circle"}" aria-hidden="true"></i>${act && !done ? `<button class="link" ${act}>${label}</button>` : `<span>${label}</span>`}${n ? ` <span class="small muted num">${n}</span>` : ""}</li>`;
+  return `<section class="wkend"><span class="lbl">this weekend, for the week of ${esc(dayNice(w).toLowerCase())}</span><ol>
+    ${step(planned >= 5, planned ? planned + " meals" : "", "choose next week's meals", where === "plan" ? "" : `data-act="tab" data-tab="plan"`)}
+    ${step(listed > 0, listed ? listed + " items" : "", "build the list from the plan", where === "shop" ? `data-act="buildshop"` : `data-act="tab" data-tab="shop"`)}
+    ${step(!!carted, "", "add what fills your gaps", where === "shop" ? "" : `data-act="tab" data-tab="shop"`)}</ol></section>`;
+}
 function viewShop() {
   const w = UI.week, doc = S.shopping[w], items = doc?.items || [], st = settings(), total = items.reduce((a, i) => a + (i.est || 0), 0), priced = items.filter(i => i.est != null).length;
   const head = `${banner()}<div class="between"><h2>${UI.shopView === "find" ? "Check a product" : "Shopping"}</h2><span class="small muted">${UI.shopView === "find" ? "" : "Week of " + esc(dayNice(w))}</span></div>
@@ -3171,6 +3226,8 @@ function viewShop() {
   return `${head}
   <div class="row"><button class="btn pri" data-act="buildshop">${items.length ? "Rebuild from the plan" : "Build from the plan"}</button>${items.length ? `<button class="btn" data-act="copyshop">Copy list</button>` : ""}${items.some(i => i.done) ? `<button class="btn" data-act="cleardone">Remove ticked</button>` : ""}${items.length ? askBtn("clearshop", "shop", "clear the list") : ""}<label class="f" style="flex-direction:row;align-items:center;gap:6px">Store<select id="f-store" data-bind="household/settings/store" style="width:auto">${Object.keys(STORES).map(s => `<option ${st.store === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select></label></div>
   ${resultHTML("shop")}
+  ${weekendHTML("shop")}
+  ${cartHTML()}
   ${items.length ? `<p class="small num">${priced ? `Rough total: about $${total.toFixed(0)}${st.budget ? ` of your $${esc(st.budget)} weekly budget` : ""}${priced < items.length ? ` (${items.length - priced} items unpriced)` : ""}.` : "No cost estimates on this list."}</p>` : ""}
   ${SECTIONS.map(sec => { const list = items.filter(i => i.section === sec); return list.length ? `<section class="card"><h4>${esc(sec)}</h4><div>${list.map(i => `<div class="item ${i.done ? "done" : ""}"><input type="checkbox" id="it-${esc(i.id)}" data-item="${esc(i.id)}" ${i.done ? "checked" : ""} aria-label="${esc(i.name)}"><label for="it-${esc(i.id)}" class="nm">${esc(i.name)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}</label><span class="row small num" style="gap:10px;flex-wrap:nowrap">${i.est != null ? `<span class="muted">~$${Number(i.est).toFixed(2)}</span>` : ""}<button class="act" data-act="finditem" data-name="${esc(i.name.replace(/\(.*?\)/g, "").trim())}">Find</button><button class="btn quiet sm danger" data-act="delitem" data-id="${esc(i.id)}" aria-label="Remove ${esc(i.name)}">✕</button></span></div>`).join("")}</div></section>` : ""; }).join("")}
   ${!items.length && !UI.busy ? `<p class="note">Nothing on the list. Plan some saved recipes for this week, then build the list. Quantities are merged across recipes.</p>` : ""}
@@ -3290,12 +3347,48 @@ function openSlot(key, who) { UI.slot = key; UI.pick = { key, who: who || (UI.pi
 /* choosing a meal for the plan: what's in the fridge and what you usually have come first, then your recipes, then anything you describe */
 /* The meal that is planned, shown in full before anything else: what it is, what it costs each of you against that meal's budget,
    and the ways to keep it, change it, swap it or turn it down. */
+/* ---------- weigh it out: exact grams of each part of a planned meal, for each of you ----------
+   How much a meal can be: its share of that person's day (the tracker's daily target when they use the tracker view, which
+   already holds their deficit, otherwise our target), and, on the day itself, no more than what's left once what's been eaten
+   and the other meals still to come are counted. Claude turns that into weights for a kitchen scale. */
+const dayGoal = (k, d) => ktOn(k) ? ktTarget(k, d).cal : targets(k).calories;
+function portionAim(date, sk, k) {
+  const goal = dayGoal(k, date); if (!goal || !SPLITS[splitKey()][1][sk]) return null; const sh = SPLITS[splitKey()][1], share = Math.round(goal * sh[sk] / 10) * 10;
+  if (date !== TODAY()) return { kcal: share, goal, share, why: `${Math.round(sh[sk] * 100)}% of the day's ${goal.toLocaleString()}` };
+  const ents = entriesFor(date, k), eaten = sumN(ents).calories, rest = ["b", "l", "d"].filter(x => x !== sk && !ents.some(e => e.meal === MEALKEY[x])).reduce((a, x) => a + goal * sh[x], 0) + goal * (1 - sh.b - sh.l - sh.d) * (ents.some(e => e.meal === "snack") ? 0 : 1);
+  const avail = Math.round((goal - eaten - rest) / 10) * 10, kcal = Math.max(150, Math.min(share, avail));
+  return { kcal, goal, share, avail, why: avail < share ? `smaller than usual: ${Math.round(eaten).toLocaleString()} eaten so far today, room kept for the rest of the day` : `${Math.round(sh[sk] * 100)}% of today's ${goal.toLocaleString()}` };
+}
+const weighKey = (date, sk) => "weigh_" + date + "_" + sk;
+async function weighOut(date, sk, whoSel) {
+  if (!sample) return toast("Claude isn't available in this view."); const people = (whoSel === "both" ? PEOPLE : [whoSel]).filter(k => slotOf(date, sk, k)); if (!people.length) return;
+  const s = slotOf(date, sk, people[0]), title = slotTitle(s) || "the meal", r0 = slotRid(s) && S.recipes[slotRid(s)], r = r0 ? (r0.asIs ? r0 : fitOf(r0)) : null, name = SLOTS.find(x => x[0] === sk)[1].toLowerCase();
+  const aims = Object.fromEntries(people.map(k => [k, portionAim(date, sk, k)]).filter(([, a]) => a)); if (!Object.keys(aims).length) return toast("Set a calorie goal first.");
+  const dish = r ? `${r.title}. Ingredients for the whole batch (${r.servings || "?"} servings): ${r.ingredients.filter(l => !isHead(l)).join("; ")}.` : `${title}${s.idea ? ": " + s.idea : ""}${s.portions ? ". Plating: " + s.portions : ""}.`;
+  const out = await callClaude("weigh", "Working out the grams", `Two people are about to have ${name}: ${dish}\n\nFor each person below, give the exact weight of each part of the plate to put on a kitchen scale, so their plate comes to the calories given (within 5%, never over by more than 5%). Keep the dish recognisable and balanced: protein and vegetables first, trim the starch and fat when the number is small. Say for each weight whether it is weighed cooked, dry (uncooked) or raw, the way people actually weigh it at the stove (pasta and rice: say dry or cooked, and give the other in "alt"). Use standard food-composition values.\n${people.filter(k => aims[k]).map(k => `- ${pname(k)} ("${k}"): ${aims[k].kcal} kcal for this meal; protein aim about ${Math.round((targets(k).protein || 60) * SPLITS[splitKey()][1][sk])} g.`).join("\n")}\n\nReply with only JSON: {"people":[{"who":${JSON.stringify(people.join("|"))},"parts":[{"what":string (plain, like "spaghetti" or "marinara sauce"),"grams":number,"state":"cooked"|"dry"|"raw"|"","alt":string ("" or the same amount another way, like "about 190 g cooked"),"calories":number,"protein":number}],"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number,"tip":string (one short line, "" if nothing)}]}`);
+  const list = out && Array.isArray(out.people) ? out.people.filter(x => x && aims[x.who] && Array.isArray(x.parts) && x.parts.length) : []; if (!list.length) { if (out) toast("Nothing usable came back. Try again."); return; }
+  const prev = S.household[weighKey(date, sk)] || {}, ppl = { ...(prev.title === title ? prev.people : {}) };
+  list.forEach(x => { const parts = x.parts.filter(p => p && p.what && num(p.grams) > 0).slice(0, 10).map(p => ({ what: String(p.what).slice(0, 50), g: Math.round(num(p.grams)), state: ["cooked", "dry", "raw"].includes(p.state) ? p.state : "", alt: String(p.alt || "").slice(0, 40), kcal: Math.round(num(p.calories) || 0), p: Math.round((num(p.protein) || 0) * 10) / 10 })), n = normN({ ...x, calories: num(x.calories) || parts.reduce((a, p) => a + p.kcal, 0) });
+    if (parts.length && n) ppl[x.who] = { parts, n, aim: aims[x.who].kcal, tip: String(x.tip || "").slice(0, 140) }; });
+  put("household", weighKey(date, sk), { title, at: new Date().toISOString(), people: ppl });
+}
+function weighHTML(date, sk, who) {
+  const s = slotOf(date, sk, who === "both" ? UI.me : who); if (!s) return ""; const title = slotTitle(s), W = S.household[weighKey(date, sk)], have = W && W.title === title ? W.people : {}, busy = UI.busy && UI.busy.where === "weigh", N = v => Math.round(v).toLocaleString();
+  const people = (who === "both" ? PEOPLE : [who]).filter(k => slotOf(date, sk, k)), aims = Object.fromEntries(people.map(k => [k, portionAim(date, sk, k)]));
+  const any = people.some(k => have[k]), stale = people.some(k => have[k] && aims[k] && Math.abs(aims[k].kcal - have[k].aim) > Math.max(40, have[k].aim * .08));
+  return `<div class="weigh"><div class="between"><span class="lbl">weigh it out</span>${any && !busy && sample ? `<button class="act" data-act="weighgo" data-date="${date}" data-sk="${sk}" data-who="${who}">${stale ? "redo, the numbers moved" : "redo"}</button>` : ""}</div>
+    ${busy ? resultHTML("weigh") : any ? people.map(k => { const x = have[k], a = aims[k]; if (!x) return `<p class="small muted">${esc(pname(k))}: not worked out yet.</p>`; return `<div class="wplate"><div class="between"><b class="who ${k}">${esc(pname(k))}</b><span class="small num">${N(x.n.calories)} kcal${a ? ` of ${N(a.kcal)}` : ""} · ${N(x.n.protein)} g protein</span></div>
+        <table class="wtab num"><tbody>${x.parts.map(p => `<tr><td>${esc(p.what)}</td><td class="g"><b>${p.g}</b> g${p.state ? ` <span class="muted">${p.state}</span>` : ""}${p.alt ? `<span class="alt">${esc(p.alt)}</span>` : ""}</td><td class="muted">${p.kcal}</td></tr>`).join("")}</tbody></table>
+        ${x.tip ? `<p class="small muted">${esc(x.tip)}</p>` : ""}${a ? `<p class="small muted">${esc(a.why)}${ktOn(k) ? ", which keeps the tracker's deficit" : ""}.</p>` : ""}</div>`; }).join("")
+      : `<p class="small muted">Exact grams of each part of the plate${people.length > 1 ? " for each of you" : ""}, sized to ${people.map(k => aims[k] ? `${esc(pname(k))}'s ${N(aims[k].kcal)} kcal` : "").filter(Boolean).join(" and ")} for this meal${people.some(ktOn) ? ", inside the tracker's deficit" : ""}.</p>${sample ? `<div class="row"><button class="btn sm pri" data-act="weighgo" data-date="${date}" data-sk="${sk}" data-who="${who}">weigh it out</button></div>` : ""}`}</div>`;
+}
 function mealCardHTML(date, k, who, s) {
   const r = s.rid && S.recipes[s.rid], lo = isLeftover(s), from = lo ? leftoverOf(s.title) : null, name = SLOTS.find(x => x[0] === k)[1].toLowerCase(), busy = UI.busy && UI.busy.where === "slot";
   const rows = PEOPLE.filter(p => slotOf(date, k, p)).map(p => [p, slotNutrition(date, k, p), slotKcal(date, k, p), mealBudget(p, k)]), any = rows.some(x => x[1] || x[2] != null), N = v => Math.round(v).toLocaleString();
   return `<div class="mealcard"><span class="lbl">planned for ${name}</span><h3>${esc(slotTitle(s) || "Removed recipe")}${lo ? ` <span class="stamp sky">Leftovers</span>` : ""}</h3>
     ${s.idea && s.idea !== slotTitle(s) ? `<p>${esc(s.idea)}</p>` : ""}${s.portions ? `<p class="small"><b>Plating:</b> ${esc(s.portions)}</p>` : ""}${s.because ? `<p class="small muted">Picked because: ${esc(s.because)}</p>` : ""}${lo ? `<p class="small muted">${from ? `The rest of ${esc(S.recipes[from.id]?.title || "that dish")}.` : "Leftovers."}</p>` : ""}
     ${any ? `<table class="budget num macros"><thead><tr><th></th><th>kcal</th><th>protein</th><th>fiber</th><th>sodium</th><th>sat fat</th></tr></thead><tbody>${rows.map(([p, x, kc, b]) => `<tr><th class="who ${p}">${esc(pname(p))}</th>${x ? `<td><b>${N(x.n.calories)}</b></td><td>${N(x.n.protein)} g</td><td>${N(x.n.fiber)} g</td><td>${N(x.n.sodium)} mg</td><td>${N(x.n.satFat)} g</td>` : kc != null ? `<td><b>${N(kc)}</b></td><td colspan="4" class="muted">other figures not worked out</td>` : `<td colspan="5" class="muted">no numbers yet</td>`}</tr>${b && (x || kc != null) ? `<tr class="sub"><th></th><td colspan="5">${(c => c > b * 1.1 ? `<span class="stamp hot">${N(c - b)} over</span> the ${N(b)} kcal set for ${name}` : `inside the ${N(b)} kcal set for ${name}${x && x.desc ? ` · ${esc(x.desc)}` : ""}`)(x ? x.n.calories : kc)}</td></tr>` : ""}`).join("")}</tbody></table>` : `<p class="small muted">No numbers for this yet. Regenerate it, or write out the recipe, and they appear here.</p>`}
+    ${weighHTML(date, k, who)}
     ${busy ? resultHTML("slot") : `<div class="row"><button class="btn pri" data-act="slotclose">Keep it</button>${sample && !lo ? `<button class="btn" data-act="slotregen">Give me a different one</button>` : ""}<button class="btn quiet" data-act="slotnope">Not this</button></div>
     ${sample && !lo ? `<div class="row" style="flex-wrap:nowrap"><input type="text" id="slot-change" data-draft="slot-change" value="${esc(UI.drafts["slot-change"] || "")}" placeholder="change it: less rice, add spinach, make it vegetarian" aria-label="Describe a change to this meal" style="flex:1;width:auto;min-width:0"><button class="btn sm" data-act="slotchange">change</button></div>` : ""}
     <div class="idealinks">${r || from ? `<button class="act" data-act="slotopen">open the full recipe</button>` : !lo && s.title && sample ? `<button class="act" data-act="slotbuild">write out the full recipe</button>` : "<span></span>"}<button class="act clr" data-act="slotclear">clear this meal</button></div>`}</div>`;
@@ -3381,7 +3474,7 @@ function haptic(kind) {
 const HAPTIC_DONE = new Set(["quicklog", "water", "ateplan", "cooked", "addreceipt", "slotate", "slotsave", "notesend", "weighit", "pate", "ideaplan", "ideaate", "roundadd", "pickset", "logrecipe", "again", "pantrysay", "usedup", "useddone", "adjsave", "prodpantry", "prodate", "saveres", "ivdone", "weigh", "log", "addfood", "saveform", "addplan", "additem", "addpantry", "slotsave"]);
 const HAPTIC_NONE = new Set(["stop", "mic"]);
 /* taps that only move around the app or change the view; everything else waits until the saved data has arrived */
-const NAV = new Set(["trendsopen", "trendsclose", "foodlogclose", "logmore", "lgweightunit", "tab", "back", "openrecipe", "recmode", "fits", "shopview", "week", "ver", "slot", "slotclose", "slotopen", "ivclose", "stop", "mic", "clearres", "edit", "serv", "servfull", "tick", "addon", "adjmode", "adj", "actkind", "logedit", "logday", "pedit", "tip", "roundclose", "shelf", "shelfback", "pitem", "pitemback", "pickwho", "logopen", "logclose", "logpick", "diarywho", "slot", "slotclose", "setupdone", "setupgo", "ivopen", "notenew", "flavor", "nophoto", "rmphoto", "copy", "copyshop", "dropreceipt"]);
+const NAV = new Set(["weighopen", "trendsopen", "trendsclose", "foodlogclose", "logmore", "lgweightunit", "tab", "back", "openrecipe", "recmode", "fits", "shopview", "week", "ver", "slot", "slotclose", "slotopen", "ivclose", "stop", "mic", "clearres", "edit", "serv", "servfull", "tick", "addon", "adjmode", "adj", "actkind", "logedit", "logday", "pedit", "tip", "roundclose", "shelf", "shelfback", "pitem", "pitemback", "pickwho", "logopen", "logclose", "logpick", "diarywho", "slot", "slotclose", "setupdone", "setupgo", "ivopen", "notenew", "flavor", "nophoto", "rmphoto", "copy", "copyshop", "dropreceipt"]);
 
 /* ---------- small effects ---------- */
 const calm = () => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } };
@@ -3548,7 +3641,9 @@ const ACT = {
     const t = el.dataset.date && canLog(el.dataset.date) ? el.dataset.date : TODAY(), sk = el.dataset.sk; if (!PEOPLE.some(p => slotOf(t, sk, p))) return;
     const who = (el.dataset.who === "both" ? PEOPLE : PEOPLE.includes(el.dataset.who) ? [el.dataset.who] : [UI.me]).filter(k => !entriesFor(t, k).some(e => e.meal === MEALKEY[sk])); if (!who.length) return;
     const doc = clone(S.eaten[t]) || { date: t, entries: [] };
-    who.forEach(k => { const s = slotOf(t, sk, k); if (!s) return; const title = slotTitle(s) || "Planned meal", x = slotNutrition(t, sk, k); doc.entries.push({ id: uid(), who: k, meal: MEALKEY[sk], what: (title + (x && x.desc ? ` (${x.desc})` : "")).slice(0, 200), ...(x && x.parts && x.parts.length > 1 ? { parts: x.parts } : {}), n: x ? x.n : null, est: x ? x.est : false, serv: x ? x.serv : 1, rid: slotRid(s), hint: s.idea || "" }); });
+    who.forEach(k => { const s = slotOf(t, sk, k); if (!s) return; const title = slotTitle(s) || "Planned meal", W = S.household[weighKey(t, sk)], wp = W && W.title === title && W.people[k];
+      if (wp) { doc.entries.push({ id: uid(), who: k, meal: MEALKEY[sk], what: `${title} (${wp.parts.map(p => `${p.g} g ${p.what}`).join(", ")})`.slice(0, 200), parts: wp.parts.map(p => ({ what: `${p.g} g ${p.what}`, calories: p.kcal })), n: wp.n, est: true, g: wp.parts.reduce((a, p) => a + p.g, 0), rid: slotRid(s), hint: s.idea || "" }); return; }
+      const x = slotNutrition(t, sk, k); doc.entries.push({ id: uid(), who: k, meal: MEALKEY[sk], what: (title + (x && x.desc ? ` (${x.desc})` : "")).slice(0, 200), ...(x && x.parts && x.parts.length > 1 ? { parts: x.parts } : {}), n: x ? x.n : null, est: x ? x.est : false, serv: x ? x.serv : 1, rid: slotRid(s), hint: s.idea || "" }); });
     put("eaten", t, doc);
     if (doc.entries.some(e => !e.n) && sample) return estimateMissing(t);
   },
@@ -3615,7 +3710,7 @@ const ACT = {
   },
 
   addplan: el => { const d = $("#add-day").value, k = $("#add-slot").value; setSlot(d, k, { rid: el.dataset.id }); toast(`Added to ${dayName(d, true)}.`); },
-  week: el => { const n = +el.dataset.n; UI.week = n ? addDays(UI.week, n) : monday(TODAY()); UI.confirm = null; },
+  week: el => { const n = +el.dataset.n; UI.week = n ? addDays(UI.week, n) : shopWeek(); UI.confirm = null; },
   fillplan: () => fillPlan(), fillsaved: () => fillFromSaved(),
   clearweek: () => { if (UI.confirm !== "week") { UI.confirm = "week"; return; } UI.confirm = null; put("plans", UI.week, { slots: {}, tips: [] }); },
   slot: el => { openSlot(el.dataset.key); window.scrollTo(0, 0); },
@@ -3636,7 +3731,7 @@ const ACT = {
   slotnope: () => { const p = UI.pick; if (!p) return; const [d, k] = p.key.split("_"), s = slotOf(d, k, p.who), w = monday(d), prev = clone(S.plans[w]), key = "nope_" + UI.me, prevN = clone(S.household[key]) || { list: [] }; if (!s) return;
     const title = slotTitle(s) || ""; if (title && ready("household")) put("household", key, { list: [{ t: title, h: String(s.idea || "").slice(0, 110), at: new Date().toISOString() }, ...nopes(UI.me).filter(y => y.t !== title)].slice(0, 30) });
     setSlot(d, k, null, p.who); UI.pick = null; undoable(`Taken off the plan. Fewer like "${title.slice(0, 30)}" from now on.`, () => { if (prev) put("plans", w, prev); put("household", key, prevN); }); },
-  logopen: el => { UI.foodlog = true; UI.logDate = null; UI.editLog = null; UI.logMeal = MEALS.includes(el.dataset.meal) ? el.dataset.meal : null; if (PEOPLE.includes(el.dataset.who)) UI.diaryWho = el.dataset.who; window.scrollTo(0, 0); if (el.dataset.meal) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.focus({ preventScroll: true }); } catch (e) { } }, 80); },
+  logopen: el => { if (!UI.foodlog) UI.logDate = null; UI.foodlog = true; UI.editLog = null; UI.logMeal = MEALS.includes(el.dataset.meal) ? el.dataset.meal : null; if (PEOPLE.includes(el.dataset.who)) UI.diaryWho = el.dataset.who; window.scrollTo(0, 0); if (el.dataset.meal) setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.scrollIntoView({ block: "center" }); q.focus({ preventScroll: true }); } catch (e) { } }, 80); },
   foodlogclose: () => { UI.foodlog = false; UI.editLog = null; },
   logmore: el => { UI.logging = { meal: el.dataset.meal || UI.drafts["ql-meal"] || mealNow() }; if (el.dataset.meal) UI.drafts["ql-meal"] = el.dataset.meal; UI.drafts["ql-who"] = el.dataset.who || diaryWho(); window.scrollTo(0, 0); },
   logclose: () => { UI.logging = null; },
@@ -3771,6 +3866,12 @@ Object.assign(ACT, {
     if (am && am.g && !byWt && sample) return refineEntry(d, id, `The amount eaten was ${am.text} (weighed).`); if (!e.n && sample) return estimateMissing(d); },
   lgphotolog: () => { const f = UI.files.lg; if (!f) return; if (!ready("eaten")) return toast(WAIT); if (!(sample && imgLimits)) return toast("Photos can't be read in this view."); const d = logDate(), k = diaryWho(), meal = logMealNow(), what = (UI.drafts["lg-q"] || "").trim(), doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid();
     doc.entries.push({ id, who: k, meal, what: (what || "Photo").slice(0, 200), n: null, est: false, pend: true }); put("eaten", d, doc); UI.drafts["lg-q"] = ""; UI.localImg[id] = UI.lgURL || ""; UI.lgURL = ""; delete UI.files.lg; toast(`Reading the photo for ${meal}…`); return logPhoto(d, id, f, what); },
+  cartgo: () => suggestCart(),
+  weighgo: el => weighOut(el.dataset.date, el.dataset.sk, el.dataset.who),
+  weighopen: el => { openSlot(el.dataset.date + "_" + el.dataset.sk, el.dataset.who); window.scrollTo(0, 0); },
+  cartadd: el => { const w = UI.week, c = S.household["cart_" + w], x = c && c.items[+el.dataset.i]; if (!x || !ready("shopping")) return toast(WAIT); const doc = clone(S.shopping[w]) || { items: [] }; doc.items.push({ id: uid(), name: x.name, qty: x.qty, section: x.section, est: null, done: false, manual: true, sug: true }); put("shopping", w, doc); toast(`${x.name} added.`); },
+  cartall: () => { const w = UI.week, c = S.household["cart_" + w]; if (!c || !ready("shopping")) return toast(WAIT); const doc = clone(S.shopping[w]) || { items: [] }; let n = 0; c.items.forEach(x => { if (onListW(w, x.name)) return; doc.items.push({ id: uid(), name: x.name, qty: x.qty, section: x.section, est: null, done: false, manual: true, sug: true }); n++; }); put("shopping", w, doc); toast(`Added ${n} to the list.`); },
+  cartclear: () => { const w = UI.week, c = S.household["cart_" + w]; if (!c || !ready("household")) return; const prev = clone(c); put("household", "cart_" + w, { ...c, cleared: true }); toast("Cleared.", () => put("household", "cart_" + w, prev)); },
   ideasclear: el => { if (!ready("household")) return toast(WAIT); const meal = el.dataset.meal, m = S.household["ideas_" + meal]; if (!m) return; const prev = clone(m); put("household", "ideas_" + meal, { ...m, cleared: true }); toast("Cleared.", () => put("household", "ideas_" + meal, prev)); },
   lgquick: () => { const kc = +(UI.drafts["lg-q"] || "").trim(); if (!(kc >= 1 && kc <= 5000)) return toast("A single entry is between 1 and 5,000 kcal."); if (!ready("eaten")) return toast(WAIT); const d = logDate(), meal = logMealNow(), doc = clone(S.eaten[d]) || { date: d, entries: [] };
     doc.entries.push({ id: uid(), who: diaryWho(), meal, what: "Quick add", n: { calories: Math.round(kc), protein: 0, fiber: 0, sodium: 0, satFat: 0 }, est: false }); put("eaten", d, doc); UI.drafts["lg-q"] = ""; toast(`${Math.round(kc)} kcal added to ${meal}.`); },
