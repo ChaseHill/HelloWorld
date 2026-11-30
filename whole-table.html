@@ -1033,6 +1033,8 @@ html, body { max-width: 100%; overflow-x: clip }
 .facts .over .lbl::after, .facts .lowv .lbl::after { display: inline-block; white-space: nowrap }
 /* R80: every photo in the log has the white sticker border, no caption */
 .diary .dth { border: 2px solid #fff; box-shadow: 0 1px 4px -1px rgba(13, 15, 46, .35); border-radius: 5px }
+/* the tracker's daily check-in on the weight page; its working opens from the sentence on Today */
+.ktdaily { display: grid; gap: 14px; padding: 0 } .kthow { display: grid; gap: 10px; margin-top: 6px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1555,7 +1557,7 @@ function bmiPage() {
     ${T.bmiNote === "under" ? `<p class="callout">You're under the healthy range for your height, so the app has stopped aiming for a deficit and added 250 kcal a day to bring you up slowly. Today's goal is ${N(T.calories)} kcal.</p>` : T.bmiNote === "edge" ? `<p class="callout">You're near the bottom of the healthy range, so the app is holding your calories level rather than cutting. Today's goal is ${N(T.calories)} kcal.</p>` : ""}
     ${T.goalLow ? `<p class="callout">Your goal weight of ${p.goalWeight} lb is below the healthy range for your height (${N(B.lo)} lb and up). Consider raising it in Us.</p>` : ""}
     <section class="card"><h3>Trend</h3>${weightChart(k)}</section>
-    ${ktDoc(k) && ktOn(k) ? (() => { KTC = {}; const st = ktStats(k), body = st.first && st.tdee ? ktTrendsHTML(k, st, true, true) : ""; return body ? `<div class="bmikt pk-${k}">${body}</div>` : ""; })() : ""}
+    ${ktDoc(k) ? (() => { KTC = {}; const st = ktStats(k), body = st.first && st.tdee ? ktTrendsHTML(k, st, true, true) : ""; return `<div class="bmikt pk-${k}">${body}${ktTodayHTML(k, "daily")}</div>`; })() : ""}
     ${measureHTML(k)}
     ${idealHTML(k)}
     ${lensHTML(k)}
@@ -2963,7 +2965,7 @@ function ktTarget(k, d) {
   return KTC[ck] = r;
 }
 const KTLABEL = { bmi: "held: near or under the healthy weight for your height", waiting: "from our formula until the tracker has 2 weeks of weigh-ins", passed: "the goal date has passed: set a new one", saved: "saved that day", auto: "adjusts daily to stay on pace", floor: "your lowest target", holiday: "planned holiday", fixed: "fixed" };
-function ktTodayHTML(k) {
+function ktTodayHTML(k, part) {
   KTC = {}; const t = TODAY(), st = ktStats(k), s0 = ktS(k), i = st.info[t] || ktInfo(k, t), T = ktTarget(k, t), tgt = T.cal, eat = i.eat || 0, N = v => Math.round(v).toLocaleString(), f1 = v => v == null ? "–" : (+v).toFixed(1), gl = ktGoalLine(k, t), ours = targets(k), n = waterOf(t, k);
   const bar = (label, val, goal, unit, cls) => `<div class="ktbar"><span class="lbl">${label}</span><b class="num">${N(val)} / ${N(goal)}${unit}</b><span class="bar ${cls || ""}"><i style="width:${Math.min(100, goal ? val / goal * 100 : 0)}%"></i></span></div>`;
   const y = addDays(t, -1), yi = st.info[y] || ktInfo(k, y), yt = ktTarget(k, y).cal, walk = 150, mins = c => Math.max(10, Math.ceil(c / 3.25 / 5) * 5), land = daily => st.LW - (daily * st.normDays - st.holExtra) / 3500, coach = [];
@@ -2976,27 +2978,31 @@ function ktTodayHTML(k) {
     coach.push(`${f1(Math.max(0, st.LW - s0.goalWt))} lb to go in ${st.daysLeft} days (${f1(Math.max(0, st.rate))} lb/week). ${esc(dayNice(s0.goalDate))} lands about <b>${f1(land(st.tdeeX - tgt))}</b> at today's target, ${f1(land(st.tdeeX - tgt + walk))} if you also walk daily.`); }
   else if (st.tdee && st.LW != null && st.noGoal) coach.push(st.above ? `Your goal of ${f1(s0.goalWt)} lb is above your weight now, and the tracker only paces weight loss, so today's target holds you at what you burn: <b>${N(tgt)}</b>. Set a lower goal in Tracker settings, or use our view.` : s0.goalWt == null ? `No goal weight is set, so the target is what you burn: <b>${N(tgt)}</b>. Add one in Tracker settings to start pacing toward it.` : targets(k).bmiNote ? `Your goal is paused because you're near or under the healthy weight for your height, so today's target holds you at what you burn: <b>${N(tgt)}</b>.` : `You're within a pound of your ${f1(s0.goalWt)} lb goal, so the target holds you there at what you burn: <b>${N(tgt)}</b>.`);
   else coach.push(`The tracker works out what you burn from your own scale once it has 5 weigh-ins over at least 2 weeks and 7 logged days (so far ${st.now ? st.now.wn : 0} weigh-in${st.now && st.now.wn === 1 ? "" : "s"} over ${st.now ? st.now.span : 0} days, ${st.now ? st.now.n : 0} day${st.now && st.now.n === 1 ? "" : "s"} logged)${st.now && st.now.enough && !st.tdee ? ", and its figure is still too far from the body formula's to trust" : ""}${ktDoc(k) && Object.keys(ktDoc(k).days || {}).length ? "" : "; bring in your history below to get there sooner"}. Until then the target is ${N(tgt)}, ${T.kind === "waiting" ? "from the height-and-weight formula" : "your fixed target"}.`);
-  return `<section class="today kt pk-${k}"><div class="hdate"><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span>${esc(dayNice(t))}</span></div>
-    <div class="row lensrow" role="group" aria-label="View"><button class="chip" aria-pressed="false" data-act="lens" data-who="${k}" data-v="">our view</button><button class="chip" aria-pressed="true" data-act="lens" data-who="${k}" data-v="kt">tracker view</button></div>
-    <div class="hero2 kthero"><div class="hnum hsum ${eat > tgt ? "neg" : ""}"><span class="hs"><b>${N(Math.abs(tgt - eat))}</b> ${eat <= tgt ? "left to eat today" : "over today"}, ${esc(pname(k).toLowerCase())}. ${eat ? `${N(eat)} eaten of the tracker's ${N(tgt)}` : `nothing logged yet; the tracker's target is ${N(tgt)}`} (${esc(KTLABEL[T.kind] || "")}).</span></div>
-      <div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(eat, tgt)}" aria-label="Calories so far"><i style="width:${Math.min(100, eat / tgt * 100).toFixed(1)}%"></i></div>
-      ${defGlance(k)}
-      ${(gw => gw != null && st.LW != null && ktDiff(s0.startDate, t) >= 7 ? (dlt => `<span class="ktstatus ${dlt <= .5 ? "ok" : "behind"}">${Math.abs(dlt) <= .5 ? "weight on the plan's line" : `weight ${f1(Math.abs(dlt))} lb ${dlt < 0 ? "under" : "over"} the plan's line`}${st.last !== t ? ` (${esc(dayNice(st.last).toLowerCase())} weigh-in)` : ""}</span>`)(st.LW - gw) : "")(st.last ? ktGoalLine(k, st.last) : null)}</div>
-
-    ${resultHTML("track")}
-    ${logAreaHTML(k)}
-    ${choicesHTML()}
+  const dailyHTML = `
     <div class="ktkpis">${[(() => { const d0 = s0.startDate && s0.startDate < (st.last || "") ? st.dates.find(d => d >= s0.startDate && st.info[d].wt != null) : null, w0 = s0.startDate <= (st.last || "") && num(s0.startWt) ? +s0.startWt : d0 ? st.info[d0].wt : st.FW, dd = d0 || st.first; return ["lost so far", w0 != null ? f1(w0 - st.LW) + " lb" : "–", dd ? (s0.startDate <= (st.last || "") && num(s0.startWt) ? `from the plan's ${f1(w0)} start, ${esc(dayNice(s0.startDate))}` : `from ${f1(w0)} on ${esc(dayNice(dd))}`) : ""]; })(), ["still to go", st.LW != null && s0.goalWt != null ? f1(Math.max(0, st.LW - s0.goalWt)) + " lb" : "–", s0.goalWt == null ? "no goal weight set" : st.passed ? (ktDiff(t, s0.goalDate) === 0 ? "the goal date is today" : "the goal date has passed") : st.rate != null ? `${f1(Math.max(0, st.rate))} lb/week for ${st.daysLeft} day${st.daysLeft === 1 ? "" : "s"}` : ""], ["what you burn", st.tdee ? "~" + N(st.tdee) : "–", st.tdee && st.now && st.now.oura ? (st.off === 0 ? "your wearable matches it" : `wearable reads about ${N(Math.abs(st.off))} ${st.off > 0 ? "high" : "low"}`) : st.tdee ? "from your scale trend" : "needs 2 weeks of weigh-ins"], ["target today", N(tgt), KTLABEL[T.kind]]].map(([e, b, sp]) => `<div class="wt"><span>${e}</span><b class="num">${b}</b><span>${sp}</span></div>`).join("")}</div>
     <h3>Daily check-in</h3>
     ${bar("protein", i.p, s0.protein, " g")}${bar("fiber", i.fib, s0.fiber, " g")}
     <div class="grid2"><label class="f">Morning weight (lb)<input type="number" step="0.1" inputmode="decimal" data-ktwt="${k}" value="${esc(i.wt ?? "")}" placeholder="${st.LW != null ? f1(st.LW) : ""}"></label><label class="f">Burned (wearable)<input type="number" inputmode="numeric" data-ktburn="${k}" value="${esc(i.burn ?? "")}"></label></div>
     <div class="wt ${i.def != null && i.def >= st.ouraTgt ? "okk" : ""}"><span>deficit</span><b class="num">${i.def != null ? N(i.def) : "–"}</b><span>${i.def != null ? (i.def >= st.ouraTgt ? `at or above the ${N(st.ouraTgt)} target` : `target is ${N(st.ouraTgt)}+`) : i.burn == null ? "add burned to see the deficit" : "log food to see the deficit"}</span></div>
-    <details class="fold" ${UI.fold === "kt-how" ? "open" : ""} data-fold="kt-how"><summary>How today's target was set</summary><div class="stack">
+
+`;
+  const howHTML = `<div class="hmore kthow">
     <div class="callout coach">${coach.map(x => `<p>${x}</p>`).join("")}</div>
     <div class="callout"><p class="small"><b>The two views side by side.</b> Tracker: <b>${N(tgt)}</b> cal today, ${T.kind === "waiting" ? "from our formula until your scale has enough data" : T.kind === "fixed" ? "the fixed target you set" : T.kind === "holiday" ? "your planned holiday target" : "from your scale trend and your goal date"}. Ours: <b>${ours.calories ? N(ours.calories) : "–"}</b>, from the height-and-weight formula${ours.floored ? " (held at the floor)" : ""}. ${ours.calories ? (Math.abs(ours.calories - tgt) < 60 ? "They agree." : `They differ by ${N(Math.abs(ours.calories - tgt))}; the tracker's figure is the one built on your own data.`) : ""}${st.tdee && ours.burn ? ` Burn: ~${N(st.tdee)} measured against ${N(ours.burn)} estimated.` : ""}</p></div>
-    </div></details>
-    <p class="idealine"><i class="hd rays" aria-hidden="true"></i><button class="link" data-act="trendsopen" data-who="${k}">trends: weight, deficit, goal date &gt;</button></p>
-    ${ktSetupHTML(k)}</section>`;
+</div>`;
+  const today = `<section class="today kt pk-${k}"><div class="hdate"><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span>${esc(dayNice(t))}</span></div>
+    <div class="row lensrow" role="group" aria-label="View"><button class="chip" aria-pressed="false" data-act="lens" data-who="${k}" data-v="">our view</button><button class="chip" aria-pressed="true" data-act="lens" data-who="${k}" data-v="kt">tracker view</button></div>
+    <div class="hero2 kthero"><button class="hnum hsum ${eat > tgt ? "neg" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}"><span class="hs"><b>${N(Math.abs(tgt - eat))}</b> ${eat <= tgt ? "left to eat today" : "over today"}, ${esc(pname(k).toLowerCase())}. ${eat ? `${N(eat)} eaten of the tracker's ${N(tgt)}` : `nothing logged yet; the tracker's target is ${N(tgt)}`} (${esc(KTLABEL[T.kind] || "")}). &gt;</span></button>
+      <div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${tgt}" aria-valuenow="${Math.min(eat, tgt)}" aria-label="Calories so far"><i style="width:${Math.min(100, eat / tgt * 100).toFixed(1)}%"></i></div>
+      ${defGlance(k)}
+      ${(gw => gw != null && st.LW != null && ktDiff(s0.startDate, t) >= 7 ? (dlt => `<span class="ktstatus ${dlt <= .5 ? "ok" : "behind"}">${Math.abs(dlt) <= .5 ? "weight on the plan's line" : `weight ${f1(Math.abs(dlt))} lb ${dlt < 0 ? "under" : "over"} the plan's line`}${st.last !== t ? ` (${esc(dayNice(st.last).toLowerCase())} weigh-in)` : ""}</span>`)(st.LW - gw) : "")(st.last ? ktGoalLine(k, st.last) : null)}</div>
+    ${UI.factsOpen ? howHTML : ""}
+
+    ${resultHTML("track")}
+    ${logAreaHTML(k)}
+    ${choicesHTML()}
+    </section>`;
+  return part === "daily" ? `<section class="today kt pk-${k} ktdaily">${dailyHTML}${ktSetupHTML(k)}</section>` : today;
 }
 /* labels in a chart's right margin, spread apart so none overlap, kept inside [top, bottom] */
 function spread(labels, top, bottom, gap) { gap = gap || 11; labels.sort((p, q) => p.y - q.y); for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < gap) labels[i].y = labels[i - 1].y + gap;
