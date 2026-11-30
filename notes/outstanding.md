@@ -14,19 +14,13 @@ Kept current as items close. The full history of every request is in `requiremen
 | 7 | **Pantry-aware logging.** When you describe what you ate, each thing is matched to the pantry item it came from and uses that item's label; the item is drawn down by what you ate (the next can opens when one runs out); the toast says what it took, and undo restores both. Running low: the toast says so with "add to the list", and Pantry shows "running low" with "put these on the shopping list >". | Next, right after item 3 merges (it changes the same logging code); then a scenario check of the numbers and drawdowns. |
 | 5 | **Per-ingredient nutrition** (approved earlier, deferred). Scaling, "as cooked" and the Whole30* version update without another Claude call. | Built on top of item 4. |
 
-## Done, waiting to publish
+## Published (version 140)
 
-- One place for a recipe's actions: change this recipe, two plates and add to the plan open under their links at the top; the bottom copies are gone.
-- The log picker as plain words: "for chase · kami · both", "as breakfast · lunch · dinner · snack", one line per plate, and a clear "log it" (no split-colour button).
-- "Had lately" shows what you just had first, per person (it was stuck on old favourites because it ranked by how often).
-
-These are committed. They go live together with items 1 to 3, after the full test suite and a click-through of every button pass.
-
-- Log a recipe from its card: "add to my food log >" picks whose plate (you, Kami or both) and the meal, sizes each plate, and can be undone. "Done cooking" opens the picker.
-- A more readable recipe card: the actions sit under the title as (icon) underlined links, times read as one line, and steps have their number in the margin.
-- A banner photo on each recipe: add, change or remove it, with undo.
-- Logging and pantry polish (graded 8.6 by the critic).
-- The plan saves one meal at a time, so the two phones never overwrite each other.
+- Log a recipe from its card ("add to my food log >": for chase · kami · both, as breakfast · lunch · dinner · snack, sized plates, a clear "log it", undo). "Done cooking" opens it.
+- One place for a recipe's actions under the title; change this recipe, two plates and add to the plan open in place; no copies at the bottom.
+- A banner photo on each recipe (add, change, remove, undo).
+- "Had lately" shows what you just had first, per person.
+- Logging and pantry polish; the plan saves one meal at a time.
 
 ## Waiting on you
 
