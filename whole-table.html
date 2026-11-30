@@ -676,6 +676,7 @@ input[type=checkbox]:checked { -webkit-mask: var(--hd-on) center / contain no-re
 .wchart .railmark { fill: var(--ink) } .wchart .railline { stroke: var(--ink); stroke-width: 2 }
 .wchart .readout { margin: 0; font-size: .86rem; max-width: none } .wchart .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; max-width: none } .wchart .legend span { display: inline-flex; align-items: center; gap: 5px }
 .k { width: 9px; height: 9px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; display: inline-block } .k.pm { background: var(--ink) } .k.any { background: var(--muted); border-color: var(--muted) } .k.tr { width: 16px; height: 0; border: 0; border-top: 2.5px solid var(--ink); border-radius: 0 } .k.tr.dash { border-top-style: dotted }
+.epics { display: flex; gap: 8px; flex-wrap: wrap; padding: 2px 0 4px } .epics img { width: 76px; height: 76px; object-fit: cover; border-radius: 10px 12px 9px 11px; border: 3px solid #fff; box-shadow: 0 2px 6px -2px rgba(13, 15, 46, .35) }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1980,13 +1981,9 @@ const patchEntry = (date, id, fn) => { const doc = clone(S.eaten[date]), e = doc
 const imgSrc = e => UI.localImg[e.id] || (/^[\w-]{1,80}$/.test(e.imgId || "") ? "/_blob/" + e.imgId : "");
 const needsEst = e => !e.n && !e.pend && !e.photoOnly;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-async function logPhoto(date, id, file, said) {
-  const blob = await shrink(file), canRead = !!(sample && imgLimits);
-  if (assets) { try { const a = await assets.upload(blob); if (a && a.id && !patchEntry(date, id, e => { e.imgId = a.id; })) assets.delete(a.id).catch(() => { }); } catch (e) { toast(canRead ? "The photo couldn't be kept, but it is still used for the numbers." : "The photo couldn't be kept."); } }
-  else toast("The photo shows until you close the page. Keeping photos needs edit access to this page.");
-  if (canRead) { for (let i = 0; i < 240 && UI.busy; i++) await sleep(500); /* wait for any other request rather than give up */ }
-  if (canRead) {
-    const out = await callClaude("track", "Looking at your photo", `This photo shows what one adult ate or drank${said ? `. They described it as: "${said}". Trust what they say about what it is, how it was cooked and how much there was over what the photo seems to show` : ""}. Estimate the nutrition of the portion shown the way a careful dietitian would, in this order:
+/* read one photo of food: what it is, each part with its weight and calories, the totals, and an honest margin */
+async function readFoodPhoto(blob, said, lead, label) {
+  const out = await callClaude("track", label || "Looking at your photo", `${lead || ""}This photo shows what one adult ate or drank${said ? `. They described it as: "${said}". Trust what they say about what it is, how it was cooked and how much there was over what the photo seems to show` : ""}. Estimate the nutrition of the portion shown the way a careful dietitian would, in this order:
 1. Name each separate thing on the plate or in the glass.
 2. Estimate how much of each there is, in grams or millilitres. Use what is in the frame for scale: a dinner plate is about 27 cm across, a fork about 19 cm, a standard can 355 ml, a slice of sandwich bread about 30 to 40 g; count pieces where they can be counted; a package in view states its own size.
 3. Add what is usually there but hard to see: oil or butter used in cooking, dressing, sauce, sugar in drinks, cheese under toppings. Say so in that part's name ("about 1 tbsp cooking oil").
@@ -1997,6 +1994,49 @@ Reply with only JSON: {"what":string (a short plain name, such as "Greek salad w
     const n = normN(out), parts = out && Array.isArray(out.parts) ? out.parts.filter(p => p && p.what).slice(0, 8).map(p => ({ what: String(p.what).slice(0, 60), calories: Math.round(num(p.calories) || 0) })) : [];
     /* the margin: half the stated range, never tighter than 8% of the estimate, rounded to 10 */
     const lo = num(out && out.low), hi = num(out && out.high), pm = n ? Math.max(10, Math.round(Math.max(n.calories * .08, lo > 0 && hi > lo ? (hi - lo) / 2 : n.calories * .25) / 10) * 10) : 0;
+  const u = String((out && out.unsure) || "").slice(0, 120); return { out, n, parts, pm, why: u, what: out && out.what ? String(out.what).slice(0, 200) : "" };
+}
+const rss = (a, b) => Math.round(Math.sqrt((a || 0) ** 2 + (b || 0) ** 2) / 10) * 10;
+/* A photo for something already in the log. "attach" keeps the picture with the entry (and reads it only if the entry has no numbers yet);
+   "add" reads the photo as MORE food for the same entry and adds it on. */
+async function entryPhoto(date, id, file, mode) {
+  const e0 = (S.eaten[date]?.entries || []).find(x => x.id === id); if (!e0) return; const blob = await shrink(file), canRead = !!(sample && imgLimits);
+  try { if (!UI.localImg[id]) UI.localImg[id] = URL.createObjectURL(blob); } catch (e) { }
+  if (assets) { try { const a = await assets.upload(blob); if (a && a.id && !patchEntry(date, id, e => { if (!e.imgId) e.imgId = a.id; else e.imgs = [...(e.imgs || []), a.id].slice(-4); })) assets.delete(a.id).catch(() => { }); } catch (e) { toast("The photo couldn't be kept."); } }
+  else toast("The photo shows until you close the page. Keeping photos needs edit access to this page.");
+  render();
+  const need = mode === "add" || !e0.n; if (!need) return toast("Photo added. The numbers stay as they were."); if (!canRead) return toast("Reading photos isn't available in this view.");
+  for (let i = 0; i < 240 && UI.busy; i++) await sleep(500);
+  const R = await readFoodPhoto(blob, "", mode === "add" && e0.n ? `The person already logged "${e0.what}" for this meal. This photo shows MORE food or drink from the same meal: estimate ONLY what is in this photo, not what was already logged. ` : `The person logged this as "${e0.what}". `, mode === "add" ? "Looking at the extra photo" : "Looking at your photo");
+  if (!R.n) return toast("That photo couldn't be read as food. Nothing was changed.");
+  patchEntry(date, id, e => { const x = e.x || 1, base = e.n0 || (e.n && x !== 1 ? scaleN(e.n, 1 / x) : e.n);
+    if (mode === "add" && base) { const sum = {}; NUT.forEach(([k]) => sum[k] = Math.round(((base[k] || 0) + (R.n[k] || 0)) * 10) / 10); sum.calories = Math.round(sum.calories);
+      const oldParts = e.parts && e.parts.length ? e.parts : [{ what: e.what, calories: Math.round(base.calories) }], newParts = R.parts.length ? R.parts : [{ what: R.what || "from the photo", calories: Math.round(R.n.calories) }];
+      e.parts = [...oldParts, ...newParts].slice(0, 10); e.what = `${e.what} + ${R.what || "more"}`.slice(0, 200); e.pm = rss(e.pm, R.pm); if (R.why) e.why = R.why; if (x !== 1) { e.n0 = sum; e.n = scaleN(sum, x); } else { delete e.n0; e.n = sum; } e.est = true; }
+    else { if (x !== 1) { e.n0 = R.n; e.n = scaleN(R.n, x); } else e.n = R.n; e.est = true; e.pm = R.pm; if (R.why) e.why = R.why; if (R.parts.length > 1) e.parts = R.parts; if (!e.what || e.what === "Photo") e.what = R.what || e.what; delete e.photoOnly; delete e.pend; } });
+  toast(mode === "add" ? `Added ${Math.round(R.n.calories)} kcal from the photo.` : "Numbers worked out from the photo.");
+}
+/* say more about something already logged ("the pizza weighed 180 g", "it was fried", "I only had half"): the whole entry is worked out again */
+async function refineEntry(date, id, text) {
+  const e0 = (S.eaten[date]?.entries || []).find(x => x.id === id); if (!e0 || !text) return; if (!sample) return toast("Claude isn't available in this view.");
+  let img = null; if (imgLimits && /^[\w-]{1,80}$/.test(e0.imgId || "")) { try { const r = await fetch("/_blob/" + e0.imgId); if (r.ok) img = await shrink(new File([await r.blob()], "p.jpg", { type: "image/jpeg" })); } catch (e) { } }
+  const base = e0.n0 || e0.n, out = await callClaude("track", "Working that in", `A food log entry for one adult reads: "${e0.what}"${e0.parts && e0.parts.length ? ` (parts: ${e0.parts.map(p => `${p.what} ${p.calories} kcal`).join("; ")})` : ""}${base ? `, currently ${Math.round(base.calories)} kcal, ${base.protein} g protein, ${base.fiber} g fiber, ${base.sodium} mg sodium, ${base.satFat} g saturated fat` : ", with no numbers yet"}.${img ? " The attached photo is of this food." : ""}
+The person now adds: "${text}"
+They may be giving exact weights from a kitchen scale, correcting what it was or how it was cooked, saying how much of it they ate, or adding something that was left out. A weight they state is measured, not guessed: use it exactly and work the nutrition out from that weight with standard food-composition values. Keep everything they did not change. Work out the whole entry again.
+${foodRules()}
+Reply with only JSON: {"what":string (a short plain name that includes any weights given),"parts":[{"what":string,"grams":number|null,"calories":number}] (up to 8; they must add up to the total),"calories":number,"low":number,"high":number (a tight range where weights were given, wider where they were not),"unsure":string (what the range mostly comes down to; "" if nothing),"protein":number,"fiber":number,"sodium":number,"satFat":number} (grams; sodium in mg).`, img ? { images: img } : undefined);
+  const n = normN(out); if (!n) { if (out) toast("That couldn't be worked in. Nothing was changed."); return; }
+  const parts = Array.isArray(out.parts) ? out.parts.filter(p => p && p.what).slice(0, 8).map(p => ({ what: String(p.what).slice(0, 60), calories: Math.round(num(p.calories) || 0) })) : [], lo = num(out.low), hi = num(out.high), pm = Math.max(10, Math.round(Math.max(n.calories * .04, lo > 0 && hi > lo ? (hi - lo) / 2 : n.calories * .15) / 10) * 10);
+  patchEntry(date, id, e => { const x = e.x || 1; if (out.what) e.what = String(out.what).slice(0, 200); if (x !== 1) { e.n0 = n; e.n = scaleN(n, x); } else { delete e.n0; e.n = n; } e.est = true; e.pm = pm; const u = String(out.unsure || "").slice(0, 120); if (u) e.why = u; else delete e.why; if (parts.length > 1) e.parts = parts; else delete e.parts; delete e.src; delete e.photoOnly; });
+  UI.drafts["er-" + id] = ""; toast(`Updated: ${Math.round(n.calories)} kcal.`);
+}
+async function logPhoto(date, id, file, said) {
+  const blob = await shrink(file), canRead = !!(sample && imgLimits);
+  if (assets) { try { const a = await assets.upload(blob); if (a && a.id && !patchEntry(date, id, e => { e.imgId = a.id; })) assets.delete(a.id).catch(() => { }); } catch (e) { toast(canRead ? "The photo couldn't be kept, but it is still used for the numbers." : "The photo couldn't be kept."); } }
+  else toast("The photo shows until you close the page. Keeping photos needs edit access to this page.");
+  if (canRead) { for (let i = 0; i < 240 && UI.busy; i++) await sleep(500); /* wait for any other request rather than give up */ }
+  if (canRead) {
+    const R = await readFoodPhoto(blob, said), out = R.out, n = R.n, parts = R.parts, pm = R.pm;
     patchEntry(date, id, e => { delete e.pend; if (!said && out && out.what) e.what = String(out.what).slice(0, 200); if (n) { if (e.x && e.x !== 1) { e.n0 = n; e.n = scaleN(n, e.x); } else e.n = n; e.est = true; e.pm = pm; const u = String((out && out.unsure) || "").slice(0, 120); if (u) e.why = u; else delete e.why; if (parts.length > 1) e.parts = parts; } else if (!said) e.photoOnly = true; /* nothing to go on but the picture: never guess from the word "Photo" */ });
     if (!n && said) return estimateMissing(date);
   } else { patchEntry(date, id, e => { delete e.pend; if (!said) e.photoOnly = true; }); if (sample && said) return estimateMissing(date); }
@@ -2005,7 +2045,7 @@ const MEALS = ["breakfast", "lunch", "dinner", "snack"];
 /* Named products: this household's own scanned labels come first, then the product's published label as Claude knows it, then a general estimate. */
 function foodRules() {
   const mine = Object.values(S.products).filter(p => p && p.nutrition && p.nutrition.calories > 0).slice(0, 40).map(p => `${[p.brand, p.name].filter(Boolean).join(" ")} (per ${p.servingSize || "serving"}): ${Math.round(p.nutrition.calories)} kcal, ${p.nutrition.protein} g protein, ${p.nutrition.fiber} g fiber, ${p.nutrition.sodium} mg sodium, ${p.nutrition.satFat} g saturated fat`);
-  return `Named and packaged foods: fix obvious misspellings and work out the exact product meant (for example, "raisen ezekiel bread" is Food for Life Ezekiel 4:9 Cinnamon Raisin sprouted bread). ${mine.length ? "This household has scanned these labels; when one matches, use its figures exactly, scaled to the amount eaten, and mark it \"source\":\"scanned\": " + mine.join("; ") + ". Otherwise, when" : "When"} you know a product's published nutrition label, use those figures for the amount eaten rather than a general estimate, name the exact product in "what", and mark it "source":"label". Only when you do not know the label, estimate from typical values and mark it "source":"estimate". A sliced or counted food with no number given is one piece, unless the wording is plural, which is two.`;
+  return `Named and packaged foods: fix obvious misspellings and work out the exact product meant (for example, "raisen ezekiel bread" is Food for Life Ezekiel 4:9 Cinnamon Raisin sprouted bread). ${mine.length ? "This household has scanned these labels; when one matches, use its figures exactly, scaled to the amount eaten, and mark it \"source\":\"scanned\": " + mine.join("; ") + ". Otherwise, when" : "When"} you know a product's published nutrition label, use those figures for the amount eaten rather than a general estimate, name the exact product in "what", and mark it "source":"label". Only when you do not know the label, estimate from typical values and mark it "source":"estimate". A sliced or counted food with no number given is one piece, unless the wording is plural, which is two. A weight the person states (grams or ounces) came from a kitchen scale: use it exactly, work the nutrition out from that weight, and keep the weight in the name ("oatmeal 250 g with apple 120 g").`;
 }
 const srcOf = x => ["scanned", "label"].includes(x && x.source) ? x.source : null;
 /* "two eggs and toast, Kami had muesli" becomes one row for each thing, for the right person */
@@ -2091,9 +2131,18 @@ function factsHTML(k) { const d = dayStatus(k), T = d.T, lowSalt = saltLow(k), N
     <div class="facts num" style="grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px 8px">${f.map(([l, v, t, u, cap, why]) => `<div class="${cap && t && v > t ? "over" : ""} ${l === "sodium" && lowSalt ? "lowv" : ""}"><span class="lbl">${why ? term(l, why) : l}</span><b>${N(v)}${t ? "" : u}</b>${t ? `<i>of ${N(t)}${u}</i>` : ""}</div>`).join("")}</div>
     ${d.coming && T.calories ? `<p class="small muted num" style="text-align:center">with what's still planned: about ${N(c + d.coming)} kcal, ${N(Math.abs(T.calories - c - d.coming))} ${c + d.coming <= T.calories ? "under" : "over"}.</p>` : ""}`; }
 /* the diary itself: each meal with what was eaten, what's planned and not yet eaten, and a way to add */
+/* everything that can be done to an entry after the fact: a photo for it, a photo of more food, more detail in words */
+function entryMoreHTML(date, e) {
+  const acc = esc(imgLimits ? imgLimits.mediaTypes.join(",") : "image/*"), id = esc(e.id), pics = [imgSrc(e), ...(e.imgs || []).filter(x => /^[\w-]{1,80}$/.test(x)).map(x => "/_blob/" + x)].filter(Boolean), busy = UI.busy && UI.busy.where === "track";
+  return `${pics.length ? `<div class="epics">${pics.map(src => `<img src="${esc(src)}" alt="" loading="lazy">`).join("")}</div>` : ""}
+    ${e.parts && e.parts.length ? `<p class="small muted num">${esc(e.parts.map(p => `${p.what}: ${Math.round(p.calories * (e.x || 1))}`).join(" · "))}</p>` : ""}
+    ${busy ? resultHTML("track") : `<div class="row"><label class="btn sm" tabindex="0" role="button" for="epa-${id}">${pics.length ? "add another photo" : "add a photo"}</label><input type="file" id="epa-${id}" data-ephoto="${id}" data-date="${date}" data-mode="attach" accept="${acc}" hidden><label class="btn sm" tabindex="0" role="button" for="epb-${id}">photo of more food</label><input type="file" id="epb-${id}" data-ephoto="${id}" data-date="${date}" data-mode="add" accept="${acc}" hidden></div>
+    <div class="row" style="flex-wrap:nowrap"><input type="text" id="er-${id}" data-draft="er-${id}" value="${esc(UI.drafts["er-" + e.id] || "")}" placeholder="say more: the pizza weighed 180 g" aria-label="Add detail about ${esc(e.what)}" style="flex:1;width:auto;min-width:0"><button class="btn sm" data-act="erefine" data-date="${date}" data-id="${id}">update</button></div>
+    <p class="small muted">"Add a photo" keeps a picture with this entry. "Photo of more food" reads the picture and adds what's in it to this entry. For something separate, use the big plus.</p>`}`;
+}
 function diaryHTML(k) {
   const t = TODAY(), list = entriesFor(t, k), XS = [[.5, "½"], [.75, "¾"], [1, "1"], [1.25, "1¼"], [1.5, "1½"], [2, "2"]];
-  const ed = e => `<div class="edbox">${e.n && e.pm ? `<p class="small muted num">From the photo: about ${Math.round(e.n.calories)} kcal, likely between ${Math.max(0, Math.round(e.n.calories - e.pm * (e.x || 1)))} and ${Math.round(e.n.calories + e.pm * (e.x || 1))}.${e.why ? " It mostly comes down to " + esc(e.why.replace(/\.$/, "")) + "." : ""} Tell me more (\u201cfried in 1 tbsp oil\u201d, \u201chalf of this\u201d) when you log and the range tightens.</p>` : ""}<span class="lbl">how much of it</span><div class="row">${XS.map(([v, n]) => `<button class="chip" aria-pressed="${(e.x || 1) === v}" data-act="logset" data-date="${t}" data-id="${esc(e.id)}" data-f="x" data-v="${v}">${n}×</button>`).join("")}</div>
+  const ed = e => `<div class="edbox">${e.n && e.pm ? `<p class="small muted num">About ${Math.round(e.n.calories)} kcal, likely between ${Math.max(0, Math.round(e.n.calories - e.pm * (e.x || 1)))} and ${Math.round(e.n.calories + e.pm * (e.x || 1))}.${e.why ? " It mostly comes down to " + esc(e.why.replace(/\.$/, "")) + "." : ""} Say more below and the range tightens.</p>` : ""}${entryMoreHTML(t, e)}<span class="lbl">how much of it</span><div class="row">${XS.map(([v, n]) => `<button class="chip" aria-pressed="${(e.x || 1) === v}" data-act="logset" data-date="${t}" data-id="${esc(e.id)}" data-f="x" data-v="${v}">${n}×</button>`).join("")}</div>
     <span class="lbl">who</span><div class="row">${[["chase", pname("chase")], ["partner", pname("partner")], ["both", "both"]].map(([v, n]) => `<button class="chip" aria-pressed="${e.who === v}" data-act="logset" data-date="${t}" data-id="${esc(e.id)}" data-f="who" data-v="${v}">${esc(n)}</button>`).join("")}</div>
     <span class="lbl">meal</span><div class="row">${MEALS.map(v => `<button class="chip" aria-pressed="${e.meal === v}" data-act="logset" data-date="${t}" data-id="${esc(e.id)}" data-f="meal" data-v="${v}">${v}</button>`).join("")}</div>
     <div class="row" style="margin-top:10px"><button class="btn quiet sm" data-act="delate" data-date="${t}" data-id="${esc(e.id)}">Remove from the log</button></div></div>`;
@@ -2757,6 +2806,7 @@ const ACT = {
   logday: el => { UI.logDay = el.dataset.d === TODAY() ? null : el.dataset.d; UI.editLog = null; },
   dayclose: () => closeDay(),
   factsopen: () => { UI.factsOpen = !UI.factsOpen; },
+  erefine: el => { const id = el.dataset.id, text = (UI.drafts["er-" + id] || "").trim(); if (!text) return toast("Type or dictate what to add first."); if (!ready("eaten")) return toast(WAIT); return refineEntry(el.dataset.date || TODAY(), id, text); },
   sodcap: el => { const k = el.dataset.who, v = +el.dataset.v; if (!PEOPLE.includes(k) || ![1500, 2000, 2300].includes(v) || !ready("profiles")) return; put("profiles", k, { ...prof(k), sodiumCap: v }); toast(`Sodium ceiling set to ${v.toLocaleString()} mg.`); },
   pbuy: el => { const it = pantryItems().find(i => i.id === el.dataset.id); if (!it) return; const n = buyAgain([it.name]); toast(n ? `${it.name} is on this week's shopping list.` : `${it.name} is already on the list.`); },
   mathopen: () => { UI.mathOpen = !UI.mathOpen; },
@@ -3031,6 +3081,7 @@ document.addEventListener("change", e => {
   else if (el.dataset.pqty) { if (!ready("pantry")) return toast(WAIT); savePantry(pantryItems().map(i => i.id === el.dataset.pqty ? { ...i, qty: String(el.value).trim().slice(0, 30) } : i)); dirty = true; }
   else if (el.dataset.ritem) { const it = receiptItems().find(i => i.id === el.dataset.ritem); if (it) { it.keep = el.checked; render(true); } }
   else if (el.dataset.item) { const w = UI.week, doc = clone(S.shopping[w]); const it = doc?.items.find(i => i.id === el.dataset.item); if (it) { it.done = el.checked; put("shopping", w, doc); render(true); } }
+  else if ("ephoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type) && f.type) return toast("Choose a photo."); if (imgLimits && f.size > imgLimits.maxInputBytes * 4) return toast("That photo is too large. Try a smaller one."); if (!ready("eaten")) return toast(WAIT); entryPhoto(el.dataset.date || TODAY(), el.dataset.ephoto, f, el.dataset.mode === "add" ? "add" : "attach"); }
   else if ("iphoto" in el.dataset) { const f = el.files?.[0], it = pantryItems().find(i => i.id === el.dataset.iphoto); if (!f || !it) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); if (!ready("pantry")) return toast(WAIT); try { if (UI.localImg[it.id]) URL.revokeObjectURL(UI.localImg[it.id]); } catch (e) { } delete UI.localImg[it.id]; uploadPhotos([[it.id, f, it.pid || null]]); }
   else if ("qphoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); try { if (UI.qlURL) URL.revokeObjectURL(UI.qlURL); UI.qlURL = URL.createObjectURL(f); } catch (e) { UI.qlURL = ""; } UI.files.ql = f; render(true); }
   else if ("scan" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (imgLimits && f.size > imgLimits.maxInputBytes) return toast("That photo is too large. Try a smaller one."); go("find"); UI.files.find = f; UI.drafts["ask-find"] = ""; UI.acted = Date.now(); const p = askClaude("find", "product"); render(true); if (p && p.then) p.then(() => render(true)); }
