@@ -765,7 +765,8 @@ const ALLOWS = [
   ["peanuts", "Peanuts and peanut butter", false],
   ["dairy", "Dairy (yogurt, cheese, milk, butter)", false],
   ["honey", "Honey and maple syrup", false],
-  ["wine", "Wine in cooking", false]
+  ["wine", "Wine in cooking", false],
+  ["redmeat", "Red meat more than once a week", false]
 ];
 const allow = k => { const a = settings().allow || {}; return k in a ? !!a[k] : !!ALLOWS.find(x => x[0] === k)?.[2]; };
 const alsoAllowed = () => String(settings().alsoAllowed || "").toLowerCase().split(",").map(x => x.trim()).filter(x => x.length > 1);
@@ -831,11 +832,13 @@ function rulesText() {
    (the US Navy circumference method, or a figure the person enters from a scale or scan), and from that the lean mass that
    really drives how much energy the body burns. */
 const BFRANGE = (sex, age) => sex === "m" ? (age < 40 ? [8, 19] : age < 60 ? [11, 21] : [13, 24]) : (age < 40 ? [21, 32] : age < 60 ? [23, 33] : [24, 35]);
+/* a tape reading wins; otherwise a pants waist size plus 2 in, because labelled sizes run small against the body */
+const waistOf = p => p.waistIn > 0 ? { v: +p.waistIn, src: "tape" } : p.pantsIn > 0 ? { v: +p.pantsIn + 2, src: "pants" } : null;
 function bodyOf(p) {
   const inches = (p.heightFt || 0) * 12 + (p.heightIn || 0), w = p.weightLb; if (!w || inches < 48 || inches > 90 || (p.sex !== "m" && p.sex !== "f")) return null;
-  const o = { inches, w, whtr: p.waistIn > 0 ? p.waistIn / inches : null, bf: null, src: null }, L = Math.log10;
+  const wo = waistOf(p), waist = wo ? wo.v : 0, o = { inches, w, waist: wo, whtr: waist ? waist / inches : null, bf: null, src: null }, L = Math.log10;
   if (p.bfPct >= 3 && p.bfPct <= 60) { o.bf = +p.bfPct; o.src = "entered"; }
-  else if (p.waistIn > 0 && p.neckIn > 0 && (p.sex === "m" || p.hipIn > 0)) { const girth = p.sex === "m" ? p.waistIn - p.neckIn : p.waistIn + p.hipIn - p.neckIn; if (girth > 0) { const v = p.sex === "m" ? 86.010 * L(girth) - 70.041 * L(inches) + 36.76 : 163.205 * L(girth) - 97.684 * L(inches) - 78.387; if (v >= 3 && v <= 60) { o.bf = Math.round(v * 10) / 10; o.src = "navy"; } } }
+  else if (waist > 0 && p.neckIn > 0 && (p.sex === "m" || p.hipIn > 0)) { const girth = p.sex === "m" ? waist - p.neckIn : waist + p.hipIn - p.neckIn; o.girth = girth; if (girth > 0) { const v = p.sex === "m" ? 86.010 * L(girth) - 70.041 * L(inches) + 36.76 : 163.205 * L(girth) - 97.684 * L(inches) - 78.387; if (v >= 3 && v <= 60) { o.bf = Math.round(v * 10) / 10; o.src = "navy"; } } }
   if (o.bf != null) { o.lean = w * (1 - o.bf / 100); o.katch = 370 + 21.6 * o.lean * 0.45359237; const [a, b] = BFRANGE(p.sex, p.age || 30); o.range = [a, b]; o.mid = (a + b) / 2; o.opt = o.lean / (1 - o.mid / 100); o.optLo = o.lean / (1 - a / 100); o.optHi = o.lean / (1 - b / 100); }
   if (p.wristIn > 0) o.frame = p.sex === "m" ? (inches > 65 ? (p.wristIn < 6.5 ? "small" : p.wristIn > 7.5 ? "large" : "medium") : (p.wristIn < 6.25 ? "small" : p.wristIn > 7 ? "large" : "medium")) : (inches < 62 ? (p.wristIn < 5.5 ? "small" : p.wristIn > 5.75 ? "large" : "medium") : inches <= 65 ? (p.wristIn < 6 ? "small" : p.wristIn > 6.25 ? "large" : "medium") : (p.wristIn < 6.25 ? "small" : p.wristIn > 6.5 ? "large" : "medium"));
   return o;
@@ -852,7 +855,7 @@ function tdee(p) {
 const GOALS = [["lose1", "Lose about 1 lb a week", -500], ["lose05", "Lose about ½ lb a week", -250], ["maintain", "Stay the same weight", 0], ["gain", "Gain slowly", 250]];
 /* the profile with the defaults the app assumes until someone answers: light activity, heart-conscious for the first person */
 const effProf = k => { const p0 = prof(k); return { ...p0, activity: p0.activity || "light", heart: p0.heart ?? (k === "chase") }; };
-const LIMITS = { waistIn: [15, 80], neckIn: [8, 30], hipIn: [20, 80], wristIn: [4, 12], bfPct: [3, 60], age: [15, 100], weightLb: [60, 600], heightFt: [3, 8], heightIn: [0, 11.99], goalWeight: [70, 500] };
+const LIMITS = { pantsIn: [18, 70], waistIn: [15, 80], neckIn: [8, 30], hipIn: [20, 80], wristIn: [4, 12], bfPct: [3, 60], age: [15, 100], weightLb: [60, 600], heightFt: [3, 8], heightIn: [0, 11.99], goalWeight: [70, 500] };
 /* Body mass index the way calculator.net works it: 703 x lb / in^2, WHO adult bands, the healthy weight for the height (BMI 18.5 to 25),
    BMI Prime (BMI / 25) and the Ponderal Index (kg / m^3). */
 const BMIBANDS = [[0, 16, "severe thinness", "under"], [16, 17, "moderate thinness", "under"], [17, 18.5, "mild thinness", "under"], [18.5, 25, "normal", "ok"], [25, 30, "overweight", "over"], [30, 35, "obese class I", "high"], [35, 40, "obese class II", "high"], [40, 999, "obese class III", "high"]];
@@ -865,37 +868,37 @@ function bmiOf(p, lb) {
    plus so much per inch above it, different for men and women), takes their average as the estimate, and keeps it inside the healthy BMI range. */
 const IDEAL = [["Robinson (1983)", [52, 1.9], [49, 1.7]], ["Miller (1983)", [56.2, 1.41], [53.1, 1.36]], ["Devine (1974)", [50, 2.3], [45.5, 2.3]], ["Hamwi (1964)", [48, 2.7], [45.5, 2.2]]];
 function idealOf(p) {
-  const B = bmiOf(p); if (!B || (p.sex !== "m" && p.sex !== "f")) return null; const over = B.inches - 60, lb = kg => kg / 0.45359237;
+  const B = bmiOf(p); if (!B || (p.sex !== "m" && p.sex !== "f")) return null; const over = B.inches - 60, lb = kg => kg / 0.45359237, clamp = v => Math.max(B.lo, Math.min(B.hi, v));
   const rows = IDEAL.map(([n, m, f]) => { const [base, per] = p.sex === "m" ? m : f; return [n, lb(base + per * over), base, per]; }), vals = rows.map(r => r[1]), avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-  const body = bodyOf(p), frameF = body && body.frame === "small" ? .95 : body && body.frame === "large" ? 1.05 : 1, fromBody = body && body.opt ? Math.max(B.lo, Math.min(B.hi, body.opt)) : null;
-  /* with measurements the estimate leans on the body itself: the formulas (nudged for frame) and the lean-mass figure, averaged */
-  const bmi22 = 22 * B.inches * B.inches / 703, formula = Math.max(B.lo, Math.min(B.hi, avg * frameF)), est = fromBody ? (formula + fromBody) / 2 : formula, lift = !!p.strength;
-  return { body, frameF, fromBody, formula, rows, avg, est, lo: Math.max(B.lo, Math.min(Math.min(...vals) * frameF, fromBody ? Math.max(B.lo, body.optLo) : 1e9, est)), hi: Math.min(B.hi, Math.max(Math.max(...vals) * frameF * (lift ? 1.05 : 1), fromBody ? Math.min(B.hi, body.optHi) : 0, est)), bmi22, over, lift, B };
+  const body = bodyOf(p), frameF = body && body.frame === "small" ? .95 : body && body.frame === "large" ? 1.05 : 1, age = p.age || 30, bmiT = age >= 65 ? 25 : age >= 50 ? 23 : 22, lift = !!p.strength;
+  /* each part is one way of answering "what should I weigh", in pounds; the number is their average, kept inside the healthy BMI range */
+  const parts = [["height and sex", clamp(avg * frameF), `The average of four standard formulas (${rows.map(r => r[1].toFixed(0)).join(", ")} lb)${frameF !== 1 ? `, shifted 5% for your ${body.frame} frame` : ""}.`],
+    [`age (BMI ${bmiT})`, clamp(bmiT * B.inches * B.inches / 703), age >= 50 ? `At ${age}, the lowest health risk sits a little higher in the healthy range than it does for younger adults.` : `For adults under 50, the lowest health risk sits around the middle of the healthy range.`]];
+  if (body && body.opt) parts.push(["your lean mass", clamp(body.opt), `The muscle and bone you have now (${body.lean.toFixed(0)} lb) at ${body.mid}% body fat, the middle of the healthy ${body.range[0]} to ${body.range[1]}% for your age. You are at about ${body.bf}%.`]);
+  if (body && body.waist) { const tgt = .47 * B.inches, w = body.waist.v; parts.push(["your waist", clamp(w > tgt ? B.w - 5.5 * (w - tgt) : B.w), w > tgt ? `Your waist is ${w} in${body.waist.src === "pants" ? " (pants size + 2)" : ""}; a comfortably heart-healthy waist for your height is ${tgt.toFixed(1)} in. Each inch off the waist is roughly 5 to 6 lb.` : `Your waist of ${w} in${body.waist.src === "pants" ? " (pants size + 2)" : ""} is already under the ${tgt.toFixed(1)} in line for your height, so by this measure your current weight is fine.`]); }
+  const est = parts.reduce((a, x) => a + x[1], 0) / parts.length, all = parts.map(x => x[1]);
+  return { B, body, rows, avg, parts, est, lo: Math.max(B.lo, Math.min(...all)), hi: Math.min(B.hi, Math.max(...all) * (lift ? 1.05 : 1)), lift, over };
+}
+function idealHTML(k) {
+  const p = effProf(k), I = idealOf(p); if (!I) return ""; const r1 = v => (Math.round(v * 10) / 10).toFixed(1), gap = I.B.w - I.est, goal = Math.round(I.est), near = Math.abs(gap) <= 2, T = targets(k);
+  return `<section class="card"><h3>${esc(pname(k))}'s number*</h3>
+    <div class="bmihead"><div><b class="num">${goal}</b><span>lb to aim for</span></div><div><b>${near ? "you're there" : I.B.w >= I.lo - .5 && I.B.w <= I.hi + .5 ? "you're in range" : `${Math.abs(gap).toFixed(1)} lb ${gap > 0 ? "to lose" : "to gain"}`}</b><span>You're at ${I.B.w} lb. Anywhere from ${Math.round(I.lo)} to ${Math.round(I.hi)} lb is a good place to be${!near && I.B.w >= I.lo - .5 && I.B.w <= I.hi + .5 ? `; ${goal} is the middle of it, ${Math.abs(gap).toFixed(1)} lb ${gap > 0 ? "down" : "up"} from here` : ""}.</span></div></div>
+    <div class="math">${I.parts.map(([n, v, why]) => `<div class="mrow"><b>from ${n}</b><span></span><span class="num res">${r1(v)} lb</span><i>${why}</i></div>`).join("")}
+      <div class="mrow"><b>balanced</b><span class="num">(${I.parts.map(x => r1(x[1])).join(" + ")}) ÷ ${I.parts.length}</span><span class="num res">= ${r1(I.est)} lb</span><i>Every part counts equally and each is held inside the healthy BMI range for your height (${Math.round(I.B.lo)} to ${Math.round(I.B.hi)} lb).${I.lift ? " The top of your range has 5% added because you strength train." : ""} ${I.parts.length < 4 ? `Add ${[!I.body || !I.body.waist ? "a waist or pants size" : "", !I.body || !I.body.opt ? "a neck measurement or body fat %" : ""].filter(Boolean).join(" and ")} above and the number gets more personal.` : "This uses everything you've given."}</i></div></div>
+    <div class="row">${p.goalWeight === goal ? `<span class="small"><b>${goal} lb is your goal.</b> ${T.auto ? `${esc(T.goal[1])}: ${T.calories.toLocaleString()} kcal a day${T.weeks ? `, about ${T.weeks} weeks` : ""}.` : ""}</span>` : `<button class="btn pri" data-act="idealgoal" data-who="${k}" data-v="${goal}">Make ${goal} lb my goal</button>`}</div>
+    <p class="small muted">*It is an estimate, not a diagnosis. It can't see how you feel, sleep or perform, and it shifts a little when you update your measurements. Blue Zones, DASH and Mediterranean eating don't set a weight; they set habits, and this number is what those habits tend to lead to for a body like yours.</p></section>`;
 }
 function measureHTML(k) {
   const p0 = prof(k), p = effProf(k), o = bodyOf(p), f = (field, label, ph) => `<label class="f">${label}<input type="number" id="f-profiles-${k}-${field}" data-bind="profiles/${k}/${field}" data-num value="${esc(p0[field] ?? "")}" step="0.1" inputmode="decimal" placeholder="${ph}"></label>`;
   const wz = o && o.whtr ? (o.whtr < .4 ? ["under", "on the low side"] : o.whtr < .5 ? ["ok", "healthy"] : o.whtr < .6 ? ["over", "raised risk"] : ["high", "high risk"]) : null, bz = o && o.bf != null ? (o.bf < o.range[0] ? ["under", "below the healthy range"] : o.bf <= o.range[1] ? ["ok", "in the healthy range"] : ["over", "above the healthy range"]) : null;
   return `<section class="card"><h3>Measurements</h3>
-    <p class="small muted">Optional, in inches, with a soft tape. Each one you add sharpens the numbers: waist at the navel, relaxed; neck just under the Adam's apple;${p.sex === "f" ? " hips at the widest point;" : ""} wrist just past the bone.</p>
-    <div class="grid2">${f("waistIn", "Waist", "32")}${f("neckIn", "Neck", "15")}${p.sex === "f" ? f("hipIn", "Hips", "38") : ""}${f("wristIn", "Wrist", "6.75")}${f("bfPct", "Body fat %, if you know it", "from a scale or scan")}</div>
+    <p class="small muted">Optional, in inches. A pants waist size is enough to start (the app adds 2 in, since sizes run small); a tape reading replaces it. Each one you add sharpens the numbers: waist at the navel, relaxed; neck just under the Adam's apple;${p.sex === "f" ? " hips at the widest point;" : ""} wrist just past the bone.</p>
+    <div class="grid2">${f("pantsIn", "Pants waist size", "32")}${f("waistIn", "Waist, by tape", "34")}${f("neckIn", "Neck", "15")}${p.sex === "f" ? f("hipIn", "Hips", "38") : ""}${f("wristIn", "Wrist", "6.75")}${f("bfPct", "Body fat %, if you know it", "from a scale or scan")}</div>
     ${o && (o.whtr || o.bf != null || o.frame) ? `<div class="math">
-      ${o.whtr ? `<div class="mrow"><b>waist to height</b><span class="num">${p.waistIn} in ÷ ${o.inches} in</span><span class="num res">= ${o.whtr.toFixed(2)}</span><i><span class="zdot ${wz[0]}" style="display:inline-block;margin-right:6px"></span>${wz[1]}. Under 0.5 is the line DASH-style heart guidance uses: keep your waist under half your height (${(o.inches / 2).toFixed(1)} in for you).</i></div>` : ""}
-      ${o.bf != null ? `<div class="mrow"><b>body fat</b><span class="num">${o.src === "navy" ? (p.sex === "m" ? `waist − neck = ${(p.waistIn - p.neckIn).toFixed(1)} in, at ${o.inches} in tall` : `waist + hips − neck = ${(p.waistIn + p.hipIn - p.neckIn).toFixed(1)} in`) : "the figure you entered"}</span><span class="num res">= ${o.bf}%</span><i><span class="zdot ${bz[0]}" style="display:inline-block;margin-right:6px"></span>${bz[1]} (${o.range[0]} to ${o.range[1]}% at your age). ${o.src === "navy" ? "US Navy tape method, usually within 3 to 4 points of a scan." : ""} That leaves ${(Math.round(o.lean * 10) / 10)} lb of lean mass.</i></div>` : ""}
+      ${o.whtr ? `<div class="mrow"><b>waist to height</b><span class="num">${o.waist.v} in${o.waist.src === "pants" ? " (pants + 2)" : ""} ÷ ${o.inches} in</span><span class="num res">= ${o.whtr.toFixed(2)}</span><i><span class="zdot ${wz[0]}" style="display:inline-block;margin-right:6px"></span>${wz[1]}. Under 0.5 is the line DASH-style heart guidance uses: keep your waist under half your height (${(o.inches / 2).toFixed(1)} in for you).</i></div>` : ""}
+      ${o.bf != null ? `<div class="mrow"><b>body fat</b><span class="num">${o.src === "navy" ? (p.sex === "m" ? `waist − neck = ${o.girth.toFixed(1)} in, at ${o.inches} in tall` : `waist + hips − neck = ${o.girth.toFixed(1)} in`) : "the figure you entered"}</span><span class="num res">= ${o.bf}%</span><i><span class="zdot ${bz[0]}" style="display:inline-block;margin-right:6px"></span>${bz[1]} (${o.range[0]} to ${o.range[1]}% at your age). ${o.src === "navy" ? "US Navy tape method, usually within 3 to 4 points of a scan." : ""} That leaves ${(Math.round(o.lean * 10) / 10)} lb of lean mass.</i></div>` : ""}
       ${o.frame ? `<div class="mrow"><b>frame</b><span class="num">wrist ${p.wristIn} in at ${Math.floor(o.inches / 12)} ft ${Math.round(o.inches % 12)} in</span><span class="num res">= ${o.frame}</span><i>${o.frame === "medium" ? "No adjustment to the optimal-weight formulas." : `Shifts the optimal-weight formulas ${o.frame === "small" ? "down" : "up"} 5%.`}</i></div>` : ""}
       ${o.katch ? `<p class="small">With body fat known, your resting burn is now the average of two methods (${Math.round(tdee(p).mif).toLocaleString()} and ${Math.round(o.katch).toLocaleString()} kcal), and your calorie goal follows: ${(targets(k).calories || 0).toLocaleString()} kcal a day.</p>` : ""}</div>` : ""}</section>`;
-}
-function idealHTML(k) {
-  const p = effProf(k), I = idealOf(p); if (!I) return ""; const r1 = v => (Math.round(v * 10) / 10).toFixed(1), gap = I.B.w - I.est, inRange = I.B.w >= I.lo - .5 && I.B.w <= I.hi + .5, goal = Math.round(I.est);
-  return `<section class="card"><h3>Optimal weight*</h3>
-    <div class="bmihead"><div><b class="num">${Math.round(I.est)}</b><span>lb, the estimate</span></div><div><b>${Math.round(I.lo)} to ${Math.round(I.hi)} lb</b><span>${inRange ? `You're at ${I.B.w} lb, inside that range.` : `You're at ${I.B.w} lb, ${Math.abs(gap).toFixed(1)} lb ${gap > 0 ? "above" : "below"} the estimate.`}</span></div></div>
-    <div class="math">${I.rows.map(([n, v, base, per]) => `<div class="mrow"><b>${n}</b><span class="num">${base} kg + ${per} kg × ${r1(I.over)} in over 5 ft</span><span class="num res">= ${r1(v)} lb</span></div>`).join("")}
-      <div class="mrow"><b>average of the four</b><span class="num">(${I.rows.map(r => r1(r[1])).join(" + ")}) ÷ 4</span><span class="num res">= ${r1(I.avg)} lb</span><i>${Math.abs(I.est - I.avg) > .05 ? `Held to ${r1(I.est)} lb so it stays inside the healthy BMI range.` : "This is the estimate shown above."} The range runs from the lowest to the highest figure here${I.fromBody ? ", including the healthy body-fat span for your lean mass" : ""}${I.lift ? ", with 5% added at the top because you strength train and muscle weighs more" : ""}.</i></div>
-      ${I.frameF !== 1 ? `<div class="mrow"><b>adjusted for your frame</b><span class="num">${r1(I.avg)} × ${I.frameF}</span><span class="num res">= ${r1(I.avg * I.frameF)} lb</span><i>Your wrist puts you at a ${I.body.frame} frame for your height, which shifts the formulas by 5%.</i></div>` : ""}
-      ${I.fromBody ? `<div class="mrow"><b>from your lean mass</b><span class="num">${r1(I.body.lean)} lb lean ÷ (1 − ${I.body.mid}%)</span><span class="num res">= ${r1(I.body.opt)} lb</span><i>The weight at which the muscle and bone you have now would sit at ${I.body.mid}% body fat, the middle of the healthy ${I.body.range[0]} to ${I.body.range[1]}% for your age and sex. You are at about ${I.body.bf}%.</i></div>
-      <div class="mrow"><b>the estimate</b><span class="num">(${r1(I.formula)} + ${r1(I.fromBody)}) ÷ 2</span><span class="num res">= ${r1(I.est)} lb</span><i>The formulas know your height; the lean-mass figure knows your body. Averaging them is the best single number this app can give.</i></div>` : ""}
-      <div class="mrow"><b>cross-check: bmi 22</b><span class="num">22 × ${I.B.inches} in × ${I.B.inches} in ÷ 703</span><span class="num res">= ${r1(I.bmi22)} lb</span><i>The middle of the healthy BMI range, where large studies tend to find the lowest health risk. ${Math.abs(I.bmi22 - I.est) <= 8 ? "It lands within a few pounds of the formulas." : "It differs from the formulas by more than usual, which happens at the short and tall ends of height."}</i></div></div>
-    <div class="row">${p.goalWeight === goal ? `<span class="small muted">${goal} lb is your goal weight.</span>` : `<button class="btn" data-act="idealgoal" data-who="${k}" data-v="${goal}">Make ${goal} lb my goal</button>`}</div>
-    <p class="small muted">*Why the asterisk: these formulas know only your sex and height. They were written for dosing medicine, not as health targets, and they can't see muscle, frame or age. The honest answer is the range, not the single number. A waist under half your height and how you feel and perform say more than any of these.</p></section>`;
 }
 function weightTrend(p) {
   /* only weigh-ins since the goal was set say anything about how the plan is going */
@@ -1276,6 +1279,7 @@ function ctx() {
   return [
     "Household: two people who live together and share most meals.",
     rulesText(),
+    allow("redmeat") ? "" : "Health first: build meals from whole foods (vegetables, beans and lentils, fish, eggs, poultry, fruit, nuts, olive oil). Red meat (beef, lamb, pork) at most once a week for the household, and no processed meats (bacon, sausage, deli meat). When a dish would normally use red meat, reach for fish, poultry or beans instead.",
     `${pname("chase")}: ${goalText("chase")}${t("chase") ? " Targets: " + t("chase") + "." : ""}`,
     `${pname("partner")}: ${goalText("partner")}${t("partner") ? " Targets: " + t("partner") + "." : ""}`,
     ...PEOPLE.map(k => tasteText(k) && `${pname(k)}'s food preferences: ${tasteText(k)}.`),
