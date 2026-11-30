@@ -959,6 +959,7 @@ html, body { max-width: 100%; overflow-x: clip }
 .idealine > .hd, .wkend li > .hd { font-size: inherit; -webkit-mask-size: 1.45em 1.45em; mask-size: 1.45em 1.45em }
 .idealine > .aslot .art { max-width: 2em; max-height: 1.6em } .idealine { gap: .45em !important }
 .wkend li { gap: .45em !important }
+.wcount { font: 600 .84rem/1.2 var(--body); color: var(--muted); margin-left: 2px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2570,7 +2571,7 @@ function logAreaHTML(k) {
   const t = TODAY(), n = waterOf(t, k), goal = Math.max(1, ktOn(k) ? Math.round((ktS(k).water || 64) / 8) : targets(k).water || 8), dots = Array.from({ length: Math.max(goal, n) }, (_, i) => `<i class="${i < n ? "on" : ""} ${i >= goal ? "extra" : ""} ${UI.fx === "water" + k + i ? "just" : ""}"></i>`).join("");
   return `<div class="logarea">
     <p class="idealine eatline">${art("apple")}<button class="link" data-act="logopen" data-who="${k}">what did you eat? &gt;</button></p>
-    <p class="idealine waterl">${art("cup")}<button class="link" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}: ${n} of ${goal} so far">water &gt;</button><span class="wdots" role="img" aria-label="${n} of ${goal} glasses">${dots}</span><span class="small muted num">${n}/${goal}</span>${n ? `<button class="tiny wminus" data-act="water" data-who="${k}" data-n="-1" aria-label="Take a glass off for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}</p></div>`;
+    <p class="idealine waterl">${art("cup")}<button class="link" data-act="water" data-who="${k}" data-n="1" aria-label="Add a glass of water for ${esc(pname(k))}: ${n} of ${goal} so far">water &gt;</button><span class="wcount num" aria-label="${n} of ${goal} glasses">${n}/${goal}</span>${n ? `<button class="tiny wminus" data-act="water" data-who="${k}" data-n="-1" aria-label="Take a glass off for ${esc(pname(k))}"><i class="hd minus" aria-hidden="true"></i></button>` : ""}</p></div>`;
 }
 /* the ideas, saved meals and the idea log, together */
 const choicesHTML = () => { const m = morningHTML(); return m ? `<section class="choices"><h3>choices</h3>${m}</section>` : ""; };
