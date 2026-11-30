@@ -1006,6 +1006,11 @@ html, body { max-width: 100%; overflow-x: clip }
 /* Today's link lines and the words beside them, a touch bigger */
 .logarea .idealine, .choices .idealine, .flview .acts .idealine { font-size: .93rem } .choices .idealine .link { font-size: inherit } .logarea .idealine > .small, .wcount { font-size: 1em }
 .hero2 .bmiline, .defl .link { font-size: .86rem }
+/* the big drawn number is a sticker too: a thicker white edge to match its size, and the same soft shadow */
+.hnum b { filter: drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1.5px 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(0 1.5px 2px rgba(30, 30, 70, .3)) }
+/* in the dark, the sticker number keeps a deep ink so the white edge reads as a sticker rather than a glow */
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .hnum b { color: #3A44D9 } :root:not([data-theme="light"]) .pk-partner .hnum b, :root:not([data-theme="light"]) .hnum.neg b { color: #D8432F } }
+:root[data-theme="dark"] .hnum b { color: #3A44D9 } :root[data-theme="dark"] .pk-partner .hnum b, :root[data-theme="dark"] .hnum.neg b { color: #D8432F }
 </style>
 
 <header class="top"><div class="wrap">
