@@ -847,6 +847,25 @@ function bmiOf(p, lb) {
   const bmi = 703 * w / (inches * inches), band = BMIBANDS.find(b => bmi >= b[0] && bmi < b[1]) || BMIBANDS[7], m = inches * .0254, kg = w * 0.45359237;
   return { bmi, r: Math.round(bmi * 10) / 10, cat: band[2], zone: band[3], lo: 18.5 * inches * inches / 703, hi: 25 * inches * inches / 703, prime: bmi / 25, pi: kg / (m * m * m), inches, w };
 }
+/* Optimal weight*: there is no single right number, so this shows the four standard ideal-weight formulas (each is a base weight at 5 ft
+   plus so much per inch above it, different for men and women), takes their average as the estimate, and keeps it inside the healthy BMI range. */
+const IDEAL = [["Robinson (1983)", [52, 1.9], [49, 1.7]], ["Miller (1983)", [56.2, 1.41], [53.1, 1.36]], ["Devine (1974)", [50, 2.3], [45.5, 2.3]], ["Hamwi (1964)", [48, 2.7], [45.5, 2.2]]];
+function idealOf(p) {
+  const B = bmiOf(p); if (!B || (p.sex !== "m" && p.sex !== "f")) return null; const over = B.inches - 60, lb = kg => kg / 0.45359237;
+  const rows = IDEAL.map(([n, m, f]) => { const [base, per] = p.sex === "m" ? m : f; return [n, lb(base + per * over), base, per]; }), vals = rows.map(r => r[1]), avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  const bmi22 = 22 * B.inches * B.inches / 703, est = Math.max(B.lo, Math.min(B.hi, avg)), lift = !!p.strength;
+  return { rows, avg, est, lo: Math.max(B.lo, Math.min(...vals)), hi: Math.min(B.hi, Math.max(...vals) * (lift ? 1.05 : 1)), bmi22, over, lift, B };
+}
+function idealHTML(k) {
+  const p = effProf(k), I = idealOf(p); if (!I) return ""; const r1 = v => (Math.round(v * 10) / 10).toFixed(1), gap = I.B.w - I.est, inRange = I.B.w >= I.lo - .5 && I.B.w <= I.hi + .5, goal = Math.round(I.est);
+  return `<section class="card"><h3>Optimal weight*</h3>
+    <div class="bmihead"><div><b class="num">${Math.round(I.est)}</b><span>lb, the estimate</span></div><div><b>${Math.round(I.lo)} to ${Math.round(I.hi)} lb</b><span>${inRange ? `You're at ${I.B.w} lb, inside that range.` : `You're at ${I.B.w} lb, ${Math.abs(gap).toFixed(1)} lb ${gap > 0 ? "above" : "below"} the estimate.`}</span></div></div>
+    <div class="math">${I.rows.map(([n, v, base, per]) => `<div class="mrow"><b>${n}</b><span class="num">${base} kg + ${per} kg × ${r1(I.over)} in over 5 ft</span><span class="num res">= ${r1(v)} lb</span></div>`).join("")}
+      <div class="mrow"><b>average of the four</b><span class="num">(${I.rows.map(r => r1(r[1])).join(" + ")}) ÷ 4</span><span class="num res">= ${r1(I.avg)} lb</span><i>${Math.abs(I.est - I.avg) > .05 ? `Held to ${r1(I.est)} lb so it stays inside the healthy BMI range.` : "This is the estimate shown above."} The range is the lowest to the highest of the four${I.lift ? ", with 5% added at the top because you strength train and muscle weighs more" : ""}.</i></div>
+      <div class="mrow"><b>cross-check: bmi 22</b><span class="num">22 × ${I.B.inches} in × ${I.B.inches} in ÷ 703</span><span class="num res">= ${r1(I.bmi22)} lb</span><i>The middle of the healthy BMI range, where large studies tend to find the lowest health risk. ${Math.abs(I.bmi22 - I.est) <= 8 ? "It lands within a few pounds of the formulas." : "It differs from the formulas by more than usual, which happens at the short and tall ends of height."}</i></div></div>
+    <div class="row">${p.goalWeight === goal ? `<span class="small muted">${goal} lb is your goal weight.</span>` : `<button class="btn" data-act="idealgoal" data-who="${k}" data-v="${goal}">Make ${goal} lb my goal</button>`}</div>
+    <p class="small muted">*Why the asterisk: these formulas know only your sex and height. They were written for dosing medicine, not as health targets, and they can't see muscle, frame or age. The honest answer is the range, not the single number. A waist under half your height and how you feel and perform say more than any of these.</p></section>`;
+}
 function weightTrend(p) {
   /* only weigh-ins since the goal was set say anything about how the plan is going */
   const from = [addDays(TODAY(), -35), p.goalSetOn || ""].sort().pop(), all = (p.weights || []).filter(w => w.d >= from).sort((a, b) => a.d.localeCompare(b.d)), am = all.filter(w => w.t === "am"), pm = all.filter(w => w.t === "pm"), ws = Math.max(am.length, pm.length) >= 3 ? (am.length >= pm.length ? am : pm) : all; if (ws.length < 3) return null;
@@ -1022,6 +1041,7 @@ function bmiPage() {
     ${T.bmiNote === "under" ? `<p class="callout">You're under the healthy range for your height, so the app has stopped aiming for a deficit and added 250 kcal a day to bring you up slowly. Today's goal is ${N(T.calories)} kcal.</p>` : T.bmiNote === "edge" ? `<p class="callout">You're near the bottom of the healthy range, so the app is holding your calories level rather than cutting. Today's goal is ${N(T.calories)} kcal.</p>` : ""}
     ${T.goalLow ? `<p class="callout">Your goal weight of ${p.goalWeight} lb is below the healthy range for your height (${N(B.lo)} lb and up). Consider raising it in Us.</p>` : ""}
     <section class="card"><h3>Trend</h3>${weightChart(k)}</section>
+    ${idealHTML(k)}
     <section class="card"><h3>The numbers</h3><div class="math">
       <div class="mrow"><b>bmi</b><span class="num">703 × ${B.w} lb ÷ (${B.inches} in × ${B.inches} in)</span><span class="num res">= ${B.r}</span><i>The same sum calculator.net uses. Normal is 18.5 to 25.</i></div>
       <div class="mrow"><b>healthy weight for your height</b><span class="num">BMI 18.5 to 25 at ${Math.floor(B.inches / 12)} ft ${Math.round((B.inches % 12) * 10) / 10} in</span><span class="num res">= ${(Math.round(B.lo * 10) / 10)} to ${(Math.round(B.hi * 10) / 10)} lb</span><i>You are at ${B.w} lb: ${esc(where)}.</i></div>
@@ -2887,6 +2907,7 @@ const ACT = {
   bmiopen: el => { const was = UI.bmi; UI.bmi = PEOPLE.includes(el.dataset.who) ? el.dataset.who : diaryWho(); UI.wSel = null; if (!was) window.scrollTo(0, 0); },
   bmiclose: () => { UI.bmi = null; },
   wpoint: el => { UI.wSel = el.dataset.d; },
+  idealgoal: el => { const k = el.dataset.who, v = +el.dataset.v; if (!PEOPLE.includes(k) || !(v >= 70 && v <= 500) || !ready("profiles")) return; put("profiles", k, { ...prof(k), goalWeight: v, goalSetOn: TODAY() }); const T = targets(k); toast(`Goal set to ${v} lb. ${T.auto ? T.goal[1] + ": " + T.calories.toLocaleString() + " kcal a day." : ""}`); },
   weighslot: el => { UI.wtT = { ...(UI.wtT || {}), [el.dataset.who]: el.dataset.v === "am" ? "am" : "pm" }; },
   weigh: el => { const k = el.dataset.who, v = num(UI.drafts["wt-" + k]); if (!v || v < 60 || v > 600) return toast("Enter a weight in pounds."); if (!ready("profiles")) return toast(WAIT); const p = S.profiles[k] || {}, before = targets(k), lb = Math.round(v * 10) / 10, ws = (p.weights || []).filter(w => w.d !== TODAY()).concat({ d: TODAY(), lb, t: wtSlot(k) }).sort((a, b) => a.d.localeCompare(b.d)).slice(-60); put("profiles", k, { ...p, weights: ws, weightLb: lb }); UI.drafts["wt-" + k] = ""; const after = targets(k);
     toast(after.auto && before.auto ? `Saved ${lb} lb (${wtSlot(k)}). Calories ${before.calories === after.calories ? "stay at " + after.calories.toLocaleString() : "go from " + before.calories.toLocaleString() + " to " + after.calories.toLocaleString()}, protein ${before.protein === after.protein ? "stays at " + after.protein : "from " + before.protein + " to " + after.protein} g.` : `Saved ${lb} lb (${wtSlot(k)}).`); },
