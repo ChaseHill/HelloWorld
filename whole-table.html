@@ -1219,6 +1219,15 @@ header.top .wrap { gap: 8px } header.top #phase-chip { margin-left: auto }
 /* a recipe's banner photo */
 .rbanner { margin: 4px 0 14px } .rbanner img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 4px solid #fff; border-radius: 6px; box-shadow: 0 2px 12px -3px rgba(13, 15, 46, .32); background: var(--sunk); transform: rotate(-.4deg) }
 .rbanner figcaption { display: flex; justify-content: flex-end; align-items: center; gap: 14px; margin-top: 8px; font-size: .86rem }
+/* recipe actions: one list, each opening under itself; the log picker as plain words */
+.rpanel { padding: 4px 0 10px 34px; display: grid; gap: 10px } .rpanel .stack { gap: 10px }
+.tline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px } .tline .lbl { min-width: 2.2em }
+.tog { background: none; border: 0; padding: 4px 0; min-height: 30px; font: 500 .92rem/1.2 var(--body); color: var(--muted); text-transform: lowercase; cursor: pointer; display: inline-flex; align-items: center; gap: 5px }
+.tog[aria-pressed="true"] { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px }
+.pdot { width: 8px; height: 8px; border-radius: 50%; background: var(--chase-fill, var(--chase)); display: inline-block; flex: none } .pdot.pc-partner { background: var(--partner-fill, var(--partner)); border-radius: 2px; transform: rotate(45deg) scale(.9) }
+.tog .pdot + .pdot { margin-left: -2px }
+.plates2 { display: grid; gap: 3px; margin: 0; font-size: .86rem; color: var(--muted); max-width: none } .plates2 .pl { display: inline-flex; align-items: center; gap: 6px }
+.quietlink { color: var(--muted) !important; font-weight: 500 !important; text-decoration-color: var(--line) !important }
 </style>
 
 <header class="top"><div class="wrap">
@@ -3106,9 +3115,9 @@ async function logSaid(date, id, text, who, meal) {
   items.forEach(({ x }) => { if (srcOf(x) !== "scanned" || !x.product) return; const pid = (Object.entries(S.products).find(([, p]) => p && [p.brand, p.name].filter(Boolean).join(" ").toLowerCase().includes(String(x.product).toLowerCase().replace(/^.*?\b(?=\w+\s)/, "")) || String(x.product).toLowerCase().includes(String(p.name).toLowerCase())) || [])[0]; useServings(pid, (num(x.servings) || 1) * (x.who === "both" ? 2 : 1)); });
 }
 /* the things you eat most, one tap away */
-function againList() { const seen = {};
-  Object.values(S.eaten).forEach(d => (d && d.entries || []).forEach(e => { if (!e.n || !e.what || e.what === "Photo" || e.rid) return; const key = e.what.toLowerCase().trim(), o = seen[key] || (seen[key] = { what: e.what, n: e.n0 || e.n, c: 0, last: "" }); o.c++; if (d.date >= o.last) { o.last = d.date; o.n = e.n0 || e.n; o.what = e.what; } }));
-  return Object.values(seen).sort((a, b) => b.c - a.c || b.last.localeCompare(a.last)).slice(0, 8); }
+function againList(k) { k = PEOPLE.includes(k) ? k : diaryWho(); const seen = {};
+  Object.values(S.eaten).forEach(d => (d && d.entries || []).forEach((e, ix) => { if (!e.n || !e.what || e.what === "Photo" || e.rid || DAYTOT.test(e.what) || (e.who !== k && e.who !== "both")) return; const key = e.what.toLowerCase().trim(), at = (d.date || "") + String(ix).padStart(4, "0"), o = seen[key] || (seen[key] = { what: e.what, n: e.n0 || e.n, c: 0, last: "", at: "" }); o.c++; if (at >= o.at) { o.at = at; o.last = d.date; o.n = e.n0 || e.n; o.what = e.what; } }));
+  return Object.values(seen).sort((a, b) => b.at.localeCompare(a.at)).slice(0, 10); }
 const printsHTML = list => { const l = list.filter(e => imgSrc(e)); return l.length ? `<div class="prints">${l.map(e => `<figure class="print ${UI.seenImg[e.id] ? "seen" : ""}" data-print="${esc(e.id)}"><img src="${esc(imgSrc(e))}" alt="${esc(e.what)}" loading="lazy"></figure>`).join("")}</div>` : ""; };
 /* the day's log as a ruled form */
 function ledgerHTML(date) {
@@ -3998,21 +4007,26 @@ async function recipePhoto(id, f) {
     setTimeout(() => { try { URL.revokeObjectURL(UI.localImg["rec-" + id]); } catch (e) { } delete UI.localImg["rec-" + id]; render(); }, 4000);
   } catch (e) { toast("Couldn't keep that photo. Try again."); }
 }
-function recipeActsHTML(id, o, src, host) {
-  const L = UI.rlog && UI.rlog.id === id ? UI.rlog : null, ver = verOf(id) === "fit" && o.fit && !o.asIs ? "fit" : "orig";
-  let pick = "";
-  if (L) { const who = L.who || UI.me, meal = MEALS.includes(L.meal) ? L.meal : recipeMeal(id), shown = ver === "fit" ? fitOf(o) : o, ok = shown.nutrition && !batchLike(shown);
-    const sizes = ok ? (who === "both" ? PEOPLE : [who]).map(k => { const pl = plate({ ...shown, id }, k, false, meal); return `${pname(k).toLowerCase()} ${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"}, about ${Math.round(pl.tot.calories).toLocaleString()} kcal`; }).join(" · ") : "";
-    pick = `<div class="rlog"><div class="row" role="group" aria-label="Whose plate">${[...PEOPLE, "both"].map(k => `<button class="chip" aria-pressed="${who === k}" data-act="rlogset" data-f="who" data-v="${k}">${k === "both" ? "both of us" : esc(pname(k).toLowerCase())}</button>`).join("")}</div>
-      <div class="row" role="group" aria-label="Which meal">${MEALS.map(m => `<button class="chip" aria-pressed="${meal === m}" data-act="rlogset" data-f="meal" data-v="${m}">${m}</button>`).join("")}</div>
-      ${sizes ? `<p class="small muted num">${esc(sizes)}: each plate sized to ${meal === "snack" ? "a snack" : "that person's " + meal}.</p>` : `<p class="small muted">No numbers for this recipe yet; it's logged and the numbers follow.</p>`}
-      <p class="idealine"><button class="link" data-act="logrecipe" data-id="${esc(id)}" data-who="${who}" data-meal="${meal}" data-ver="${ver}">log it to ${who === "both" ? `both of your ${meal === "lunch" ? "lunches" : meal + "s"}` : esc(pname(who).toLowerCase()) + "'s " + meal} &gt;</button></p></div>`; }
-  return `<div class="acts racts"><p class="idealine">${art("carrot")}<button class="link" data-act="rlogopen" data-id="${esc(id)}" aria-expanded="${!!L}">add to my food log ${L ? "∨" : "&gt;"}</button></p>${pick}
-    ${sample ? `<p class="idealine sw"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="rfold" data-v="tweak">change this recipe &gt;</button></p>` : ""}
+function recipeActsHTML(id, o, src, host, panels) {
+  const open = UI.rpanel && UI.rpanel.id === id ? UI.rpanel.v : null, ver = verOf(id) === "fit" && o.fit && !o.asIs ? "fit" : "orig";
+  const line = (v, label, icon) => `<p class="idealine ${icon === "swirl" ? "sw" : ""}">${icon === "swirl" ? `<i class="hd swirl" aria-hidden="true"></i>` : icon ? art(icon) : ""}<button class="link" data-act="rpanel" data-v="${v}" aria-expanded="${open === v}">${label} ${open === v ? "∨" : "&gt;"}</button></p>`;
+  let logP = "";
+  if (open === "log") { const L = UI.rlog && UI.rlog.id === id ? UI.rlog : { who: UI.me, meal: recipeMeal(id) }, who = L.who || UI.me, meal = MEALS.includes(L.meal) ? L.meal : recipeMeal(id), shown = ver === "fit" ? fitOf(o) : o, ok = shown.nutrition && !batchLike(shown);
+    const plateLines = ok ? (who === "both" ? PEOPLE : [who]).map(k => { const pl = plate({ ...shown, id }, k, false, meal); return `<span class="pl"><i class="pdot pc-${k}" aria-hidden="true"></i>${esc(pname(k).toLowerCase())}: ${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"}, about ${Math.round(pl.tot.calories).toLocaleString()} kcal</span>`; }).join("") : `<span class="pl muted">no numbers for this recipe yet; they follow once it's logged</span>`;
+    logP = `<div class="rpanel rlog">
+      <div class="tline" role="group" aria-label="Whose plate"><span class="lbl">for</span>${[...PEOPLE, "both"].map(k => `<button class="tog" aria-pressed="${who === k}" data-act="rlogset" data-f="who" data-v="${k}">${k === "both" ? `<i class="pdot pc-chase" aria-hidden="true"></i><i class="pdot pc-partner" aria-hidden="true"></i>both` : `<i class="pdot pc-${k}" aria-hidden="true"></i>${esc(pname(k).toLowerCase())}`}</button>`).join("")}</div>
+      <div class="tline" role="group" aria-label="Which meal"><span class="lbl">as</span>${MEALS.map(m => `<button class="tog" aria-pressed="${meal === m}" data-act="rlogset" data-f="meal" data-v="${m}">${m}</button>`).join("")}</div>
+      <p class="plates2 num">${plateLines}</p>
+      <div><button class="btn pri" data-act="logrecipe" data-id="${esc(id)}" data-who="${who}" data-meal="${meal}" data-ver="${ver}">log it</button></div></div>`; }
+  const pan = v => open === v && panels && panels[v] ? `<div class="rpanel">${panels[v]}</div>` : "";
+  return `<div class="acts racts">
+    ${line("log", "add to my food log", "carrot")}${logP}
+    ${sample ? line("tweak", "change this recipe", "swirl") + pan("tweak") : ""}
+    ${line("plates", "two plates")}${pan("plates")}
+    ${line("plan", "add to the plan")}${pan("plan")}
     ${recipeImg(id, o) ? "" : `<p class="idealine"><label class="link" tabindex="0" role="button" for="recphoto">add a photo &gt;</label></p>`}
-    <p class="idealine"><button class="link" data-act="rfold" data-v="plates">two plates &gt;</button></p>
-    <p class="idealine"><button class="link" data-act="rfold" data-v="plan">add to the plan &gt;</button></p>
-    ${src ? `<p class="idealine"><a class="link" target="_blank" rel="noopener" href="${esc(src)}">see the original on ${esc(host || "its site")} &gt;</a></p>` : ""}</div>`;
+    ${src ? `<p class="idealine"><a class="link" target="_blank" rel="noopener" href="${esc(src)}">see the original on ${esc(host || "its site")} &gt;</a></p>` : ""}
+    <p class="idealine"><button class="link quietlink" data-act="delrecipe" data-id="${esc(id)}">${UI.confirm === "del" + id ? "tap again to delete it" : "delete this recipe"}</button></p></div>`;
 }
 function viewRecipe(id) {
   const o = { ...S.recipes[id], id }, h0 = house(o), hasFit = !!o.fit, twoViews = !o.asIs && (h0.n > 0 || hasFit), showFit = twoViews && (UI.ver[id] ? UI.ver[id] === "fit" : hasFit);
@@ -4036,7 +4050,7 @@ function viewRecipe(id) {
   ${!showFit && h0.n ? `<div><button class="btn quiet sm" data-act="asis" data-id="${esc(id)}">We're keeping this one as is</button></div>` : ""}
   ${showFit ? resultHTML("fit") : ""}
   ${(t => t.length ? `<p class="rtimes num">${t.join(" · ")}</p>` : "")([r.prepMinutes ? `${r.prepMinutes} min prep` : "", r.cookMinutes ? `${r.cookMinutes} min cook` : "", r.timeMinutes ? `${r.timeMinutes} min in all` : ""].filter(Boolean))}
-  ${recipeActsHTML(id, o, src, host)}
+  ${recipeActsHTML(id, o, src, host, { tweak: `<div class="stack"><p class="small muted">Say or type what you both want from it. You'll see the rewritten recipe before anything is saved.</p>${askBox("tweak", "Less potato, add chicken, make it a bit spicier", "tweak", "Rewrite recipe")}</div>`, plates: `<div class="stack">${platesHTML(rp)}</div>`, plan: `<div class="stack"><div class="grid2"><label class="f">Day<select id="add-day">${dates.map(d => `<option value="${d}" ${d === (dates.includes(UI.drafts["add-day"]) ? UI.drafts["add-day"] : TODAY()) ? "selected" : ""}>${esc(dayName(d))} ${esc(dayNice(d))}</option>`).join("")}</select></label><label class="f">Meal<select id="add-slot">${SLOTS.map(([k, n]) => `<option value="${k}" ${k === (UI.drafts["add-slot"] || "d") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div><button class="btn pri" data-act="addplan" data-id="${esc(id)}">Add to plan</button></div></div>` })}
   ${r.notes ? `<div class="stack"><span class="lbl">Notes</span><p class="read">${esc(r.notes)}</p></div>` : ""}
   ${o.servingsEst && o.origin !== "built" && !(o.servingsAsWritten && o.servingsAsWritten !== o.servings) ? `<p class="small muted">The recipe didn't say how many it serves, so ${o.servings} is Claude's estimate from the amounts. Change it with Edit if that's off.</p>` : ""}
   ${o.servingsAsWritten && o.servingsAsWritten !== o.servings ? `<p class="small muted">Your recipe said it serves ${o.servingsAsWritten}. That was the whole batch, so it's set to ${o.servings} servings here. Change it with Edit if that's off.</p>` : ""}
@@ -4055,11 +4069,9 @@ function viewRecipe(id) {
   <div>${r.steps.map((x, i) => isHead(x) ? `<h4 class="subhead">${esc(headText(x))}</h4>` : `<button class="tick step ${UI.fx === "step" + i ? "just" : ""}" aria-pressed="${tk.step.includes(i)}" data-act="tick" data-id="${esc(id)}" data-kind="step" data-i="${i}"><span class="sno num" aria-label="Step ${++stepNo}${tk.step.includes(i) ? ", done" : ""}">${stepNo}</span><span class="tx">${esc(x)}</span></button>${swapNote(h.step[i])}`).join("")}</div>
   <div class="finish"><span class="lbl">${left > 0 ? `${left} step${left === 1 ? "" : "s"} to finish` : "All steps done"}</span><button class="btn ${left > 0 ? "" : "pri"}" data-act="cooked" data-id="${esc(id)}">Done cooking</button></div>
   <div>
-  <details class="fold" ${UI.fold === "tweak" ? "open" : ""} data-fold="tweak"><summary>Change this recipe</summary><div class="stack"><p class="small muted">Say or type what you both want from it. You'll see the rewritten recipe before anything is saved.</p>${askBox("tweak", "Less potato, add chicken, make it a bit spicier", "tweak", "Rewrite recipe")}</div></details>
-  <details class="fold" ${UI.fold === "plates" ? "open" : ""} data-fold="plates"><summary>Two plates</summary><div class="stack">${platesHTML(rp)}</div></details>
-  <details class="fold" ${UI.fold === "plan" ? "open" : ""} data-fold="plan"><summary>Add to the plan</summary><div class="stack"><div class="grid2"><label class="f">Day<select id="add-day">${dates.map(d => `<option value="${d}" ${d === (dates.includes(UI.drafts["add-day"]) ? UI.drafts["add-day"] : TODAY()) ? "selected" : ""}>${esc(dayName(d))} ${esc(dayNice(d))}</option>`).join("")}</select></label><label class="f">Meal<select id="add-slot">${SLOTS.map(([k, n]) => `<option value="${k}" ${k === (UI.drafts["add-slot"] || "d") ? "selected" : ""}>${n}</option>`).join("")}</select></label></div><div><button class="btn pri" data-act="addplan" data-id="${esc(id)}">Add to plan</button></div></div></details>
+
   </div>
-  <div><button class="btn quiet danger" data-act="delrecipe" data-id="${esc(id)}">${UI.confirm === "del" + id ? "Tap again to delete" : "Delete recipe"}</button></div>`;
+`;
 }
 /* One meal in the week: what was planned, a badge for each of you (filled once you've logged it), and under it anything either of you had in its place. */
 /* who ate it: a small name chip, ticked once they've logged it */
@@ -4386,9 +4398,9 @@ async function describeSlot(date, k, text, logWho, who) {
 }
 /* ---------- slot dialog ---------- */
 /* what each of you has had for a meal lately, most often first: the quickest things to plan or log again */
-function hadFor(meal, who) { const seen = {};
-  Object.values(S.eaten).forEach(d => (d && d.entries || []).forEach(e => { if (!e.what || e.what === "Photo" || e.what === "Quick add" || DAYTOT.test(e.what) || / \(imported total\)$/.test(e.what) || /^\s*left ?over/i.test(e.what) || (meal && e.meal !== meal) || (who && who !== "both" && e.who !== who && e.who !== "both")) return; const title = e.what.replace(/\s*\(.*\)\s*$/, "").trim(), key = title.toLowerCase(), o = seen[key] || (seen[key] = { title, c: 0, last: "", n: null, rid: e.rid || null }); o.c++; if (d.date >= o.last) { o.last = d.date; if (e.n) o.n = e.n0 || e.n; } }));
-  return Object.values(seen).sort((a, b) => b.c - a.c || b.last.localeCompare(a.last)); }
+function hadFor(meal, who, byCount) { const seen = {};
+  Object.values(S.eaten).forEach(d => (d && d.entries || []).forEach((e, ix) => { if (!e.what || e.what === "Photo" || e.what === "Quick add" || DAYTOT.test(e.what) || / \(imported total\)$/.test(e.what) || /^\s*left ?over/i.test(e.what) || (meal && e.meal !== meal) || (who && who !== "both" && e.who !== who && e.who !== "both")) return; const title = e.what.replace(/\s*\(.*\)\s*$/, "").trim(), key = title.toLowerCase(), o = seen[key] || (seen[key] = { title, c: 0, last: "", at: "", n: null, rid: e.rid || null }); o.c++; const at = (d.date || "") + String(ix).padStart(4, "0"); if (at >= o.at) { o.at = at; o.last = d.date; if (e.n) o.n = e.n0 || e.n; } }));
+  return Object.values(seen).sort(byCount ? (a, b) => b.c - a.c || b.at.localeCompare(a.at) : (a, b) => b.at.localeCompare(a.at)); }
 const sheetTop = (title, sub, back) => `<div class="grab" aria-hidden="true"></div><div class="between" style="align-items:center"><button class="btn quiet sm" data-act="${back}">${["albumclose", "idealogclose", "bmiclose", "trendsclose", "foodlogclose"].includes(back) ? "back" : "cancel"}</button><span></span></div><h2>${esc(title)}</h2>${sub ? `<p class="sub">${esc(sub)}</p>` : ""}`;
 function openSlot(key, who) { UI.slot = key; UI.pick = { key, who: who || (UI.pick && UI.pick.key === key ? UI.pick.who : null) || (slotSplit(...key.split("_")) ? UI.me : "both") }; }
 /* choosing a meal for the plan: what's in the fridge and what you usually have come first, then your recipes, then anything you describe */
@@ -4489,7 +4501,7 @@ function logLists() {
   const t = TODAY(), meal = MEALS.includes(UI.drafts["ql-meal"]) ? UI.drafts["ql-meal"] : mealNow(), who = ["chase", "partner", "both"].includes(UI.drafts["ql-who"]) ? UI.drafts["ql-who"] : UI.me, sk = Object.keys(MEALKEY).find(x => MEALKEY[x] === meal);
   const typed = (UI.drafts["ql-what"] || "").trim().toLowerCase(), q = typed.length >= 2 && typed.length <= 30 && !/[,.]/.test(typed) ? typed : "", hit = x => !q || String(x).toLowerCase().includes(q);
   const people = who === "both" ? PEOPLE : [who], planned = !q && sk && sk !== "s" ? people.map(x => [x, slotOf(t, sk, x)]).filter(([x, sl]) => sl && !entriesFor(t, x).some(e => e.meal === meal)) : [];
-  const had = (q ? hadFor(null, who) : hadFor(meal, who)).filter(x => x.n && hit(x.title)).slice(0, 8), fr = leftovers().filter(x => hit(x.title)), shelfFood = pantryItems().map(i => ({ i, pr: i.pid && S.products[i.pid] })).filter(x => x.pr && x.pr.nutrition && x.pr.nutrition.calories > 0 && levelOf(x.i) !== 0 && hit(x.i.name)).slice(0, 8);
+  const had = (q ? hadFor(null, who, true) : hadFor(meal, who, true)).filter(x => x.n && hit(x.title)).slice(0, 8), fr = leftovers().filter(x => hit(x.title)), shelfFood = pantryItems().map(i => ({ i, pr: i.pid && S.products[i.pid] })).filter(x => x.pr && x.pr.nutrition && x.pr.nutrition.calories > 0 && levelOf(x.i) !== 0 && hit(x.i.name)).slice(0, 8);
   const row = (attrs, nm, meta) => `<button class="pickrow" ${attrs}><span class="nm">${nm}</span><span class="meta num">${meta}</span><span class="plus" aria-hidden="true"><i class="hd plus" aria-hidden="true"></i> add</span></button>`;
   const again = againList();
   const out = `${planned.length ? `<div class="stack" style="gap:2px"><span class="lbl">planned for ${meal}</span><div class="picks">${planned.map(([x, sl]) => row(`data-act="ateplan" data-sk="${sk}" data-who="${x}"`, esc(slotTitle(sl) || "Planned meal"), `${esc(pname(x))} ate this${(n => n ? ` · ~${n.n.calories} kcal` : "")(slotNutrition(t, sk, x))}`)).join("")}</div></div>` : ""}
@@ -4503,7 +4515,7 @@ function logLists() {
 function logPage() {
   const t = TODAY(), meal = MEALS.includes(UI.drafts["ql-meal"]) ? UI.drafts["ql-meal"] : mealNow(), who = ["chase", "partner", "both"].includes(UI.drafts["ql-who"]) ? UI.drafts["ql-who"] : UI.me, sk = Object.keys(MEALKEY).find(x => MEALKEY[x] === meal);
   const people = who === "both" ? PEOPLE : [who], planned = sk && sk !== "s" ? people.map(x => [x, slotOf(t, sk, x)]).filter(([x, sl]) => sl && !entriesFor(t, x).some(e => e.meal === meal)) : [];
-  const had = hadFor(meal, who).filter(x => x.n).slice(0, 8), fr = leftovers(), shelfFood = pantryItems().map(i => ({ i, pr: i.pid && S.products[i.pid] })).filter(x => x.pr && x.pr.nutrition && x.pr.nutrition.calories > 0 && levelOf(x.i) !== 0).slice(0, 8);
+  const had = hadFor(meal, who, true).filter(x => x.n).slice(0, 8), fr = leftovers(), shelfFood = pantryItems().map(i => ({ i, pr: i.pid && S.products[i.pid] })).filter(x => x.pr && x.pr.nutrition && x.pr.nutrition.calories > 0 && levelOf(x.i) !== 0).slice(0, 8);
   const row = (attrs, nm, meta) => `<button class="pickrow" ${attrs}><span class="nm">${nm}</span><span class="meta num">${meta}</span><span class="plus" aria-hidden="true"><i class="hd plus" aria-hidden="true"></i> add</span></button>`;
   const again = againList();
   return `<div class="sheet">${sheetTop("scan, leftovers, planned", `${dayName(t, true)}, ${dayNice(t)}`, "logclose")}
@@ -4771,7 +4783,7 @@ const ACT = {
     put("shopping", w, doc); toast(n ? `Added ${n} to this week's list.` : "Those are already on the list."); },
   serv: el => { const id = el.dataset.id, r0 = S.recipes[id], r = r0 && verOf(id) === "fit" && r0.fit ? fitOf(r0) : r0; if (r) UI.serv[id] = Math.max(1, servOf(id, r) + +el.dataset.n); },
   tick: el => { const id = el.dataset.id, t = UI.ticks[id] || (UI.ticks[id] = { ing: [], step: [] }), a = t[el.dataset.kind], i = +el.dataset.i; const on = !a.includes(i); t[el.dataset.kind] = on ? a.concat(i) : a.filter(x => x !== i); if (on) UI.fx = el.dataset.kind + i; },
-  cooked: el => { const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const n = (r.cooked || 0) + 1, shown = verOf(id) === "fit" && r.fit && !r.asIs ? fitOf(r) : r; put("recipes", id, { ...r, cooked: n, lastCooked: TODAY(), cookedServ: servOf(id, shown) }); delete UI.ticks[id]; UI.rlog = { id, who: UI.me, meal: recipeMeal(id) }; toast(`Enjoy. Cooked ${n} time${n === 1 ? "" : "s"}. Log your plate up top.`); setTimeout(() => { const a = document.querySelector(".racts"); if (a) a.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }, 120); const rc = el.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top + rc.height / 2, 16);
+  cooked: el => { const id = el.dataset.id, r = S.recipes[id]; if (!r) return; const n = (r.cooked || 0) + 1, shown = verOf(id) === "fit" && r.fit && !r.asIs ? fitOf(r) : r; put("recipes", id, { ...r, cooked: n, lastCooked: TODAY(), cookedServ: servOf(id, shown) }); delete UI.ticks[id]; UI.rlog = { id, who: UI.me, meal: recipeMeal(id) }; UI.rpanel = { id, v: "log" }; toast(`Enjoy. Cooked ${n} time${n === 1 ? "" : "s"}. Log your plate up top.`); setTimeout(() => { const a = document.querySelector(".racts"); if (a) a.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); }, 120); const rc = el.getBoundingClientRect(); burst(rc.left + rc.width / 2, rc.top + rc.height / 2, 16);
     const lines = shown.ingredients.filter(l => !isHead(l)), used = pantryItems().filter(i => lines.some(l => covers(i, l))); if (used.length) { const low = panUse(id, shown, servOf(id, shown)); UI.used = { title: r.title, rid: id, low, items: used.map(i => ({ id: i.id, name: i.name, on: (x => x ? x.to <= 0 : i.section === "Meat & Fish" || fresh(i).left <= 1)(low.find(y => y.id === i.id)) })) }; usedRender(); $("#dlg").showModal(); } },
   copy: el => {
     const id = el.dataset.id, base = S.recipes[id]; if (!base) return; const useFit = verOf(id) === "fit" && base.fit, r = useFit ? fitOf(base) : base, serv = servOf(id, r), f = serv / (r.servings || serv);
@@ -4820,13 +4832,13 @@ const ACT = {
   logpick: el => { UI.drafts[el.dataset.f === "who" ? "ql-who" : "ql-meal"] = el.dataset.v; },
   recphotodel: el => { const id = el.dataset.id, r = S.recipes[id]; if (!r || !ready("recipes")) return toast(WAIT); const prev = clone(r), x = { ...r }; delete x.imgId; delete UI.localImg["rec-" + id]; put("recipes", id, x);
     undoable("Photo removed.", () => put("recipes", id, prev)); setTimeout(() => { const now = S.recipes[id]; if (prev.imgId && (!now || now.imgId !== prev.imgId) && assets) assets.delete(prev.imgId).catch(() => { }); }, 12000); },
-  rlogopen: el => { const id = el.dataset.id; UI.rlog = UI.rlog && UI.rlog.id === id ? null : { id, who: UI.me, meal: recipeMeal(id) }; },
-  rlogset: el => { if (!UI.rlog) return; const f = el.dataset.f, v = el.dataset.v; if (f === "who" && (PEOPLE.includes(v) || v === "both")) UI.rlog.who = v; if (f === "meal" && MEALS.includes(v)) UI.rlog.meal = v; },
-  rfold: el => { const v = el.dataset.v; UI.fold = v; setTimeout(() => { const d = document.querySelector(`details[data-fold="${v}"]`); if (d) { d.open = true; d.scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" }); } }, 60); },
+  rpanel: el => { const id = UI.recipeId, v = el.dataset.v; if (!id) return; const was = UI.rpanel && UI.rpanel.id === id && UI.rpanel.v === v; UI.rpanel = was ? null : { id, v }; if (!was && v === "log") UI.rlog = { id, who: UI.me, meal: recipeMeal(id) }; if (!was && v === "tweak") setTimeout(() => { const q = document.getElementById("ask-tweak"); if (q) try { q.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" }); } catch (e) { } }, 60); },
+  rlogset: el => { if (!UI.rlog) UI.rlog = { id: UI.recipeId, who: UI.me, meal: recipeMeal(UI.recipeId) }; const f = el.dataset.f, v = el.dataset.v; if (f === "who" && (PEOPLE.includes(v) || v === "both")) UI.rlog.who = v; if (f === "meal" && MEALS.includes(v)) UI.rlog.meal = v; },
+  rfold: el => { UI.rpanel = { id: UI.recipeId, v: el.dataset.v }; },
   logrecipe: el => { const id = el.dataset.id, r0 = S.recipes[id]; if (!r0) return; if (!ready("eaten")) return toast(WAIT); const r = el.dataset.ver === "orig" ? r0 : el.dataset.ver === "fit" ? fitOf(r0) : r0.asIs ? r0 : fitOf(r0), t = TODAY(), w = el.dataset.who || $("#ql-who")?.value || UI.me, meal = MEALS.includes(el.dataset.meal) ? el.dataset.meal : $("#ql-meal")?.value || mealNow(), prevDay = clone(S.eaten[t]), doc = clone(S.eaten[t]) || { date: t, entries: [] };
     (w === "both" ? PEOPLE : [w]).forEach(k => { const ok = r.nutrition && !batchLike(r), pl = ok ? plate({ ...r, id }, k, false, meal) : null, n = {}; if (pl) NUT.forEach(([f]) => n[f] = Math.round(pl.tot[f]));
       doc.entries.push({ id: uid(), who: k, meal, what: `${el.dataset.left ? "Leftover " + r0.title.toLowerCase() : r0.title}${pl ? ` (${frac(pl.serv)} serving${pl.serv === 1 ? "" : "s"})` : ""}`.slice(0, 200), n: pl ? n : null, est: r.nutritionFrom !== "source", serv: pl ? pl.serv : 1, rid: id }); });
-    put("eaten", t, doc); if (UI.rlog && UI.rlog.id === id) UI.rlog = null;
+    put("eaten", t, doc); if (UI.rlog && UI.rlog.id === id) UI.rlog = null; if (UI.rpanel && UI.rpanel.id === id && UI.rpanel.v === "log") UI.rpanel = null;
     const said = `${r0.title.length > 30 ? r0.title.slice(0, 29).trimEnd() + "…" : r0.title} is in ${w === "both" ? `both of your ${meal} logs` : `${pname(w)}'s ${meal} log`}${!el.dataset.left && panUse(id, r, servOf(id, r)).length ? ", and the pantry is lowered by about what went in" : ""}.`;
     undoable(said, () => put("eaten", t, prevDay || { date: t, entries: [] })); if (doc.entries.some(needsEst) && sample) return estimateMissing(t); },
   slotclear: () => { const [d, k] = UI.slot.split("_"), w = monday(d), prev = clone(S.plans[w]); setSlot(d, k, null, UI.pick?.who); UI.pick = null; if (prev) undoable("Taken off the plan.", planBack(w, prev)); if (UI.backToLog) { UI.foodlog = true; UI.backToLog = false; } },
