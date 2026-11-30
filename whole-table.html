@@ -960,6 +960,7 @@ html, body { max-width: 100%; overflow-x: clip }
 .idealine > .aslot .art { max-width: 2em; max-height: 1.6em } .idealine { gap: .45em !important }
 .wkend li { gap: .45em !important }
 .wcount { font: 600 .84rem/1.2 var(--body); color: var(--muted); margin-left: 2px }
+.choices .idealine.sw { display: flex !important; align-items: center }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2792,7 +2793,7 @@ function morningHTML() {
   const t = TODAY(), meal = ideaMeal(), m = ideasFor(meal), busy = UI.busy && UI.busy.where === "ideas";
   if (!m && !busy && !sample) return "";
   const s = slotOf(t, SKOF[meal], UI.me);
-  if (!m && !busy) return `<p class="idealine"><button class="link" data-act="morningagain">get ${meal} ideas &gt;</button></p>${savedHTML()}`;
+  if (!m && !busy) return `<p class="idealine sw"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="morningagain">get ${meal} ideas &gt;</button></p>${savedHTML()}`;
   return `${savedHTML()}<section class="card"><div class="between"><h3>${meal === "breakfast" ? "Good morning" : meal === "lunch" ? "Lunch ideas" : "Dinner ideas"}</h3>${m && !busy ? `<span class="row" style="gap:6px"><button class="btn quiet sm" data-act="morningagain">other ideas</button><button class="btn quiet sm" data-act="ideasclear" data-meal="${meal}">clear these</button></span>` : ""}</div>
     ${busy ? resultHTML("ideas") : m ? `<p class="small muted">${term(`${meal[0].toUpperCase() + meal.slice(1)} from what you have`, "Made once for each meal from your fridge, freezer and cupboard, your goals, what each of you likes and your rules. Numbers are for one person's portion and use your scanned labels where there are any.")}${s ? `. Planned already: ${esc(slotTitle(s))}.` : "."}</p>
       <div>${m.ideas.map((x, i) => `<div class="idea"><b>${esc(x.title)}</b><span class="small">${esc(x.how)}</span><span class="small muted num">${[x.minutes ? x.minutes + " min" : "", `~${Math.round(x.n.calories)} kcal`, `${Math.round(x.n.protein)} g protein`, x.why].filter(Boolean).map(esc).join(" · ")}</span>${ideaBtns(x, `data-i="${i}"`)}</div>`).join("")}</div>`
