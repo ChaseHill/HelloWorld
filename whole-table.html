@@ -1270,6 +1270,11 @@ textarea.tunerules { width: 100%; min-height: 96px; font: inherit; padding: 8px;
 .msg.stk .giftwrap { height: auto } .msg.stk .giftstk { position: static; margin: 0; transform: rotate(-3deg) }
 /* the day badge sits still beside the date */
 .hdr { display: inline-flex; align-items: center; gap: 8px } .hdr .burst { position: relative !important; inset: auto !important; top: auto !important; right: auto !important; margin: -10px 0 !important; width: 40px; transform: none !important; animation: none !important } .hdr .burst b { font-size: 8px }
+/* notes in Us: plain and simple; a dot on "us" while one is waiting */
+.notesbox { display: grid; gap: 12px } .notesbox h3 { margin: 0 } .nrow { display: grid; gap: 2px; justify-items: start; align-self: stretch; width: auto; text-align: left; align-items: start; margin: 0 }
+.nrow .nmeta { margin: 0; padding: 0; font: 500 max(.72rem, 11px)/1.3 var(--body) !important; color: var(--muted); transform: none !important } .nrow .ntext { margin: 0; max-width: none; font: 500 1.05rem/1.4 var(--body) !important; transform: none !important; white-space: pre-wrap; overflow-wrap: anywhere; padding: 0 }
+.nrow .act { margin-top: 2px } .nstk { width: 96px } .nstk svg { width: 100%; height: auto; max-height: 96px }
+#btn-us.hasnote { position: relative } #btn-us.hasnote::after { content: ""; position: absolute; top: 4px; right: 4px; width: 9px; height: 9px; border-radius: 50%; background: var(--partner); box-shadow: 0 0 0 2px var(--bg) }
 </style>
 
 <header class="top"><div class="wrap">
@@ -4005,6 +4010,15 @@ function albumPage() {
 }
 /* a little note for the other person: they find it at the top the next time they open the app */
 const other = k => k === "chase" ? "partner" : "chase";
+/* notes and stickers, kept simple, in Us: what came in, and what you last sent */
+function notesBoxHTML() { const me = UI.me, you = other(me), inb = S.household["note_" + me], out = S.household["note_" + you], day = d => !d || d === TODAY() ? "today" : d === addDays(TODAY(), -1) ? "yesterday" : esc(dayName(d, true).toLowerCase());
+  const fresh = inb && !(inb.seen && UI.noteFresh !== inb.at), g = S.household["gift_" + me], gsvg = g && !g.gone && Array.isArray(g.s) && g.s.length && !(g.d && g.d < addDays(TODAY(), -6)) ? stickerSVG(g) : "";
+  const got = inb && inb.text && !inb.away ? `<div class="nrow lnote ${fresh ? "fresh" : ""}" data-lnote="${esc(inb.at || "")}"><p class="nmeta">from ${esc(pname(you).toLowerCase())} · ${day(inb.d)}${fresh ? ` <span class="stamp">New</span>` : ""}</p><p class="ntext">\u201c${esc(inb.text)}\u201d</p><button class="act" data-act="noteaway">put it away</button></div>` : "";
+  const stk = gsvg ? `<div class="nrow"><p class="nmeta">a sticker from ${esc(pname(g.by || you).toLowerCase())} · ${day(g.d)}</p><div class="nstk" role="img" aria-label="A drawing from ${esc(pname(g.by || you))}">${gsvg}</div><button class="act" data-act="giftdone">tuck it into the album</button></div>` : "";
+  const sent = out && out.text && !out.away ? `<p class="small muted">you sent \u201c${esc(out.text.length > 60 ? out.text.slice(0, 58) + "\u2026" : out.text)}\u201d · ${out.seen ? "seen" : "not seen yet"}</p>` : "";
+  if (gsvg && !g.seen && ready("household")) setTimeout(() => { const g2 = S.household["gift_" + me]; if (g2 && !g2.seen && UI.tab === "us") put("household", "gift_" + me, { ...g2, seen: true }); }, 900);
+  return got || stk || sent ? `<section class="notesbox"><h3>Notes</h3>${got}${stk}${sent}</section>` : ""; }
+const noteWaiting = () => { const inb = S.household["note_" + UI.me], g = S.household["gift_" + UI.me]; return !!((inb && inb.text && !inb.away && !inb.seen) || (g && !g.gone && !g.seen && Array.isArray(g.s) && g.s.length && !(g.d && g.d < addDays(TODAY(), -6)))); };
 /* the bottom of Today: notes as bubbles (theirs left, yours right) and a sticker as just the sticker */
 function notesHTML() { const me = UI.me, you = other(me), inb = S.household["note_" + me], out = S.household["note_" + you], recent = d => !d || d >= addDays(TODAY(), -6), day = d => !d || d === TODAY() ? "today" : d === addDays(TODAY(), -1) ? "yesterday" : esc(dayName(d, true).toLowerCase());
   const fresh = inb && !(inb.seen && UI.noteFresh !== inb.at);
@@ -4477,8 +4491,7 @@ function viewToday() {
   return `${banner()}
   ${weekendHTML("today")}
   ${logHTML()}
-  ${setupHTML()}
-  ${notesHTML()}`;
+  ${setupHTML()}`;
 }
 /* everything about both of you over the week: the read on the day, the last seven days, logging with your own numbers */
 const weekCardHTML = () => `<section class="card"><h3>Both of you, and the week</h3>${trackHTML()}</section><section class="card"><h3>Movement</h3>${activityHTML()}</section>`;
@@ -4928,7 +4941,7 @@ function viewUs() {
   const sec = (key, title, sum, body, cls) => { const open = UI.usOpen === key; return `<section class="urow ${open ? "open" : ""}"><button class="uhead" data-act="usopen" data-v="${key}" aria-expanded="${open}"><b class="${cls || ""}">${title}</b><span class="lbl">${sum}</span><i class="chev" aria-hidden="true"></i></button>${open ? `<div class="ubody stack">${body()}</div>` : ""}</section>`; };
   const personSum = k => { const T = targets(k), p = effProf(k); return [T.calories ? T.calories.toLocaleString() + " kcal" : "no goal yet", p.weightLb ? p.weightLb + " lb" : "", p.goalWeight ? "goal " + p.goalWeight : ""].filter(Boolean).join(" · "); };
   const order = [UI.me, other(UI.me)];
-  return `${banner()}<h2>Us</h2>
+  return `${banner()}<h2>Us</h2>${notesBoxHTML()}
   <div class="row">${PEOPLE.map(k => `<button class="btn" data-act="bmiopen" data-who="${k}">${esc(pname(k))}'s weight, BMI and trend &gt;</button>`).join("")}</div>
   <div class="urows">
   ${order.map(k => { const p = prof(k); return sec("p-" + k, esc(pname(k)), esc(personSum(k)), () => `${colorPickHTML(k)}<p class="small muted">${esc(goalText(k))}</p>
@@ -4965,7 +4978,7 @@ function viewUs() {
   ${restoreHTML()}
   <p class="note">Both of you see the same recipes, plan, list and activity. For your partner to save changes, share this page with them as an editor from the Share menu.</p>
   <p class="small muted">lo(k+c)ve gives general wellness guidance, not medical advice. Ask your doctor about specific sodium, saturated fat and calorie targets.</p>
-  <section class="drawsec"><h3>For ${esc(pname(other(UI.me)))}</h3><p class="small muted">Draw something or leave a note. Tap send and it shows up on ${esc(pname(other(UI.me)))}'s Today as a little sticker.</p>${doodleHTML(loveHTML("write"))}</section>
+  <section class="drawsec"><h3>For ${esc(pname(other(UI.me)))}</h3><p class="small muted">Draw something or leave a note. Tap send and ${esc(pname(other(UI.me)))} finds it here in Us.</p>${doodleHTML(loveHTML("write"))}</section>
   <i class="doodle love ussign" role="img" aria-label="A drawing of C and K with a heart between them"></i>`;
 }
 const VIEWS = { today: viewToday, log: viewLog, recipes: viewRecipes, plan: viewPlan, pantry: viewPantryTab, shop: viewShop, us: viewUs };
@@ -5002,7 +5015,7 @@ function render(force) {
   paint(v, (UI.phoneMenu && !whoGate() ? phoneMenuHTML() : "") + (whoGate() ? whoGate() : UI.bmi ? bmiPage() : UI.foodlog && !UI.logging ? foodLogPage() : UI.ideaLog ? ideaLogPage() : UI.album ? albumPage() : UI.pick ? pickPage() : UI.logging ? logPage() : (VIEWS[UI.tab] || viewToday)()), moved);
   paint($("#tabs"), TABS.map(([k, n, g]) => `<button data-act="tab" data-tab="${k}" ${UI.tab === k ? 'aria-current="page"' : ""}><span>${n}</span></button>`).join(""));
   $("#phase-chip").innerHTML = (c => term(c.includes(" · ") ? `<span class="w30">${esc(c.split(" · ")[0])} · </span>${esc(c.split(" · ")[1])}` : esc(c), `Whole30*, with an asterisk: your own version. Whole foods first, plus what you allow: ${ALLOWS.filter(([k]) => allow(k)).map(x => x[1].replace(/\s*\(.*\)/, "").toLowerCase()).join(", ") || "nothing extra"}. Change it in Us.`))(phaseChip());
-  $("#btn-us").classList.toggle("pri", UI.tab === "us");
+  $("#btn-us").classList.toggle("pri", UI.tab === "us"); $("#btn-us").classList.toggle("hasnote", UI.tab !== "us" && noteWaiting());
   { const b = $("#btn-phone"); if (b) { b.className = "phonechip pc-" + UI.me; b.innerHTML = `<i class="pdot" aria-hidden="true"></i>${esc(pname(UI.me).toLowerCase())}'s phone`; b.setAttribute("aria-expanded", UI.phoneMenu ? "true" : "false"); b.setAttribute("aria-label", `This is ${pname(UI.me)}'s phone. Tap to change.`); } }
   if (moved) { UI.viewKey = vk; v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter"); setTimeout(() => v.classList.remove("enter"), 600); }
   afterRender();
