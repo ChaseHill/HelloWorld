@@ -14,7 +14,7 @@ const { chromium } = require('playwright'); const fs = require('fs');
   // a photo picked from the phone: shown at once, then kept
   await p.evaluate(() => { try { assets = { upload: async b => ({ id: 'img' + Math.random().toString(36).slice(2, 8) }), delete: async () => { } }; } catch (e) { } });
   const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFklEQVR42mP8z8DwnwEJMDEwMDAgAQBfvwH/uTcnxQAAAABJRU5ErkJggg==', 'base64');
-  await p.setInputFiles('#recphoto', { name: 'soup.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(800);
+  await p.setInputFiles('#recphoto', { name: 'soup.png', mimeType: 'image/png', buffer: png }); await p.waitForSelector('#crop [data-c=use]'); await p.click('#crop [data-c=use]'); await p.waitForTimeout(800);
   R.withPhoto = await p.evaluate(() => [!!document.querySelector('.rbanner img'), S.recipes.r1.imgId || null, document.querySelector('#toast')?.innerText, document.querySelector('.rbanner figcaption')?.innerText.replace(/\s+/g, ' ')]);
   await p.screenshot({ path: require('path').join(require('os').tmpdir(), 'rb.png'), clip: { x: 0, y: 0, width: 390, height: 700 } });
   await p.click('[data-act=recphotodel]'); await p.waitForTimeout(150); R.removed = await p.evaluate(() => [S.recipes.r1.imgId || null, !!document.querySelector('.rbanner')]);

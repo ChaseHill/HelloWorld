@@ -1251,6 +1251,12 @@ textarea.tunerules { width: 100%; min-height: 96px; font: inherit; padding: 8px;
 .flhow { display: grid; gap: 8px; margin-top: -4px } .flhow > .link { justify-self: start; font-size: .82rem }
 /* cookbook: one option per line */
 .cooklist { display: grid; gap: 10px } .cooklist > .card, .cooklist > input, .cooklist > .row, .cooklist .cookaskbox { margin-left: 0 } .aslot.mag { width: 22px; height: 22px; color: var(--ink) } .cooklist + .cookest { margin: -2px 0 0; padding-left: 26px }
+/* the crop frame */
+#crop { position: fixed; inset: 0; z-index: 90; background: rgba(13, 15, 46, .6); display: grid; place-items: center; padding: 16px }
+#crop .cropbox { width: min(420px, 100%); background: var(--paper, var(--bg)); border-radius: 18px; padding: 14px; display: grid; gap: 10px; box-shadow: 0 18px 50px -20px rgba(13, 15, 46, .6) }
+#crop .cropframe { position: relative; width: 100%; overflow: hidden; border-radius: 8px; background: #000; touch-action: none; cursor: grab; border: 3px solid #fff }
+#crop .cropframe img { position: absolute; max-width: none; user-select: none; -webkit-user-select: none; pointer-events: none }
+#crop input[type=range] { width: 100%; accent-color: var(--ink) } #crop .lbl { margin: 0; text-align: center }
 </style>
 
 <header class="top"><div class="wrap">
@@ -4587,6 +4593,38 @@ function viewRecipes() {
 const recipeMeal = id => { const t = TODAY(), sk = ["b", "l", "d"].find(x => { const s0 = slotOf(t, x, UI.me); return s0 && slotRid(s0) === id; }); return sk ? { b: "breakfast", l: "lunch", d: "dinner" }[sk] : mealNow(); };
 const recipeImg = (id, o) => UI.localImg["rec-" + id] || (/^[\w-]{1,80}$/.test((o || S.recipes[id] || {}).imgId || "") ? "/_blob/" + (o || S.recipes[id]).imgId : "");
 /* a recipe's photo: shown at once from the phone, then kept (made smaller first so it loads quickly) */
+/* ---------- a simple crop: the photo in a frame of the shape it will be shown in; drag to move, slide or pinch to zoom ---------- */
+function cropOpen(f, aspect, done) {
+  let url; try { url = URL.createObjectURL(f); } catch (e) { return done(f); }
+  const img = new Image(); img.onerror = () => { URL.revokeObjectURL(url); done(f); };
+  img.onload = () => {
+    const box = document.createElement("div"); box.id = "crop"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Frame the photo");
+    box.innerHTML = `<div class="cropbox"><p class="lbl">drag to move · slide or pinch to zoom</p><div class="cropframe" style="aspect-ratio:${aspect}"><img alt="" draggable="false"></div><input type="range" min="1" max="4" step="0.01" value="1" aria-label="Zoom"><div class="row"><button class="btn pri" data-c="use">use this</button><button class="btn" data-c="whole">whole photo</button><button class="btn quiet" data-c="cancel">cancel</button></div></div>`;
+    document.body.appendChild(box); const fr = box.querySelector(".cropframe"), im = fr.querySelector("img"), zr = box.querySelector("input"); im.src = url;
+    const iw = img.naturalWidth, ih = img.naturalHeight, st = { z: 1, x: 0, y: 0 }, pts = new Map(); let pinch = null, last = null;
+    const dims = () => { const W = fr.clientWidth, H = fr.clientHeight, sc = Math.max(W / iw, H / ih) * st.z; return { W, H, sc, dw: iw * sc, dh: ih * sc }; };
+    const clamp = () => { const d = dims(); st.x = Math.min(0, Math.max(d.W - d.dw, st.x)); st.y = Math.min(0, Math.max(d.H - d.dh, st.y)); };
+    const draw = () => { clamp(); const d = dims(); Object.assign(im.style, { width: d.dw + "px", height: d.dh + "px", left: st.x + "px", top: st.y + "px" }); zr.value = st.z; };
+    const zoomTo = (z, cx, cy) => { const d0 = dims(); cx = cx ?? d0.W / 2; cy = cy ?? d0.H / 2; const ix = (cx - st.x) / d0.sc, iy = (cy - st.y) / d0.sc; st.z = Math.max(1, Math.min(4, z)); const d1 = dims(); st.x = cx - ix * d1.sc; st.y = cy - iy * d1.sc; draw(); };
+    { const d = dims(); st.x = (d.W - d.dw) / 2; st.y = (d.H - d.dh) / 2; draw(); }
+    fr.addEventListener("pointerdown", e => { fr.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: st.z }; } });
+    fr.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], r = fr.getBoundingClientRect(); zoomTo(pinch.z * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); return; }
+      if (pts.size === 1 && last) { st.x += e.clientX - last[0]; st.y += e.clientY - last[1]; last = [e.clientX, e.clientY]; draw(); } });
+    const up = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; last = pts.size ? [...pts.values()][0] : null; };
+    fr.addEventListener("pointerup", up); fr.addEventListener("pointercancel", up);
+    zr.addEventListener("input", () => zoomTo(+zr.value));
+    const close = () => { box.remove(); try { URL.revokeObjectURL(url); } catch (e) { } window.removeEventListener("resize", draw); };
+    window.addEventListener("resize", draw);
+    box.addEventListener("click", e => { const c = e.target.closest("[data-c]"); if (!c) return; const k = c.dataset.c;
+      if (k === "cancel") return close(); if (k === "whole") { close(); return done(f); }
+      const d = dims(), sx = -st.x / d.sc, sy = -st.y / d.sc, sw = d.W / d.sc, sh = d.H / d.sc, ow = Math.round(Math.min(1600, sw)), oh = Math.round(ow * d.H / d.W), cv = document.createElement("canvas");
+      cv.width = ow; cv.height = oh; cv.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, ow, oh);
+      cv.toBlob(b => { close(); if (!b) return done(f); let out = b; try { out = new File([b], (f.name || "photo").replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }); } catch (x) { } done(out); }, "image/jpeg", .9); });
+    setTimeout(() => { const b = box.querySelector("[data-c=use]"); if (b) b.focus({ preventScroll: true }); }, 30);
+  };
+  img.src = url;
+}
 async function recipePhoto(id, f) {
   try { if (UI.localImg["rec-" + id]) URL.revokeObjectURL(UI.localImg["rec-" + id]); UI.localImg["rec-" + id] = URL.createObjectURL(f); } catch (e) { } render(true);
   if (!assets) return toast("The photo shows until you close the page. Keeping it needs edit access to this page.");
@@ -5751,8 +5789,8 @@ document.addEventListener("change", e => {
   else if (el.dataset.lgphoto) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); try { if (UI.lgURL) URL.revokeObjectURL(UI.lgURL); UI.lgURL = URL.createObjectURL(f); } catch (e) { UI.lgURL = ""; } UI.files.lg = f; el.value = ""; render(true); setTimeout(() => { const q = document.getElementById("lg-q"); if (q) try { q.focus({ preventScroll: true }); } catch (e) { } }, 60); }
   else if (el.dataset.lgphotoOld) { const f = el.files?.[0]; if (!f) return; if (!ready("eaten")) return toast(WAIT); const d = logDate(), k = diaryWho(), meal = MEALS.includes(UI.logMeal) ? UI.logMeal : d === TODAY() ? mealNow() : "dinner", what = (UI.drafts["lg-q"] || "").trim(), doc = clone(S.eaten[d]) || { date: d, entries: [] }, id = uid(); doc.entries.push({ id, who: k, meal, what: (what || "Photo").slice(0, 200), n: null, est: false, pend: true }); put("eaten", d, doc); UI.drafts["lg-what"] = ""; try { UI.localImg[id] = URL.createObjectURL(f); } catch (e) { } toast(`Reading the photo for ${meal}…`); logPhoto(d, id, f, what); }
   else if ("ephoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type) && f.type) return toast("Choose a photo."); if (imgLimits && f.size > imgLimits.maxInputBytes * 4) return toast("That photo is too large. Try a smaller one."); if (!ready("eaten")) return toast(WAIT); Promise.resolve(entryPhoto(el.dataset.date || TODAY(), el.dataset.ephoto, f, el.dataset.mode === "add" ? "add" : "attach")).then(() => render(true)); }
-  else if ("recphoto" in el.dataset) { const f = el.files?.[0], id = el.dataset.recphoto; el.value = ""; if (!f || !S.recipes[id]) return; if (f.type && !/^image\//.test(f.type)) return toast("Choose a photo."); if (!ready("recipes")) return toast(WAIT); recipePhoto(id, f); }
-  else if ("iphoto" in el.dataset) { const f = el.files?.[0], it = pantryItems().find(i => i.id === el.dataset.iphoto); if (!f || !it) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); if (!ready("pantry")) return toast(WAIT); try { if (UI.localImg[it.id]) URL.revokeObjectURL(UI.localImg[it.id]); } catch (e) { } delete UI.localImg[it.id]; uploadPhotos([[it.id, f, it.pid || null]]); }
+  else if ("recphoto" in el.dataset) { const f = el.files?.[0], id = el.dataset.recphoto; el.value = ""; if (!f || !S.recipes[id]) return; if (f.type && !/^image\//.test(f.type)) return toast("Choose a photo."); if (!ready("recipes")) return toast(WAIT); cropOpen(f, "4 / 3", g => recipePhoto(id, g)); }
+  else if ("iphoto" in el.dataset) { const f = el.files?.[0], it = pantryItems().find(i => i.id === el.dataset.iphoto); if (!f || !it) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); if (!ready("pantry")) return toast(WAIT); try { if (UI.localImg[it.id]) URL.revokeObjectURL(UI.localImg[it.id]); } catch (e) { } delete UI.localImg[it.id]; cropOpen(f, "1 / 1", g => uploadPhotos([[it.id, g, it.pid || null]])); }
   else if ("qphoto" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (!/^image\//.test(f.type)) return toast("Choose a photo."); try { if (UI.qlURL) URL.revokeObjectURL(UI.qlURL); UI.qlURL = URL.createObjectURL(f); } catch (e) { UI.qlURL = ""; } UI.files.ql = f; render(true); }
   else if ("scan" in el.dataset) { const f = el.files?.[0]; if (!f) return; if (imgLimits && f.size > imgLimits.maxInputBytes) return toast("That photo is too large. Try a smaller one."); UI.scanFor = UI.logging || UI.foodlog ? { who: $("#ql-who")?.value || diaryWho(), meal: $("#ql-meal")?.value || logMealNow(), back: true } : null; go("find"); UI.files.find = f; UI.drafts["ask-find"] = ""; UI.acted = Date.now(); const p = askClaude("find", "product"); render(true); if (p && p.then) p.then(() => render(true)); }
   else if ("photo" in el.dataset) { const f = el.files?.[0]; if (f && imgLimits && f.size > imgLimits.maxInputBytes) toast("That photo is too large. Try a smaller one."); else if (f) UI.files[el.dataset.photo] = f; render(true); }

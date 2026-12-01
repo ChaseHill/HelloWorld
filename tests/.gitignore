@@ -2,3 +2,4 @@ page.html
 *.png
 *.out
 hm.json
+!wide.png
