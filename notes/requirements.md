@@ -35,7 +35,7 @@ The app is `whole-table.html` (a claude.ai Artifact). Status is as of the latest
 27. Targets are never typed in. They are derived from TDEE, the latest weigh-in, BMI, the chosen outcome and the heart-health/DASH/Mediterranean lean, and they adapt automatically. A weigh-in (marked AM/PM) is the only thing that must be tracked. The numbers are accurate and identical everywhere. Pantry, logging, steps and water are all factored together. Sodium has a heart-healthy ceiling and a safe floor. *(M36, M40, M137, M138, M139, M140)*
 28. Never invent nutrition data or store availability: say when something could not be confirmed, and show sources for recipes and product claims. The app is general wellness guidance, not medical advice. *(M1)*
 29. When rules or intent are unclear, ask or interview Chase and explain the understanding back, rather than guessing. *(M9, M78)*
-30. Kami's tracker lens sits alongside the app's own algorithm as a choice, and must not change how the app's own tracker works. *(M171, M179)*
+30. The tracker view is retired (M250): one set of numbers for both people. Kami's stored history (household kt_<k>) is kept as data and read only for her weigh-ins on the chart; nothing writes it. *(M171, M179, M250)*
 31. Text and log images take inspiration from siezar.com/travel/cdmx and its field-notes log table: how the text sits on the page, and images shown with a white border and no caption. *(M55, M56)*
 32. Process: capture every ask, treat everything not done as outstanding, and work through it all one by one. Verify with code review, Playwright and calculation-checking agents. A feature, and the app overall, passes only at 8.5/10 or better from a brutal critic. When a batch is done, publish it to the same claude.ai page. *(M13, M44, M49, M51, M167, M169)*
 
@@ -84,7 +84,7 @@ Overall: 202 done, 65 done (this pass), 40 replaced, 10 partly, 2 open, 1 to che
 | R199 | An additional photo can be added to an existing entry. It is analysed and either merged into that same entry or added as its own separate entry; both must be possible. | M148 | done |
 | R200 | Log from a photo plus a short spoken or typed description, including food-scale weights per component and in total (e.g. oatmeal X g with apple Y g). Scale weights are used exactly. Dictation is accepted, and this works inside "what did you eat?" so Kami can log and move on. | M148, M181, M187 | done |
 | R232 | A dedicated calorie-counting/logging tab between Today and Cookbook, with its connected experiences, whose numbers stay consistent with every other calculation. *(replaced by R243: the Log tab was removed. Logging lives in "what did you eat?" and the food log reached from Today (R317).)* | M179 | replaced |
-| R233 | A one-tap button on the logging view switches between the app's own algorithm and Kami's tracker lens, at a glance. | M179 | done |
+| R233 | A one-tap button on the logging view switches between the app's own algorithm and Kami's tracker lens, at a glance. | M179 | retired by M250 |
 | R235 | The Log page looks really bad. Rewrite it from scratch (a page-one rewrite). *(replaced by R243: the Log tab was removed altogether.)* | M180 | replaced |
 | R243 | Remove the Log tab from the tab bar. | M181, M187 | done |
 | R244 | "What did you eat?" must not show recipe or recipe-card items. Too many recipes there frustrated Kami, and recipes live only in the Cookbook. | M181, M187 | done |
@@ -138,7 +138,7 @@ Overall: 202 done, 65 done (this pass), 40 replaced, 10 partly, 2 open, 1 to che
 | R201 | Weight forecasting and the graphs need a visible way in; he couldn't find them. | M149 | done |
 | R204 | Keep the current presentation of the weight data and graphs; don't change it. | M147, M153 | done |
 | R205 | Optimal weight shows the hard calculated number (from BMI, age, sex and so on) plus interpretation "lenses" from healthy, long-lived cultures (Blue Zones, Mediterranean, other longevity diets), so a large suggested change can be weighed against them. | M153 | done |
-| R227 | A "Kami tracker lens": a genuine calorie counter that honours how she has tracked in her own app (link supplied). It sits alongside the app's own lens for her to choose, without changing how ours works. | M171, M172 | done |
+| R227 | A "Kami tracker lens": a genuine calorie counter that honours how she has tracked in her own app (link supplied). It sits alongside the app's own lens for her to choose, without changing how ours works. | M171, M172 | retired by M250 |
 | R228 | Show how her tracker's numbers drift from, or differ from, the app's own tracker. | M171 | done (this pass) |
 | R229 | Her lens adopts her tracker's specific way of calculating weight goals. | M171 | done |
 | R230 | Redo the tracker-lens graph view to a far higher standard. | M173 | done |
@@ -437,19 +437,28 @@ Overall: 202 done, 65 done (this pass), 40 replaced, 10 partly, 2 open, 1 to che
 ## Since the record was built (after M236)
 
 - **Sticker edge on the big number** (M237): the hand-drawn calories number has the same white sticker edge as the icons, a little thicker for its size; in dark mode its digits keep a deep ink. Done.
-- **Text a notch bigger; the number in a sentence** (M238): all text about 11% larger, the hand-written number kept at its size and set inside a one-line summary of the day ("1,090 left to eat today, kami. 800 eaten of 1,890 so far, 75 g of protein to go."). Tracker view says the same with its own target. Done.
+- **Text a notch bigger; the number in a sentence** (M238): all text about 11% larger, the hand-written number kept at its size and set inside a one-line summary of the day ("1,090 left to eat today, kami. 800 eaten of 1,890 so far, 75 g of protein to go."). Done.
 - **Lines through the digits** (M239): hairline seams inside the hand-drawn font (the 5 is built from two pieces) showed through the sticker edge; a thin ink outline closes them on every hand-drawn number. Done.
 - **"A touch smaller"** (M240): the number in the sentence went from 47 to 40 px, and the sentence was approved ("really neat"). Done.
 - **Patch every hole** (M241, M243): browser bug hunts across every area found 91 defects (36 in logging and the tracker, 55 in ideas, recipes, plan, shop, import, settings and layout); every one was reproduced independently, fixed and checked. The audit's open items were built in batches the same way (see the git log for Nov 30).
 - **How many cans** (M242): every pantry item has a count ("Chickpeas × 3"): a how-many stepper on its page, a how-many field when scanning so one scan covers every can, a re-scan or restock adds to the count, the next one opens when the open one runs out, and used up takes one off with undo. Done.
-- **Recipes that actually cook** (M244): a suggested oat, banana and milk "skillet cake" never set. Every generated recipe must follow a proven recipe with real ratios, technique, heat, times and doneness cues, never rely on a missing binder, and pass a test-kitchen check; "it didn't work >" feeds failures back. Being built (see outstanding.md).
+- **Recipes that actually cook** (M244): a suggested oat, banana and milk "skillet cake" never set. Every generated recipe must follow a proven recipe with real ratios, technique, heat, times and doneness cues, never rely on a missing binder, and pass a test-kitchen check; "it didn't work >" feeds failures back. Published in version 144.
 - **Grey buttons stay; camera, barcode and Health steps not now; goals as settings for both** (M245): answered in the app's questions.
 - **Pages jumping when scrolling up** (M246): background redraws snapped the scroll back mid-glide on iPhone. Fixed: redraws wait until scrolling stops, and pantry photo re-centring saves once. Published.
 - **Whose phone, at the top; plain icons** (M247): a chip beside "us" shows "chase's phone" or "kami's phone"; each phone remembers its own choice, which wins over the signed-in account. The white sticker edge is off the link icons (kept on the big number). Published.
-- **Log a recipe; a more readable recipe card; link flair** (M248): "add to my food log >" on the recipe card (whose plate, which meal, sized plates, undo), actions as (icon) underlined links, one-line times, numbered steps. Done, publishing with the next release.
-- **The "what did you eat?" page** (M249): three options as links (recent, saved foods, ask claude with the swirl), a clear "log it" button, and the "save to my foods" checkbox back. Being built.
-- **Retire the tracker view** (M250): only "ours" for everything, both people, every calculation checked; Kami's stored data untouched, her stored weigh-ins kept on the chart. Being built.
-- **"Both of us" chip** (M251): a normal chip with a dot in each colour, not a two-colour split. Being built.
-- **A banner photo on recipes** (M252): add, change or remove it, with undo. Done, publishing with the next release.
+- **Log a recipe; a more readable recipe card; link flair** (M248): "add to my food log >" on the recipe card (whose plate, which meal, sized plates, undo), actions as (icon) underlined links, one-line times, numbered steps. Published in version 140.
+- **The "what did you eat?" page** (M249): three options as links (recent, saved foods, ask claude with the swirl), a clear "log it" button, and the "save to my foods" checkbox back. Published in version 144.
+- **Retire the tracker view** (M250): only "ours" for everything, both people, every calculation checked; Kami's stored data untouched, her stored weigh-ins kept on the chart. Published in version 144; kept from it, on the app's own numbers: the daily briefing and the deficit card with the week's cushion.
+- **"Both of us" chip** (M251): a normal chip with a dot in each colour, not a two-colour split. Published in version 144.
+- **A banner photo on recipes** (M252): add, change or remove it, with undo. Published in version 140.
 - **Everything outstanding, listed and worked through** (M253): see notes/outstanding.md, kept current.
-
+- **Recipe actions in one place; "log it" finishes a recipe** (M254, M255): the recipe's actions sit under its title with no copies at the bottom; "done cooking" and its hovering bar are gone, and "log it" marks the recipe cooked and takes what went in out of the pantry. Published in versions 140 and 142.
+- **"Had lately" updates, newest first** (M256): published in version 140.
+- **Plan: logged meals as short lines** (M257): one line per person, full width. Published in version 141.
+- **Clear the idea log** (M258): two taps, with undo. Published in version 142.
+- **Pantry-covered items stay off the shopping list** (M259): one quiet line says what was left off. Published in version 143.
+- **Daily briefing and deficit card kept from the tracker** (M260): rebuilt on the app's own numbers. Published in version 144.
+- **Pantry-aware logging** (M261): describing what you ate matches each thing to the pantry item it came from, uses its label, draws it down, opens the next can, warns when running low and offers "add to the list"; undo restores both. Being built.
+- **Practical suggestions, meal sizes and a tuning loop** (M262, M263, M264): per-person schedules, the whole pantry checked, utensils, tastes, what was eaten and leftovers; "tune these >" with lasting rules; finer, looser meal sizes; a looping set of judges and a builder until suggestions are real-world quality. Running.
+- **The household's heart framework** (M265): Chase's own research package (a Blue Zones and heart-focused framework, a 7-day menu, and evidence tables built with OpenEvidence) guides every suggestion: the main-meal slot formula, per-person per-meal sodium and saturated-fat budgets after what's already eaten, steering toward legumes, nuts, greens, viscous fiber and fish, flavor without salt, and extra energy from unsaturated fat or intact starch. It yields to the Whole30* switches, the pantry, time and equipment. Medical sections (lipids, statins, calcium scores) stay out of the app. Being folded into the tuning loop.
+- **Number fixes from the independent check** (M266): "surplus" instead of a negative deficit, one week's deficit everywhere, the morning weigh-in on the weight page, one trend, past days' targets from their own calories, plate notes matching their figures, both formulas named; no "lens" wording. Being tested.
