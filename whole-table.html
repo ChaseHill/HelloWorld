@@ -4603,7 +4603,7 @@ function viewRecipes() {
   <section class="cookask"><p class="idealine sw"><i class="hd swirl ${UI.busy && UI.busy.where === "today" ? "spin" : ""}" aria-hidden="true"></i><button class="link" data-act="cookask" aria-expanded="${askOpen}">ask claude ${askOpen ? "∨" : "&gt;"}</button></p>${askOpen ? `<div class="cookaskbox">${askBox("today", "Ask for a meal idea, or paste a recipe or an ingredient list", "auto", "Ask")}</div>` : ""}${resultHTML("today")}</section>
   <p class="idealine "><span class="aslot" aria-hidden="true"></span>${way("import", "add a recipe")}</p>
   ${UI.recMode === "import" ? `<section class="card"><p class="small muted">Paste the recipe text${imgLimits ? " or add a photo of a page, card or screenshot" : ""}; it comes out in the same layout as every recipe. Links can't be opened, so put a link in the source.</p>${askBox("import", "Paste the full recipe text here", "import", "Import recipe")}<p class="small"><button class="link" data-act="recmode" data-mode="hand">or type it in by hand &gt;</button></p></section>` : ""}
-  </div>${count && sample && noNut ? `<p class="cookest small"><button class="link" data-act="estall">fill in nutrition for ${noNut} recipe${noNut === 1 ? "" : "s"} &gt;</button></p>` : ""}${resultHTML("cook")}
+  </div>${count && sample && noNut ? `<p class="cookest small"><button class="link" data-act="estall">fill in nutrition for ${noNut} recipe${noNut === 1 ? "" : "s"} &gt;</button></p>` : ""}${resultHTML("cook")}${resultHTML("build")}
   <div id="rlist">${recipeListHTML()}</div>
   `;
 }
