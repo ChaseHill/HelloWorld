@@ -1245,6 +1245,8 @@ textarea.tunerules { width: 100%; min-height: 96px; font: inherit; padding: 8px;
 .cookask { display: grid; gap: 8px; margin: 2px 0 14px } .cookask .idealine { margin: 0 } .cookaskbox { display: grid; gap: 8px }
 /* weight & bmi: compact top */
 .bmiwho { justify-content: center; margin: -6px 0 -4px } .chip.flip { min-width: 52px; padding-left: 10px; padding-right: 10px; flex: none } .burnrow { gap: 4px }
+/* cookbook: the ways in as one wrapped line of links */
+.cookways { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: -12px 0 0 } .cookask { margin: 0 } .cookest { margin: -12px 0 0 } .cookways .link { min-height: 32px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -4562,15 +4564,15 @@ function viewRecipes() {
   if (UI.editId || UI.recMode === "hand") return recipeForm(UI.editId ? S.recipes[UI.editId] : null, UI.editId);
   if (UI.recipeId && S.recipes[UI.recipeId]) return viewRecipe(UI.recipeId);
   const count = Object.keys(S.recipes).length, noNut = Object.values(S.recipes).filter(r => !r.nutrition).length;
-  const askOpen = UI.cookAsk !== false;
+  const askOpen = UI.cookAsk === true, srch = !!count && !!(UI.cookSearch || (UI.drafts.q || "").trim() || (UI.filter && UI.filter !== "all")), way = (m, n) => `<button class="link" data-act="recmode" data-mode="${m}" aria-expanded="${UI.recMode === m}">${n} ${UI.recMode === m ? "∨" : "&gt;"}</button>`;
   return `${banner()}<div class="between"><h2>Cookbook</h2><span class="lbl num">${count} recipe${count === 1 ? "" : "s"}</span></div>
   <section class="cookask"><p class="idealine sw"><i class="hd swirl ${UI.busy && UI.busy.where === "today" ? "spin" : ""}" aria-hidden="true"></i><button class="link" data-act="cookask" aria-expanded="${askOpen}">ask claude ${askOpen ? "∨" : "&gt;"}</button></p>${askOpen ? `<div class="cookaskbox">${askBox("today", "Ask for a meal idea, or paste a recipe or an ingredient list", "auto", "Ask")}</div>` : ""}${resultHTML("today")}</section>
-  <div class="row"><button class="btn ${UI.recMode === "import" ? "pri" : ""}" data-act="recmode" data-mode="import">Add a recipe</button><button class="btn ${UI.recMode === "build" ? "pri" : ""}" data-act="recmode" data-mode="build">Build one</button><button class="btn" data-act="recmode" data-mode="hand">By hand</button></div>
+  <p class="cookways">${way("import", "add a recipe")}${way("build", "build one")}${way("hand", "by hand")}${count ? `<button class="link" data-act="cooksearch" aria-expanded="${srch}">search ${srch ? "∨" : "&gt;"}</button>` : ""}</p>
   ${UI.recMode === "import" ? `<section class="card"><h3>Add a recipe</h3><p class="small muted">Paste the recipe text from a site, a message or your notes${imgLimits ? ", or add a photo of a cookbook page, a recipe card or a screenshot" : ""}. It comes out clean, in the same layout as every other recipe. Links can't be opened from here, so add the link as the source.</p>${askBox("import", "Paste the full recipe text here", "import", "Import recipe")}</section>` : ""}
   ${UI.recMode === "build" ? `<section class="card"><h3>Build a recipe</h3><p class="small muted">Describe what you want. Every build follows our Whole30* rules and Mediterranean, Blue Zones and DASH eating. One that doesn't fit is fixed automatically and can't be saved until it does.</p><div class="stack"><span class="lbl">Flavor builders, tap to add</span><div class="row">${FLAVORS.map(x => `<button class="chip" data-act="flavor" data-v="${esc(x)}" aria-pressed="${(UI.drafts["ask-build"] || "").toLowerCase().includes(x)}">${esc(x)}</button>`).join("")}</div></div>${askBox("build", "A hearty vegetable goulash, savory, no bouillon", "build", "Build recipe")}</section>` : ""}
-  ${count ? `<input type="text" id="q" enterkeyhint="search" data-draft="q" value="${esc(UI.drafts.q || "")}" placeholder="name, tag or ingredient" aria-label="Search recipes by name, tag or an ingredient you have">
+  ${srch ? `<input type="text" id="q" enterkeyhint="search" data-draft="q" value="${esc(UI.drafts.q || "")}" placeholder="name, tag or ingredient" aria-label="Search recipes by name, tag or an ingredient you have">
   <div class="row">${[["all", "All"], ["fav", "Favorites"], ["fits", "Fits our rules"]].map(([v, n]) => `<button class="chip" aria-pressed="${UI.filter === v}" data-act="fits" data-v="${v}">${n}</button>`).join("")}</div>
-  ${sample && noNut ? `<div class="row"><button class="btn sm" data-act="estall">Estimate nutrition for ${noNut} recipe${noNut === 1 ? "" : "s"} without it</button></div>` : ""}${resultHTML("cook")}` : ""}
+  ` : ""}${count && sample && noNut ? `<p class="cookest small"><button class="link" data-act="estall">fill in nutrition for ${noNut} recipe${noNut === 1 ? "" : "s"} &gt;</button></p>` : ""}${resultHTML("cook")}
   <div id="rlist">${recipeListHTML()}</div>
   `;
 }
@@ -5355,7 +5357,7 @@ const ACT = {
       put("recipes", id, x); const at = w === "build" ? UI.attach : null; if (at) setSlot(at.date, at.k, { rid: id }, at.who); delete UI.res[w]; go("recipes"); UI.recMode = null; UI.recipeId = id; toast("Recipe saved."); }
     else if (r.type === "product") { put("products", id, r.product); delete UI.res[w]; go("find"); toast("Product saved."); }
   },
-  recmode: el => { UI.recMode = el.dataset.mode || null; UI.editId = null; },
+  recmode: el => { const m = el.dataset.mode || null; UI.recMode = m && m !== "hand" && UI.recMode === m ? null : m; UI.editId = null; },
   fits: el => { UI.filter = el.dataset.v; },
   estall: async () => {
     let added = 0; Object.entries(S.recipes).forEach(([id, r]) => { const t = r.nutrition ? null : sumServ(r); if (t) { put("recipes", id, { ...r, nutrition: t, nutritionFrom: "estimate" }); added++; } });
@@ -5535,7 +5537,8 @@ const ACT = {
     const p = S.profiles[k] || {}, prev = clone(p), burned = { ...(p.burned || {}), [d]: Math.round(v) }; Object.keys(burned).sort().slice(0, -400).forEach(x => delete burned[x]);
     put("profiles", k, { ...p, burned }); UI.drafts["burn-" + k] = ""; render(true); undoable(`Saved. ${burnSay(k, d).replace(/<[^>]+>/g, "")}`, () => { put("profiles", k, prev); render(true); }); },
   burnclear: el => { const k = el.dataset.who, d = el.dataset.d, p = S.profiles[k] || {}; if (!p.burned || p.burned[d] == null || !ready("profiles")) return; const prev = clone(p), burned = { ...p.burned }; delete burned[d]; put("profiles", k, { ...p, burned }); render(true); undoable("Removed.", () => { put("profiles", k, prev); render(true); }); },
-  cookask: () => { UI.cookAsk = UI.cookAsk === false; render(true); if (UI.cookAsk !== false) setTimeout(() => { const t = document.getElementById("ask-today"); if (t) t.focus({ preventScroll: true }); }, 40); },
+  cooksearch: () => { if (UI.cookSearch || (UI.drafts.q || "").trim() || (UI.filter && UI.filter !== "all")) { UI.cookSearch = false; UI.drafts.q = ""; UI.filter = "all"; render(true); } else { UI.cookSearch = true; render(true); setTimeout(() => { const q = document.getElementById("q"); if (q) q.focus({ preventScroll: true }); }, 40); } },
+  cookask: () => { UI.cookAsk = UI.cookAsk !== true; render(true); if (UI.cookAsk) setTimeout(() => { const t = document.getElementById("ask-today"); if (t) t.focus({ preventScroll: true }); }, 40); },
   ownopen: el => { const k = el.dataset.who; UI.foodlog = false; UI.nutWhy = null; UI.tab = "us"; UI.usOpen = "p-" + k; render(true); setTimeout(() => { const b = document.querySelector(".ownbox"); if (b) b.scrollIntoView({ block: "center" }); }, 60); },
   ownset: el => { const k = el.dataset.who; if (!PEOPLE.includes(k) || !ready("profiles")) return toast(WAIT); const p = S.profiles[k] || {}, prev = clone(p), own = { ...(p.own || {}) }, bad = [];
     OWNT.forEach(([f, lo, hi, n]) => { const raw = UI.drafts["own-" + f + "-" + k]; if (raw == null) return; const t = String(raw).trim(); if (!t) { delete own[f]; return; } const v = num(t); if (v == null || v < lo || v > hi) bad.push(`${n} between ${lo} and ${hi} g`); else own[f] = Math.round(v); });
