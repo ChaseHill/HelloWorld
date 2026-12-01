@@ -3950,8 +3950,8 @@ function doodleHTML(field) {
   const samp = b => `<svg viewBox="0 0 24 20" aria-hidden="true"><path d="${SQ}" style="${b === "pen" ? "stroke-width:1.7" : b === "marker" ? "stroke-width:4.2;opacity:.6" : b === "crayon" ? "stroke-width:3;stroke-dasharray:1.6 1.1;opacity:.75" : "stroke-width:7.5;opacity:.5;stroke:#FFC21A;stroke-linecap:butt"}"/></svg>`;
   return `<div class="padwrap ${mine.length || theirs.length ? "" : "empty"}"><canvas id="doodle" role="img" aria-label="A space you and ${esc(pname(you))} draw in together. ${theirs.length ? esc(pname(you)) + " has drawn here." : ""}"></canvas>
     <div class="padtools"><span role="group" aria-label="Brush">${BRUSHES.map(([b, n]) => `<button class="wholink" aria-pressed="${br === b}" data-act="brush" data-v="${b}">${n}</button>`).join("")}</span>${mine.length ? `<span><button class="act" data-act="doodleundo">undo</button> <button class="act" data-act="doodleclear">clear mine</button></span>` : ""}</div>
-    ${mine.length || theirs.length || stickers().length ? `<div class="padtools">${mine.length || theirs.length ? `<span class="row" style="gap:12px"><button class="link" data-act="stickersend">send to ${esc(pname(you).toLowerCase())} &gt;</button><button class="link" data-act="stickersave">save to the album</button></span>` : "<span></span>"}${stickers().length ? `<button class="link" data-act="albumopen">album (${stickers().length}) &gt;</button>` : ""}</div>` : ""}
-    <p class="padhint small muted">${theirs.length && td && td.d ? `${esc(pname(you))} drew ${td.d === TODAY() ? "today" : esc(dayName(td.d, true))}` : mine.length ? "" : `draw here for ${esc(pname(you))}`}</p>
+    ${mine.length || theirs.length || stickers().length ? `<div class="padtools">${mine.length ? `<span class="row" style="gap:12px"><button class="link" data-act="stickersend">send to ${esc(pname(you).toLowerCase())} &gt;</button><button class="link" data-act="stickersave">save to the album</button></span>` : "<span></span>"}${stickers().length ? `<button class="link" data-act="albumopen">album (${stickers().length}) &gt;</button>` : ""}</div>` : ""}
+    <p class="padhint small muted">${mine.length ? "" : `draw here for ${esc(pname(you))}; only you see this until you send it`}</p>
     <div class="padfield">${field || ""}</div></div>`;
 }
 /* A stroke is a flat list of points. One drawn with anything but the plain pen starts with a negative number:
@@ -3971,7 +3971,7 @@ function paintDoodle(c) {
     else { x.lineWidth = Math.max(1.5, w / 150 * z); path(p, 0, 0); } x.globalAlpha = 1; };
   const glow = p => { const k = readCode(p[0]); return !!k && k.b === 3; };
   /* highlighter goes underneath everything, the way it does on paper */
-  [true, false].forEach(under => PEOPLE.forEach(k => strokesOf(k).forEach((p, i) => { if (k === UI.me && DRAW.gone && DRAW.gone.has(i)) return; if (glow(p) === under) line(p, DCOL[k] || ink); })));
+  [true, false].forEach(under => [UI.me].forEach(k => strokesOf(k).forEach((p, i) => { if (k === UI.me && DRAW.gone && DRAW.gone.has(i)) return; if (glow(p) === under) line(p, DCOL[k] || ink); })));
   if (DRAW.cur) line(DRAW.cur, DCOL[UI.me] || ink);
 }
 function saveDoodle(list) { let n = 0; const keep = []; for (let i = list.length - 1; i >= 0; i--) { n += list[i].length; if (n > 9000) break; keep.unshift(list[i]); } put("household", "doodle_" + UI.me, { s: keep, d: TODAY(), at: new Date().toISOString() }); }
@@ -5354,9 +5354,9 @@ const ACT = {
   brush: el => { UI.brush = el.dataset.v; ls("brush", UI.brush); },
   pcol: el => { UI.pcol = el.dataset.v; ls("pcol", UI.pcol); if (brushNow() === "eraser") { UI.brush = "pen"; ls("brush", "pen"); } },
   psize: el => { UI.psize = el.dataset.v; ls("psize", UI.psize); },
-  stickersave: () => { if (!ready("household")) return toast(WAIT); const all = PEOPLE.flatMap(k => strokesOf(k).map(p => ({ k, p }))); if (!all.length) return toast("Draw something first.");
+  stickersave: () => { if (!ready("household")) return toast(WAIT); const all = strokesOf(UI.me).map(p => ({ k: UI.me, p })); if (!all.length) return toast("Draw something first.");
     put("household", "sticker_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { s: all, by: UI.me, d: TODAY(), at: new Date().toISOString() }); toast("Saved to the album."); },
-  stickersend: () => { if (!ready("household")) return toast(WAIT); const all = PEOPLE.flatMap(k => strokesOf(k).map(p => ({ k, p }))); if (!all.length) return toast("Draw something first."); const you = other(UI.me), d = { s: all, by: UI.me, d: TODAY(), at: new Date().toISOString() };
+  stickersend: () => { if (!ready("household")) return toast(WAIT); const all = strokesOf(UI.me).map(p => ({ k: UI.me, p })); if (!all.length) return toast("Draw something first."); const you = other(UI.me), d = { s: all, by: UI.me, d: TODAY(), at: new Date().toISOString() };
     put("household", "gift_" + you, d); put("household", "sticker_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), d); toast(`Sent. It's on ${pname(you)}'s Today now.`); },
   giftdone: () => { const g = S.household["gift_" + UI.me]; if (!g || !ready("household")) return; put("household", "gift_" + UI.me, { ...g, gone: true }); toast("Tucked into the album."); },
   albumopen: () => { UI.album = true; UI.stickerSel = null; window.scrollTo(0, 0); },
