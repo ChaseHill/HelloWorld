@@ -1247,6 +1247,10 @@ textarea.tunerules { width: 100%; min-height: 96px; font: inherit; padding: 8px;
 .bmiwho { justify-content: center; margin: -6px 0 -4px } .chip.flip { min-width: 52px; padding-left: 10px; padding-right: 10px; flex: none } .burnrow { gap: 4px }
 /* cookbook: the ways in as one wrapped line of links */
 .cookways { display: flex; flex-wrap: wrap; gap: 2px 18px; margin: -12px 0 0 } .cookask { margin: 0 } .cookest { margin: -12px 0 0 } .cookways .link { min-height: 32px }
+/* food log: how the targets are worked out, folded under the habits */
+.flhow { display: grid; gap: 8px; margin-top: -4px } .flhow > .link { justify-self: start; font-size: .82rem }
+/* cookbook: one option per line */
+.cooklist { display: grid; gap: 10px } .cooklist > .card, .cooklist > input, .cooklist > .row, .cooklist .cookaskbox { margin-left: 0 } .aslot.mag { width: 22px; height: 22px; color: var(--ink) } .cooklist + .cookest { margin: -2px 0 0; padding-left: 26px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -3848,8 +3852,8 @@ function heroHTML(k) {
     ${defGlance(k)}
     ${T.bmiNote ? `<p class="small" style="max-width:none">${T.bmiNote === "under" ? "You're under the healthy weight for your height, so today's goal adds 250 kcal: eat a little more." : "You're near the bottom of the healthy range, so today's goal holds steady instead of cutting."}</p>` : ""}
     ${!T.calories ? `<p class="small muted">${esc(pname(k))} has no calorie goal yet. <button class="act" data-act="ivopen" data-who="${k}">Get started</button></p>` : ""}
-    ${UI.factsOpen ? `<div class="hmore">${briefingHTML(k)}${T.calories ? sumHTML(k) : ""}${factsHTML(k)}${(pm => pm ? `<p class="small muted num" style="text-align:center">eaten so far: ${N(c)} ± ${N(pm)} kcal, the combined margin of today's estimates.</p>` : "")(dayPm(t, k))}
-      ${saltLow(k) ? `<p class="small" style="text-align:center">Salt is low for today (${N(sumN(entriesFor(t, k)).sodium)} mg; the floor is ${N(T.sodiumFloor)})${waterOf(t, k) >= T.waterBase ? ", and you've had plenty of water" : ""}. Something salted with your next meal, or an electrolyte drink, evens it out.</p>` : ""}<button class="more2" style="justify-self:start" data-act="mathopen" aria-expanded="${!!UI.mathOpen}">${UI.mathOpen ? "hide the working" : "how these are worked out"}</button>${UI.mathOpen ? mathHTML(k) : ""}</div>` : ""}</div>`;
+    ${UI.factsOpen ? `<div class="hmore">${briefingHTML(k)}
+      ${saltLow(k) ? `<p class="small" style="text-align:center">Salt is low for today (${N(sumN(entriesFor(t, k)).sodium)} mg; the floor is ${N(T.sodiumFloor)})${waterOf(t, k) >= T.waterBase ? ", and you've had plenty of water" : ""}. Something salted with your next meal, or an electrolyte drink, evens it out.</p>` : ""}<p class="small"><button class="link" data-act="logopen" data-who="${k}">the full numbers are in the food log &gt;</button></p></div>` : ""}</div>`;
 }
 /* whose diary is on screen: your own by default, your partner's with one tap */
 const diaryWho = () => PEOPLE.includes(UI.diaryWho) ? UI.diaryWho : UI.me;
@@ -4400,6 +4404,7 @@ function viewLog(asPage) {
       ${figs}${nutWhyHTML(k, d)}${autoFill(k, d)}
       <p class="small muted num flwater">water ${wn}/${wg} glasses${notes.length ? " · " + notes.join(" · ") : ""}</p>
       ${isT ? `<div class="flgoals">${goalsHTML(k)}</div>` : ""}
+      ${targets(k).auto ? `<div class="flhow"><button class="link" data-act="mathopen" aria-expanded="${!!UI.mathOpen}">how these are worked out ${UI.mathOpen ? "∨" : "&gt;"}</button>${UI.mathOpen ? mathHTML(k) + ownHTML(k) : ""}</div>` : ""}
       ${diaryHTML(k, d, true)}
       ${isT && entriesFor(t, k).length ? `<p class="clearline">${askBtn("cleartoday", "day" + k, `clear ${esc(pname(k))}'s day`, `data-who="${k}"`)}</p>` : ""}
       <div class="acts">
@@ -4566,13 +4571,18 @@ function viewRecipes() {
   const count = Object.keys(S.recipes).length, noNut = Object.values(S.recipes).filter(r => !r.nutrition).length;
   const askOpen = UI.cookAsk === true, srch = !!count && !!(UI.cookSearch || (UI.drafts.q || "").trim() || (UI.filter && UI.filter !== "all")), way = (m, n) => `<button class="link" data-act="recmode" data-mode="${m}" aria-expanded="${UI.recMode === m}">${n} ${UI.recMode === m ? "∨" : "&gt;"}</button>`;
   return `${banner()}<div class="between"><h2>Cookbook</h2><span class="lbl num">${count} recipe${count === 1 ? "" : "s"}</span></div>
-  <section class="cookask"><p class="idealine sw"><i class="hd swirl ${UI.busy && UI.busy.where === "today" ? "spin" : ""}" aria-hidden="true"></i><button class="link" data-act="cookask" aria-expanded="${askOpen}">ask claude ${askOpen ? "∨" : "&gt;"}</button></p>${askOpen ? `<div class="cookaskbox">${askBox("today", "Ask for a meal idea, or paste a recipe or an ingredient list", "auto", "Ask")}</div>` : ""}${resultHTML("today")}</section>
-  <p class="cookways">${way("import", "add a recipe")}${way("build", "build one")}${way("hand", "by hand")}${count ? `<button class="link" data-act="cooksearch" aria-expanded="${srch}">search ${srch ? "∨" : "&gt;"}</button>` : ""}</p>
-  ${UI.recMode === "import" ? `<section class="card"><h3>Add a recipe</h3><p class="small muted">Paste the recipe text from a site, a message or your notes${imgLimits ? ", or add a photo of a cookbook page, a recipe card or a screenshot" : ""}. It comes out clean, in the same layout as every other recipe. Links can't be opened from here, so add the link as the source.</p>${askBox("import", "Paste the full recipe text here", "import", "Import recipe")}</section>` : ""}
-  ${UI.recMode === "build" ? `<section class="card"><h3>Build a recipe</h3><p class="small muted">Describe what you want. Every build follows our Whole30* rules and Mediterranean, Blue Zones and DASH eating. One that doesn't fit is fixed automatically and can't be saved until it does.</p><div class="stack"><span class="lbl">Flavor builders, tap to add</span><div class="row">${FLAVORS.map(x => `<button class="chip" data-act="flavor" data-v="${esc(x)}" aria-pressed="${(UI.drafts["ask-build"] || "").toLowerCase().includes(x)}">${esc(x)}</button>`).join("")}</div></div>${askBox("build", "A hearty vegetable goulash, savory, no bouillon", "build", "Build recipe")}</section>` : ""}
+  <div class="cooklist">
+  ${count ? `<p class="idealine "><span class="aslot mag" aria-hidden="true"><svg viewBox="0 0 20 20" width="18" height="18"><circle cx="8.5" cy="8.5" r="5.6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12.8 12.8l4.6 4.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></span><button class="link" data-act="cooksearch" aria-expanded="${srch}">search ${srch ? "∨" : "&gt;"}</button></p>` : ""}
   ${srch ? `<input type="text" id="q" enterkeyhint="search" data-draft="q" value="${esc(UI.drafts.q || "")}" placeholder="name, tag or ingredient" aria-label="Search recipes by name, tag or an ingredient you have">
   <div class="row">${[["all", "All"], ["fav", "Favorites"], ["fits", "Fits our rules"]].map(([v, n]) => `<button class="chip" aria-pressed="${UI.filter === v}" data-act="fits" data-v="${v}">${n}</button>`).join("")}</div>
-  ` : ""}${count && sample && noNut ? `<p class="cookest small"><button class="link" data-act="estall">fill in nutrition for ${noNut} recipe${noNut === 1 ? "" : "s"} &gt;</button></p>` : ""}${resultHTML("cook")}
+  ` : ""}
+  <section class="cookask"><p class="idealine sw"><i class="hd swirl ${UI.busy && UI.busy.where === "today" ? "spin" : ""}" aria-hidden="true"></i><button class="link" data-act="cookask" aria-expanded="${askOpen}">ask claude ${askOpen ? "∨" : "&gt;"}</button></p>${askOpen ? `<div class="cookaskbox">${askBox("today", "Ask for a meal idea, or paste a recipe or an ingredient list", "auto", "Ask")}</div>` : ""}${resultHTML("today")}</section>
+  <p class="idealine "><span class="aslot" aria-hidden="true"></span>${way("import", "add a recipe")}</p>
+  ${UI.recMode === "import" ? `<section class="card"><h3>Add a recipe</h3><p class="small muted">Paste the recipe text from a site, a message or your notes${imgLimits ? ", or add a photo of a cookbook page, a recipe card or a screenshot" : ""}. It comes out clean, in the same layout as every other recipe. Links can't be opened from here, so add the link as the source.</p>${askBox("import", "Paste the full recipe text here", "import", "Import recipe")}</section>` : ""}
+  <p class="idealine sw"><i class="hd swirl" aria-hidden="true"></i>${way("build", "build one")}</p>
+  ${UI.recMode === "build" ? `<section class="card"><h3>Build a recipe</h3><p class="small muted">Describe what you want. Every build follows our Whole30* rules and Mediterranean, Blue Zones and DASH eating. One that doesn't fit is fixed automatically and can't be saved until it does.</p><div class="stack"><span class="lbl">Flavor builders, tap to add</span><div class="row">${FLAVORS.map(x => `<button class="chip" data-act="flavor" data-v="${esc(x)}" aria-pressed="${(UI.drafts["ask-build"] || "").toLowerCase().includes(x)}">${esc(x)}</button>`).join("")}</div></div>${askBox("build", "A hearty vegetable goulash, savory, no bouillon", "build", "Build recipe")}</section>` : ""}
+  <p class="idealine "><span class="aslot" aria-hidden="true"></span>${way("hand", "by hand")}</p>
+  </div>${count && sample && noNut ? `<p class="cookest small"><button class="link" data-act="estall">fill in nutrition for ${noNut} recipe${noNut === 1 ? "" : "s"} &gt;</button></p>` : ""}${resultHTML("cook")}
   <div id="rlist">${recipeListHTML()}</div>
   `;
 }
