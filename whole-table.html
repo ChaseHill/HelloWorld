@@ -1257,6 +1257,19 @@ textarea.tunerules { width: 100%; min-height: 96px; font: inherit; padding: 8px;
 #crop .cropframe { position: relative; width: 100%; overflow: hidden; border-radius: 8px; background: #000; touch-action: none; cursor: grab; border: 3px solid #fff }
 #crop .cropframe img { position: absolute; max-width: none; user-select: none; -webkit-user-select: none; pointer-events: none }
 #crop input[type=range] { width: 100%; accent-color: var(--ink) } #crop .lbl { margin: 0; text-align: center }
+/* notes at the bottom of Today, in the drawn bubble */
+.msgs { display: grid; gap: 16px; margin-top: 10px; padding-top: 14px; border-top: 1px solid var(--line) }
+.msg { display: grid; gap: 4px; max-width: 84%; justify-self: start; justify-items: start; align-self: auto; width: auto; margin: 0; text-align: left; flex-direction: unset; align-items: unset }
+.msg.mine { justify-self: end; justify-items: end; text-align: right }
+.msg .bub { position: relative; padding: 10px 14px; border-radius: 18px 18px 18px 5px; background: color-mix(in srgb, var(--chase) 13%, var(--bg)); box-shadow: 0 1px 0 color-mix(in srgb, var(--chase) 22%, transparent) }
+.msg.pk-partner .bub { background: color-mix(in srgb, var(--partner) 15%, var(--bg)); box-shadow: 0 1px 0 color-mix(in srgb, var(--partner) 25%, transparent) }
+.msg.mine .bub { border-radius: 18px 18px 5px 18px }
+.msg .bub p { margin: 0; max-width: none; font: 500 1rem/1.4 var(--body) !important; transform: none !important; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--ink); text-align: left }
+.msgs .lbl.mhead { margin: 0 0 -6px }
+.msg .meta { margin: 0 4px; max-width: none; font-size: max(.7rem, 11px); color: var(--muted) } .msg .meta .act { font-size: inherit } .msg .meta .act { font-size: inherit }
+.msg.stk .giftwrap { height: auto } .msg.stk .giftstk { position: static; margin: 0; transform: rotate(-3deg) }
+/* the day badge sits still beside the date */
+.hdr { display: inline-flex; align-items: center; gap: 8px } .hdr .burst { position: relative !important; inset: auto !important; top: auto !important; right: auto !important; margin: -10px 0 !important; width: 40px; transform: none !important; animation: none !important } .hdr .burst b { font-size: 8px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -3847,12 +3860,11 @@ function briefingHTML(k) {
 function heroHTML(k) {
   const t = TODAY(), T = targets(k), c = Math.round(sumN(entriesFor(t, k)).calories), N = v => Math.round(v).toLocaleString(), left = T.calories ? T.calories - c : 0, pct = T.calories ? Math.max(0, Math.min(100, c / T.calories * 100)) : 0;
   const W = "M3 8c22-5 48 3 76 0s52-5 82-1 58 3 84 0 38-2 52 0";
-  return `<div class="hero2"><div class="hdate"><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span>${esc(dayNice(t))}</span></div>
-    ${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day<span>${w30day()}</span></b></span>` : ""}
+  return `<div class="hero2"><div class="hdate"><span class="who2" role="group" aria-label="Whose day">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span class="hdr">${esc(dayNice(t))}${w30day() ? `<span class="burst" role="img" aria-label="Day ${w30day()} of 30"><b>Day<span>${w30day()}</span></b></span>` : ""}</span></div>
     ${(() => { const who = esc(pname(k).toLowerCase()), pr = Math.round(sumN(entriesFor(t, k)).protein || 0), pLeft = T.protein ? Math.round(T.protein - pr) : null;
       const say = T.calories ? (left < 0 ? `over today, ${who}. ${N(c)} eaten against ${N(T.calories)}` : `left to eat today, ${who}. ${c ? `${N(c)} eaten of ${N(T.calories)} so far` : entriesFor(t, k).length ? `${entriesFor(t, k).length} logged, numbers still coming` : "nothing logged yet"}`) : `eaten today, ${who}`;
       const pro = T.calories && c && pLeft != null ? (pLeft > 0 ? `, ${N(pLeft)} g of protein to go` : ", protein covered") : "";
-      return `<button class="hnum hsum ${left < 0 ? "neg" : ""} ${w30day() ? "wb" : ""}" data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}${pro ? pro.replace(/^,/, ".") : ""}. ${UI.factsOpen ? "Hide" : "Show"} the numbers."><span class="hs"><b>${N(T.calories ? Math.abs(left) : c)}</b> ${say}${pro}.&nbsp;&gt;</span></button>`; })()}
+      return `<button class="hnum hsum ${left < 0 ? "neg" : ""} " data-act="factsopen" aria-expanded="${!!UI.factsOpen}" aria-label="${esc(pname(k))}: ${T.calories ? `${N(Math.abs(left))} kcal ${left < 0 ? "over" : "left"} today, ${N(c)} eaten of ${N(T.calories)}` : `${N(c)} kcal eaten today`}${pro ? pro.replace(/^,/, ".") : ""}. ${UI.factsOpen ? "Hide" : "Show"} the numbers."><span class="hs"><b>${N(T.calories ? Math.abs(left) : c)}</b> ${say}${pro}.&nbsp;&gt;</span></button>`; })()}
     ${T.calories ? `<div class="tbar" role="progressbar" aria-valuemin="0" aria-valuemax="${T.calories}" aria-valuenow="${Math.min(c, T.calories)}" aria-label="${esc(pname(k))} calories so far"><i style="width:${pct.toFixed(1)}%"></i></div>` : ""}
     ${(B => B ? `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot ${B.zone}"></i><span class="bl">${nwJoin([`${B.w} lb`, `BMI ${B.r}, ${esc(B.cat)}`, ...(tr => tr ? [Math.abs(tr.rate) < .05 ? "steady" : (tr.rate < 0 ? "down " : "up ") + Math.abs(tr.rate).toFixed(1) + " lb/wk"] : [])(weightTrend({ ...effProf(k), goalSetOn: "" }))])}</span></button>` : `<button class="bmiline num" data-act="bmiopen" data-who="${k}"><i class="zdot"></i>weight, BMI and trend &gt;</button>`)(T.bmi)}
     ${defGlance(k)}
@@ -3993,6 +4005,13 @@ function albumPage() {
 }
 /* a little note for the other person: they find it at the top the next time they open the app */
 const other = k => k === "chase" ? "partner" : "chase";
+/* the bottom of Today: notes as bubbles (theirs left, yours right) and a sticker as just the sticker */
+function notesHTML() { const me = UI.me, you = other(me), inb = S.household["note_" + me], out = S.household["note_" + you], recent = d => !d || d >= addDays(TODAY(), -6), day = d => !d || d === TODAY() ? "today" : d === addDays(TODAY(), -1) ? "yesterday" : esc(dayName(d, true).toLowerCase());
+  const fresh = inb && !(inb.seen && UI.noteFresh !== inb.at);
+  const got = inb && inb.text && !inb.away ? `<div class="msg them pk-${you} lnote ${fresh ? "fresh" : ""}" data-lnote="${esc(inb.at || "")}"><div class="bub"><p>${esc(inb.text)}</p></div><p class="meta">from ${esc(pname(you).toLowerCase())}${fresh ? ` <span class="stamp">New</span>` : ""} · ${day(inb.d)} · <button class="act" data-act="noteaway">put it away</button></p></div>` : "";
+  const sent = out && out.text && !out.away && recent(out.d) ? `<div class="msg mine pk-${me}"><div class="bub"><p>${esc(out.text)}</p></div><p class="meta">to ${esc(pname(you).toLowerCase())} · ${day(out.d)} · ${out.seen ? "seen" : "not seen yet"}</p></div>` : "";
+  const stk = giftHTML(); if (!got && !sent && !stk) return "";
+  return `<section class="msgs" aria-label="Notes between you"><p class="lbl mhead">notes</p>${got}${stk ? `<div class="msg them stk">${stk}</div>` : ""}${sent}</section>`; }
 function loveHTML(part) {
   const me = UI.me, you = other(me), inb = S.household["note_" + me], out = S.household["note_" + you];
   const got = inb && inb.text && !inb.away ? `<div class="lnote ${inb.seen && UI.noteFresh !== inb.at ? "" : "fresh"}" data-lnote="${esc(inb.at || "")}"><p>${esc(inb.text)}</p><i class="heart" aria-hidden="true"></i><span class="from">from ${esc(pname(you))}${inb.seen && UI.noteFresh !== inb.at ? "" : ` <span class="stamp">New</span>`}</span><span class="foot">${inb.d && inb.d !== TODAY() ? `<span>${esc(dayName(inb.d, true) + ", " + dayNice(inb.d))}</span>` : ""}<button class="act" data-act="noteaway">Put it away</button></span></div>` : "";
@@ -4456,11 +4475,10 @@ function foodLogPage() { return `<div class="sheet flpage">${sheetTop(UI.foodlog
 function viewToday() {
   const t = TODAY();
   return `${banner()}
-  ${loveHTML("got")}
-  ${giftHTML()}
   ${weekendHTML("today")}
   ${logHTML()}
-  ${setupHTML()}`;
+  ${setupHTML()}
+  ${notesHTML()}`;
 }
 /* everything about both of you over the week: the read on the day, the last seven days, logging with your own numbers */
 const weekCardHTML = () => `<section class="card"><h3>Both of you, and the week</h3>${trackHTML()}</section><section class="card"><h3>Movement</h3>${activityHTML()}</section>`;
