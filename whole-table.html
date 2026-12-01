@@ -1230,6 +1230,8 @@ body:has(.lggo:not(:disabled)) #toast { bottom: calc(136px + env(safe-area-inset
 @media (max-width: 359px) { .padd > .doodle.frame { width: 88px } }
 /* burned today, from a ring or watch, under the weigh-in */
 .burnrow { display: grid; gap: 6px; margin-top: 2px } .burnrow p { margin: 0; max-width: none } .burnfor { gap: 6px; align-items: center } .burnfor .chip { padding: 4px 12px; min-height: 32px }
+/* pencil in my own protein, fiber and sat fat */
+.ownbox { display: grid; gap: 6px } .ownrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px } .ownin { display: flex; align-items: baseline; gap: 4px } .ownin input { width: 100%; min-width: 0 } .ownbox p { margin: 0 }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1553,6 +1555,8 @@ function targets(k) {
       protein: Math.min(proRaw, proMax), proCapped: proRaw > proMax,
       sodium: [1500, 2000, 2300].includes(p.sodiumCap) ? p.sodiumCap : p.heart ? 1500 : 2300, sodiumSet: [1500, 2000, 2300].includes(p.sodiumCap), sodiumFloor: p.activity === "very" || p.activity === "extra" ? 1500 : 1000, fiber: Math.round(cal / 1000 * 14), satFat: Math.round(cal * (p.heart ? 0.06 : 0.10) / 9), perLb,
       water: Math.max(6, Math.min(12, Math.round(p.weightLb / 16))) + (p.activity === "very" || p.activity === "extra" ? 1 : 0) });
+    /* a number you pencil in wins over the forecast; the forecast is kept beside it */
+    OWNT.forEach(([f, lo, hi]) => { const v = num((p.own || {})[f]); if (v != null && v >= lo && v <= hi) { T[f + "Calc"] = T[f]; T[f] = Math.round(v); T[f + "Own"] = true; } });
   } else Object.assign(T, { heart: !!p.heart, calories: p.calories || null, protein: p.protein || null, sodium: p.sodium || null, water: p.waterGoal || 8 });
   /* the day's calories without today's movement: the planned deficit, and any other day's goal, start from this */
   T.calBase = T.calories == null ? null : T.calories - (T.move ? T.move.kcal : 0);
@@ -1563,13 +1567,19 @@ function targets(k) {
   return T;
 }
 /* each daily target, its value and the reason for it */
+const OWNT = [["protein", 20, 300, "protein", "g"], ["fiber", 10, 100, "fiber", "g"], ["satFat", 5, 60, "sat fat", "g"]];
+const ownNote = (T, f) => T[f + "Own"] ? ` You set ${T[f]} g; the forecast is ${T[f + "Calc"]} g.` : "";
+function ownHTML(k) { const T = targets(k);
+  return `<div class="ownbox"><span class="lbl">pencil in my own</span><div class="ownrow">${OWNT.map(([f, , , n, u]) => `<label class="f"><span>${n}</span><span class="ownin"><input type="number" inputmode="numeric" id="own-${f}-${k}" data-draft="own-${f}-${k}" value="${esc(UI.drafts["own-" + f + "-" + k] ?? (T[f + "Own"] ? T[f] : ""))}" placeholder="${T[f + "Own"] ? T[f + "Calc"] : T[f]}" aria-label="My own daily ${n} in grams"><small>${u}</small></span></label>`).join("")}</div>
+    <div class="row"><button class="btn sm" data-act="ownset" data-who="${k}">set</button>${OWNT.some(([f]) => T[f + "Own"]) ? `<button class="act" data-act="ownclear" data-who="${k}">back to the forecast</button>` : ""}</div>
+    <p class="small muted">Leave a box empty to follow the forecast (the grey number). A number you set is used everywhere: Today, the food log, plates and ideas.</p></div>`; }
 function targetRows(k) {
   const p = prof(k), T = targets(k), N = v => Math.round(v).toLocaleString(); if (!T.auto) return [];
   return [["Calories", N(T.calories) + " a day", `You burn about ${N(T.burn)}. ${T.goal[2] ? (T.goal[2] < 0 ? "Minus " : "Plus ") + Math.abs(T.goal[2]) + " to " + T.goal[1].toLowerCase() + "." : "Matched, to stay the same weight."}${T.adj ? ` ${T.adj > 0 ? "Raised" : "Lowered"} by ${Math.abs(T.adj)} because your weight has been running ${T.adj > 0 ? "below" : "above"} the plan.` : ""}${T.floored ? " Held at the lowest level this app will set." : ""}${T.move && T.move.kcal ? ` Plus ${T.move.kcal} for movement today beyond your usual.` : ""}`],
-    ["Protein", T.protein + " g", `${T.perLb.toFixed(2).replace(/0$/, "")} g per lb of body weight${T.goal[2] < 0 ? ", raised to protect muscle while losing" : ""}${p.strength ? ", and for strength training" : ""}.${T.proCapped ? " Capped at 35% of your calories." : ""}`],
+    ["Protein", T.protein + " g" + (T.proteinOwn ? ` (yours; forecast ${T.proteinCalc} g)` : ""), `${T.perLb.toFixed(2).replace(/0$/, "")} g per lb of body weight${T.goal[2] < 0 ? ", raised to protect muscle while losing" : ""}${p.strength ? ", and for strength training" : ""}.${T.proCapped ? " Capped at 35% of your calories." : ""}${ownNote(T, "protein")}`],
     ["Sodium", "under " + N(T.sodium) + " mg", (T.sodiumSet ? "The limit you chose." : T.heart ? "The heart-health limit." : "The general limit.") + ` Not under about ${N(T.sodiumFloor)} mg either: too little salt, especially with a lot of water or sweat, is its own problem.`],
-    ["Fiber", "at least " + T.fiber + " g", "14 g for every 1,000 calories."],
-    ["Saturated fat", "under " + T.satFat + " g", T.heart ? "Under 6% of calories." : "Under 10% of calories."],
+    ["Fiber", "at least " + T.fiber + " g" + (T.fiberOwn ? ` (yours; forecast ${T.fiberCalc} g)` : ""), "14 g for every 1,000 calories." + ownNote(T, "fiber")],
+    ["Saturated fat", "under " + T.satFat + " g" + (T.satFatOwn ? ` (yours; forecast ${T.satFatCalc} g)` : ""), (T.heart ? "Under 6% of calories." : "Under 10% of calories.") + ownNote(T, "satFat")],
     ["Water", T.water + " glasses", "About half your weight in ounces, between 6 and 12 glasses, plus one if you train hard." + (T.water > T.waterBase ? " Two extra today after a salty day." : "")]];
 }
 /* every daily target written out as the sum that produced it, with this person's own numbers */
@@ -1601,6 +1611,7 @@ function targetsHTML(k) {
     <div class="grid2"><label class="f">Goal weight (lb)<input type="number" id="f-profiles-${k}-goalWeight" data-bind="profiles/${k}/goalWeight" data-num min="70" max="500" step="any" value="${esc(p.goalWeight ?? "")}" placeholder="stay where I am"></label>${wtNowHTML(k)}</div>
     <span class="lbl">Daily targets</span>
     <div>${rows.map(([n, v, why]) => `<div class="item" style="grid-template-columns:1fr auto"><span>${term(n, why)}</span><b class="num">${esc(v)}</b></div>`).join("")}</div>
+    ${ownHTML(k)}
     <p class="small muted">Tap a dotted word to see where its number comes from. These follow your goal weight and weigh-ins.${p.goal || p.goalWeight || p0done(p) ? "" : " A few answers would sharpen them:"}</p>
     <div><button class="btn sm" data-act="ivopen" data-who="${k}">${p0done(p) ? "Change my answers" : "Answer a few questions"}</button></div></div>`;
 }
@@ -3980,9 +3991,10 @@ function nutWhyHTML(k, d) {
   const fmt = v => f === "sodium" ? Math.round(v).toLocaleString() : (Math.round(v * 10) / 10).toLocaleString(), rows = known.filter(e => e.n[f] > 0).sort((a, b) => b.n[f] - a.n[f]);
   const top = rows[0] && tot > 0 && rows[0].n[f] / tot >= .5 && rows.length > 1 ? `<p class="small">Most of it is one thing: <b>${esc(String(rows[0].what).split(" (")[0].slice(0, 70))}</b>, ${fmt(rows[0].n[f])}${u.trim() ? " " + u.trim() : ""} of ${fmt(tot)}.</p>` : "";
   const fill = (f === "sodium" || f === "satFat") && none.length && sample ? `<p class="idealine sw"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="nutfill">fill ${none.length === 1 ? "it" : "these"} in &gt;</button></p>` : "";
+  const pen = ["protein", "fiber", "satFat"].includes(f) && targets(k).auto ? `<p><button class="link" data-act="ownopen" data-who="${k}">pencil in my own ${lbl} &gt;</button></p>` : "";
   return `<div class="nutwhy" role="region" aria-label="Where the ${lbl} came from"><p class="lbl">${lbl} today: where it came from</p>${top}
     ${rows.length ? `<ul class="nwl num">${rows.map(e => `<li><span>${esc(String(e.what).split(" (")[0].slice(0, 80))}</span><b>${fmt(e.n[f])}${u}</b><i>${tot ? Math.round(e.n[f] / tot * 100) : 0}%</i></li>`).join("")}</ul>` : `<p class="small muted">Nothing logged today adds ${lbl}.</p>`}
-    ${none.length ? `<p class="small muted">Not counted yet, no ${lbl} figure: ${none.map(e => esc(String(e.what).slice(0, 50))).join(" · ")}. The real total is higher than ${fmt(tot)}${u}.</p>${fill}` : ""}</div>`;
+    ${none.length ? `<p class="small muted">Not counted yet, no ${lbl} figure: ${none.map(e => esc(String(e.what).slice(0, 50))).join(" · ")}. The real total is higher than ${fmt(tot)}${u}.</p>${fill}` : ""}${pen}</div>`;
 }
 async function nutFill(k, d) {
   const l = entriesFor(d, k).filter(e => gapOf(e).length); if (!l.length) return;
@@ -4013,7 +4025,7 @@ const servingGrams = (srv, g) => { if (num(g) > 0) return num(g); const t = Stri
 const splitAmount = raw => { const W = "(\\d+(?:[.,]\\d+)?)\\s*(g|gr|grams?|oz|ounces?|lbs?|pounds?|kg)"; let m = raw.match(new RegExp("^" + W + "\\s+(?:of\\s+)?(.{2,})$", "i")); if (m) return { g: parseWeight(m[1] + m[2]), text: m[1] + " " + m[2], q: m[3] }; m = raw.match(new RegExp("^(.{2,}?),?\\s+" + W + "$", "i")); if (m) return { g: parseWeight(m[2] + m[3]), text: m[2] + " " + m[3], q: m[1] }; return null; };
 /* the goal for a day: today's targets, with that day's own movement (calOn), so the food log, the meal budgets and the week agree */
 function logGoal(k, d) {
-  const T = targets(k), cal = calOn(k, d || TODAY()), own = T.auto && cal && cal !== T.calories; return { cal, kind: T.calories ? (T.goal ? (T.perWeek >= .1 && T.goal[2] < 0 ? `losing about ${(Math.round(T.perWeek * 10) / 10).toFixed(1).replace(/\.0$/, "")} lb a week` : T.goal[1].toLowerCase()) : "") : "", protein: own ? Math.min(Math.round(effProf(k).weightLb * T.perLb / 5) * 5, Math.round(cal * .35 / 4 / 5) * 5) : T.protein, fiber: own ? Math.round(cal / 1000 * 14) : T.fiber, sodium: T.sodium, satFat: own ? Math.round(cal * (T.heart ? .06 : .10) / 9) : T.satFat };
+  const T = targets(k), cal = calOn(k, d || TODAY()), own = T.auto && cal && cal !== T.calories; return { cal, kind: T.calories ? (T.goal ? (T.perWeek >= .1 && T.goal[2] < 0 ? `losing about ${(Math.round(T.perWeek * 10) / 10).toFixed(1).replace(/\.0$/, "")} lb a week` : T.goal[1].toLowerCase()) : "") : "", protein: own && !T.proteinOwn ? Math.min(Math.round(effProf(k).weightLb * T.perLb / 5) * 5, Math.round(cal * .35 / 4 / 5) * 5) : T.protein, fiber: own && !T.fiberOwn ? Math.round(cal / 1000 * 14) : T.fiber, sodium: T.sodium, satFat: own && !T.satFatOwn ? Math.round(cal * (T.heart ? .06 : .10) / 9) : T.satFat };
 }
 /* what was eaten that day: the food log's own entries */
 function logEaten(k, d) {
@@ -5311,6 +5323,13 @@ const ACT = {
     const p = S.profiles[k] || {}, prev = clone(p), burned = { ...(p.burned || {}), [d]: Math.round(v) }; Object.keys(burned).sort().slice(0, -400).forEach(x => delete burned[x]);
     put("profiles", k, { ...p, burned }); UI.drafts["burn-" + k] = ""; render(true); undoable(`Saved. ${burnSay(k, d).replace(/<[^>]+>/g, "")}`, () => { put("profiles", k, prev); render(true); }); },
   burnclear: el => { const k = el.dataset.who, d = el.dataset.d, p = S.profiles[k] || {}; if (!p.burned || p.burned[d] == null || !ready("profiles")) return; const prev = clone(p), burned = { ...p.burned }; delete burned[d]; put("profiles", k, { ...p, burned }); render(true); undoable("Removed.", () => { put("profiles", k, prev); render(true); }); },
+  ownopen: el => { const k = el.dataset.who; UI.foodlog = false; UI.nutWhy = null; UI.tab = "us"; UI.usOpen = "p-" + k; render(true); setTimeout(() => { const b = document.querySelector(".ownbox"); if (b) b.scrollIntoView({ block: "center" }); }, 60); },
+  ownset: el => { const k = el.dataset.who; if (!PEOPLE.includes(k) || !ready("profiles")) return toast(WAIT); const p = S.profiles[k] || {}, prev = clone(p), own = { ...(p.own || {}) }, bad = [];
+    OWNT.forEach(([f, lo, hi, n]) => { const raw = UI.drafts["own-" + f + "-" + k]; if (raw == null) return; const t = String(raw).trim(); if (!t) { delete own[f]; return; } const v = num(t); if (v == null || v < lo || v > hi) bad.push(`${n} between ${lo} and ${hi} g`); else own[f] = Math.round(v); });
+    if (bad.length) return toast("Use " + bad.join(", ") + ".");
+    put("profiles", k, { ...p, own }); OWNT.forEach(([f]) => delete UI.drafts["own-" + f + "-" + k]); render(true); const T = targets(k);
+    undoable(OWNT.some(([f]) => T[f + "Own"]) ? `Set. ${OWNT.filter(([f]) => T[f + "Own"]).map(([f, , , n]) => `${n} ${T[f]} g (forecast ${T[f + "Calc"]})`).join(", ")}.` : "Back to the forecast.", () => { put("profiles", k, prev); render(true); }); },
+  ownclear: el => { const k = el.dataset.who; if (!ready("profiles")) return; const p = S.profiles[k] || {}, prev = clone(p); put("profiles", k, { ...p, own: {} }); OWNT.forEach(([f]) => delete UI.drafts["own-" + f + "-" + k]); render(true); undoable("Back to the forecast.", () => { put("profiles", k, prev); render(true); }); },
   weigh: el => { const k = el.dataset.who, v = num(UI.drafts["wt-" + k]); if (!v || v < 60 || v > 600) return toast("Enter a weight in pounds."); if (!ready("profiles")) return toast(WAIT); const p = S.profiles[k] || {}, before = targets(k), lb = Math.round(v * 10) / 10, ws = (p.weights || []).filter(w => !(w.d === TODAY() && (w.t || "") === wtSlot(k))).concat({ d: TODAY(), lb, t: wtSlot(k) }).sort((a, b) => a.d.localeCompare(b.d)).slice(-500); const amToday = ws.find(w => w.d === TODAY() && w.t === "am"), prevP = clone(p), was = (p.weights || []).find(w => w.d === TODAY() && (w.t || "") === wtSlot(k)), rep = was && Math.abs(was.lb - lb) >= .05 ? `, in place of ${was.lb}` : ""; put("profiles", k, { ...p, weights: ws, weightLb: amToday ? amToday.lb : lb, ...(p.weights && p.weights.length ? {} : { weightLb0: p.weightLb ?? null }) }); UI.drafts["wt-" + k] = ""; const after = targets(k); setTimeout(() => { if (!UNDO) undoable("Weigh-in saved.", () => put("profiles", k, prevP)); }, 2600);
     toast(after.auto && before.auto ? `Saved ${lb} lb (${wtSlot(k)})${rep}. Calories ${before.calories === after.calories ? "stay at " + after.calories.toLocaleString() : "go from " + before.calories.toLocaleString() + " to " + after.calories.toLocaleString()}, protein ${before.protein === after.protein ? "stays at " + after.protein : "from " + before.protein + " to " + after.protein} g.` : `Saved ${lb} lb (${wtSlot(k)})${rep}.`); },
   unweigh: el => { const k = el.dataset.who, p = S.profiles[k] || {}, t = el.dataset.t || "", hit = w => w.d === el.dataset.d && (w.t || "") === t, all = (p.weights || []).slice().sort((a, b) => a.d.localeCompare(b.d)), ws = all.filter(w => !hit(w)), wasLast = all.length && hit(all[all.length - 1]), prev = clone(p); const lastDay = ws.length ? ws.filter(w => w.d === ws[ws.length - 1].d) : [], cur = lastDay.find(w => w.t === "am") || lastDay.find(w => w.t !== "pm") || lastDay[0]; put("profiles", k, { ...p, weights: ws, ...(ws.length ? (wasLast ? { weightLb: cur.lb } : {}) : { weightLb: p.weightLb0 ?? p.weightLb }) }); undoable("Weigh-in removed.", () => put("profiles", k, prev)); },
