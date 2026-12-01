@@ -1216,6 +1216,11 @@ body:has(.lggo:not(:disabled)) #toast { bottom: calc(136px + env(safe-area-inset
 @media (max-width: 379px) { .diary .planned.planned { grid-template-columns: minmax(0, 1fr) auto auto auto !important } .diary .planned > span:first-child { grid-column: 1 / -1 } }
 .mealcard { grid-template-columns: minmax(0, 1fr) } .mealcard > .macros { display: block; overflow-x: auto }
 .uhead .lbl { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35 }
+/* tap a figure in the food log: where it came from */
+.flfigs .nwbtn { background: none; border: 0; padding: 0; text-align: left; justify-self: start; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; min-height: 24px }
+.nutwhy { margin: 12px 0 2px; padding: 12px 14px; background: var(--accent-soft); border-radius: 12px 14px 11px 13px; display: grid; gap: 8px }
+.nutwhy p { margin: 0; max-width: none } .nwl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.nwl li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.2em; gap: 10px; align-items: baseline } .nwl li span { overflow-wrap: anywhere } .nwl li i { font-style: normal; color: var(--muted); text-align: right; font-size: .8rem }
 </style>
 
 <header class="top"><div class="wrap">
@@ -3813,6 +3818,33 @@ function savedMatches(text, max) {
   return out.sort((a, b) => b.hits - a.hits || a.f.name.length - b.f.name.length).slice(0, max || 15).map(o => o.f);
 }
 const savedLine = f => `${f.name} (per ${f.serving || "serving"}${num(f.g) > 0 ? `, ${num(f.g)} g` : ""}): ${num(f.cal)} kcal${num(f.p) != null ? `, ${num(f.p)} g protein` : ""}${num(f.c) != null ? `, ${num(f.c)} g carbs` : ""}${num(f.fib) != null ? `, ${num(f.fib)} g fiber` : ""}${num(f.fat) != null ? `, ${num(f.fat)} g fat` : ""}`;
+/* a figure a saved food never had (an import with no sodium or sat-fat column) is unknown, not zero */
+const savedMiss = f => f ? [["sodium", "na"], ["satFat", "sf"]].filter(([, c]) => num(f[c]) == null).map(([n]) => n) : [];
+const gapOf = e => { if (!e || !e.n) return []; if (Array.isArray(e.miss)) return e.miss.filter(f => !e.n[f]); if (e.src !== "saved") return []; return savedMiss(savedByName(e.what)).filter(f => !e.n[f]); };
+const NUTW = { protein: ["protein", " g"], fiber: ["fiber", " g"], carbs: ["carbs", " g"], fat: ["fat", " g"], sodium: ["sodium", " mg"], satFat: ["sat fat", " g"] };
+/* where a day's figure came from: every food that adds to it, largest first, and the foods with no figure for it yet */
+function nutWhyHTML(k, d) {
+  const w = UI.nutWhy; if (!w || w.k !== k || w.d !== d || !NUTW[w.f]) return ""; const f = w.f, [lbl, u] = NUTW[f], l = entriesFor(d, k).filter(e => e.n);
+  const known = l.filter(e => e.n[f] != null && !gapOf(e).includes(f)), none = l.filter(e => e.n[f] == null || gapOf(e).includes(f)), tot = known.reduce((a, e) => a + (e.n[f] || 0), 0);
+  const fmt = v => f === "sodium" ? Math.round(v).toLocaleString() : (Math.round(v * 10) / 10).toLocaleString(), rows = known.filter(e => e.n[f] > 0).sort((a, b) => b.n[f] - a.n[f]);
+  const top = rows[0] && tot > 0 && rows[0].n[f] / tot >= .5 && rows.length > 1 ? `<p class="small">Most of it is one thing: <b>${esc(String(rows[0].what).split(" (")[0].slice(0, 70))}</b>, ${fmt(rows[0].n[f])}${u.trim() ? " " + u.trim() : ""} of ${fmt(tot)}.</p>` : "";
+  const fill = (f === "sodium" || f === "satFat") && none.length && sample ? `<p class="idealine sw"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="nutfill">fill ${none.length === 1 ? "it" : "these"} in &gt;</button></p>` : "";
+  return `<div class="nutwhy" role="region" aria-label="Where the ${lbl} came from"><p class="lbl">${lbl} today: where it came from</p>${top}
+    ${rows.length ? `<ul class="nwl num">${rows.map(e => `<li><span>${esc(String(e.what).split(" (")[0].slice(0, 80))}</span><b>${fmt(e.n[f])}${u}</b><i>${tot ? Math.round(e.n[f] / tot * 100) : 0}%</i></li>`).join("")}</ul>` : `<p class="small muted">Nothing logged today adds ${lbl}.</p>`}
+    ${none.length ? `<p class="small muted">Not counted yet, no ${lbl} figure: ${none.map(e => esc(String(e.what).slice(0, 50))).join(" · ")}. The real total is higher than ${fmt(tot)}${u}.</p>${fill}` : ""}</div>`;
+}
+async function nutFill(k, d) {
+  const l = entriesFor(d, k).filter(e => gapOf(e).length); if (!l.length) return;
+  const prompt = `For each food below, as eaten, estimate its sodium (mg) and saturated fat (g) for the amount stated. Brand names are real products: use their labels. Reply with only a JSON array, one object per item in the same order: {"sodium":number,"satFat":number}.\n\n` + l.map((e, i) => `${i + 1}. ${e.what}${e.amt ? " (" + e.amt + ")" : ""}${e.x && e.x !== 1 ? `, ${e.x} servings` : ""}`).join("\n");
+  const out = await callClaude("track", "Filling in", prompt); if (!Array.isArray(out)) return;
+  const prevDay = clone(S.eaten[d]), prevF = PEOPLE.map(p => [p, clone(S.household["foods_" + p] || null)]), cur = clone(S.eaten[d]), fixed = {};
+  l.forEach((m, i) => { const e = cur.entries.find(x => x.id === m.id), o = out[i] || {}; if (!e) return; const x = e.x && e.x > 0 ? e.x : 1;
+    const done = new Set(); gapOf(m).forEach(f => { const v = num(o[f]); if (v == null || v < 0 || v > (f === "sodium" ? 6000 : 80)) return; const r = f === "sodium" ? Math.round(v) : Math.round(v * 10) / 10; e.n = { ...e.n, [f]: r }; if (e.n0) e.n0 = { ...e.n0, [f]: Math.round(v / x * 10) / 10 }; done.add(f); if (e.src === "saved") (fixed[e.what] = fixed[e.what] || {})[f === "sodium" ? "na" : "sf"] = Math.round(v / x * 10) / 10; });
+    if (Array.isArray(e.miss)) { e.miss = e.miss.filter(f => !done.has(f)); if (!e.miss.length) delete e.miss; } });
+  put("eaten", d, cur);
+  PEOPLE.forEach(p => { const fd = S.household["foods_" + p]; if (!fd || !Array.isArray(fd.list)) return; let ch = false; const list = fd.list.map(sf => { const fx = sf && fixed[sf.name]; if (!fx) return sf; ch = true; const o = { ...sf }; Object.entries(fx).forEach(([c, v]) => { if (num(o[c]) == null) o[c] = v; }); return o; }); if (ch) put("household", "foods_" + p, { ...fd, list }); });
+  render(true); undoable("Filled in. Saved foods keep the new figures.", () => { put("eaten", d, prevDay); prevF.forEach(([p, fd]) => { if (fd) put("household", "foods_" + p, fd); }); render(true); });
+}
 const savedByName = name => { const t = nz(name).trim(); if (!t) return null; for (const k of PEOPLE) { const f = savedFoods(k).find(x => nz(x.name).trim() === t); if (f) return f; } return null; };
 /* how much of something: "80%" is 0.8, "1.6", "x1.5", "1/2" or "½"; between a twentieth and ten times */
 const parseX = t => { const s = String(t || "").trim().toLowerCase().replace(/,/g, ".").replace(/\s+/g, ""), U = { "½": .5, "¼": .25, "¾": .75, "⅓": 1 / 3, "⅔": 2 / 3 }; let x = null, m;
@@ -3995,15 +4027,15 @@ function viewLog(asPage) {
     if (asPage && UI.foodlog === "view") {
     /* the day at a glance: what's gone in against the goal, every figure that matters, water, then the meals as eaten */
     const wg = Math.max(1, targets(k).water || 8), wn = waterOf(d, k);
-    const six = [["protein", E.protein, G.protein, " g", 0], ["fiber", E.fiber, G.fiber, " g", 0], ["carbs", E.cfN ? E.carbs : null, null, " g", 0, E.cfN && E.cfN < E.nN ? `${E.cfN} of ${E.nN} foods` : ""], ["fat", E.cfN ? E.fat : null, null, " g", 0, E.cfN && E.cfN < E.nN ? `${E.cfN} of ${E.nN} foods` : ""], ["sodium", E.sodium, G.sodium, " mg", 1], ["sat fat", E.satFat, G.satFat, " g", 1]];
+    const six = [["protein", E.protein, G.protein, " g", 0], ["fiber", E.fiber, G.fiber, " g", 0], ["carbs", E.cfN ? E.carbs : null, null, " g", 0, E.cfN && E.cfN < E.nN ? `${E.cfN} of ${E.nN} foods` : ""], ["fat", E.cfN ? E.fat : null, null, " g", 0, E.cfN && E.cfN < E.nN ? `${E.cfN} of ${E.nN} foods` : ""], ["sodium", E.sodium, G.sodium, " mg", 1], ["sat fat", E.satFat, G.satFat, " g", 1]], gapN = f => entriesFor(d, k).filter(e => gapOf(e).includes(f)).length, keyOf = { protein: "protein", fiber: "fiber", carbs: "carbs", fat: "fat", sodium: "sodium", "sat fat": "satFat" };
     const nav = `<div class="hdate"><span class="who2" role="group" aria-label="Whose log">${PEOPLE.map(p => `<button class="wholink" aria-pressed="${k === p}" data-act="diarywho" data-v="${p}">${esc(pname(p))}</button>`).join("")}</span><span class="lgnav3"><button class="tiny" data-act="logdate" data-n="-1" ${d <= addDays(t, -LOGBACK) ? "disabled" : ""} aria-label="Previous day">‹</button><span>${esc(dayLbl(d))}, ${esc(dayNice(d).toLowerCase())}</span><button class="tiny" data-act="logdate" data-n="1" ${isT ? "disabled" : ""} aria-label="Next day">›</button></span></div>`;
     const tiles = `<div class="wtiles fltiles">${[[N(E.calories), "eaten"], [G.cal ? N(G.cal) : "–", "goal"], [G.cal ? N(Math.abs(left)) : "–", G.cal ? (over ? "over" : "left") : "no goal yet"]].map(([b, l]) => `<div class="wt ${l === "over" ? "flover" : ""}"><b class="num">${b}</b><span>${l}</span></div>`).join("")}</div>`;
     const bar = G.cal ? `<div class="tbar flbar" role="progressbar" aria-valuemin="0" aria-valuemax="${G.cal}" aria-valuenow="${Math.min(E.calories, G.cal)}" aria-label="Calories against the goal"><i style="width:${Math.min(100, E.calories / G.cal * 100).toFixed(1)}%"></i></div>` : "";
-    const figs = `<div class="flfigs num">${six.map(([l, v, g, u, cap, note]) => { const p = g && v != null ? v / g : 0; return `<div class="${cap && g && v > g ? "over" : ""}"><span class="lbl">${l}</span><b>${v == null ? "–" : N(v)}<small>${g ? ` / ${N(g)}` : ""}${v == null ? "" : u}</small></b>${g ? `<span class="mb"><i style="width:${Math.min(100, p * 100).toFixed(0)}%"></i></span>` : `<span class="small muted">${note || (v == null ? "not known yet" : "")}</span>`}</div>`; }).join("")}</div>`;
+    const figs = `<div class="flfigs num">${six.map(([l, v, g, u, cap, note]) => { const p = g && v != null ? v / g : 0; return `<div class="${cap && g && v > g ? "over" : ""}"><button class="lbl nwbtn" data-act="nutwhy" data-v="${keyOf[l]}" aria-expanded="${!!(UI.nutWhy && UI.nutWhy.f === keyOf[l] && UI.nutWhy.k === k && UI.nutWhy.d === d)}">${l}</button><b>${v == null ? "–" : N(v)}<small>${g ? ` / ${N(g)}` : ""}${v == null ? "" : u}</small></b>${g ? `<span class="mb"><i style="width:${Math.min(100, p * 100).toFixed(0)}%"></i></span>` : `<span class="small muted">${note || (v == null ? "not known yet" : "")}</span>`}${(l === "sodium" || l === "sat fat") && gapN(keyOf[l]) ? `<span class="small muted">${gapN(keyOf[l])} food${gapN(keyOf[l]) === 1 ? "" : "s"} not counted</span>` : ""}</div>`; }).join("")}</div>`;
     return `<section class="today pk-${k} lg3 flview">
       ${nav}
       ${tiles}${bar}
-      ${figs}
+      ${figs}${nutWhyHTML(k, d)}
       <p class="small muted num flwater">water ${wn}/${wg} glasses${notes.length ? " · " + notes.join(" · ") : ""}</p>
       ${isT ? `<div class="flgoals">${goalsHTML(k)}</div>` : ""}
       ${diaryHTML(k, d, true)}
@@ -4814,6 +4846,8 @@ const ACT = {
     UI.listen = where;
     dict.start().catch(e => { const c = e?.code; if (c === "not_granted") toast("Microphone access is off for this page. You can still type."); else if (c === "unavailable") toast("Speaking isn't available here. Use the microphone key on your keyboard."); else if (c !== "stopped" && c !== "dismissed") toast("Couldn't start listening. Try again."); });
   },
+  nutwhy: el => { const k = diaryWho(), d = logDate(), f = el.dataset.v, w = UI.nutWhy; UI.nutWhy = w && w.f === f && w.k === k && w.d === d ? null : { k, d, f }; render(true); },
+  nutfill: () => nutFill(diaryWho(), logDate()),
   estate: el => estimateMissing(el && el.dataset.date),
   water: el => { const t = TODAY(), k = el.dataset.who, n = Math.max(0, waterOf(t, k) + +el.dataset.n); if (+el.dataset.n > 0) UI.fx = "water" + k + (n - 1); put("water", t + "_" + k, { date: t, who: k, n }); },
   quicklog: () => {
@@ -5202,7 +5236,7 @@ Object.assign(ACT, {
     const doc = clone(S.eaten[d]) || { date: d, entries: [] }, save = lgSaveOn(), made = [], keep = [];
     P.r.forEach(({ e }) => { const o = { id: uid(), who: k, meal, what: String(e.what).slice(0, 200), n: clone(e.n), est: !!e.est }; ["n0", "x", "g", "amt", "pm", "why", "parts", "serv", "serv0"].forEach(f => { if (e[f] != null && e[f] !== "") o[f] = clone(e[f]); }); if (["scanned", "saved", "label"].includes(e.src)) o.src = e.src; made.push(o);
       if (save) keep.push({ name: e.what, n: e.n, serving: e.g ? `${Math.round(e.g)} g` : e.x && e.x !== 1 ? `${xLabel(e.x)} × ${e.amt || "serving"}` : e.amt || "", g: e.g }); });
-    P.s.forEach(({ f, x, g }) => { const n0 = savedN(f); made.push({ id: uid(), who: k, meal, what: String(f.name).slice(0, 200), amt: f.serving || "", n0, n: scaleN(n0, x), est: false, src: "saved", ...(x !== 1 ? { x } : {}), ...(g ? { g: Math.round(g) } : {}) }); });
+    P.s.forEach(({ f, x, g }) => { const n0 = savedN(f); made.push({ id: uid(), who: k, meal, what: String(f.name).slice(0, 200), amt: f.serving || "", n0, n: scaleN(n0, x), ...(savedMiss(f).length ? { miss: savedMiss(f) } : {}), est: false, src: "saved", ...(x !== 1 ? { x } : {}), ...(g ? { g: Math.round(g) } : {}) }); });
     const aid = A ? uid() : null; if (A) made.push(A.kind === "kcal" ? { id: aid, who: k, meal, what: "Quick add", n: { calories: Math.round(A.kc), protein: 0, fiber: 0, sodium: 0, satFat: 0 }, est: false } : { id: aid, who: k, meal, what: (A.text || "Photo").slice(0, 200), n: null, est: false, ...(A.kind === "photo" ? { pend: true } : {}) });
     doc.entries.push(...made); put("eaten", d, doc);
     const sv0 = keep.length ? lgSaveFoods(k, keep) : null, svs = sv0 ? [sv0] : [], back = lgBack(d, made.map(m => m.id), svs), done = made.filter(m => m.n), file = UI.files.lg;
