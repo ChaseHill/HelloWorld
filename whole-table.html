@@ -4464,7 +4464,7 @@ const badge = (p, on) => `<span class="pchip ${p} ${on ? "on" : "off"}" title="$
 function kcalTag(dt, k) {
   const v = PEOPLE.map(p => [p, slotOf(dt, k, p) ? slotKcal(dt, k, p) : null]).filter(x => x[1] != null); if (!v.length) return "";
   const over = ([p, c]) => { const b = mealBudget(p, k, dt); return b && c > b * 1.1 ? c - b : 0; }, same = v.length === 2 && v[0][1] === v[1][1];
-  return `<span class="kcs num">${same ? `~${v[0][1]} kcal each` : v.map(([p, c]) => `<span><i class="pc ${p}"></i>~${c}</span>`).join("")}${v.some(x => over(x)) ? ` <span class="stamp hot" title="Over the meal budget">${v.filter(x => over(x)).map(x => `${pname(x[0])} +${Math.round(over(x) / 10) * 10}`).join(", ")}</span>` : ""}</span>`;
+  return `<span class="kcs num">${same ? `~${v[0][1]} kcal each` : v.map(([p, c]) => `<span><i class="pc ${p}"></i>~${c}</span>`).join("")}${v.some(x => over(x)) ? ` ${v.filter(x => over(x)).map(x => `<span class="pchip ${x[0]} on" title="${esc(pname(x[0]))} is over the meal budget">${esc(pname(x[0]).toLowerCase())} +${Math.round(over(x) / 10) * 10}</span>`).join(" ")}` : ""}</span>`;
 }
 /* what is planned for a day against each person's goal */
 function dayPlanned(dt, t) {
@@ -4489,7 +4489,7 @@ function planRow(dt, k, n, d, t) {
 function dayFoot(dt, t) {
   if (dt > t) return ""; const tot = PEOPLE.map(p => [p, Math.round(sumN(entriesFor(dt, p)).calories), entriesFor(dt, p).filter(e => e.meal === "snack").map(e => e.what.replace(/\s*\(.*\)\s*$/, ""))]); if (!tot.some(x => x[1] || x[2].length)) return "";
   const snacks = tot.filter(x => x[2].length);
-  return `${snacks.length ? `<div class="slot" style="cursor:default"><span class="k">S</span><span>${snacks.map(([p, , l]) => `<span class="inst" style="margin:0"><b>${esc(pname(p))}</b> ${esc(l.join(", "))}</span>`).join("")}</span></div>` : ""}<p class="daytot num">${tot.map(([p, c]) => `<b class="who ${p}">${esc(pname(p).toLowerCase())}</b> ${c ? c.toLocaleString() + " kcal" : "nothing logged"}`).join("<span>·</span>")}</p>`;
+  return `${snacks.length ? `<div class="slot" style="cursor:default"><span class="k">S</span><span>${snacks.map(([p, , l]) => `<span class="inst" style="margin:0"><span class="pchip ${p} on">${esc(pname(p).toLowerCase())}</span> ${esc(l.join(", "))}</span>`).join("")}</span></div>` : ""}<p class="daytot num">${tot.map(([p, c]) => `<b class="who ${p}">${esc(pname(p).toLowerCase())}</b> ${c ? c.toLocaleString() + " kcal" : "nothing logged"}`).join("<span>·</span>")}</p>`;
 }
 function viewPlan() {
   const w = UI.week, d = S.plans[w] || { slots: {}, tips: [] }, t = TODAY(), planned = weekDates(w).reduce((a, dt) => a + SLOTS.filter(([k]) => slotAny(d.slots, dt, k)).length, 0);
