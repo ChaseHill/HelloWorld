@@ -738,7 +738,6 @@ table.macros td, table.macros th { padding: 6px 3px; font-size: .78rem } table.m
 /* word switches (the weight chart's ranges) */
 .lensrow { gap: 6px } .lensrow .chip { font-size: .72rem; padding: 4px 10px; min-height: 0 }
 .wchart .ahead { fill: #0aac23; opacity: .1 } .wchart line.ahead { opacity: 1; fill: none }
-.kmini { display: block; height: 4px; background: var(--line); border-radius: 2px; margin: 5px 0 0 auto; width: 56px; overflow: hidden } .kmini i { display: block; height: 100%; background: var(--ink); opacity: .35 } .kmini i.ok { opacity: 1 }
 /* the Log tab: a ruled day ledger */
 nav.tabs button { letter-spacing: .01em; font-size: .66rem }
 :root { --over-hi: #FFE45C; --over-ink: #5A3A00 }
@@ -1207,11 +1206,16 @@ body:has(.lggo:not(:disabled)) #toast { bottom: calc(136px + env(safe-area-inset
 .davg { stroke: var(--ink); stroke-width: 1; opacity: .5 } .dmiss { stroke: var(--muted); stroke-width: 1.5; opacity: .6 } .dsel { fill: none; stroke: var(--ink); stroke-width: 1.2 }
 .lk.dbo { width: 8px; height: 10px; border: 0; border-radius: 1.5px; background: var(--ink) } .lk.dbs { width: 8px; height: 10px; border: 0; border-radius: 1.5px; background: var(--ink); opacity: .3 }
 .lk.dbp { width: 8px; height: 10px; border: 1px solid var(--muted); border-radius: 1.5px; background: none } .lk.dbt { width: 8px; height: 10px; border: 1.2px dashed var(--ink); border-radius: 1.5px; background: none } .lk.dbn { width: 8px; height: 10px; border: 0; border-radius: 1.5px; background: #C2391F }
-/* deficit card heading and the daily briefing (kept from the old tracker, on their own names) */
+/* deficit card heading and the daily briefing */
 .dchead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px }
 .dchead > div { display: grid; gap: 1px }
 .dchead b { font: 700 1.12rem/1.2 var(--display) }
 .dchead > div > span { font-size: .78rem }
+/* small screens: who-chips on one row, the planned row and the plan sheet's table inside their shapes, Us summaries wrap */
+.pickwho { gap: 6px } @media (max-width: 359px) { .pickwho .chip { padding-left: 9px; padding-right: 9px } }
+@media (max-width: 379px) { .diary .planned.planned { grid-template-columns: minmax(0, 1fr) auto auto auto !important } .diary .planned > span:first-child { grid-column: 1 / -1 } }
+.mealcard { grid-template-columns: minmax(0, 1fr) } .mealcard > .macros { display: block; overflow-x: auto }
+.uhead .lbl { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35 }
 </style>
 
 <header class="top"><div class="wrap">
@@ -1475,18 +1479,18 @@ function lensHTML(k) {
   const vs = v => Math.abs(w - v) < 1.5 ? "where you are" : `${Math.abs(w - v).toFixed(0)} lb ${w > v ? "below you" : "above you"}`, body = I.body, tgt = .5 * B.inches;
   const X0 = Math.min(lo, w, I.est) - 6, X1 = Math.max(hi, w, I.est) + 6, X = v => ((v - X0) / (X1 - X0) * 100).toFixed(1);
   const waistOk = body && body.waist ? body.waist.v < tgt : null, estIn = I.est >= lo - 1.5 && I.est <= hi + 1.5;
-  const read = w < lo - 1.5 ? `You're ${(lo - w).toFixed(0)} lb lighter than even the leanest of these populations would be at your height${estIn ? `, and the calculated ${r0(I.est)} lb sits inside their band, so the two views agree on direction` : ""}. ${waistOk ? "Your waist is well inside the healthy line, so nothing here is a warning: you are lean, not unwell." : ""} The most these lenses support is a gradual gain toward about ${r0(lo)} lb, not a push to ${r0(Math.max(I.est, (lo + hi) / 2))}.`
+  const read = w < lo - 1.5 ? `You're ${(lo - w).toFixed(0)} lb lighter than even the leanest of these populations would be at your height${estIn ? `, and the calculated ${r0(I.est)} lb sits inside their band, so the two agree on direction` : ""}. ${waistOk ? "Your waist is well inside the healthy line, so nothing here is a warning: you are lean, not unwell." : ""} The most these populations support is a gradual gain toward about ${r0(lo)} lb, not a push to ${r0(Math.max(I.est, (lo + hi) / 2))}.`
     : w > hi + 1.5 ? `You're ${(w - hi).toFixed(0)} lb above the heaviest of these populations at your height${waistOk === false ? ", and your waist is over the half-your-height line, which points the same way" : waistOk ? ", though your waist is inside the healthy line, which matters more than the scale" : ""}.`
     : `You're already inside the band where long-lived populations sit${waistOk ? ", and your waist is inside the healthy line" : ""}. ${Math.abs(I.est - w) > 5 ? `The calculated ${r0(I.est)} lb is a textbook figure; nothing here says you need to move toward it.` : ""}`;
-  return `<section class="card"><h3>Through other lenses</h3>
+  return `<section class="card"><h3>What long-lived people weigh</h3>
     <p class="small">The calculation above gives <b>${r0(I.est)} lb</b>. Here is the same question asked of the places and studies known for long, healthy lives, worked out for your height, so you can judge that number against how healthy people actually live.</p>
     <div class="lensbar" role="img" aria-label="Long-lived populations sit between ${r0(lo)} and ${r0(hi)} lb for your height. You are at ${w} lb. The calculation gives ${r0(I.est)} lb."><span class="band" style="left:${X(lo)}%;width:${(X(hi) - X(lo)).toFixed(1)}%"></span><i class="you" style="left:${X(w)}%"><b>you ${w}</b></i><i class="calc" style="left:${X(I.est)}%"><b>calculated ${r0(I.est)}</b></i></div>
     <p class="small num" style="text-align:center;max-width:none">long-lived populations: <b>${r0(lo)} to ${r0(hi)} lb</b> at your height</p>
     <div class="math">${rows.map(([n, bmi, v, why]) => `<div class="mrow"><b>${n}</b><span class="num">BMI ${bmi} at ${Math.floor(B.inches / 12)} ft ${Math.round(B.inches % 12)} in</span><span class="num res">${r0(v)} lb</span><i>${why} ${vs(v)[0].toUpperCase() + vs(v).slice(1)}.</i></div>`).join("")}
       <div class="mrow"><b>Mediterranean, Sardinia, Ikaria, Nicoya</b><span class="num">no weight figure</span><span class="num res">waist &lt; ${tgt.toFixed(0)} in</span><i>These traditions never set a weight. What they share is daily walking, beans and vegetables, olive oil, little meat, and a trim middle: a waist under half your height.${body && body.waist ? ` Yours is ${body.waist.v} in${body.waist.src === "pants" ? " (pants size + 2)" : ""}, ${body.waist.v < tgt ? "inside that line" : "over that line"}.` : " Add a pants size under Measurements to see where you stand."}</i></div></div>
     <p><b>${read}</b></p>
-    <p class="small muted">How to read this: the calculated number is the textbook answer for your height, sex and age. The lenses are what healthy, long-lived people actually weigh. When they disagree, your waist and how you feel and perform are the better guide. Figures are approximate population averages worked out through BMI, which is least reliable for people who are much taller or shorter than average, so treat a gap of a few pounds as no gap at all.</p>
-    <div class="row">${[["the Okinawa lens", lo], ["the middle of the band", (lo + hi) / 2]].map(([n, v]) => p.goalWeight === r0(v) ? "" : `<button class="btn sm" data-act="idealgoal" data-who="${k}" data-v="${r0(v)}">Make ${r0(v)} lb my goal (${n})</button>`).join("")}${Math.abs(w - (p.goalWeight || 0)) > 1.5 && w >= lo - 1.5 && w <= hi + 1.5 ? `<button class="btn sm" data-act="idealgoal" data-who="${k}" data-v="${r0(w)}">Hold where I am (${r0(w)} lb)</button>` : ""}</div></section>`;
+    <p class="small muted">How to read this: the calculated number is the textbook answer for your height, sex and age. The populations show what healthy, long-lived people actually weigh. When they disagree, your waist and how you feel and perform are the better guide. Figures are approximate population averages worked out through BMI, which is least reliable for people who are much taller or shorter than average, so treat a gap of a few pounds as no gap at all.</p>
+    <div class="row">${[["the Okinawa figure", lo], ["the middle of the band", (lo + hi) / 2]].map(([n, v]) => p.goalWeight === r0(v) ? "" : `<button class="btn sm" data-act="idealgoal" data-who="${k}" data-v="${r0(v)}">Make ${r0(v)} lb my goal (${n})</button>`).join("")}${Math.abs(w - (p.goalWeight || 0)) > 1.5 && w >= lo - 1.5 && w <= hi + 1.5 ? `<button class="btn sm" data-act="idealgoal" data-who="${k}" data-v="${r0(w)}">Hold where I am (${r0(w)} lb)</button>` : ""}</div></section>`;
 }
 function measureHTML(k) {
   const p0 = prof(k), p = effProf(k), o = bodyOf(p), f = (field, label, ph) => `<label class="f">${label}<input type="number" id="f-profiles-${k}-${field}" data-bind="profiles/${k}/${field}" data-num value="${esc(p0[field] ?? "")}" step="0.1" inputmode="decimal" placeholder="${ph}"></label>`;
@@ -1619,7 +1623,7 @@ function tdeeHTML(k) {
     <div class="grid2"><label class="f">Height (ft)${b("heightFt", p.heightFt, 'min="3" max="8"')}</label><label class="f">Height (in)${b("heightIn", p.heightIn, 'min="0" max="11" step="any"')}</label></div>
     <label class="f">Activity<select id="f-profiles-${k}-activity" data-bind="profiles/${k}/activity"><option value="">Choose</option>${ACTIVITY.map(a => `<option value="${a[0]}" ${p.activity === a[0] ? "selected" : ""}>${a[1]}</option>`).join("")}</select></label>
     ${t ? `<p class="small">At rest you burn about <b>${t.bmr.toLocaleString()}</b> kcal a day. With your activity that comes to about <b>${t.total.toLocaleString()}</b>. Your targets above are worked out from this, so changing anything here updates them.</p>
-    <p class="small muted">An estimate from the Mifflin-St Jeor equation, usually within about 10%. Not medical advice.</p>` : `<p class="small muted">Fill these in and weigh in, or answer the questions above.</p>`}
+    <p class="small muted">An estimate from the Mifflin-St Jeor equation${t.katch ? ", averaged with Katch-McArdle from your body fat" : ""}, usually within about 10%. Not medical advice.</p>` : `<p class="small muted">Fill these in and weigh in, or answer the questions above.</p>`}
   </div></details>`;
 }
 
@@ -1677,8 +1681,8 @@ function weightChart(k) {
   const p = prof(k), B = bmiOf(effProf(k)), range = [7, 30, 60, 180, 3650].includes(UI.wRange) ? UI.wRange : 60, allW = allWeights(k), from = addDays(TODAY(), -range), ws = allW.filter(w => w.d >= from).sort((a, b) => a.d.localeCompare(b.d)), older = allW.some(w => w.d < addDays(TODAY(), -60));
   const rangeChips = allW.length >= 2 ? `<div class="row lensrow" role="group" aria-label="How far back">${[[7, "7 days"], [30, "month"], [60, "2 months"], [180, "6 months"], ...(older ? [[3650, "everything"]] : [])].map(([v, n]) => `<button class="chip" aria-pressed="${range === v}" data-act="wrange" data-v="${v}">${n}</button>`).join("")}</div>` : "";
   if (!ws.length) return `${rangeChips}<p class="small muted">${allW.length ? "No weigh-ins in this stretch. Choose a longer one." : "Save a weigh-in and it is plotted here. After three, a trend line appears."}</p>`;
-  const W = 340, H = 236, L = 30, RAIL = B ? 46 : 8, Tp = 16, Bt = 26, PW = W - L - RAIL, d0 = pd(ws[0].d), past = Math.max(range <= 7 ? 6 : 10, Math.round((pd(TODAY()) - d0) / 864e5)), ahead = Math.max(4, Math.round(past * .3)), span = past + ahead, day = w => Math.round((pd(w.d) - d0) / 864e5), last = ws[ws.length - 1];
-  const am = ws.filter(w => w.t === "am"), pm = ws.filter(w => w.t === "pm"), set = Math.max(am.length, pm.length) >= 3 ? (am.length >= pm.length ? am : pm) : ws; let tr = null;
+  const W = 340, H = 236, L = 30, RAIL = B ? 46 : 8, Tp = 16, Bt = 26, PW = W - L - RAIL, d0 = pd(ws[0].d), past = Math.max(range <= 7 ? 6 : 10, Math.round((pd(TODAY()) - d0) / 864e5)), ahead = Math.max(4, Math.round(past * .3)), span = past + ahead, day = w => Math.round((pd(w.d) - d0) / 864e5), lastDay = ws.filter(w => w.d === ws[ws.length - 1].d), last = lastDay.find(w => w.t === "am") || lastDay.find(w => w.t !== "pm") || lastDay[0];
+  const tw = range > 35 ? ws.filter(w => w.d >= addDays(TODAY(), -35)) : ws, am = tw.filter(w => w.t === "am"), pm = tw.filter(w => w.t === "pm"), set = Math.max(am.length, pm.length) >= 3 ? (am.length >= pm.length ? am : pm) : tw; let tr = null;
   if (set.length >= 3 && day(set[set.length - 1]) - day(set[0]) >= 5) { const n = set.length, mx = set.reduce((a, w) => a + day(w), 0) / n, my = set.reduce((a, w) => a + w.lb, 0) / n, sxx = set.reduce((a, w) => a + (day(w) - mx) ** 2, 0), sxy = set.reduce((a, w) => a + (day(w) - mx) * (w.lb - my), 0), m = sxx ? sxy / sxx : 0; tr = { m, at: d => my + m * (d - mx), a: day(set[0]), which: set === am ? "mornings" : set === pm ? "evenings" : "all weigh-ins" }; }
   const proj = tr ? tr.at(span) : null, vals = ws.map(w => w.lb).concat(proj != null ? [proj] : [], p.goalWeight && Math.abs(p.goalWeight - last.lb) < 10 ? [p.goalWeight] : [], B && Math.abs(B.lo - last.lb) < 7 ? [B.lo - 1] : [], B && Math.abs(B.hi - last.lb) < 7 ? [B.hi + 1] : []);
   let y0 = Math.min(...vals), y1 = Math.max(...vals); const padY = Math.max(1.5, (7 - (y1 - y0)) / 2); y0 = Math.floor(y0 - padY); y1 = Math.ceil(y1 + padY);
@@ -1686,7 +1690,7 @@ function weightChart(k) {
   const sel = ws.find(w => w.d + "|" + (w.t || "") === UI.wSel) || ws.find(w => w.d === String(UI.wSel || "").split("|")[0]) || last, sb = bmiOf(effProf(k), sel.lb), zone = (a, b2, z) => { const top = cy(Math.min(b2, y1)), bot = cy(Math.max(a, y0)); return bot - top > .5 ? `<rect x="${L}" y="${top}" width="${PW}" height="${bot - top}" class="z ${z}"/>` : ""; };
   /* the rail: 12 lb either side of the healthy range, drawn to scale */
   const r0 = B ? B.lo - 14 : 0, r1 = B ? B.hi + 14 : 1, RY = v => Tp + (r1 - Math.max(r0, Math.min(r1, v))) / (r1 - r0) * (H - Tp - Bt), rx = W - 30;
-  const tile = (v, l, cls) => `<div class="wt ${cls || ""}"><b class="num">${v}</b><span>${l}</span></div>`, wk = tr ? tr.m * 7 : (x => x ? x.rate : null)(weightTrend({ ...effProf(k), goalSetOn: "" })), toGoal = p.goalWeight && curWeigh(k) ? curWeigh(k).lb - p.goalWeight : null;
+  const tile = (v, l, cls) => `<div class="wt ${cls || ""}"><b class="num">${v}</b><span>${l}</span></div>`, wk = (x => x ? x.rate : tr ? tr.m * 7 : null)(weightTrend({ ...effProf(k), goalSetOn: "" })), toGoal = p.goalWeight && curWeigh(k) ? curWeigh(k).lb - p.goalWeight : null;
   return `${rangeChips}<div class="wtiles">${tile(last.lb + " lb", `latest${last.t ? ", " + last.t : ""}`)}${tile(wk == null ? "–" : Math.abs(wk) < .05 ? "steady" : (wk < 0 ? "↓ " : "↑ ") + Math.abs(wk).toFixed(1), wk == null ? "trend after 3 weigh-ins over 2 weeks" : Math.abs(wk) < .05 ? "trend" : "lb a week")}${toGoal != null ? tile(Math.abs(toGoal) <= 1 ? "there" : Math.abs(toGoal).toFixed(1), Math.abs(toGoal) <= 1 ? "at your goal" : `lb to ${p.goalWeight}`) : B ? tile(B.zone === "ok" ? Math.round(Math.min(B.w - B.lo, B.hi - B.w)) : Math.abs(B.zone === "under" ? B.lo - B.w : B.w - B.hi).toFixed(1), B.zone === "ok" ? `lb from the ${B.w - B.lo < B.hi - B.w ? "low" : "high"} edge` : `lb ${B.zone === "under" ? "under" : "over"} healthy`, B.zone === "ok" ? "" : "warn") : ""}</div>
   <figure class="wchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(pname(k))}'s weight over the last ${past + 1} days. Latest ${last.lb} lb.${tr ? ` Trend ${tr.m < 0 ? "down" : "up"} ${Math.abs(tr.m * 7).toFixed(1)} lb a week.` : ""}${B ? ` Healthy range ${Math.round(B.lo)} to ${Math.round(B.hi)} lb.` : ""}">
     <rect x="${L}" y="${Tp}" width="${PW}" height="${H - Tp - Bt}" class="plot"/>
@@ -1738,7 +1742,7 @@ const impMeal = v => { const t = String(v || "").toLowerCase(); return /break|mo
    - saved foods: her own foods with their serving and numbers */
 function knownCSV(rows) {
   const h = rows[0].map(c => String(c).replace(/^\uFEFF/, "").trim().toLowerCase()), at = re => h.findIndex(x => re.test(x)), N = v => { const x = impNum(v); return x == null || isNaN(x) ? null : x; };
-  const iDate = at(/^date$/), iFood = at(/^food$/), iCal = at(/^calories$/), iEat = at(/^calories eaten/), iBurn = at(/^calories burned/), iHow = at(/^how calories/), iWt = at(/^weight/), iTime = at(/^time$/), iAmt = at(/^amount$/), iUnit = at(/^unit$/), iSrv = at(/^serving size/), iG = at(/^grams per serving/), iP = at(/^protein/), iC = at(/^carbs/), iF = at(/^fiber/), iFat = at(/^fat/), iWater = at(/^water/), wu = iWater >= 0 ? h[iWater] : "", toOz = v => /\bml\b/.test(wu) ? v / 29.574 : /\b(?:l|liters?|litres?)\b/.test(wu) ? v * 33.814 : /cup|glass/.test(wu) ? v * 8 : v;
+  const iDate = at(/^date$/), iFood = at(/^food$/), iCal = at(/^calories$/), iEat = at(/^calories eaten/), iWt = at(/^weight/), iTime = at(/^time$/), iAmt = at(/^amount$/), iUnit = at(/^unit$/), iSrv = at(/^serving size/), iG = at(/^grams per serving/), iP = at(/^protein/), iC = at(/^carbs/), iF = at(/^fiber/), iFat = at(/^fat/), iWater = at(/^water/);
   const kgW = iWt >= 0 && /\bkg\b|kilo/.test(h[iWt]), kJ = i => i >= 0 && /\bkj\b|kilojoule/.test(h[i]), cv = (x, f) => x == null ? null : x * f;
   const body = rows.slice(1).filter(r => r.some(c => String(c).trim())), num4 = r => ({ p: iP >= 0 ? N(r[iP]) : null, c: iC >= 0 ? N(r[iC]) : null, fib: iF >= 0 ? N(r[iF]) : null, fat: iFat >= 0 ? N(r[iFat]) : null });
   if (iDate >= 0 && iEat >= 0) {
@@ -1767,7 +1771,7 @@ function knownCSV(rows) {
 const DAYTOT = /^\s*(?:(?:the\s+)?(?:day(?:'s)?|daily|whole day)\s+)?totals?(?:\s+for\s+the\s+day)?(?:\s*\([^)]*\))?\s*:?\s*$/i;
 async function runImport() {
   const im = UI.imp; if (!im) return; const text = (im.text || UI.drafts["imp-text"] || "").trim(); if (text.length < 20) return toast("Choose an export file or paste its contents first.");
-  { const r0 = csvRows(text, 2), known = r0 && knownCSV(r0); if (known) { im.res = known; im.what = known.what; return render(true); } }
+  { const r0 = csvRows(text, 2), known = r0 && knownCSV(r0); if (known) { if (!known.weights.length && !known.foods.length && !(known.saved || []).length) return toast(known.totals ? "That file only has day totals. Weigh-ins and foods come across; day totals don't." : "Nothing with a date and a weight or calories could be found in that."); im.res = known; im.what = known.what; return render(true); } }
   if (!sample) return toast("Claude isn't available in this view, and this file isn't one the app reads on its own.");
   /* a weigh-in is kept once for each day and time of day, so a morning and an evening reading both come across. A day's total never
      becomes a food entry and isn't kept: the food log counts what was eaten, item by item. Totals are only counted, to say so */
@@ -1815,7 +1819,7 @@ function importHTML(k) {
       <div class="row"><label class="btn" tabindex="0" role="button" for="imp-file">${im && im.name ? "Chosen: " + esc(im.name.slice(0, 26)) : "Choose the export file"}</label><input type="file" id="imp-file" data-import="${k}" accept=".csv,.tsv,.txt,.json,text/*,application/json" hidden>${im && im.text ? `<button class="btn pri" data-act="imprun" data-who="${k}">Read it</button>` : ""}</div>
       <textarea id="imp-text" data-draft="imp-text" style="min-height:64px" placeholder="or paste the exported text here" aria-label="Paste exported data">${esc(UI.drafts["imp-text"] || "")}</textarea>
       ${im && im.text ? "" : `<div class="row"><button class="btn" data-act="imprun" data-who="${k}">Read what I pasted</button></div>`}`}
-    ${past.length ? `<div>${past.map(x => `<div class="item" style="grid-template-columns:1fr auto"><span class="small">${esc(dayNice(String(x.at).slice(0, 10)))}: ${[x.w ? `${x.w} weigh-in${x.w === 1 ? "" : "s"}` : "", x.f ? `${x.f} food record${x.f === 1 ? "" : "s"}` : "", x.sv ? `${x.sv} saved food${x.sv === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ") || "nothing"}${x.name ? " from " + esc(x.name) : ""}</span>${askBtn("impundo", "imp" + x.id, "remove this import", `data-id="${esc(x.id)}"`)}</div>`).join("")}</div>` : ""}</section>`;
+    ${past.length ? `<div>${past.map(x => `<div class="item" style="grid-template-columns:1fr auto"><span class="small">${esc(dayNice(String(x.at).slice(0, 10)))}: ${[x.kt ? `${x.kt} day${x.kt === 1 ? "" : "s"} of older history` : "", x.w ? `${x.w} weigh-in${x.w === 1 ? "" : "s"}` : "", x.f ? `${x.f} food record${x.f === 1 ? "" : "s"}` : "", x.sv ? `${x.sv} saved food${x.sv === 1 ? "" : "s"}` : ""].filter(Boolean).join(", ") || "nothing"}${x.name ? " from " + esc(x.name) : ""}</span>${askBtn("impundo", "imp" + x.id, "remove this import", `data-id="${esc(x.id)}"`)}</div>`).join("")}</div>` : ""}</section>`;
 }
 function bmiPage() {
   const k = PEOPLE.includes(UI.bmi) ? UI.bmi : UI.me, p = effProf(k), B = bmiOf(p), T = targets(k), N = v => Math.round(v).toLocaleString();
@@ -1877,10 +1881,10 @@ function plate(r, k, plain, meal) {
   Object.assign(tot, sumWith(sel));
   const tips = [];
   const ml = MEALKEY[sk];
-  if (mg.protein && kind === "meal") { const g = Math.round(mg.protein - tot.protein); if (g > 8) tips.push(`About ${g} g short of the ${mg.protein} g protein ${ml} should bring.`); }
+  if (mg.protein && kind === "meal") { const g = mg.protein - Math.round(tot.protein); if (g > 8) tips.push(`About ${g} g short of the ${mg.protein} g protein ${ml} should bring.`); }
   if (p.heart && kind === "meal" && tot.fiber < 8) tips.push("Light on fiber; add vegetables" + (allow("beans") ? " or lentils." : "."));
   if (tot.sodium > (p.sodium ? p.sodium * (kind === "meal" && mg.share ? mg.share : 1 / 3) : 600)) tips.push(`Sodium is high for ${kind === "meal" ? ml : "one serving"}${p.sodium ? `: ${Math.round(tot.sodium / p.sodium * 100)}% of ${pname(k)}'s limit for the whole day` : ""}. Use unsalted stock and skip added salt.`);
-  if (p.heart && tot.satFat > 5) tips.push("Saturated fat is high for one meal.");
+  if (p.heart && Math.round(tot.satFat) > 5) tips.push("Saturated fat is high for one meal.");
   return { k, serv, tot, opts: [], sel, suggest: [], isAuto, key, tips, kind, hasTarget: !!tgt, mealTarget: tgt ? Math.round(tgt / 10) * 10 : null, dayTarget: mg.day || p.calories || null, sk, meal: ml, share: mg.share, raw, per: n.calories };
 }
 /* why a plate holds what it does: the meal's budget, where that number comes from, and how the serving count follows */
@@ -3305,9 +3309,9 @@ function dayStatus(k) {
   const t = TODAY(), p = prof(k), list = entriesFor(t, k), got = sumN(list), unknown = list.filter(e => !e.n).length;
   let coming = 0, comingSodium = 0, comingUnknown = 0;
   SLOTS.forEach(([sk]) => { if (!slotOf(t, sk, k) || list.some(e => e.meal === MEALKEY[sk])) return; const x = slotNutrition(t, sk, k); if (x) { coming += x.n.calories; comingSodium += x.n.sodium || 0; } else comingUnknown++; });
-  const past = []; for (let i = 1; i <= 7; i++) { const l = entriesFor(addDays(t, -i), k).filter(e => e.n); if (l.length >= 2 && sumN(l).calories >= ((tdee(effProf(k)) || {}).total || 1600) * .5) past.push(sumN(l).calories); /* a day with under half a day's food logged is treated as unfinished, not as a light day */ }
+  const W = weekDeficits(k), past = W.map(x => x.c); /* a day with under half its goal logged is treated as unfinished, not as a light day */
   const avg = past.length ? Math.round(past.reduce((a, b) => a + b, 0) / past.length / 10) * 10 : null, burn = tdee(effProf(k))?.total || null;
-  return { p, T: targets(k), list, got, unknown, coming, comingSodium, comingUnknown, avg, days: past.length, pace: avg && burn && past.length >= 3 ? (burn - avg) * 7 / 3500 : null };
+  return { p, T: targets(k), list, got, unknown, coming, comingSodium, comingUnknown, avg, days: past.length, pace: avg && burn && past.length >= 3 ? W.reduce((a, x) => a + x.def, 0) / W.length * 7 / 3500 : null };
 }
 function trackHTML() {
   const N = v => Math.round(v).toLocaleString(), missing = (S.eaten[TODAY()]?.entries || []).some(needsEst);
@@ -3826,7 +3830,7 @@ const servingGrams = (srv, g) => { if (num(g) > 0) return num(g); const t = Stri
 const splitAmount = raw => { const W = "(\\d+(?:[.,]\\d+)?)\\s*(g|gr|grams?|oz|ounces?|lbs?|pounds?|kg)"; let m = raw.match(new RegExp("^" + W + "\\s+(?:of\\s+)?(.{2,})$", "i")); if (m) return { g: parseWeight(m[1] + m[2]), text: m[1] + " " + m[2], q: m[3] }; m = raw.match(new RegExp("^(.{2,}?),?\\s+" + W + "$", "i")); if (m) return { g: parseWeight(m[2] + m[3]), text: m[2] + " " + m[3], q: m[1] }; return null; };
 /* the goal for a day: today's targets, with that day's own movement (calOn), so the food log, the meal budgets and the week agree */
 function logGoal(k, d) {
-  const T = targets(k); return { cal: calOn(k, d || TODAY()), kind: T.calories ? (T.goal ? (T.perWeek >= .1 && T.goal[2] < 0 ? `losing about ${(Math.round(T.perWeek * 10) / 10).toFixed(1).replace(/\.0$/, "")} lb a week` : T.goal[1].toLowerCase()) : "") : "", protein: T.protein, fiber: T.fiber, sodium: T.sodium, satFat: T.satFat };
+  const T = targets(k), cal = calOn(k, d || TODAY()), own = T.auto && cal && cal !== T.calories; return { cal, kind: T.calories ? (T.goal ? (T.perWeek >= .1 && T.goal[2] < 0 ? `losing about ${(Math.round(T.perWeek * 10) / 10).toFixed(1).replace(/\.0$/, "")} lb a week` : T.goal[1].toLowerCase()) : "") : "", protein: own ? Math.min(Math.round(effProf(k).weightLb * T.perLb / 5) * 5, Math.round(cal * .35 / 4 / 5) * 5) : T.protein, fiber: own ? Math.round(cal / 1000 * 14) : T.fiber, sodium: T.sodium, satFat: own ? Math.round(cal * (T.heart ? .06 : .10) / 9) : T.satFat };
 }
 /* what was eaten that day: the food log's own entries */
 function logEaten(k, d) {
@@ -3988,9 +3992,7 @@ function viewLog(asPage) {
   const notes = pm ? [`estimates ±${N(pm)}`] : [];
   /* adding: three ways in and one key (lgAddHTML) */
   const add = lgAddHTML();
-  const week = []; for (let i = 6; i >= 0; i--) week.push(addDays(t, -i));
-  const strip = `<div class="lgwk" role="group" aria-label="Choose a day">${week.map(x => { const g = logGoal(k, x).cal, e = logEaten(k, x).calories, st = !e ? "none" : g && e > g ? "over" : "ok"; return `<button class="lgwd ${x === d ? "on" : ""}" data-act="logdate" data-d="${x}" aria-pressed="${x === d}" aria-label="${esc(dayName(x, true))} ${esc(dayNice(x))}: ${e ? N(e) + " kcal" : "nothing logged"}${g && e ? (e > g ? ", over" : ", within the goal") : ""}"><span class="dn">${esc(dayName(x).slice(0, 2).toLowerCase())}</span><span class="dd num">${+x.slice(8)}</span><i class="box ${st}" aria-hidden="true"></i><span class="kc num">${e ? N(e) : "–"}</span></button>`; }).join("")}</div>`;
-  if (asPage && UI.foodlog === "view") {
+    if (asPage && UI.foodlog === "view") {
     /* the day at a glance: what's gone in against the goal, every figure that matters, water, then the meals as eaten */
     const wg = Math.max(1, targets(k).water || 8), wn = waterOf(d, k);
     const six = [["protein", E.protein, G.protein, " g", 0], ["fiber", E.fiber, G.fiber, " g", 0], ["carbs", E.cfN ? E.carbs : null, null, " g", 0, E.cfN && E.cfN < E.nN ? `${E.cfN} of ${E.nN} foods` : ""], ["fat", E.cfN ? E.fat : null, null, " g", 0, E.cfN && E.cfN < E.nN ? `${E.cfN} of ${E.nN} foods` : ""], ["sodium", E.sodium, G.sodium, " mg", 1], ["sat fat", E.satFat, G.satFat, " g", 1]];
@@ -4025,11 +4027,14 @@ const nwJoin = parts => parts.map((x, j) => `<span class="nw">${x}${j < parts.le
 /* the deficit at a glance, for Today: what you burn (the body formula, plus each day's movement beyond the usual) less what was
    eaten, averaged over the last week's fully logged days, and how many met the planned deficit (burn less the day's goal before
    movement, which movement leaves unchanged). Today is left out, so the number never shrinks as the day goes on. */
+/* the last week's fully logged days (half that day's goal or more): what was eaten, and the burn (body formula plus that day's movement) less it */
+function weekDeficits(k) { const b = (tdee(effProf(k)) || {}).total, t = TODAY(), out = []; if (!b) return out;
+  for (let j = 7; j >= 1; j--) { const d = addDays(t, -j), l = entriesFor(d, k).filter(e => e.n), c = l.length ? sumN(l).calories : 0; if (c && c >= (calOn(k, d) || b) * .5) out.push({ d, c, def: b + moveBonus(k, d).kcal - c }); }
+  return out; }
 function defGlance(k) {
-  const b = (tdee(effProf(k)) || {}).total, T = targets(k); if (!b || !T.calories) return ""; const t = TODAY(), days = [];
-  for (let j = 7; j >= 1; j--) { const d = addDays(t, -j), l = entriesFor(d, k).filter(e => e.n), c = l.length ? sumN(l).calories : 0; if (c >= calOn(k, d) * .5) days.push(b + moveBonus(k, d).kcal - c); } /* a day counts only once it looks fully logged */
+  const b = (tdee(effProf(k)) || {}).total, T = targets(k); if (!b || !T.calories) return ""; const days = weekDeficits(k).map(x => x.def);
   if (!days.length) return ""; const avg = days.reduce((a, v) => a + v, 0) / days.length, plan = b - T.calBase, hit = days.filter(v => v >= plan - 25).length;
-  return `<p class="defl"><button class="link num" data-act="bmiopen" data-who="${k}">${nwJoin([`deficit: ~${fmtK(avg)} a day this week`, plan > 0 ? `${hit} of ${days.length} on target` : ""].filter(Boolean))}</button></p>`;
+  return `<p class="defl"><button class="link num" data-act="bmiopen" data-who="${k}">${nwJoin([`${avg < 0 ? "surplus" : "deficit"}: ~${fmtK(Math.abs(avg))} a day this week`, plan > 0 ? `${hit} of ${days.length} on target` : ""].filter(Boolean))}</button></p>`;
 }
 function foodLogPage() { return `<div class="sheet flpage">${sheetTop(UI.foodlog === "view" ? "food log" : "what did you eat?", "", "foodlogclose")}${viewLog(true)}</div>`; }
 function viewToday() {
@@ -4660,7 +4665,7 @@ function pickPage() {
   const recs = Object.entries(S.recipes).filter(([, x]) => !q || x.title.toLowerCase().includes(q) || (x.tags || []).some(t => t.includes(q))).sort((a, b) => (kindOf(b[1]) === "meal") - (kindOf(a[1]) === "meal") || (k === "b" ? /breakfast|oat|egg|muesli|granola|pancake|toast|smoothie/i.test(b[1].title + (b[1].tags || []).join(" ")) - /breakfast|oat|egg|muesli|granola|pancake|toast|smoothie/i.test(a[1].title + (a[1].tags || []).join(" ")) : 0) || !!b[1].liked - !!a[1].liked || (b[1].cooked || 0) - (a[1].cooked || 0) || a[1].title.localeCompare(b[1].title)).slice(0, q ? 30 : 8);
   const row = (attrs, nm, meta) => `<button class="pickrow" data-act="pickset" ${attrs}><span class="nm">${nm}</span><span class="meta num">${meta}</span><span class="plus" aria-hidden="true"><i class="hd plus" aria-hidden="true"></i> add</span></button>`;
   return `<div class="sheet">${sheetTop(`${name.toLowerCase()}, ${dayName(date, true).toLowerCase()}`, dayNice(date), "slotclose")}
-    <div class="row" style="justify-content:center" role="group" aria-label="Who this meal is for">${[["both", "for both"], ...PEOPLE.map(x => [x, "just " + pname(x)])].map(([v, n]) => `<button class="chip" aria-pressed="${who === v}" data-act="pickwho" data-v="${v}">${v === "both" ? bothDots() : ""}${esc(n)}</button>`).join("")}</div>
+    <div class="row pickwho" style="justify-content:center" role="group" aria-label="Who this meal is for">${[["both", "for both"], ...PEOPLE.map(x => [x, "just " + pname(x)])].map(([v, n]) => `<button class="chip" aria-pressed="${who === v}" data-act="pickwho" data-v="${v}">${v === "both" ? bothDots() : ""}${esc(n)}</button>`).join("")}</div>
     ${s ? mealCardHTML(date, k, who, s) : ""}
     ${s && canLog(date) ? (() => { const done = ateWho(date, k), ents = (S.eaten[date]?.entries || []).filter(e => e.meal === meal);
       return `<div class="stack" style="gap:6px"><span class="lbl">who ate this${date === TODAY() ? "" : " on " + esc(dayName(date, true).toLowerCase())}?</span>
@@ -5097,8 +5102,8 @@ const ACT = {
     Object.entries(S.eaten).forEach(([date, doc]) => { if (doc && (doc.entries || []).some(e => e.imp === id)) put("eaten", date, { ...clone(doc), entries: doc.entries.filter(e => e.imp !== id) }); });
     const bak = S.household["impbak_" + id]; if (bak && bak.svx) impRevert(rec, bak); else if (bak && bak.foods) put("household", "foods_" + rec.who, { ...(S.household["foods_" + rec.who] || {}), list: bak.foods });
     /* an older import also wrote into Kami's earlier history, which is never rewritten: its weigh-ins there are hidden instead (see oldHidden) */
-    const ktw = bak && bak.ktx ? bak.ktx.filter(e => e.b && e.b.wt != null && (e.a || {}).wt !== e.b.wt).map(e => ({ d: e.d, lb: e.b.wt })) : [];
-    if (ktw.length) put("household", "impbak_" + id, { who: rec.who, undone: true, ktw }); else if (bak) del("household", "impbak_" + id); put("household", "imports", { list: S.household.imports.list.filter(x => x.id !== id) }); toast("That import was removed."); },
+    const ktw = !bak ? [] : bak.ktx ? bak.ktx.filter(e => e.b && e.b.wt != null && (e.a || {}).wt !== e.b.wt).map(e => ({ d: e.d, lb: e.b.wt })) : bak.kt ? Object.entries(oldDays(rec.who)).filter(([d, x]) => x && x.wt != null && (bak.kt[d] || {}).wt !== x.wt).map(([d, x]) => ({ d, lb: x.wt })) : [];
+    if (bak && (bak.ktx || bak.kt)) put("household", "impbak_" + id, { ...bak, undone: true, ktw }); else if (bak) del("household", "impbak_" + id); put("household", "imports", { list: S.household.imports.list.filter(x => x.id !== id) }); toast("That import was removed."); },
   idealgoal: el => { const k = el.dataset.who, v = +el.dataset.v; if (!PEOPLE.includes(k) || !(v >= 70 && v <= 500) || !ready("profiles")) return; put("profiles", k, { ...prof(k), goalWeight: v, goalSetOn: TODAY() }); const T = targets(k); toast(`Goal set to ${v} lb. ${T.auto ? T.goal[1] + ": " + T.calories.toLocaleString() + " kcal a day." : ""}`); },
   weighnow: el => { const k = PEOPLE.includes(el.dataset.who) ? el.dataset.who : UI.me; UI.fold = "wt-" + k; setTimeout(() => { const i = document.getElementById("wt-" + k); if (!i) return; i.scrollIntoView({ block: "center" }); try { i.focus({ preventScroll: true }); } catch (x) { } }, 60); },
   ivslot: el => { const v = UI.iv; if (!v) return; ACT.ivread(); v.t = el.dataset.v === "am" ? "am" : "pm"; ivRender(); },
