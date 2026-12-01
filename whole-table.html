@@ -1221,6 +1221,10 @@ body:has(.lggo:not(:disabled)) #toast { bottom: calc(136px + env(safe-area-inset
 .nutwhy { margin: 12px 0 2px; padding: 12px 14px; background: var(--accent-soft); border-radius: 12px 14px 11px 13px; display: grid; gap: 8px }
 .nutwhy p { margin: 0; max-width: none } .nwl { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
 .nwl li { display: grid; grid-template-columns: minmax(0, 1fr) auto 3.2em; gap: 10px; align-items: baseline } .nwl li span { overflow-wrap: anywhere } .nwl li i { font-style: normal; color: var(--muted); text-align: right; font-size: .8rem }
+/* eating from the pantry: the toast's second action, and the Pantry's short running-low group */
+#toast .tlk { background: none; border: 0; padding: 4px 2px 4px 8px; margin: -4px 0; color: inherit; font: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer }
+@media (max-width: 359px) { .lgamt { padding-left: 0 } }
+.plow > div { display: grid; gap: 2px } .plow .plowr { margin: 0; padding: 2px 0 } .plow .plowr .small { font-size: .8rem } .plow .idealine { margin-top: 2px }
 </style>
 
 <header class="top"><div class="wrap">
@@ -2674,6 +2678,149 @@ const rollPack = i => { if (!i || packs(i) <= 1) return i; if (i.total > 0) retu
 const savePantry = items => put("pantry", "main", { items: items.map(rollPack) });
 /* "2 cans", "x3", "4 ct" on a receipt line is how many of the thing were bought */
 const packsOf = q => { const m = String(q || "").trim().match(/^(?:x|×)?\s*(\d{1,2})\s*(?:x|×|ct|count|cans?|tins?|jars?|packs?|packets?|bottles?|boxes?|bags?|cartons?|pouches?)?$/i); return m && +m[1] >= 1 ? +m[1] : 1; };
+/* ---------- eating from the pantry: what was eaten draws its item down, in that item's own units ----------
+   A use is { id, q, u }: how much one person's portion took from one pantry item, as pieces, servings, its packs (cans, jars...)
+   or a measure (cup, tbsp, g...). The amounts go through the recipe drawdown (useOf), and savePantry opens the next pack. */
+const panWord = i => (String(i.qty || "").toLowerCase().match(/\b(can|jar|bag|box|bottle|carton|tin|tub|loaf|pack|package|pouch)(?:e?s)?\b/) || [, "pack"])[1];
+const panKind = i => i.total > 0 ? (i.unit === "pieces" ? "piece" : "serving") : "level";
+/* everything in the house, in the item's own count: pieces, servings, or packs (the open one's level plus the unopened ones) */
+const panHave = i => i.total > 0 ? Math.max(0, i.left ?? i.total) + (packs(i) - 1) * i.total : Math.max(0, i.level ?? 1) + packs(i) - 1;
+/* running low: the last pack, a quarter or less left in it (the same quarter the shopping suggestions use) */
+const panLow = i => !!i && packs(i) <= 1 && levelOf(i) <= .25;
+/* one amount checked against its item: { c } in the item's own count, { line } for a measure the drawdown reads, or null when it makes no sense */
+function panLine(i, q, u) {
+  q = num(q); u = String(u || "").toLowerCase().trim().replace(/\.$/, ""); if (!i || !(q > 0) || q > 3000) return null;
+  const k = panKind(i), a = amtOf(`${q} ${u || "each"}`) || { q, k: "each" }, w = panWord(i), pack = u === w || u === w + "s" || a.k === "pack", pr = i.pid && S.products[i.pid], one = sizeOf(pr && pr.servingSize), ok = c => c > 0 && c <= panHave(i) + .01 ? { c } : null;
+  /* a plain count ("2", "2 pieces", "2 eggs" of the eggs, "1 slice"); any other word ("2 parsecs") is not an amount of this item */
+  const named = a.k === "bit" || !u || /^(?:pieces?|each|whole|items?)$/.test(u) || nz(i.name).includes(u.replace(/e?s$/, "").slice(0, 4));
+  if (a.k === "each" && !named && k !== "serving") return null;
+  if (k === "piece") return (a.k === "each" || a.k === "bit") && q <= 48 ? ok(q) : null;
+  if (k === "serving") return /^servings?$/.test(u) || !u ? (q <= 24 ? ok(q) : null) : pack ? (q <= 6 ? ok(q * i.total) : null) : a.v && one[a.k] ? ok(a.v / one[a.k]) : null;
+  if (pack) return q <= 6 ? ok(q) : null;
+  return a.v ? (a.v <= 3000 ? { line: `${q} ${u}` } : null) : ["bit", "clove", "pinch", "each"].includes(a.k) && q <= 12 ? { line: `${q} ${u}` } : null;
+}
+/* Claude's matches, checked here: the id must be one in the pantry, and the amount must make sense for it */
+const panUses = list => (Array.isArray(list) ? list : list ? [list] : []).slice(0, 6).map(p => { const i = p && typeof p === "object" && pantryItems().find(y => y.id === String(p.id || "")), q = Math.round((num(p && p.qty) || 0) * 100) / 100, u = String((p && p.unit) || "").toLowerCase().trim().slice(0, 20);
+  return i && panLine(i, q, u) ? { id: i.id, q, u } : null; }).filter(Boolean);
+/* the servings of a scanned label that an amount is, so its own figures can stand in for an estimate */
+function panServ(i, q, u) { const pr = i.pid && S.products[i.pid]; if (!pr) return null; const k = panKind(i), a = amtOf(`${q} ${u || "each"}`) || {}, one = sizeOf(pr.servingSize), s1 = amtOf(pr.servingSize);
+  const sv = k === "serving" ? (panLine(i, q, u) || {}).c : a.v && one[a.k] ? a.v / one[a.k] : k === "piece" && s1 && s1.k === "each" ? q / s1.q : null; return sv > 0 && sv <= 24 ? sv : null; }
+/* one thing Claude says was eaten: a confident pantry match rides along with it, and a scanned product's label gives the numbers */
+function panItem(o) {
+  if (!o || !o.x || !ready("pantry")) return o; const use = panUses(o.x.pantry)[0]; if (!use) return o; o.pan = [use];
+  const i = pantryItems().find(y => y.id === use.id), ln = i.pid && S.products[i.pid] && normN(S.products[i.pid].nutrition), sv = ln && panServ(i, use.q, use.u);
+  if (sv) { o.n = scaleN(ln, sv); o.x.source = "scanned"; const miss = panMissOf(S.products[i.pid].nutrition); if (miss.length) o.miss = miss; } return o;
+}
+/* a recent pick takes what its entry took; one logged from its pantry item ("ate a serving") or named exactly as an item, one piece or serving */
+function panOfEntry(e) {
+  if (!e || !ready("pantry")) return null; if (Array.isArray(e.pan) && e.pan.length) { const l = e.pan.filter(u => u && panLine(pantryItems().find(i => i.id === u.id), u.q, u.u)); return l.length ? clone(l) : null; }
+  const i = e.pid ? pantryItems().find(y => y.pid === e.pid && panHave(y) > 0) : pantryItems().find(y => nz(y.name).trim() === nz(e.what).trim()), k = i && panKind(i), q = e.x || 1;
+  return i && k !== "level" && panLine(i, q, k) ? [{ id: i.id, q, u: k }] : null;
+}
+/* a saved food linked to a pantry item (the same product, or exactly the same name): its servings, in that item's units */
+function panOfSaved(f, x, g, pi) {
+  if (!f || !ready("pantry")) return null; const i = pantryItems().find(y => pi ? y.id === pi : f.pid ? y.pid === f.pid : nz(y.name).trim() === nz(f.name).trim()); if (!i) return null;
+  const k = panKind(i), sg = servingGrams(f.serving, f.g), gr = g || (sg ? sg * x : null), a = amtOf(f.serving), r = v => Math.round(v * 100) / 100;
+  const use = k === "piece" ? { q: r((a && a.k === "each" ? a.q : 1) * x), u: "piece" } : k === "serving" ? ((f.pantry ? g : gr) && panLine(i, Math.round(f.pantry ? g : gr), "g") ? { q: Math.round(f.pantry ? g : gr), u: "g" } : { q: r(x), u: "serving" })
+    : gr ? { q: Math.round(gr), u: "g" } : a && a.v ? { q: Math.round(a.v * x), u: a.k } : a && a.k === "pack" ? { q: r(a.q * x), u: "pack" } : null;
+  return use && panLine(i, use.q, use.u) ? [{ id: i.id, ...use }] : null;
+}
+/* take one use out of the working list; whole counts carry on into the next pack when the open one runs out */
+function panTake(list, use, mult) {
+  const j = list.findIndex(i => i.id === use.id); if (j < 0) return null; let it = list[j]; const L = panLine(it, use.q * mult, use.u); if (!L) return null;
+  if (L.line) { const r = useOf(L.line, it); if (!r) return null; it = rollPack({ ...it, ...r.set }); }
+  else { let rest = L.c; for (let s = 0; s < 99 && rest > 1e-6; s++) { const open = it.total > 0 ? (it.left ?? it.total) : (it.level ?? 1); if (open <= 1e-6) { if (packs(it) <= 1) break; it = rollPack(it); continue; }
+      const step = Math.min(rest, open), r = useOf(it.total > 0 ? (it.unit === "pieces" ? `${step} pieces` : `${step / it.total} pack`) : `${step} pack`, it); if (!r) break; it = rollPack({ ...it, ...r.set }); rest -= step; } }
+  list[j] = it; return { id: it.id, name: it.name, q: Math.round(use.q * mult * 100) / 100, u: use.u };
+}
+/* what one press ate from the pantry: each matched entry draws its item down (twice for "both"); the items as they were, for undo */
+function panEat(made) {
+  if (!ready("pantry") || !made.some(m => m.pan && m.pan.length)) return null; const list = clone(pantryItems()) || [], before = new Map(list.map(i => [i.id, clone(i)])), took = [];
+  made.forEach(m => (m.pan || []).forEach(u => { const t = panTake(list, u, m.who === "both" ? 2 : 1); if (t) took.push(t); }));
+  if (!took.length) return null; const ids = [...new Set(took.map(t => t.id))]; savePantry(list);
+  return { took, prev: ids.map(id => before.get(id)), low: ids.filter(id => panLow(pantryItems().find(i => i.id === id))) };
+}
+/* undo puts those items back exactly as they were */
+const panPut = P => { if (!P || !P.prev || !ready("pantry")) return; const m = new Map(P.prev.map(i => [i.id, i])); put("pantry", "main", { items: pantryItems().map(i => m.has(i.id) ? clone(m.get(i.id)) : i) }); };
+const panBackOf = (P, back) => P ? () => { back(); panPut(P); } : back;
+const panTxt = t => { const u = String(t.u || ""), q = xLabel(t.q), nm = String(t.name).toLowerCase(); if (!u || /^(?:pieces?|each)$/.test(u)) return `${q} ${nm}`;
+  const pl = t.q > 1 && /^(?:can|jar|bag|bottle|carton|tin|tub|pack|package|serving|cup|slice|scoop|clove)$/.test(u) ? u + "s" : t.q > 1 && /^(?:box|pouch|bunch)$/.test(u) ? u + "es" : t.q > 1 && u === "loaf" ? "loaves" : u; return `${q} ${pl} of ${nm}`; };
+/* the toast says what it took: "Logged · took 1 can of black beans, ½ cup of rolled oats" */
+const panLead = (Ps, lead) => { const t = Ps.filter(Boolean).flatMap(P => P.took); return t.length ? `${lead} · took ${t.map(panTxt).join(", ")}` : lead; };
+/* and what is now running low, with one tap to put it on the list (that tap leaves the undo where it is) */
+const panLowSoon = Ps => { const ids = [...new Set(Ps.filter(Boolean).flatMap(P => P.low))]; if (ids.length) setTimeout(() => panTack(ids), 60); };
+function panTack(ids) {
+  const t = $("#toast"), items = ids.map(id => pantryItems().find(i => i.id === id)).filter(panLow); if (!t || t.hidden || !items.length) return; UI.panLow = items.map(i => i.id);
+  const u = t.querySelector(".undo"), need = items.some(i => !onList(i.name)), ins = n => t.insertBefore(typeof n === "string" ? document.createTextNode(n) : n, u);
+  ins(` ${items.map(i => i.name.toLowerCase()).join(", ")} running low${need ? ". " : ", on the list."}`);
+  if (need) { const b = document.createElement("button"); b.className = "tlk"; b.dataset.act = "panlist"; b.textContent = "add to the list"; ins(b); ins(" "); }
+}
+/* a photo of a meal: the pantry items Claude saw in it are drawn down once the photo is read */
+function panPhoto(date, id, out) {
+  const uses = panUses(out && out.pantry); if (!uses.length) return; let m = null; patchEntry(date, id, e => { e.pan = uses; m = clone(e); }); const P = m && panEat([m]); if (!P) return;
+  roomToast(date, m.meal, m.who, panLead([P], "Logged"), panBackOf(P, lgBack(date, [id], []))); panLowSoon([P]);
+}
+/* the pantry, for Claude: each item with its id, what is left and the unit to count it in */
+const panInfo = i => { const k = panKind(i), w = panWord(i), pr = i.pid && S.products[i.pid], n = packs(i);
+  return `${i.id}: ${i.name}${pr && pr.servingSize ? ` (one serving is ${pr.servingSize})` : ""}${i.qty ? `, ${i.qty}` : ""}; ` + (k === "piece" ? `${xLabel(Math.max(0, i.left ?? i.total))} left; unit "piece"`
+    : k === "serving" ? `${xLabel(Math.max(0, i.left ?? i.total))} of ${xLabel(i.total)} servings left in the open ${w}${n > 1 ? `, ${n - 1} more unopened` : ""}; unit "serving"`
+    : `${n > 1 ? `${n} ${w}s, ` : ""}the open one about ${Math.round(levelOf(i) * 100)}% full; unit "${w}" or a measure (cup, tbsp, tsp, g, ml, oz)`); };
+function panAsk(photo) {
+  const L = ready("pantry") ? pantryItems().filter(i => panHave(i) > 0).slice(0, 80) : []; if (!L.length) return "";
+  return `\n\nWhat is in their own kitchen now, one item per line (id: name, what is left, the unit to count it in):\n${L.map(panInfo).join("\n")}\n`
+    + (photo ? `Also put "pantry":[{"id":string,"qty":number,"unit":string}] in the JSON: for each thing in the photo that came from one of these items, its id copied exactly and how much of the item this portion used, in that item's unit.`
+      : `Give each item "pantry":{"id":string,"qty":number,"unit":string} or null as well: when it came from one of these items, its id copied exactly and how much of the item ONE person's portion used, in that item's unit.`)
+    + ` Only when you are sure it is that item (the same food: "black beans" is the can of black beans, oatmeal is the oats). Use ${photo ? "[]" : "null"} for anything bought or eaten out (a restaurant, takeout, a café, lunch at work, someone else's cooking) and for anything you are not sure of. Never make up an id.`;
+}
+/* the Pantry's short "running low" group, with one link that puts what isn't on the list yet onto it */
+function panLowHTML() {
+  const low = pantryItems().filter(panLow); if (!low.length) return ""; const need = low.some(i => !onList(i.name));
+  return `<section class="psec plow"><h3>running low</h3><div>${low.slice(0, 6).map(i => `<p class="plowr"><b>${esc(i.name)}</b> <span class="small muted">${levelOf(i) <= 0 ? "out" : esc(leftText(i) || "nearly out")}${onList(i.name) ? " · on the list" : ""}</span></p>`).join("")}${low.length > 6 ? `<p class="small muted">and ${low.length - 6} more</p>` : ""}</div>
+    ${need ? `<p class="idealine"><span class="aslot" aria-hidden="true"></span><button class="link" data-act="panlist" data-v="all">put these on the shopping list &gt;</button></p>` : ""}</section>`;
+}
+/* ---------- the pantry in "saved foods": anything in the kitchen, a serving of it (or ¼, ½, a typed weight or cup) on the fly ---------- */
+const panMissOf = nu => [["sodium", "sodium"], ["satFat", "satFat"]].filter(([, k]) => num(nu && nu[k]) == null).map(([m]) => m);
+/* a pantry item as a row the saved-foods list reads: its scanned label, or the estimate kept from last time, or no numbers yet */
+function panFood(i) {
+  const pr = i.pid && S.products[i.pid], nu = pr && pr.nutrition && num(pr.nutrition.calories) > 0 ? pr.nutrition : null, e = !nu && i.est && num(i.est.cal) > 0 ? i.est : null;
+  const src = nu ? { cal: nu.calories, p: nu.protein, fib: nu.fiber, na: nu.sodium, sf: nu.satFat, c: nu.carbs, fat: nu.fat } : e, f = { name: i.name, serving: nu ? pr.servingSize || "" : e ? e.serving || "" : "", pantry: true, pi: i.id, cal: src ? num(src.cal) : null, ...(nu ? { src: "scanned" } : {}) };
+  if (src) ["p", "fib", "na", "sf", "c", "fat"].forEach(k => { if (num(src[k]) != null) f[k] = num(src[k]); }); if (e && num(e.g) > 0) f.g = num(e.g); return f;
+}
+const panN = f => ({ n: savedN(f), miss: [["sodium", "na"], ["satFat", "sf"]].filter(([, k]) => num(f[k]) == null).map(([m]) => m) });
+/* the saved foods, then every pantry item not already there by the same name; a saved food named exactly like an item is one row, linked to it */
+function panRows(out, k) {
+  if (!ready("pantry")) return out; const by = new Map(); pantryItems().forEach(i => { const key = i && nz(i.name).trim(); if (key && !by.has(key)) by.set(key, i); });
+  out.forEach(x => { const i = by.get(x.id); if (i) { x.pi = i.id; x.place = fresh(i).where; by.delete(x.id); } });
+  by.forEach(i => out.push({ id: "p:" + i.id, f: panFood(i), who: k, mine: true, pi: i.id, place: fresh(i).where })); return out;
+}
+/* a measure typed for a row ("1 cup", "2 tbsp"): the share of a serving when the serving says its size; a pantry food not worked out yet takes it as said */
+const lgMeas = (t, f) => { const a = amtOf(t); if (!a || !a.v) return null; const one = sizeOf(f && f.serving), x = one[a.k] ? Math.round(a.v / one[a.k] * 1000) / 1000 : null;
+  return x > 0 && x <= 20 ? { x, m: t, ...(a.k === "g" ? { g: a.v } : {}) } : f && f.pantry && f.cal == null ? { x: 1, m: t } : null; };
+/* "Broccoli, ½ serving (about ½ cup chopped, 46 g)", or "Broccoli, 80 g" for a typed amount */
+function panWhat(name, x, serving, typed) {
+  if (typed) return `${name}, ${typed}`; const s = String(serving || "").trim(), m = s.match(/^\s*(\d+\s*[¼½¾⅓⅔⅛]|[¼½¾⅓⅔⅛]|\d+\s+\d+\/\d+|\d+\/\d+|\d+(?:\.\d+)?)\s*([^(,]*)/), g = servingGrams(s);
+  const about = m && qval(m[1]) > 0 ? `${x === 1 ? "" : "about "}${xLabel(qval(m[1]) * x)} ${m[2].trim()}`.trim() + (g ? `, ${Math.round(g * x)} g` : "") : s;
+  return `${name}, ${xLabel(x)} serving${x > 1 ? "s" : ""}${about ? ` (${about})` : ""}`;
+}
+/* a ticked pantry row as a log entry: label or kept figures at once, else marked to be worked out straight after */
+function panEntry(o, k, meal) {
+  const f = o.f, typed = o.m || (o.g ? `${Math.round(o.g)} g` : ""), base = { id: uid(), who: k, meal, what: panWhat(f.name, o.x, f.serving, typed).slice(0, 200), ...(f.serving ? { amt: f.serving } : {}), ...(o.g ? { g: Math.round(o.g) } : {}) };
+  if (f.cal == null) return { ...base, n: null, est: true, pest: f.pi, px: o.x, ...(typed ? { ptyped: typed } : {}) };
+  const { n, miss } = panN(f); return { ...base, n: scaleN(n, o.x), est: f.src !== "scanned", ...(f.src === "scanned" ? { src: "scanned" } : {}), ...(miss.length ? { miss } : {}) };
+}
+/* pantry foods with no numbers yet: one call for all of them, a serving of each kept on its item (so the next one is instant), then the entries filled and drawn down */
+async function panEst(d, ids, back0) {
+  const list = (S.eaten[d]?.entries || []).filter(e => ids.includes(e.id) && e.pest && !e.n), pis = [...new Set(list.map(e => e.pest))].map(id => pantryItems().find(i => i.id === id)).filter(Boolean); if (!pis.length) return null;
+  const out = await callClaude("track", "Estimating", `For each food below, from this household's own kitchen, give one standard serving as it is usually eaten (an everyday measure with its weight, like "1 cup chopped (91 g)" or "1 medium (118 g)") and the nutrition of that one serving from standard food-composition values. ${foodRules(pis.map(i => i.name).join(" "))} Reply with only a JSON array, one object per food in the same order: {"serving":string,"grams":number,"calories":number,"protein":number,"fiber":number,"sodium":number|null,"satFat":number|null,"carbs":number,"fat":number} (grams; sodium in mg; null when not known).\n\n${pis.map((i, j) => `${j + 1}. ${i.name}${i.qty ? ` (${i.qty})` : ""}`).join("\n")}`);
+  if (!Array.isArray(out)) return null; const est = {}, r1 = v => Math.round(v * 10) / 10;
+  pis.forEach((i, j) => { const o = out[j], n = normN(o); if (!n) return; est[i.id] = { serving: String(o.serving || "1 serving").slice(0, 60), ...(num(o.grams) > 0 ? { g: Math.round(num(o.grams)) } : {}), cal: n.calories, p: n.protein, fib: n.fiber, ...(num(o.sodium) != null ? { na: Math.round(num(o.sodium)) } : {}), ...(num(o.satFat) != null ? { sf: r1(num(o.satFat)) } : {}), ...(n.carbs != null ? { c: n.carbs } : {}), ...(n.fat != null ? { fat: n.fat } : {}) }; });
+  if (!Object.keys(est).length || !ready("pantry")) return null; savePantry(pantryItems().map(i => est[i.id] ? { ...i, est: est[i.id] } : i));
+  const doc = clone(S.eaten[d]); if (!doc) return null; const done = [];
+  doc.entries.forEach(e => { const i = ids.includes(e.id) && e.pest && !e.n && est[e.pest] && pantryItems().find(y => y.id === e.pest); if (!i) return; const f = panFood(i), a = e.ptyped ? lgWt(e.ptyped, f) || {} : {}, x = a.x > 0 ? a.x : e.px || 1, { n, miss } = panN(f);
+    e.n = scaleN(n, x); e.est = true; if (miss.length) e.miss = miss; if (f.serving) e.amt = f.serving; if (!e.ptyped) e.what = panWhat(f.name, x, f.serving, "").slice(0, 200); const u = panOfSaved(f, x, a.g || null, i.id); if (u) e.pan = u; ["pest", "px", "ptyped"].forEach(k => delete e[k]); done.push(e); });
+  if (!done.length) return null; put("eaten", d, doc); const P = panEat(done), d0 = done[0];
+  roomToast(d, d0.meal, d0.who, panLead([P], done.length > 1 ? `${done.length} things worked out` : `${clip(d0.what.replace(/\s*\(.*$/, ""), 28)}: ${fmtK(d0.n.calories)} kcal`), () => { panPut(P); (back0 || lgBack(d, done.map(e => e.id), []))(); }); panLowSoon([P]); return P;
+}
 /* Cut a long receipt photo (tall, or a sideways panorama) into overlapping sections so the small print survives resizing. */
 async function receiptTiles(files, maxCount) {
   const out = [];
@@ -3032,7 +3179,7 @@ function viewPantry() {
   const shelves = `<div class="shelves">${WHERE.map(([wv, wn]) => { const list = shelfItems(wv), sn = list.filter(x => x.f.soon).length, show = list.slice(0, 5); return `<div class="ledger ${wv}"><button class="lheadbtn" data-act="shelf" data-v="${wv}" aria-label="Open the ${wn.toLowerCase()}"><span class="lhead"><span><b>${wn}</b><span>${list.length ? `${list.length} item${list.length === 1 ? "" : "s"}${sn ? ` · ${sn} to use soon` : ""} · soonest first` : "nothing here yet"}</span></span></span><i class="chev" aria-hidden="true"></i></button>
     ${show.length ? `<table><thead><tr><th scope="col">Item</th><th scope="col" class="keep">${term("Keeps", "About how much longer it stays good, counted from the day it came home. An estimate: trust your eyes and nose.")}</th></tr></thead><tbody>${show.map(({ i, f }) => `<tr><td style="width:auto;white-space:normal;padding-left:2px"><button class="rowbtn" data-act="pitem" data-id="${esc(i.id)}">${itemImg(i) ? `<img class="rth ${isCut(i) ? "cut" : ""}" src="${esc(itemImg(i))}" alt="">` : ""}<span class="nm">${esc(i.name)}</span>${packTag(i)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}${i.added === TODAY() ? ` <span class="stamp">New</span>` : ""}${stockHTML(i)}</button></td><td class="keep num"><span class="${f.left <= 1 && wv !== "freezer" && f.keeps <= 45 ? "now" : ""}">${leftWords(f)}</span><span class="meter"><i style="width:${Math.max(4, Math.min(100, f.left / f.keeps * 100))}%"></i></span></td></tr>`).join("")}</tbody></table>${list.length > show.length ? `<div style="padding-top:10px"><button class="act" data-act="shelf" data-v="${wv}">see all ${list.length} &gt;</button></div>` : ""}` : ""}</div>`; }).join("")}</div>`;
   const useFirst = soon.length ? `<section class="psec puse"><h3>use first</h3><div>${soon.map(({ i, f }) => `<div class="item" style="grid-template-columns:1fr auto"><span><b>${esc(i.name)}</b>${packTag(i)}${i.qty ? ` <span class="muted small">${esc(i.qty)}</span>` : ""}${f.left <= 1 ? ` <span class="stamp hot">${f.left <= 0 ? "Use now" : "Last day"}</span>` : ""}<br><span class="small ${f.left <= 0 ? "" : "muted"}">${f.left <= 0 ? "use it today, or check it's still good" : f.left === 1 ? "in the " + WHERE.find(w => w[0] === f.where)[1].toLowerCase() : `about ${f.left} days left, in the ${WHERE.find(w => w[0] === f.where)[1].toLowerCase()}`}</span></span><button class="btn quiet sm" data-act="usedup" data-id="${esc(i.id)}" aria-label="Used up ${esc(i.name)}">Used up</button></div>`).join("")}</div></section>` : "";
-  return `${items.length && !adding ? shelves + useFirst : ""}${retakeLine()}${items.length ? "" : `<p class="note">nothing in the pantry yet. scan it in, or say what you have.</p>`}${pantryAddHTML()}${items.length && adding ? shelves + useFirst : ""}
+  return `${items.length && !adding ? shelves + useFirst + panLowHTML() : ""}${retakeLine()}${items.length ? "" : `<p class="note">nothing in the pantry yet. scan it in, or say what you have.</p>`}${pantryAddHTML()}${items.length && adding ? shelves + useFirst : ""}
   ${cook.length || (items.length && sample) ? `<section class="psec pcook"><h3>cook from what you have</h3>${cook.length ? `<div>${cook.map(c => `<button class="cookrow" data-act="openrecipe" data-id="${esc(c.id)}"><b>${esc(c.title)}</b><span class="small muted num">${c.have} of ${c.total}</span><span class="small muted why">${c.uses.length ? `Uses up ${esc(c.uses.slice(0, 3).join(", ").toLowerCase())}. ` : ""}${c.missing.length ? `To buy: ${esc(c.missing.slice(0, 4).join(", "))}${c.missing.length > 4 ? ` and ${c.missing.length - 4} more` : ""}.` : "Nothing to buy."}</span></button>`).join("")}</div>` : `<p class="small muted">None of your saved meals is mostly covered by what's here yet.</p>`}
     ${sample && items.length ? `<p class="idealine sw"><i class="hd swirl" aria-hidden="true"></i><button class="link" data-act="pantrybuild">invent a meal from what's here &gt;</button></p>` : ""}</section>` : ""}`;
 }
@@ -3373,7 +3520,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* read one photo of food: what it is, each part with its weight and calories, the totals, and an honest margin */
 /* a job for one logged entry: its loader shows inside that entry's editor, on the line that was tapped */
 async function entryJob(id, fn) { const mine = !UI.busy; if (mine) UI.busyEntry = id; try { return await fn(); } finally { if (mine && UI.busyEntry === id) UI.busyEntry = null; } }
-async function readFoodPhoto(blob, said, lead, label, about) {
+async function readFoodPhoto(blob, said, lead, label, about, pan) {
   const out = await callClaude("track", label || "Looking at your photo", `${lead || ""}This photo shows what one adult ate or drank${said ? `. They described it as: "${said}". Trust what they say about what it is, how it was cooked and how much there was over what the photo seems to show` : ""}. Estimate the nutrition of the portion shown the way a careful dietitian would, in this order:
 1. Name each separate thing on the plate or in the glass.
 2. Estimate how much of each there is, in grams or millilitres. Use what is in the frame for scale: a dinner plate is about 27 cm across, a fork about 19 cm, a standard can 355 ml, a slice of sandwich bread about 30 to 40 g; count pieces where they can be counted; a package in view states its own size.
@@ -3381,7 +3528,7 @@ async function readFoodPhoto(blob, said, lead, label, about) {
 4. Work out each part's calories from standard food-composition values for that weight, then add them up. The parts must add up to the total.
 5. Give an honest low and high for the whole portion. Keep it tight (about 10% either side) for counted, packaged or plainly visible foods. Make it wide (25 to 40% either side) for mixed dishes, fried food, anything under sauce, or a bowl or cup whose depth you cannot see. Never give a range narrower than the photo justifies, and never pad it either.
 ${foodRules([said, about].filter(Boolean).join(" "))}
-Reply with only JSON: {"what":string (a short plain name, such as "Greek salad with chicken"),"parts":[{"what":string (one thing, with its amount),"grams":number|null,"calories":number}] (up to 8),"calories":number,"low":number,"high":number (calories for the whole portion),"unsure":string (in a few plain words, what the range mostly comes down to, such as "how much oil it was fried in"; "" if nothing),"protein":number,"fiber":number,"sodium":number,"satFat":number,"carbs":number,"fat":number} (grams; sodium in mg). If the photo does not show food or drink, reply {"what":"","calories":0}.`, { images: blob });
+Reply with only JSON: {"what":string (a short plain name, such as "Greek salad with chicken"),"parts":[{"what":string (one thing, with its amount),"grams":number|null,"calories":number}] (up to 8),"calories":number,"low":number,"high":number (calories for the whole portion),"unsure":string (in a few plain words, what the range mostly comes down to, such as "how much oil it was fried in"; "" if nothing),"protein":number,"fiber":number,"sodium":number,"satFat":number,"carbs":number,"fat":number} (grams; sodium in mg). If the photo does not show food or drink, reply {"what":"","calories":0}.${pan ? panAsk(true) : ""}`, { images: blob });
     const n = normN(out), parts = out && Array.isArray(out.parts) ? out.parts.filter(p => p && p.what).slice(0, 8).map(p => ({ what: String(p.what).slice(0, 60), calories: Math.round(num(p.calories) || 0) })) : [];
     /* the margin: half the stated range, never tighter than 8% of the estimate, rounded to 10 */
     const lo = num(out && out.low), hi = num(out && out.high), pm = n ? Math.max(10, Math.round(Math.max(n.calories * .08, lo > 0 && hi > lo ? (hi - lo) / 2 : n.calories * .25) / 10) * 10) : 0;
@@ -3427,8 +3574,9 @@ async function logPhoto(date, id, file, said) {
   else toast("The photo shows until you close the page. Keeping photos needs edit access to this page.");
   if (canRead) { for (let i = 0; i < 240 && UI.busy; i++) await sleep(500); /* wait for any other request rather than give up */ }
   if (canRead) {
-    const R = await readFoodPhoto(blob, said), out = R.out, n = R.n, parts = R.parts, pm = R.pm;
+    const R = await readFoodPhoto(blob, said, "", "", "", true), out = R.out, n = R.n, parts = R.parts, pm = R.pm;
     patchEntry(date, id, e => { delete e.pend; if (out && out.what) { e.what = String(out.what).slice(0, 200); if (said) e.said = String(said).slice(0, 200); } if (n) { if (e.x && e.x !== 1) { e.n0 = n; e.n = scaleN(n, e.x); } else e.n = n; e.est = true; e.pm = pm; const u = String((out && out.unsure) || "").slice(0, 120); if (u) e.why = u; else delete e.why; if (parts.length > 1) e.parts = parts; } else if (!said) e.photoOnly = true; /* nothing to go on but the picture: never guess from the word "Photo" */ });
+    if (n) panPhoto(date, id, out);
     if (!n && said) return estimateMissing(date);
   } else { patchEntry(date, id, e => { delete e.pend; if (!said) e.photoOnly = true; }); if (sample && said) return estimateMissing(date); }
 }
@@ -3444,13 +3592,12 @@ const srcOf = x => ["scanned", "label", "saved"].includes(x && x.source) ? x.sou
 /* an item Claude matched to a saved food: that food's own figures times the servings, when they agree with Claude's sum */
 const savedFix = x => { if (srcOf(x) !== "saved") return null; const f = savedByName(x && x.product); if (!f) return null; const sv = num(x.servings) > 0 && num(x.servings) <= 20 ? num(x.servings) : 1, n = scaleN(savedN(f), sv), c = num(x.calories); return c == null || Math.abs(c - n.calories) <= Math.max(15, n.calories * .12) ? n : null; };
 async function logSaid(date, id, text, who, meal, save, prior) {
-  const out = await callClaude("track", "Working out what that was", `Someone in a two-person household is logging food by typing or speaking. The people are ${pname("chase")} ("chase") and ${pname("partner")} ("partner"). Split what was said into the separate things eaten or drunk. For each give: who had it ("chase", "partner", or "both" when both had it; use "${who}" unless the words point to someone else by name, "we", "she", "he" and so on); the meal ("breakfast", "lunch", "dinner" or "snack"; use "${meal}" unless a meal or time of day is stated); a short plain name that includes the amount; and the nutrition of ONE person's portion as described (with no amount given, one normal portion). Things eaten together as one dish stay as one item ("eggs with spinach"), but a packaged product is always its own item. Dictation may mishear small words.\n\n${foodRules(text)}\n\nThey said: "${text}"\n\nReply with only JSON: {"items":[{"who":string,"meal":string,"what":string,"source":"saved"|"scanned"|"label"|"estimate","product":string|null (for "saved" or "scanned" only: that food's or product's name exactly as listed above),"servings":number|null (for "saved" or "scanned" only: how many of its servings were eaten),"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number}]} (grams; sodium in mg).`);
-  const items = out && Array.isArray(out.items) ? out.items.map(x => ({ x, n: savedFix(x) || normN(x) })).filter(o => o.n && o.x && o.x.what).slice(0, 8) : [];
+  const out = await callClaude("track", "Working out what that was", `Someone in a two-person household is logging food by typing or speaking. The people are ${pname("chase")} ("chase") and ${pname("partner")} ("partner"). Split what was said into the separate things eaten or drunk. For each give: who had it ("chase", "partner", or "both" when both had it; use "${who}" unless the words point to someone else by name, "we", "she", "he" and so on); the meal ("breakfast", "lunch", "dinner" or "snack"; use "${meal}" unless a meal or time of day is stated); a short plain name that includes the amount; and the nutrition of ONE person's portion as described (with no amount given, one normal portion). Things eaten together as one dish stay as one item ("eggs with spinach"), but a packaged product is always its own item. Dictation may mishear small words.\n\n${foodRules(text)}\n\nThey said: "${text}"\n\nReply with only JSON: {"items":[{"who":string,"meal":string,"what":string,"source":"saved"|"scanned"|"label"|"estimate","product":string|null (for "saved" or "scanned" only: that food's or product's name exactly as listed above),"servings":number|null (for "saved" or "scanned" only: how many of its servings were eaten),"calories":number,"protein":number,"fiber":number,"sodium":number,"satFat":number}]} (grams; sodium in mg).${panAsk(false)}`);
+  const items = out && Array.isArray(out.items) ? out.items.map(x => panItem({ x, n: savedFix(x) || normN(x) })).filter(o => o.n && o.x && o.x.what).slice(0, 8) : [];
   if (!items.length) return;
   const doc = clone(S.eaten[date]); if (!doc) return; const at = doc.entries.findIndex(e => e.id === id); if (at < 0) return;
-  const made = items.map(({ x, n }) => ({ id: uid(), who: ["chase", "partner", "both"].includes(x.who) ? x.who : who, meal: MEALS.includes(x.meal) ? x.meal : meal, what: String(x.what).slice(0, 200), n, est: !["scanned", "saved"].includes(srcOf(x)), ...(srcOf(x) ? { src: srcOf(x) } : {}) })); doc.entries.splice(at, 1, ...made);
-  put("eaten", date, doc); { const f0 = items[0].x, k0 = PEOPLE.includes(f0.who) ? f0.who : PEOPLE.includes(who) ? who : diaryWho(), m0 = MEALS.includes(f0.meal) ? f0.meal : meal; roomToast(date, MEALS.includes(m0) ? m0 : mealNow(), k0, (c => c > 1 ? `Logged ${c} things` : "Logged")(items.length + (prior ? prior.n : 0)), (b => prior ? () => { b(); prior.back(); } : b)(lgBack(date, made.map(m => m.id), save ? lgSaveSaid(made, items, who) : []))); }
-  items.forEach(({ x }) => { if (srcOf(x) !== "scanned" || !x.product) return; const pid = (Object.entries(S.products).find(([, p]) => p && [p.brand, p.name].filter(Boolean).join(" ").toLowerCase().includes(String(x.product).toLowerCase().replace(/^.*?\b(?=\w+\s)/, "")) || String(x.product).toLowerCase().includes(String(p.name).toLowerCase())) || [])[0]; useServings(pid, (num(x.servings) || 1) * (x.who === "both" ? 2 : 1)); });
+  const made = items.map(({ x, n, pan, miss }) => ({ ...(pan ? { pan } : {}), ...(miss ? { miss } : {}), id: uid(), who: ["chase", "partner", "both"].includes(x.who) ? x.who : who, meal: MEALS.includes(x.meal) ? x.meal : meal, what: String(x.what).slice(0, 200), n, est: !["scanned", "saved"].includes(srcOf(x)), ...(srcOf(x) ? { src: srcOf(x) } : {}) })); doc.entries.splice(at, 1, ...made);
+  put("eaten", date, doc); const PT = panEat(made); panLowSoon([prior && prior.pt, PT]); { const f0 = items[0].x, k0 = PEOPLE.includes(f0.who) ? f0.who : PEOPLE.includes(who) ? who : diaryWho(), m0 = MEALS.includes(f0.meal) ? f0.meal : meal; roomToast(date, MEALS.includes(m0) ? m0 : mealNow(), k0, panLead([prior && prior.pt, PT], (c => c > 1 ? `Logged ${c} things` : "Logged")(items.length + (prior ? prior.n : 0))), (b => prior ? () => { b(); prior.back(); } : b)(panBackOf(PT, lgBack(date, made.map(m => m.id), save ? lgSaveSaid(made, items, who) : [])))); }
 }
 /* the things you eat most, one tap away */
 function againList(k) { k = PEOPLE.includes(k) ? k : diaryWho(); const seen = {};
@@ -3895,7 +4042,7 @@ function lgSavedAll(k) {
   const key = s => nz(s).replace(/\s*\(.*\)\s*$/, "").trim(), used = {}, seen = new Set(), out = []; hadFor(null, k).forEach(x => used[key(x.title)] = x.c);
   [k, ...PEOPLE.filter(p => p !== k)].forEach((p, j) => savedFoods(p).map(f => ({ f, c: used[key(f.name)] || 0 })).sort((a, b) => b.c - a.c || a.f.name.localeCompare(b.f.name))
     .forEach(({ f }) => { const id = nz(f.name).trim(); if (!id || seen.has(id)) return; seen.add(id); out.push({ id, f, who: p, mine: !j }); }));
-  return out;
+  return panRows(out, k);
 }
 /* letting go of what was typed, said or photographed on the page, so it never rides along with a later press or reaches the other person */
 const lgLetGo = () => { UI.drafts["lg-q"] = ""; UI.drafts["lg-s"] = ""; Object.keys(UI.drafts).forEach(x => { if (/^lgx-/.test(x)) delete UI.drafts[x]; });
@@ -3908,10 +4055,10 @@ const lgSel = () => { const k = diaryWho(); if (!UI.lgSel || UI.lgSel.k !== k) {
 const lgWay = () => ["recent", "saved", "ask", "none"].includes(UI.lgWay) ? UI.lgWay : lgRecent(diaryWho()).length ? "recent" : "ask";
 const lgSaveOn = () => UI.lgSave != null ? UI.lgSave : (UI.lgSave = ls("lgSave") === "1");
 /* a weight typed for a saved food ("68 g", "2.5 oz"): the grams, and the share of a serving when the food says what one weighs */
-const lgWt = (t, f) => { t = String(t || "").trim(); if (!/\d\s*[a-z]+$/i.test(t)) return null; const g = parseWeight(t); if (!g) return null; const b = f ? servingGrams(f.serving, f.g) : null; return { g, x: b ? Math.round(g / b * 1000) / 1000 : null }; };
+const lgWt = (t, f) => { t = String(t || "").trim(); if (!/\d\s*[a-z]+$/i.test(t)) return null; const g = parseWeight(t); if (!g) return lgMeas(t, f); const b = f ? servingGrams(f.serving, f.g) : null; return { g, x: b ? Math.round(g / b * 1000) / 1000 : f && f.pantry && f.cal == null ? 1 : null }; };
 const lgFood = id => (lgSavedAll(diaryWho()).find(x => x.id === id) || {}).f;
 /* how much of a ticked saved food: what was typed ("80%", "x1.5", "68 g") when it reads, else the choice tapped, else one serving */
-const lgAmtOf = (id, f) => { const t = String(UI.drafts["lgx-" + id] || "").trim(), v = t ? parseX(t) : null, w = t && !v ? lgWt(t, f || lgFood(id)) : null; return v ? { x: v } : w && w.x ? { x: w.x, g: w.g } : { x: lgSel().s[id] || 1 }; };
+const lgAmtOf = (id, f) => { const t = String(UI.drafts["lgx-" + id] || "").trim(), v = t ? parseX(t) : null, w = t && !v ? lgWt(t, f || lgFood(id)) : null; return v ? { x: v } : w && w.x ? { x: w.x, g: w.g, ...(w.m ? { m: w.m } : {}) } : { x: lgSel().s[id] || 1 }; };
 const lgXof = (id, f) => lgAmtOf(id, f).x;
 /* the words in the box are a thing to log, except while "how much can I have?" is showing its answer for exactly those words */
 const lgAffOn = raw => { const A = UI.afford; return !!A && A.text === raw && A.k === diaryWho() && A.d === logDate() && (!A.meal || A.meal === logMealNow()); };
@@ -3965,19 +4112,19 @@ function roomToast(d, meal, k, lead, back) { if (!PEOPLE.includes(k)) k = diaryW
   toast(R.spare < 0 ? `${lead}. ${L(-R.spare)} over ${meal}'s share${R.dayLeft >= 0 ? `, still ${L(R.dayLeft)} left ${when}` : `, ${L(-R.dayLeft)} over ${d === TODAY() ? "the day" : "that day"}`}.`
     : r >= 0 ? `${lead}. ${L(r)} to spare for ${meal}${R.dayLeft > 0 ? `, ${L(R.dayLeft)} left ${when}` : ""}.`
     : `${lead}. Inside ${meal}'s share; ${L(Math.max(0, R.dayLeft))} left ${when}, which the meals still to come need.`, back); }, 30); }
-const LG_XS = [[.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"]];
+const LG_XS = [[.25, "¼"], [.5, "½"], [1, "1"], [1.5, "1½"], [2, "2"]];
 /* the key says how many and where they go: "log it to lunch", "log 3 to snacks" */
 const lgGoLabel = (n, m) => `${n > 1 ? `log ${n}` : "log it"} to ${m === "snack" ? "snacks" : m}`;
 /* a tick row: his circle, the name (and what one serving is), the calories; the whole row is the tick */
-const lgTick = (g, key, nm, meta, kc, on) => `<label class="lgtk ${on ? "on" : ""}"><input type="checkbox" data-act="lgtick" data-v="${g}" data-key="${esc(key)}" ${on ? "checked" : ""}><span class="nm">${nm}${meta ? `<small>${meta}</small>` : ""}</span><span class="kc num">${fmtK(kc)}<small> kcal</small></span></label>`;
+const lgTick = (g, key, nm, meta, kc, on) => `<label class="lgtk ${on ? "on" : ""}"><input type="checkbox" data-act="lgtick" data-v="${g}" data-key="${esc(key)}" ${on ? "checked" : ""}><span class="nm">${nm}${meta ? `<small>${meta}</small>` : ""}</span>${kc == null ? `<span class="kc"><small>kcal after logging</small></span>` : `<span class="kc num">${fmtK(kc)}<small> kcal</small></span>`}</label>`;
 const lgAmtHTML = (id, f) => { const t = UI.drafts["lgx-" + id], typed = t != null && String(t).trim() !== "", x = lgSel().s[id];
   return `<div class="lgamt" role="group" aria-label="How much of ${esc(f.name)}"><span class="lbl">servings</span>${LG_XS.map(([v, n]) => `<button class="wholink" data-act="lgamt" data-key="${esc(id)}" data-v="${v}" aria-pressed="${!typed && x === v}">${n}</button>`).join("")}<input type="text" inputmode="decimal" enterkeyhint="done" data-draft="lgx-${esc(id)}" data-lgxin="${esc(id)}" value="${esc(typed ? t : "")}" placeholder="80%, x1.5 or 68 g" aria-label="Or type how much, like 80%, x1.5 or 68 g"></div>`; };
 /* the saved foods list: what is ticked stays on top whatever the search, then what matches; "68 g ezekiel" searches for ezekiel */
 function lgSavedRows() {
   const k = diaryWho(), sel = lgSel(), all = lgSavedAll(k), q0 = (UI.drafts["lg-s"] || "").trim(), am = splitAmount(q0), q = am && am.g ? am.q.trim() : q0, hit = lgHit(q), on = all.filter(x => sel.s[x.id]), rest = all.filter(x => !sel.s[x.id] && hit(x.f.name)), cap = q ? 30 : 12;
-  const row = x => { const f = x.f, t = !!sel.s[x.id]; return lgTick("s", x.id, esc(f.name), [f.serving ? esc(f.serving) : "", x.mine ? "" : esc(pname(x.who).toLowerCase()) + "'s"].filter(Boolean).join(" · "), num(f.cal) * (t ? lgXof(x.id, f) : 1), t) + (t ? lgAmtHTML(x.id, f) : ""); };
+  const row = x => { const f = x.f, t = !!sel.s[x.id]; return lgTick("s", x.id, esc(f.name), [f.serving ? esc(f.serving) : "", x.mine ? "" : esc(pname(x.who).toLowerCase()) + "'s", x.place ? "in the " + x.place : ""].filter(Boolean).join(" · "), (f.cal == null ? null : num(f.cal) * (t ? lgXof(x.id, f) : 1)), t) + (t ? lgAmtHTML(x.id, f) : ""); };
   return on.concat(rest.slice(0, cap)).map(row).join("") + (rest.length > cap ? `<p class="small muted lgmore">${rest.length - cap} more; search to find them.</p>` : "")
-    + (q && !rest.length ? `<p class="small muted lgmore">nothing saved called “${esc(q0.slice(0, 40))}”. <button class="link" data-act="lgaskq">ask claude &gt;</button></p>` : "");
+    + (q && !rest.length && !on.some(x => hit(x.f.name)) ? `<p class="small muted lgmore">nothing saved called “${esc(q0.slice(0, 40))}”. <button class="link" data-act="lgaskq">ask claude &gt;</button></p>` : "");
 }
 /* under the "ask claude" box: a short example while it is empty, the calories for a bare number, else "how much can I have?" */
 function lgAskExtras() {
@@ -4873,6 +5020,7 @@ const ACT = {
   mealsplit: el => { if (!SPLITS[el.dataset.v] || !ready("household")) return; UI.fold = "budget"; put("household", "settings", { ...settings(), mealSplit: el.dataset.v }); },
   erefine: el => { const id = el.dataset.id, text = (UI.drafts["er-" + id] || "").trim(); if (!text) return toast("Type or dictate what to add first."); if (!ready("eaten")) return toast(WAIT); return refineEntry(el.dataset.date || TODAY(), id, text); },
   sodcap: el => { const k = el.dataset.who, v = +el.dataset.v; if (!PEOPLE.includes(k) || ![1500, 2000, 2300].includes(v) || !ready("profiles")) return; put("profiles", k, { ...prof(k), sodiumCap: v }); toast(`Sodium ceiling set to ${v.toLocaleString()} mg.`); },
+  panlist: el => { const ids = el.dataset.v === "all" ? pantryItems().filter(panLow).map(i => i.id) : UI.panLow || [], n = buyAgain(ids.map(id => pantryItems().find(i => i.id === id)).filter(Boolean).map(i => i.name)); if (el.closest("#toast")) { el.replaceWith(n ? "on the list ✓" : "already on the list"); return; } toast(n ? `Put ${n} on ${shopWeek() === monday(TODAY()) ? "this" : "next"} week's list.` : "Those are already on the list."); },
   pbuy: el => { const it = pantryItems().find(i => i.id === el.dataset.id); if (!it) return; const n = buyAgain([it.name]); toast(n ? `${it.name} is on ${shopWeek() === monday(TODAY()) ? "this" : "next"} week's shopping list.` : `${it.name} is already on the list.`); },
   mathopen: () => { UI.mathOpen = !UI.mathOpen; },
   diarywho: el => { UI.diaryWho = el.dataset.v; UI.editLog = null; },
@@ -5236,16 +5384,18 @@ Object.assign(ACT, {
     const doc = clone(S.eaten[d]) || { date: d, entries: [] }, save = lgSaveOn(), made = [], keep = [];
     P.r.forEach(({ e }) => { const o = { id: uid(), who: k, meal, what: String(e.what).slice(0, 200), n: clone(e.n), est: !!e.est }; ["n0", "x", "g", "amt", "pm", "why", "parts", "serv", "serv0"].forEach(f => { if (e[f] != null && e[f] !== "") o[f] = clone(e[f]); }); if (["scanned", "saved", "label"].includes(e.src)) o.src = e.src; made.push(o);
       if (save) keep.push({ name: e.what, n: e.n, serving: e.g ? `${Math.round(e.g)} g` : e.x && e.x !== 1 ? `${xLabel(e.x)} × ${e.amt || "serving"}` : e.amt || "", g: e.g }); });
-    P.s.forEach(({ f, x, g }) => { const n0 = savedN(f); made.push({ id: uid(), who: k, meal, what: String(f.name).slice(0, 200), amt: f.serving || "", n0, n: scaleN(n0, x), ...(savedMiss(f).length ? { miss: savedMiss(f) } : {}), est: false, src: "saved", ...(x !== 1 ? { x } : {}), ...(g ? { g: Math.round(g) } : {}) }); });
+    P.s.forEach(o => { const { f, x, g } = o; if (f.pantry) { made.push(panEntry(o, k, meal)); return; } const n0 = savedN(f); made.push({ id: uid(), who: k, meal, what: String(f.name).slice(0, 200), amt: f.serving || "", n0, n: scaleN(n0, x), ...(savedMiss(f).length ? { miss: savedMiss(f) } : {}), est: false, src: "saved", ...(x !== 1 ? { x } : {}), ...(g ? { g: Math.round(g) } : {}) }); });
     const aid = A ? uid() : null; if (A) made.push(A.kind === "kcal" ? { id: aid, who: k, meal, what: "Quick add", n: { calories: Math.round(A.kc), protein: 0, fiber: 0, sodium: 0, satFat: 0 }, est: false } : { id: aid, who: k, meal, what: (A.text || "Photo").slice(0, 200), n: null, est: false, ...(A.kind === "photo" ? { pend: true } : {}) });
-    doc.entries.push(...made); put("eaten", d, doc);
-    const sv0 = keep.length ? lgSaveFoods(k, keep) : null, svs = sv0 ? [sv0] : [], back = lgBack(d, made.map(m => m.id), svs), done = made.filter(m => m.n), file = UI.files.lg;
-    const prior = A && A.kind === "say" && made.length > 1 ? { n: made.length - 1, back: lgBack(d, made.filter(m => m.id !== aid).map(m => m.id), svs) } : null;
+    P.r.forEach(({ e }, j) => { const u = panOfEntry(e); if (u) made[j].pan = u; }); P.s.forEach(({ f, x, g, pi }, j) => { const m = made[P.r.length + j], u = m.pest && sample ? null : panOfSaved(f, x, g, pi); if (u) m.pan = u; });
+    doc.entries.push(...made); put("eaten", d, doc); const PT = panEat(made); panLowSoon([PT]);
+    const sv0 = keep.length ? lgSaveFoods(k, keep) : null, svs = sv0 ? [sv0] : [], back = panBackOf(PT, lgBack(d, made.map(m => m.id), svs)), done = made.filter(m => m.n), file = UI.files.lg;
+    const prior = A && A.kind === "say" && made.length > 1 ? { n: made.length - 1, pt: PT, back: panBackOf(PT, lgBack(d, made.filter(m => m.id !== aid).map(m => m.id), svs)) } : null;
     UI.lgSel = { k, r: {}, s: {} }; Object.keys(UI.drafts).forEach(x => { if (/^lgx-/.test(x)) delete UI.drafts[x]; }); UI.drafts["lg-s"] = ""; UI.editLog = null; if (A) { UI.drafts["lg-q"] = ""; UI.afford = null; }
-    if (done.length) roomToast(d, meal, k, done.length > 1 ? `${done.length} things added` : `${done[0].what === "Quick add" ? fmtK(done[0].n.calories) + " kcal" : clip(done[0].what, 28)} added`, back);
-    else toast(A.kind === "photo" ? `Reading the photo for ${meal}…` : `Added to ${meal}.`, back);
+    if (done.length) roomToast(d, meal, k, panLead([PT], done.length > 1 ? `${done.length} things added` : `${done[0].what === "Quick add" ? fmtK(done[0].n.calories) + " kcal" : clip(done[0].what, 28)} added`), back);
+    else toast(A && A.kind === "photo" ? `Reading the photo for ${meal}…` : `Added to ${meal}.`, back);
+    const pest = made.filter(m => m.pest).map(m => m.id), est = pest.length && sample ? panEst(d, pest, back) : null; if (est && (!A || A.kind === "kcal")) return est;
     if (A && A.kind === "photo") { UI.localImg[aid] = UI.lgURL || ""; UI.lgURL = ""; delete UI.files.lg; return logPhoto(d, aid, file, A.text).then(() => { const e = save && (S.eaten[d]?.entries || []).find(x => x.id === aid); if (e && e.n && e.what && e.what !== "Photo") { const sv = lgSaveFoods(k, [{ name: e.what, n: e.n0 || e.n }]); if (sv) svs.push(sv); } }); }
-    if (A && A.kind === "say" && sample) return logSaid(d, aid, A.text, k, meal, save, prior); },
+    if (A && A.kind === "say" && sample) return Promise.resolve(est).then(P2 => { if (prior && P2) { const b0 = prior.back; prior.back = () => { panPut(P2); b0(); }; prior.pt = { took: (prior.pt ? prior.pt.took : []).concat(P2.took), low: (prior.pt ? prior.pt.low : []).concat(P2.low) }; } return logSaid(d, aid, A.text, k, meal, save, prior); }); },
   chipdel: el => { const [coll, id, field] = el.dataset.path.split("/"); if (!ready(coll)) return toast(WAIT); const base = (coll === "profiles" ? S.profiles[id] : S.household[id]) || {}, cur = chipItems(base[field]), gone = cur.splice(+el.dataset.i, 1)[0], prev = base[field]; put(coll, id, { ...base, [field]: cur.join(", ") || null }); toast(`${gone} taken off.`, () => put(coll, id, { ...((coll === "profiles" ? S.profiles[id] : S.household[id]) || {}), [field]: prev })); },
   wkopen: () => { go("plan"); UI.week = shopWeek(); },
   wkplan: async () => { if (UI.busy) return toast("Still working on the last request."); UI.week = shopWeek(); UI.busyVia = "wk"; try { await fillPlan(); } finally { UI.busyVia = null; } },
@@ -5283,7 +5433,7 @@ document.addEventListener("click", e => { const sm = e.target.closest("details.f
   if (el.dataset.act === "tip") { e.preventDefault(); e.stopPropagation(); if (UI.tipFor === el.dataset.tip && document.getElementById("pop")) closePop(); else showPop(el); return; }
   if (!allReady() && !NAV.has(el.dataset.act)) { toast(WAIT); return; }
   UI.acted = Date.now();
-  if (!HAPTIC_NONE.has(el.dataset.act)) haptic(HAPTIC_DONE.has(el.dataset.act) ? "done" : "tap"); if (el.dataset.act !== "undo" && UNDO) { UNDO = null; const u = $("#toast .undo"); if (u) u.remove(); } const p = ACT[el.dataset.act]?.(el); render(true); if (p && p.then) p.then(() => { UI.acted = Date.now(); render(true); }); });
+  if (!HAPTIC_NONE.has(el.dataset.act)) haptic(HAPTIC_DONE.has(el.dataset.act) ? "done" : "tap"); if (el.dataset.act !== "undo" && el.dataset.act !== "panlist" && UNDO) { UNDO = null; const u = $("#toast .undo"); if (u) u.remove(); } const p = ACT[el.dataset.act]?.(el); render(true); if (p && p.then) p.then(() => { UI.acted = Date.now(); render(true); }); });
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches?.('label.btn[for]:not([aria-disabled="true"])')) { e.preventDefault(); document.getElementById(e.target.htmlFor)?.click(); } });
 document.addEventListener("input", e => { const k = e.target.dataset?.draft; if (k) UI.drafts[k] = e.target.value; if (k === "q" && $("#rlist")) $("#rlist").innerHTML = recipeListHTML(); if (k === "ql-what" && $("#loglists")) $("#loglists").innerHTML = logLists(); if (k === "lg-q" && $("#lgfinds")) lgRefresh(); });
 document.addEventListener("keydown", e => { const p = e.target.dataset && e.target.dataset.chipin; if (!p) return; if (e.key === "Enter" || e.key === ",") { e.preventDefault(); chipCommit(p, e.target.value, true); } else if (e.key === "Backspace" && !e.target.value) { const all = e.target.parentNode.querySelectorAll(".tchip .x"), last = all[all.length - 1]; if (last) last.click(); } });
